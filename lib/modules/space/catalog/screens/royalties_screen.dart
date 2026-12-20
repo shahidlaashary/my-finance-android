@@ -839,16 +839,43 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
   Widget build(BuildContext context) => Card(
     margin: EdgeInsets.zero,
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
       child: _loading ? const LinearProgressIndicator() : Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Commission Settings', style: Theme.of(context).textTheme.titleMedium),
-          SwitchListTile.adaptive(contentPadding: EdgeInsets.zero, title: const Text('Auto-calculate commission'), subtitle: const Text('Apply the default percentage to new paid royalty entries.'), value: _autoCommission, onChanged: _saving ? null : (value) => setState(() => _autoCommission = value)),
+          Text('Commission Settings', style: Theme.of(context).textTheme.titleSmall),
+          SwitchListTile.adaptive(
+            dense: true,
+            visualDensity: VisualDensity.compact,
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Auto-calculate commission'),
+            value: _autoCommission,
+            onChanged: _saving ? null : (value) => setState(() => _autoCommission = value),
+          ),
           Text('Default commission: ${_defaultCommission.toStringAsFixed(1)}%'),
           Text('Recipient share: ${(100 - _defaultCommission).toStringAsFixed(1)}%'),
-          Slider(value: _defaultCommission, min: 0, max: 30, divisions: 60, label: '${_defaultCommission.toStringAsFixed(1)}%', onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value)),
-          Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _saving ? null : _save, child: const Text('Save Changes'))),
+          Slider(
+            value: _defaultCommission,
+            min: 0,
+            max: 30,
+            divisions: 60,
+            label: '${_defaultCommission.toStringAsFixed(1)}%',
+            onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 32),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: _saving ? null : _save,
+              child: const Text('Save Changes'),
+            ),
+          ),
         ],
       ),
     ),

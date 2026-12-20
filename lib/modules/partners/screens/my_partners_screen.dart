@@ -461,7 +461,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
       TextFormField(controller: note, maxLines: 3, decoration: const InputDecoration(labelText: 'Notes / Memo')),
     ]));
     if (result == true) {
-      try { await _service.addTransaction(partnerId: widget.partnerId, type: type, amount: double.parse(amount.text), walletId: walletId, category: category.text, note: note.text, date: date); await SoundSettingsService.instance.play(type.toLowerCase() == 'income' ? 'income' : 'expense'); await _load(); }
+      try { await _service.addTransaction(partnerId: widget.partnerId, type: type, amount: double.parse(amount.text), walletId: walletId, category: category.text, note: note.text, date: date);  await _load(); }
       catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString()))); }
     }
     amount.dispose(); note.dispose(); category.dispose();
@@ -482,7 +482,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
                 FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete'))],
             ));
             if (confirmed == true) {
-              try { await SoundSettingsService.instance.play('delete_warning'); await _service.deletePartner(widget.partnerId); await SoundSettingsService.instance.play('delete_success'); if (mounted) Navigator.pop(context); }
+              try {  await _service.deletePartner(widget.partnerId);  if (mounted) Navigator.pop(context); }
               catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete partner: $e'))); }
             }
           }

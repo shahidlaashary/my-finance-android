@@ -4,7 +4,7 @@ import 'package:my_finance/modules/space/industry_partners/widgets/industry_part
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_record_actions.dart';
 
-extension IndustryPartnerFormActions on IndustryPartnersSectionState {
+mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSectionState<T> {
   Map<String, Object?> industryPartnerFormInitialValues(String kind, Map<String, Object?>? existing) => switch (kind) {
     'Company' => companyFormValues(existing),
     'Label' => labelFormValues(existing),

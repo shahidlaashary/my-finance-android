@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends State<T> {
+  Future<void> openIndustryPartnerForm(String kind, {Map<String, Object?>? existing});
+
   SpaceSectionHost get host => widget as SpaceSectionHost;
   final industryPartnersService = IndustryPartnersService();
   late final industryPartnersData = IndustryPartnersData(service: industryPartnersService);

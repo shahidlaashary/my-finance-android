@@ -119,7 +119,7 @@ class LabelsScreen extends StatefulWidget implements SpaceSectionHost {
   @override
   State<LabelsScreen> createState() => _LabelsScreenState();
 }
-class _LabelsScreenState extends IndustryPartnersSectionState<LabelsScreen> {
+class _LabelsScreenState extends IndustryPartnersSectionState<LabelsScreen> with IndustryPartnerFormActions<LabelsScreen> {
   @override
   Widget? industryPartnerPage(String page) => labelsPage();
 

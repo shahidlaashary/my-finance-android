@@ -49,7 +49,7 @@ class DistributorsScreen extends StatefulWidget implements SpaceSectionHost {
   @override
   State<DistributorsScreen> createState() => _DistributorsScreenState();
 }
-class _DistributorsScreenState extends IndustryPartnersSectionState<DistributorsScreen> {
+class _DistributorsScreenState extends IndustryPartnersSectionState<DistributorsScreen> with IndustryPartnerFormActions<DistributorsScreen> {
   @override
   Widget? industryPartnerPage(String page) => distributorsPage();
 

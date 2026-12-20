@@ -48,7 +48,7 @@ class PublishersScreen extends StatefulWidget implements SpaceSectionHost {
   @override
   State<PublishersScreen> createState() => _PublishersScreenState();
 }
-class _PublishersScreenState extends IndustryPartnersSectionState<PublishersScreen> {
+class _PublishersScreenState extends IndustryPartnersSectionState<PublishersScreen> with IndustryPartnerFormActions<PublishersScreen> {
   @override
   Widget? industryPartnerPage(String page) => publishersPage();
 

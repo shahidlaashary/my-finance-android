@@ -257,7 +257,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.60;
     return AlertDialog(
       title: Row(
         children: [

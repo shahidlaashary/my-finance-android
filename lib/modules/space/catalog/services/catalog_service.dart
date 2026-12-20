@@ -15,19 +15,9 @@ class CatalogService {
   String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
   static const String _isrcPrefixPreferenceKey = 'catalog_isrc_prefix';
-  static const String _isrcModePreferenceKey = 'catalog_isrc_generation_mode';
-  static const String _isrcAutoPreferenceKey = 'catalog_isrc_auto_generation';
-  static const String _defaultIsrcPrefix = 'UKJ8H';
+  static const String _isrcOfficialEnabledKey = 'catalog_isrc_official_enabled';
   static const String _upcPrefixKey = 'catalog_upc_company_prefix';
-  static const String _upcAutoKey = 'catalog_upc_auto_generation';
-  static const String _upcModeKey = 'catalog_upc_generation_mode';
-  static const String _iswcAutoKey = 'catalog_iswc_auto_generation';
-  static const String _iswcModeKey = 'catalog_iswc_generation_mode';
-
-  Future<String> _currentIsrcPrefix() async {
-    final preferences = await SharedPreferences.getInstance();
-    return (preferences.getString(_isrcPrefixPreferenceKey) ?? _defaultIsrcPrefix).toUpperCase();
-  }
+  static const String _upcOfficialEnabledKey = 'catalog_upc_official_enabled';
 
   Future<Map<String, Object>> releaseTrackIsrcSettings() async {
     final db = await _db;
@@ -35,9 +25,8 @@ class CatalogService {
         where: 'entity_type = ?', whereArgs: ['release_track_isrc'], limit: 1);
     final preferences = await SharedPreferences.getInstance();
     return <String, Object>{
-      'prefix': preferences.getString(_isrcPrefixPreferenceKey) ?? _defaultIsrcPrefix,
-      'mode': preferences.getString(_isrcModePreferenceKey) ?? 'Custom',
-      'autoEnabled': preferences.getBool(_isrcAutoPreferenceKey) ?? true,
+      'prefix': preferences.getString(_isrcPrefixPreferenceKey) ?? '',
+      'officialEnabled': preferences.getBool(_isrcOfficialEnabledKey) ?? false,
       'nextSerial': rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt(),
     };
   }
@@ -45,130 +34,123 @@ class CatalogService {
   Future<void> saveReleaseTrackIsrcSettings({
     required String prefix,
     required int nextSerial,
-    String mode = 'Custom',
-    bool autoEnabled = true,
+    required bool officialEnabled,
   }) async {
     final normalizedPrefix = prefix.trim().toUpperCase();
-    if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}$').hasMatch(normalizedPrefix)) {
+    if (officialEnabled &&
+        !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}$').hasMatch(normalizedPrefix)) {
       throw const FormatException('ISRC prefix must contain 2 letters followed by 3 letters or numbers.');
     }
-    if (mode != 'Custom' && mode != 'Official') {
-      throw const FormatException('Select Custom or Official ISRC generation mode.');
-    }
-    if (nextSerial < 1 || nextSerial > 99999) {
+    if (officialEnabled && (nextSerial < 1 || nextSerial > 99999)) {
       throw const FormatException('Next ISRC serial must be between 1 and 99999.');
     }
-    final db = await _db;
-    await db.transaction((txn) async {
-      final rows = await txn.query('id_sequences', columns: ['next_value'],
-          where: 'entity_type = ?', whereArgs: ['release_track_isrc'], limit: 1);
-      final current = rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt();
-      if (nextSerial < current) {
-        throw FormatException('Next serial cannot be lower than the current sequence ($current).');
-      }
-      final values = <String, Object?>{'next_value': nextSerial, 'updated_at': _now()};
-      if (rows.isEmpty) {
-        await txn.insert('id_sequences', {'entity_type': 'release_track_isrc', ...values});
-      } else {
-        await txn.update('id_sequences', values, where: 'entity_type = ?', whereArgs: ['release_track_isrc']);
-      }
-    });
+    if (officialEnabled) {
+      final db = await _db;
+      await db.transaction((txn) async {
+        final rows = await txn.query('id_sequences', columns: ['next_value'],
+            where: 'entity_type = ?', whereArgs: ['release_track_isrc'], limit: 1);
+        final current = rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt();
+        if (nextSerial < current) {
+          throw FormatException('Next ISRC sequence cannot be lower than the current sequence ($current).');
+        }
+        final values = <String, Object?>{'next_value': nextSerial, 'updated_at': _now()};
+        if (rows.isEmpty) {
+          await txn.insert('id_sequences', {'entity_type': 'release_track_isrc', ...values});
+        } else {
+          await txn.update('id_sequences', values,
+              where: 'entity_type = ?', whereArgs: ['release_track_isrc']);
+        }
+      });
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_isrcPrefixPreferenceKey, normalizedPrefix);
+    }
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setString(_isrcPrefixPreferenceKey, normalizedPrefix);
-    await preferences.setString(_isrcModePreferenceKey, mode);
-    await preferences.setBool(_isrcAutoPreferenceKey, autoEnabled);
+    await preferences.setBool(_isrcOfficialEnabledKey, officialEnabled);
   }
 
-
   Future<Map<String, Object>> upcGenerationSettings() async {
-    final rows = await (await _db).query('id_sequences', columns: ['next_value'], where: 'entity_type = ?', whereArgs: ['release_upc'], limit: 1);
-    final prefs = await SharedPreferences.getInstance();
+    final rows = await (await _db).query('id_sequences',
+        columns: ['next_value'], where: 'entity_type = ?',
+        whereArgs: ['release_upc'], limit: 1);
+    final preferences = await SharedPreferences.getInstance();
     return <String, Object>{
-      'prefix': prefs.getString(_upcPrefixKey) ?? '',
-      'mode': prefs.getString(_upcModeKey) ?? 'Custom',
-      'autoEnabled': prefs.getBool(_upcAutoKey) ?? true,
+      'prefix': preferences.getString(_upcPrefixKey) ?? '',
+      'officialEnabled': preferences.getBool(_upcOfficialEnabledKey) ?? false,
       'nextSerial': rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt(),
     };
   }
 
-  Future<void> saveUpcGenerationSettings({required String prefix, required int nextSerial, required String mode, required bool autoEnabled}) async {
-    final normalized = prefix.trim();
-    if (!RegExp(r'^[0-9]{6}$').hasMatch(normalized)) throw const FormatException('UPC company prefix must contain exactly 6 digits.');
-    if (mode != 'Custom' && mode != 'Official') throw const FormatException('Select Custom or Official UPC generation mode.');
-    if (nextSerial < 1 || nextSerial > 99999) throw const FormatException('UPC item sequence must be between 1 and 99999.');
-    final db = await _db;
-    await db.transaction((txn) async {
-      final rows = await txn.query('id_sequences', columns: ['next_value'], where: 'entity_type = ?', whereArgs: ['release_upc'], limit: 1);
-      final current = rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt();
-      if (nextSerial < current) throw FormatException('Next UPC sequence cannot be lower than the current sequence (' + current.toString() + ').');
-      final values = <String, Object?>{'next_value': nextSerial, 'updated_at': _now()};
-      if (rows.isEmpty) { await txn.insert('id_sequences', {'entity_type': 'release_upc', ...values}); }
-      else { await txn.update('id_sequences', values, where: 'entity_type = ?', whereArgs: ['release_upc']); }
-    });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_upcPrefixKey, normalized);
-    await prefs.setString(_upcModeKey, mode);
-    await prefs.setBool(_upcAutoKey, autoEnabled);
+  Future<void> saveUpcGenerationSettings({
+    required String prefix,
+    required int nextSerial,
+    required bool officialEnabled,
+  }) async {
+    final normalizedPrefix = prefix.trim();
+    if (officialEnabled && !RegExp(r'^[0-9]{6}$').hasMatch(normalizedPrefix)) {
+      throw const FormatException('UPC company prefix must contain exactly 6 digits.');
+    }
+    if (officialEnabled && (nextSerial < 1 || nextSerial > 99999)) {
+      throw const FormatException('UPC item sequence must be between 1 and 99999.');
+    }
+    if (officialEnabled) {
+      final db = await _db;
+      await db.transaction((txn) async {
+        final rows = await txn.query('id_sequences', columns: ['next_value'],
+            where: 'entity_type = ?', whereArgs: ['release_upc'], limit: 1);
+        final current = rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt();
+        if (nextSerial < current) {
+          throw FormatException('Next UPC sequence cannot be lower than the current sequence ($current).');
+        }
+        final values = <String, Object?>{'next_value': nextSerial, 'updated_at': _now()};
+        if (rows.isEmpty) {
+          await txn.insert('id_sequences', {'entity_type': 'release_upc', ...values});
+        } else {
+          await txn.update('id_sequences', values,
+              where: 'entity_type = ?', whereArgs: ['release_upc']);
+        }
+      });
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_upcPrefixKey, normalizedPrefix);
+    }
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_upcOfficialEnabledKey, officialEnabled);
   }
 
   Future<String> nextReleaseUpc() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!(prefs.getBool(_upcAutoKey) ?? true)) throw StateError('Automatic UPC generation is turned off in Catalog Controls.');
-    final prefix = (prefs.getString(_upcPrefixKey) ?? '').trim();
-    if (!RegExp(r'^[0-9]{6}$').hasMatch(prefix)) throw StateError('Set a valid six-digit UPC company prefix in Catalog Controls first.');
+    final preferences = await SharedPreferences.getInstance();
+    final prefix = (preferences.getString(_upcPrefixKey) ?? '').trim();
+    if (!(preferences.getBool(_upcOfficialEnabledKey) ?? false) ||
+        !RegExp(r'^[0-9]{6}$').hasMatch(prefix)) {
+      throw StateError('Official UPC is not enabled and configured in Catalog Controls.');
+    }
     return (await _db).transaction((txn) async {
       final serial = await _nextCatalogNumber(txn, 'release_upc');
       if (serial > 99999) throw StateError('The UPC item-reference sequence is exhausted.');
       final body = prefix + serial.toString().padLeft(5, '0');
       var sum = 0;
-      for (var i = 0; i < body.length; i++) { final digit = int.parse(body[i]); sum += i.isEven ? digit * 3 : digit; }
+      for (var i = 0; i < body.length; i++) {
+        final digit = int.parse(body[i]);
+        sum += i.isEven ? digit * 3 : digit;
+      }
       final check = (10 - (sum % 10)) % 10;
       return body + check.toString();
     });
   }
 
-  Future<Map<String, Object>> iswcGenerationSettings() async {
-    final rows = await (await _db).query('id_sequences', columns: ['next_value'], where: 'entity_type = ?', whereArgs: ['composition_iswc'], limit: 1);
-    final prefs = await SharedPreferences.getInstance();
-    return <String, Object>{
-      'mode': prefs.getString(_iswcModeKey) ?? 'Custom Sequence',
-      'autoEnabled': prefs.getBool(_iswcAutoKey) ?? true,
-      'nextSerial': rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt(),
-    };
-  }
-
-  Future<void> saveIswcGenerationSettings({required String mode, required bool autoEnabled, required int nextSerial}) async {
-    if (mode != 'Custom Sequence' && mode != 'Official (manual assignment)') throw const FormatException('Select a valid ISWC generation mode.');
-    if (mode == 'Official (manual assignment)' && autoEnabled) throw const FormatException('Official ISWC numbers must be assigned by an authorized ISWC agency.');
-    if (nextSerial < 1 || nextSerial > 999999999) throw const FormatException('ISWC sequence must be between 1 and 999999999.');
-    final db = await _db;
-    await db.transaction((txn) async {
-      final rows = await txn.query('id_sequences', columns: ['next_value'], where: 'entity_type = ?', whereArgs: ['composition_iswc'], limit: 1);
-      final current = rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt();
-      if (nextSerial < current) throw FormatException('Next ISWC sequence cannot be lower than the current sequence (' + current.toString() + ').');
-      final values = <String, Object?>{'next_value': nextSerial, 'updated_at': _now()};
-      if (rows.isEmpty) { await txn.insert('id_sequences', {'entity_type': 'composition_iswc', ...values}); }
-      else { await txn.update('id_sequences', values, where: 'entity_type = ?', whereArgs: ['composition_iswc']); }
-    });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_iswcModeKey, mode);
-    await prefs.setBool(_iswcAutoKey, autoEnabled);
-  }
-
-  Future<String> nextCompositionIswc() async {
-    final prefs = await SharedPreferences.getInstance();
-    if ((prefs.getString(_iswcModeKey) ?? 'Custom Sequence') != 'Custom Sequence' || !(prefs.getBool(_iswcAutoKey) ?? true)) throw StateError('Automatic ISWC generation is disabled. Enter an officially assigned ISWC manually.');
+  Future<String> nextReleaseTrackIsrc() async {
+    final preferences = await SharedPreferences.getInstance();
+    final prefix = (preferences.getString(_isrcPrefixPreferenceKey) ?? '').toUpperCase();
+    if (!(preferences.getBool(_isrcOfficialEnabledKey) ?? false) ||
+        !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}$').hasMatch(prefix)) {
+      throw StateError('Official ISRC is not enabled and configured in Catalog Controls.');
+    }
     return (await _db).transaction((txn) async {
-      final serial = await _nextCatalogNumber(txn, 'composition_iswc');
-      if (serial > 999999999) throw StateError('The nine-digit ISWC reference sequence is exhausted.');
-      final digits = serial.toString().padLeft(9, '0');
-      var sum = 0;
-      for (var i = digits.length - 1; i >= 0; i--) { var value = int.parse(digits[i]); if ((digits.length - 1 - i).isEven) { value *= 2; if (value > 9) value -= 9; } sum += value; }
-      final check = (10 - (sum % 10)) % 10;
-      return 'T-' + digits.substring(0, 3) + '.' + digits.substring(3, 6) + '.' + digits.substring(6, 9) + '-' + check.toString();
+      final serial = await _nextCatalogNumber(txn, 'release_track_isrc');
+      if (serial > 99999) throw StateError('The five-digit ISRC designation range is exhausted.');
+      final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
+      return '$prefix$year${serial.toString().padLeft(5, '0')}';
     });
   }
-
 
   Future<Map<String, Object?>> releaseTrackHealthSummary() async {
     final rows = await (await _db).rawQuery('''
@@ -873,26 +855,34 @@ class CatalogService {
 
   Future<void> replaceReleaseTracks(String releaseId, List<Map<String, Object?>> tracks) async {
     final db = await _db;
-    final isrcPrefix = await _currentIsrcPrefix();
+    final preferences = await SharedPreferences.getInstance();
+    final isrcPrefix = (preferences.getString(_isrcPrefixPreferenceKey) ?? '').toUpperCase();
+    final officialIsrcEnabled =
+        (preferences.getBool(_isrcOfficialEnabledKey) ?? false) &&
+        RegExp(r'^[A-Z]{2}[A-Z0-9]{3}$').hasMatch(isrcPrefix);
     await db.transaction((txn) async {
-      final release = await txn.query('releases', columns: ['id', 'release_type'], where: 'id = ?', whereArgs: [releaseId], limit: 1);
+      final release = await txn.query('releases', columns: ['id', 'release_type'],
+          where: 'id = ?', whereArgs: [releaseId], limit: 1);
       if (release.isEmpty) throw ArgumentError('Release was not found.');
       final isCompilation = release.first['release_type']?.toString() == 'compilation';
       final existing = await txn.query('release_tracks', columns: ['id'],
-        where: 'release_id = ?', whereArgs: [releaseId]);
+          where: 'release_id = ?', whereArgs: [releaseId]);
       final existingIds = existing.map((row) => row['id'].toString()).toSet();
       final retainedIds = <String>{};
       for (final track in tracks) {
         final title = (track['title'] ?? '').toString().trim();
         if (title.isEmpty) continue;
         var code = (track['isrc'] ?? '').toString().trim().toUpperCase();
-        if (code.isEmpty) {
+        var isrcSource = code.isEmpty ? null : 'existing';
+        if (code.isEmpty && officialIsrcEnabled) {
           final serial = await _nextCatalogNumber(txn, 'release_track_isrc');
-          if (serial > 99999) throw StateError('The five-digit Catalog ISRC serial range is exhausted.');
+          if (serial > 99999) throw StateError('The five-digit ISRC designation range is exhausted.');
           final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
           code = '$isrcPrefix$year${serial.toString().padLeft(5, '0')}';
+          isrcSource = 'official';
         }
-        if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
+        if (code.isNotEmpty &&
+            !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
           throw ArgumentError('ISRC must use the standard 12-character format.');
         }
         final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
@@ -905,7 +895,7 @@ class CatalogService {
           'release_id': releaseId,
           'title': title,
           'isrc': code.isEmpty ? null : code,
-          'isrc_source': code.isEmpty ? null : 'existing',
+          'isrc_source': isrcSource,
           'media_file_id': mediaId.isEmpty ? null : mediaId,
           'ai_generated': track['aiGenerated'] == true ? 1 : track['aiGenerated'] == false ? 0 : null,
           'artist_source': isCompilation && track['artistSource']?.toString() == 'other' ? 'other' : 'release',
@@ -932,7 +922,8 @@ class CatalogService {
         final marks = List.filled(removedIds.length, '?').join(',');
         await txn.delete('release_tracks', where: 'id IN ($marks)', whereArgs: removedIds);
       }
-      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+      await txn.update('releases', {'updated_at': _now()},
+          where: 'id = ?', whereArgs: [releaseId]);
     });
   }
 

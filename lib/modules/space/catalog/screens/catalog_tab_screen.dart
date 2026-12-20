@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
@@ -93,7 +94,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) return Center(child: Padding(padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('Catalog could not be loaded'), const SizedBox(height: 8),
+        const Text(appText(context, 'Catalog could not be loaded', 'کیٹلاگ لوڈ نہیں ہو سکا')), const SizedBox(height: 8),
         Text(_error!, textAlign: TextAlign.center),
         TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Retry')),
       ])));
@@ -112,7 +113,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
     return RefreshIndicator(onRefresh: _load, child: ListView(
       physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        Text('Catalog at a Glance', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(appText(context, 'Catalog at a Glance', 'کیٹلاگ ایک نظر میں'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: pages.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -149,12 +150,12 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
             healthRow('Releases without tracks', _missingTracks, _releases, Icons.queue_music_outlined),
           ]))),
         const SizedBox(height: 12),
-        Row(children: [Expanded(child: Text('Recent Activity',
+        Row(children: [Expanded(child: Text(appText(context, 'Recent Activity', 'حالیہ سرگرمیاں'),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
           TextButton(onPressed: _load, child: const Text('Refresh'))]),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(14),
           child: _activity.isEmpty
-            ? const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: Text('Your latest catalog activity will appear here.')))
+            ? const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: Text(appText(context, 'Your latest catalog activity will appear here.', 'آپ کی تازہ کیٹلاگ سرگرمی یہاں نظر آئے گی۔'))))
             : Column(children: _activity.take(6).toList().map((item) {
                 final kind = item['kind']?.toString() ?? 'Record';
                 final timestamp = item['updated_at'] ?? item['created_at'];

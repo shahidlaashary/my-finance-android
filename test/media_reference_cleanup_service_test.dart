@@ -105,9 +105,9 @@ void main() {
     expect((await aiMusicDb.query('ai_music_projects')).every((row) => row['content_id_media_file_id'] != null), isTrue);
   });
 
-  test('does not begin AI Music cleanup when My Space is unavailable', () async {
+  test('does not begin AI Music cleanup when Workspace is unavailable', () async {
     final failingCleanup = MediaReferenceCleanupService(
-      mySpaceDatabaseProvider: () async => throw StateError('My Space unavailable'),
+      mySpaceDatabaseProvider: () async => throw StateError('Workspace unavailable'),
       aiMusicDatabaseProvider: () async => aiMusicDb,
     );
 

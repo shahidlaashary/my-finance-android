@@ -629,7 +629,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   }
 
   Widget _artistHeaderFields() {
-    const fieldGap = 8.0;
     const photoSize = 120.0;
 
     return Row(
@@ -668,7 +667,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                 validator: (value) =>
                     value == null || value.trim().isEmpty ? 'Required' : null,
               ),
-              const SizedBox(height: fieldGap),
               _artistField(_legal, 'Legal / Stage Name'),
             ],
           ),
@@ -1142,7 +1140,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const Text('Roles'),
-      const SizedBox(height: 6),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SegmentedButton<String>(
@@ -2141,7 +2138,9 @@ class _CatalogFormsState extends State<CatalogForms> {
     child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
         children: _fields().asMap().entries.map((entry) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: EdgeInsets.only(
+            bottom: widget.kind == 'Artist' ? 0 : 10,
+          ),
           child: entry.value,
         )).toList())),
       const Divider(height: 1),

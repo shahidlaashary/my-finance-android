@@ -180,7 +180,19 @@ class CatalogService {
   }
 
   Future<List<Map<String,Object?>>> artists() async =>
-      (await _db).query('artists', orderBy: 'display_name COLLATE NOCASE');
+      (await _db).rawQuery('''
+        SELECT a.*,
+          (
+            SELECT GROUP_CONCAT(role, ', ')
+            FROM (
+              SELECT role FROM artist_roles
+              WHERE artist_id = a.id
+              ORDER BY role COLLATE NOCASE
+            )
+          ) AS artist_roles
+        FROM artists a
+        ORDER BY a.display_name COLLATE NOCASE
+      ''');
   Future<int> _nextCatalogNumber(Transaction txn, String entityType) async {
     final rows = await txn.query(
       'id_sequences',
@@ -241,8 +253,8 @@ class CatalogService {
   }
 
   static const List<String> contributorRoleOptions = [
-    'Arranger', 'Composer', 'Lyricist',
-    'Musician', 'Music Producer', 'Remixer',
+    'Artist', 'Featured Artist', 'Vocalist', 'Arranger', 'Composer',
+    'Lyricist', 'Musician', 'Music Producer', 'Remixer',
   ];
 
   Future<List<Map<String, Object?>>> contributors() async =>
@@ -313,6 +325,28 @@ class CatalogService {
       for (final role in selected) {
         await txn.insert('contributor_roles', {
           'contributor_id': contributorId,
+          'role': role,
+          'created_at': now,
+          'updated_at': now,
+        });
+      }
+    });
+  }
+
+  Future<void> setArtistRoles(String artistId, List<String> roles) async {
+    if (artistId.trim().isEmpty) throw ArgumentError('Artist is required.');
+    final selected = roles.map((role) => role.trim())
+        .where(contributorRoleOptions.contains).toSet();
+    final db = await _db;
+    final now = _now();
+    await db.transaction((txn) async {
+      final artist = await txn.query('artists',
+          columns: ['id'], where: 'id = ?', whereArgs: [artistId], limit: 1);
+      if (artist.isEmpty) throw ArgumentError('Selected Artist does not exist.');
+      await txn.delete('artist_roles', where: 'artist_id = ?', whereArgs: [artistId]);
+      for (final role in selected) {
+        await txn.insert('artist_roles', {
+          'artist_id': artistId,
           'role': role,
           'created_at': now,
           'updated_at': now,

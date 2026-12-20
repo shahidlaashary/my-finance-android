@@ -19,9 +19,9 @@ class BackupRestoreService {
 
   static final instance = BackupRestoreService._();
 
-  static const _backupVersion = 1;
+  static const _backupVersion = 2;
   static const _databaseFileName = 'finance.db';
-  static const _studioDatabaseFileName = 'studio.db';
+  static const _aiMusicDatabaseFileName = 'ai_music.db';
   static const _attachmentsFolderName = 'my_finance_attachments';
 
   Future<Uint8List> createBackupBytes() async {
@@ -31,12 +31,13 @@ class BackupRestoreService {
     ).create(recursive: true);
 
     var financeClosed = false;
-    var studioClosed = false;
+    var aiMusicClosed = false;
     try {
       await FinanceDB.instance.close();
       financeClosed = true;
+      await AiMusicDatabaseManager.instance.initialize();
       await AiMusicDatabaseManager.instance.close();
-      studioClosed = true;
+      aiMusicClosed = true;
 
       final financePath = p.join(await getDatabasesPath(), _databaseFileName);
       final financeFile = File(financePath);
@@ -46,14 +47,15 @@ class BackupRestoreService {
       await financeFile.copy(p.join(work.path, _databaseFileName));
 
       final databaseDirectory = Directory(await getDatabasesPath());
-      final studioDatabase = File(p.join(databaseDirectory.path, _studioDatabaseFileName));
-      if (await studioDatabase.exists()) {
-        await studioDatabase.copy(p.join(work.path, _studioDatabaseFileName));
+      final aiMusicDatabase = File(p.join(databaseDirectory.path, _aiMusicDatabaseFileName));
+      if (!await aiMusicDatabase.exists()) {
+        throw StateError('AI Music database file was not found.');
       }
+      await aiMusicDatabase.copy(p.join(work.path, _aiMusicDatabaseFileName));
 
-      final studioMedia = await StorageManager().rootDirectory;
-      if (await studioMedia.exists()) {
-        await _copyDirectory(studioMedia, Directory(p.join(work.path, 'studio_media')));
+      final managedMedia = await StorageManager().rootDirectory;
+      if (await managedMedia.exists()) {
+        await _copyDirectory(managedMedia, Directory(p.join(work.path, 'managed_media')));
       }
 
       final documents = await getApplicationDocumentsDirectory();
@@ -68,7 +70,7 @@ class BackupRestoreService {
         'format': 'my_finance_full_backup',
         'version': _backupVersion,
         'created_at': DateTime.now().toIso8601String(),
-        'contents': [_databaseFileName, _studioDatabaseFileName, _attachmentsFolderName, 'my_space', 'studio_media'],
+        'contents': [_databaseFileName, _aiMusicDatabaseFileName, _attachmentsFolderName, 'my_space', 'managed_media'],
       };
       await File(p.join(work.path, 'manifest.json')).writeAsString(jsonEncode(manifest));
 
@@ -87,7 +89,7 @@ class BackupRestoreService {
       return Uint8List.fromList(encoded);
     } finally {
       if (financeClosed) await FinanceDB.instance.init();
-      if (studioClosed) await AiMusicDatabaseManager.instance.initialize();
+      if (aiMusicClosed) await AiMusicDatabaseManager.instance.initialize();
       if (await work.exists()) await work.delete(recursive: true);
     }
   }
@@ -161,9 +163,9 @@ class BackupRestoreService {
       final databaseDirectory = Directory(await getDatabasesPath());
       await databaseDirectory.create(recursive: true);
       final destinationDatabase = File(p.join(databaseDirectory.path, _databaseFileName));
-      final stagedStudioDatabase = File(p.join(staging.path, _studioDatabaseFileName));
-      final destinationStudioDatabase = File(p.join(databaseDirectory.path, _studioDatabaseFileName));
-      final previousStudioDatabase = File('${destinationStudioDatabase.path}.restore_previous');
+      final stagedAiMusicDatabase = File(p.join(staging.path, _aiMusicDatabaseFileName));
+      final destinationAiMusicDatabase = File(p.join(databaseDirectory.path, _aiMusicDatabaseFileName));
+      final previousAiMusicDatabase = File('${destinationAiMusicDatabase.path}.restore_previous');
       final previousDatabase = File('${destinationDatabase.path}.restore_previous');
       final stagedDatabase = File('${staging.path}/${_databaseFileName}');
 
@@ -171,18 +173,18 @@ class BackupRestoreService {
       final attachmentsDestination = Directory(p.join(documents.path, _attachmentsFolderName));
       final attachmentsSource = Directory(p.join(staging.path, _attachmentsFolderName));
       final previousAttachments = Directory('${attachmentsDestination.path}_restore_previous');
-      final studioMediaDestination = await StorageManager().rootDirectory;
-      final studioMediaSource = Directory(p.join(staging.path, 'studio_media'));
-      final previousStudioMedia = Directory('${studioMediaDestination.path}_restore_previous');
+      final managedMediaDestination = await StorageManager().rootDirectory;
+      final managedMediaSource = Directory(p.join(staging.path, 'managed_media'));
+      final previousManagedMedia = Directory('${managedMediaDestination.path}_restore_previous');
 
       await FinanceDB.instance.close();
       await AiMusicDatabaseManager.instance.close();
       await MySpaceService.instance.closeForBackupOrRestore();
 
       var hadDatabase = false;
-      var hadStudioDatabase = false;
+      var hadAiMusicDatabase = false;
       var hadAttachments = false;
-      var hadStudioMedia = false;
+      var hadManagedMedia = false;
       try {
         if (await previousDatabase.exists()) await previousDatabase.delete();
         if (await destinationDatabase.exists()) {
@@ -191,14 +193,12 @@ class BackupRestoreService {
         }
         await stagedDatabase.copy(destinationDatabase.path);
 
-        if (await previousStudioDatabase.exists()) await previousStudioDatabase.delete();
-        if (await destinationStudioDatabase.exists()) {
-          await destinationStudioDatabase.rename(previousStudioDatabase.path);
-          hadStudioDatabase = true;
+        if (await previousAiMusicDatabase.exists()) await previousAiMusicDatabase.delete();
+        if (await destinationAiMusicDatabase.exists()) {
+          await destinationAiMusicDatabase.rename(previousAiMusicDatabase.path);
+          hadAiMusicDatabase = true;
         }
-        if (await stagedStudioDatabase.exists()) {
-          await stagedStudioDatabase.copy(destinationStudioDatabase.path);
-        }
+        await stagedAiMusicDatabase.copy(destinationAiMusicDatabase.path);
 
         if (await previousAttachments.exists()) {
           await previousAttachments.delete(recursive: true);
@@ -213,32 +213,32 @@ class BackupRestoreService {
           await attachmentsDestination.create(recursive: true);
         }
 
-        if (await previousStudioMedia.exists()) {
-          await previousStudioMedia.delete(recursive: true);
+        if (await previousManagedMedia.exists()) {
+          await previousManagedMedia.delete(recursive: true);
         }
-        if (await studioMediaDestination.exists()) {
-          await studioMediaDestination.rename(previousStudioMedia.path);
-          hadStudioMedia = true;
+        if (await managedMediaDestination.exists()) {
+          await managedMediaDestination.rename(previousManagedMedia.path);
+          hadManagedMedia = true;
         }
-        if (await studioMediaSource.exists()) {
-          await _copyDirectory(studioMediaSource, studioMediaDestination);
+        if (await managedMediaSource.exists()) {
+          await _copyDirectory(managedMediaSource, managedMediaDestination);
         } else {
-          await studioMediaDestination.create(recursive: true);
+          await managedMediaDestination.create(recursive: true);
         }
 
         await MySpaceService.instance.restoreFromFullBackup(staging);
         if (await previousDatabase.exists()) await previousDatabase.delete();
         if (await previousAttachments.exists()) await previousAttachments.delete(recursive: true);
-        if (await previousStudioDatabase.exists()) await previousStudioDatabase.delete();
-        if (await previousStudioMedia.exists()) await previousStudioMedia.delete(recursive: true);
+        if (await previousAiMusicDatabase.exists()) await previousAiMusicDatabase.delete();
+        if (await previousManagedMedia.exists()) await previousManagedMedia.delete(recursive: true);
       } catch (_) {
         if (await destinationDatabase.exists()) await destinationDatabase.delete();
         if (hadDatabase && await previousDatabase.exists()) {
           await previousDatabase.rename(destinationDatabase.path);
         }
-        if (await destinationStudioDatabase.exists()) await destinationStudioDatabase.delete();
-        if (hadStudioDatabase && await previousStudioDatabase.exists()) {
-          await previousStudioDatabase.rename(destinationStudioDatabase.path);
+        if (await destinationAiMusicDatabase.exists()) await destinationAiMusicDatabase.delete();
+        if (hadAiMusicDatabase && await previousAiMusicDatabase.exists()) {
+          await previousAiMusicDatabase.rename(destinationAiMusicDatabase.path);
         }
         if (await attachmentsDestination.exists()) {
           await attachmentsDestination.delete(recursive: true);
@@ -246,9 +246,9 @@ class BackupRestoreService {
         if (hadAttachments && await previousAttachments.exists()) {
           await previousAttachments.rename(attachmentsDestination.path);
         }
-        if (await studioMediaDestination.exists()) await studioMediaDestination.delete(recursive: true);
-        if (hadStudioMedia && await previousStudioMedia.exists()) {
-          await previousStudioMedia.rename(studioMediaDestination.path);
+        if (await managedMediaDestination.exists()) await managedMediaDestination.delete(recursive: true);
+        if (hadManagedMedia && await previousManagedMedia.exists()) {
+          await previousManagedMedia.rename(managedMediaDestination.path);
         }
         rethrow;
       } finally {

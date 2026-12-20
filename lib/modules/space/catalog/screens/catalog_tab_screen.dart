@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
@@ -8,8 +9,9 @@ import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 
 class CatalogTabScreen extends StatefulWidget {
-  const CatalogTabScreen({super.key, required this.onOpenPage});
+  const CatalogTabScreen({super.key, required this.onOpenPage, required this.addRecordControllerKey});
   final ValueChanged<String> onOpenPage;
+  final GlobalKey<CatalogAddRecordControllerState> addRecordControllerKey;
   @override
   State<CatalogTabScreen> createState() => CatalogTabScreenState();
 }
@@ -84,6 +86,18 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
       setState(() { _error = error.toString(); _loading = false; });
     }
   }
+  Widget _withAddRecordController(Widget child) => Stack(
+    children: [
+      Positioned.fill(
+        child: Offstage(
+          offstage: true,
+          child: CatalogAddRecordController(key: widget.addRecordControllerKey),
+        ),
+      ),
+      child,
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -93,13 +107,13 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
       (title: 'Compositions', key: 'compositions', count: _compositionsCount, icon: Icons.library_music_outlined),
       (title: 'Royalties', key: 'royalties', count: _royaltiesCount, icon: Icons.payments_outlined),
     ];
-    if (_loading) return Center(child: CircularProgressIndicator());
-    if (_error != null) return Center(child: Padding(padding: const EdgeInsets.all(24),
+    if (_loading) return _withAddRecordController(const Center(child: CircularProgressIndicator()));
+    if (_error != null) return _withAddRecordController(Center(child: Padding(padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(appText(context, 'Catalog could not be loaded', 'کیٹلاگ لوڈ نہیں ہو سکا')), const SizedBox(height: 8),
         Text(_error!, textAlign: TextAlign.center),
         TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Retry')),
-      ])));
+      ]))));
     final issues = _missingUpc + _missingArtwork + _missingIsrc + _missingTracks;
     Widget healthRow(String label, int count, int total, IconData icon) {
       final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0).toDouble();
@@ -112,7 +126,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
           value: ratio, minHeight: 5, backgroundColor: colors.surfaceContainerHighest, color: color)),
       ]));
     }
-    return RefreshIndicator(onRefresh: _load, child: ListView(
+    return _withAddRecordController(RefreshIndicator(onRefresh: _load, child: ListView(
       physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
         Text(appText(context, 'Catalog at a Glance', 'کیٹلاگ ایک نظر میں'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
@@ -194,6 +208,6 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
           ),
         ),
       ],
-    ));
+    )));
   }
 }

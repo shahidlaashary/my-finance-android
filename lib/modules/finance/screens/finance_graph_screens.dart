@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:my_finance/modules/finance/models/loans_model.dart';
@@ -140,7 +141,7 @@ class _DashboardState extends State<_Dashboard> {
               Container(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(height: 9),
               Row(children: [
-                Expanded(child: Text('Compare values', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700))),
+                Expanded(child: Text('Compare values', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 10, fontWeight: FontWeight.w700))),
                 _Toggle(label: widget.assets ? 'Current / Sale' : 'Outstanding', selected: !compareBase,
                   onTap: () => setState(() => compareBase = false)),
                 const SizedBox(width: 5),
@@ -173,26 +174,25 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(19),
     decoration: BoxDecoration(
-      gradient: LinearGradient(colors: [Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.surfaceContainerHigh, Theme.of(context).colorScheme.secondaryContainer],
-        begin: Alignment.topLeft, end: Alignment.bottomRight),
+      gradient: AppTheme.sectionCardGradient(context),
       borderRadius: BorderRadius.circular(23), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       boxShadow: const [BoxShadow(color: Color(0x33101B2D), blurRadius: 22, offset: Offset(0, 9))],
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Container(width: 42, height: 42, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .15), borderRadius: BorderRadius.circular(13)),
-          child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 22)),
+        Container(width: 42, height: 42, decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)),
+          child: Icon(icon, color: Theme.of(context).colorScheme.onPrimary, size: 22)),
         const SizedBox(width: 11),
-        Expanded(child: Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w600))),
-        Icon(Icons.insights_rounded, color: Theme.of(context).colorScheme.primary, size: 23),
+        Expanded(child: Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 11, fontWeight: FontWeight.w600))),
+        Icon(Icons.insights_rounded, color: Theme.of(context).colorScheme.onPrimary, size: 23),
       ]),
       const SizedBox(height: 21),
-      Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w800)),
+      Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w800)),
       const SizedBox(height: 5),
       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -.5)),
+        style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -.5)),
       const SizedBox(height: 16),
-      Container(height: 1, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .10)),
+      Container(height: 1, color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .18)),
       const SizedBox(height: 12),
       Row(children: [
         _HeroMeta(icon: Icons.layers_outlined, value: '$count', label: 'Records'),
@@ -208,8 +208,8 @@ class _HeroMeta extends StatelessWidget {
   const _HeroMeta({required this.icon, required this.value, required this.label});
   @override
   Widget build(BuildContext context) => Row(children: [
-    Icon(icon, size: 14, color: Theme.of(context).colorScheme.primary), const SizedBox(width: 6),
-    Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w800)),
+    Icon(icon, size: 14, color: Theme.of(context).colorScheme.onPrimary), const SizedBox(width: 6),
+    Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 12, fontWeight: FontWeight.w800)),
     const SizedBox(width: 4), Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
   ]);
 }

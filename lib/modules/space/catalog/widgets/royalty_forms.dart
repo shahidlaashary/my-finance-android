@@ -525,7 +525,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               'recipient_id': _recipientId,
               'recipient_name': _lookupName(recipientRowsForType, _recipientId,
                   _recipientType == 'artist' ? 'display_name' : 'name'),
-              'asset_name': _assetName ?? '', 'gross_amount': amount, 'commission_amount': commission, 'amount': amount - commission,
+              'asset_name': _assetName ?? '', 'gross_amount': amount, 'commission_amount': commission, 'amount': amount! - commission!,
               'payment_date': _paymentDate.text.trim(),
               'currency_code': _currency.text.trim().toUpperCase(),
               'wallet_id': _walletId, 'reference': _reference.text.trim(),

@@ -514,6 +514,7 @@ Future<void> openPlusSheet({int initialIndex = 2}) async {
               platforms: platforms,
               audioFiles: audioFiles,
               onGenerateIsrc: service.nextReleaseTrackIsrc,
+                  onGenerateUpc: service.nextReleaseUpc,
               onSave: save),
             'Composition' => CompositionForm(artists: artists, labels: labels, publishers: publishers,
               companies: companies, distributors: distributors, releases: releases, onSave: save),

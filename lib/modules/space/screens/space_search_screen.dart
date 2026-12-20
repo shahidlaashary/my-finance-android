@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/documents/services/documents_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -116,7 +117,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       setState(() { _results = results; _loading = false; });
     } catch (_) {
       if (!mounted || request != _request) return;
-      setState(() { _loading = false; _error = 'Search could not be completed. Please try again.'; });
+      setState(() { _loading = false; _error = appText(context, 'Search could not be completed. Please try again.', 'تلاش مکمل نہیں ہو سکی۔ دوبارہ کوشش کریں۔'); });
     }
   }
 
@@ -138,7 +139,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         if (!mounted) return;
         if (agreement == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No matching E-Stamp Agreement found in this application.')),
+            const SnackBar(content: Text(appText(context, 'No matching E-Stamp Agreement found in this application.', 'اس ایپ میں اس ای اسٹیمپ سے مطابقت رکھنے والا معاہدہ نہیں ملا۔'))),
           );
           return;
         }
@@ -151,7 +152,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       if (!mounted) return;
       if (vendor == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No matching Vendor Information found for this barcode.')),
+          const SnackBar(content: Text(appText(context, 'No matching Vendor Information found for this barcode.', 'اس بارکوڈ کے لیے وینڈر کی معلومات نہیں ملیں۔'))),
         );
         return;
       }
@@ -176,7 +177,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Vendor Information', style: Theme.of(sheetContext).textTheme.titleLarge),
+                  Text(appText(sheetContext, 'Vendor Information', 'وینڈر کی معلومات'), style: Theme.of(sheetContext).textTheme.titleLarge),
                   const SizedBox(height: 14),
                   for (final field in fields.entries)
                     Padding(
@@ -199,7 +200,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to process the scanned code: $error')),
+        SnackBar(content: Text('${appText(context, 'Unable to process the scanned code:', 'اسکین کیا گیا کوڈ پراسیس نہیں ہو سکا:')} $error')),
       );
     }
   }
@@ -214,16 +215,16 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Document filters', style: Theme.of(context).textTheme.titleMedium),
+              Text(appText(context, 'Document filters', 'دستاویز کے فلٹرز'), style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 14),
-              Text('Category', style: Theme.of(context).textTheme.labelLarge),
+              Text(appText(context, 'Category', 'زمرہ'), style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: _categories.map((value) => ChoiceChip(
                 label: Text(value), selected: _documentCategory == value,
                 onSelected: (_) => setSheetState(() => _documentCategory = value),
               )).toList()),
               const SizedBox(height: 16),
-              Text('Status', style: Theme.of(context).textTheme.labelLarge),
+              Text(appText(context, 'Status', 'حیثیت'), style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               Wrap(spacing: 8, children: _documentStatusOptions.map((value) => ChoiceChip(
                 label: Text(value), selected: _documentStatusFilter == value,
@@ -233,13 +234,13 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
               Row(children: [
                 TextButton(onPressed: () => setSheetState(() {
                   _documentCategory = 'All'; _documentStatusFilter = 'All';
-                }), child: const Text('Reset')),
+                }), child: Text(appText(context, 'Reset', 'ری سیٹ کریں'))),
                 const Spacer(),
                 FilledButton(onPressed: () {
                   Navigator.pop(sheetContext);
                   if (_controller.text.trim().isNotEmpty) _runSearch();
                   setState(() {});
-                }, child: const Text('Apply')),
+                }, child: Text(appText(context, 'Apply', 'لاگو کریں'))),
               ]),
             ]),
           ),
@@ -254,7 +255,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       final detail = [
         document.category,
         if (document.documentNumber.isNotEmpty) document.documentNumber,
-        if (document.isFavorite) 'Favorite',
+        if (document.isFavorite) appText(context, 'Favorite', 'پسندیدہ'),
       ].join(' • ');
       return ListTile(
         leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
@@ -280,7 +281,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       return ListTile(
         leading: CircleAvatar(child: Icon(icon)),
         title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('Catalog • $detail', maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: Text('${appText(context, 'Catalog', 'کیٹلاگ')} • $detail', maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () => widget.onOpenCatalogRecord(record),
       );
     }
@@ -294,7 +295,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       return ListTile(
         leading: const CircleAvatar(child: Icon(Icons.handshake_outlined)),
         title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('Agreement${detail.isEmpty ? '' : ' • $detail'}',
+        subtitle: Text('${appText(context, 'Agreement', 'معاہدہ')}${detail.isEmpty ? '' : ' • $detail'}',
             maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
           showModalBottomSheet<void>(
@@ -341,9 +342,9 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: SpaceAppBar(
-        title: const Text('Search My Space'),
+        title: Text(appText(context, 'Search My Space', 'میری جگہ میں تلاش کریں')),
         actions: [IconButton(
-          tooltip: 'Document filters', onPressed: _showFilters,
+          tooltip: appText(context, 'Document filters', 'دستاویز کے فلٹرز'), onPressed: _showFilters,
           icon: const Icon(Icons.tune_rounded),
         )],
       ),
@@ -355,20 +356,20 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) { _debounce?.cancel(); _runSearch(); },
             decoration: InputDecoration(
-              hintText: 'Search My Space',
+              hintText: appText(context, 'Search My Space', 'میری جگہ میں تلاش کریں'),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.showEStampScanner)
                     IconButton(
-                      tooltip: 'Scan E-Stamp Barcode or QR Code',
+                      tooltip: appText(context, 'Scan E-Stamp Barcode or QR Code', 'ای اسٹیمپ بارکوڈ یا کیو آر کوڈ اسکین کریں'),
                       onPressed: _openEStampScanner,
                       icon: const Icon(Icons.qr_code_scanner_rounded),
                     ),
                   if (_controller.text.isNotEmpty)
                     IconButton(
-                      tooltip: 'Clear search',
+                      tooltip: appText(context, 'Clear search', 'تلاش صاف کریں'),
                       onPressed: () { _controller.clear(); _onQueryChanged(''); },
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -398,7 +399,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
           child: _loading ? const Center(child: CircularProgressIndicator())
               : _error != null ? Center(child: Text(_error!))
               : _controller.text.trim().isEmpty ? const SizedBox.shrink()
-              : _results.isEmpty ? const Center(child: Text('No matching items found.'))
+              : _results.isEmpty ? Center(child: Text(appText(context, 'No matching items found.', 'کوئی مماثل آئٹم نہیں ملا۔')))
               : ListView.separated(
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                   itemCount: _results.length,

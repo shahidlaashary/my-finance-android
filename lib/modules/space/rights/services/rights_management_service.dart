@@ -167,7 +167,7 @@ class RightsManagementService {
     required String assetId, required double share, required String territory,
     String? startDate, String? endDate, String? notes,
   }) async {
-    if (!share.isFinite || share <= 0 || share > 100) throw ArgumentError('Share must be greater than 0 and at most 100.');
+    if (!share.isFinite || share <= 0 || share > await _maxOwnershipPercent()) {
     if (assetType.trim().isEmpty || assetId.trim().isEmpty || territory.trim().isEmpty) throw ArgumentError('Asset type, asset ID and territory are required.');
     final start = _ownershipDate(startDate, 'start date');
     final end = _ownershipDate(endDate, 'end date');
@@ -247,7 +247,7 @@ class RightsManagementService {
     String? endDate,
     String? notes,
   }) async {
-    if (!share.isFinite || share <= 0 || share > 100) {
+    if (!share.isFinite || share <= 0 || share > await _maxOwnershipPercent()) {
       throw ArgumentError('Share must be greater than 0 and at most 100.');
     }
     if (assetType.trim().isEmpty || assetId.trim().isEmpty ||

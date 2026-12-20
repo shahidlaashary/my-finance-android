@@ -18,7 +18,7 @@ class CatalogService {
   static const String _isrcProfilesKey = 'catalog_official_isrc_profiles';
 
   String _profileSequenceKey(String kind, String id) =>
-      'official_\${kind}_profile_$id';
+      'official_' + kind + '_profile_' + id;
 
   Future<List<Map<String, Object?>>> identifierProfiles(String kind) async {
     if (kind != 'upc' && kind != 'isrc') throw ArgumentError('Unsupported identifier type.');
@@ -138,7 +138,7 @@ class CatalogService {
       final serial = await _nextCatalogNumber(txn, key);
       if (serial > 99999) throw StateError('The five-digit ISRC designation range is exhausted.');
       final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
-      return '$prefix$year\${serial.toString().padLeft(5, '0')}';
+      return prefix + year + serial.toString().padLeft(5, '0');
     });
   }
 
@@ -865,7 +865,7 @@ class CatalogService {
           final serial = await _nextCatalogNumber(txn, sequenceKey);
           if (serial > 99999) throw StateError('The five-digit ISRC designation range is exhausted.');
           final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
-          code = '$prefix$year\${serial.toString().padLeft(5, '0')}';
+          code = prefix + year + serial.toString().padLeft(5, '0');
           final duplicate = await txn.query('release_tracks', columns: ['id'], where: 'isrc = ?', whereArgs: [code], limit: 1);
           if (duplicate.isNotEmpty) throw StateError('The generated ISRC already exists. Check the active profile sequence.');
           isrcSource = 'official';

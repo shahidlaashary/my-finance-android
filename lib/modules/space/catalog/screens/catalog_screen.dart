@@ -332,7 +332,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
       appBar: host.showAppBar ? SpaceAppBar(
         title: Text(activeTabName),
         actions: [
-          if (activeTabName != 'Royalties')
+          if (activeTabName != 'Royalties' || activeTabName == 'Royalty Records')
             IconButton(
               tooltip: searchOpen ? 'Close search' : 'Search $activeTabName',
               icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
@@ -365,6 +365,11 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                 : activeTabName == 'Royalties'
                 ? [
                     IconButton(
+                      tooltip: 'Royalty records',
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      onPressed: () => showCatalogPage('Royalty Records'),
+                    ),
+                    IconButton(
                       tooltip: 'Category Link',
                       icon: const Icon(Icons.link_rounded),
                       onPressed: () => showDialog<void>(
@@ -378,12 +383,15 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                         ),
                       ),
                     ),
+                    IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
+                  ]
+                : activeTabName == 'Royalty Records'
+                ? [
                     IconButton(
-                      tooltip: searchOpen ? 'Close search' : 'Search $activeTabName',
+                      tooltip: searchOpen ? 'Close search' : 'Search Royalty Records',
                       icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
                       onPressed: toggleSearch,
                     ),
-                    IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
                   ]
                 : activeTabName == 'Contributors'
                 ? [
@@ -460,6 +468,7 @@ extension CatalogPages on CatalogSectionState {
       'Contributors' => contributorsPage(),
       'Compositions' => compositionsPage(),
       'Royalties' => royaltiesPage(),
+      'Royalty Records' => royaltiesPage(recordsOnly: true),
       _ => null,
     };
   }

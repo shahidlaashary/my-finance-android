@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 /// Owns Content ID's private media directory. The existing `studio` root is retained so stored media paths remain valid.
 ///
 /// All media stays inside the app's support directory and is independent
-/// from My Space's document library.
+/// from Workspace's document library.
 class StorageManager {
   StorageManager({Directory? rootDirectory})
       : _providedRootDirectory = rootDirectory;

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 typedef RoyaltyFormSave = Future<void> Function(Map<String, Object?> values);
@@ -74,6 +75,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   String? _assetName;
   bool _saving = false;
   bool _showValidationErrors = false;
+  bool _commissionWasEdited = false;
+  double _defaultCommissionPercent = 0;
 
   @override
   void initState() {
@@ -112,6 +115,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _paymentDate.text = v['payment_date']?.toString() ?? _today();
     _paymentAmount.text = v['gross_amount']?.toString() ?? v['amount']?.toString() ?? '';
     _ourCommission.text = v['commission_amount']?.toString() ?? '0';
+    _commissionWasEdited = widget.isEditing || v['commission_amount'] != null;
+    _loadDefaultCommission();
     _paidNotes.text = v['notes']?.toString() ?? '';
     if (_walletId == null && widget.wallets.isNotEmpty) {
       _walletId = (widget.wallets.first['id'] as num).toInt();
@@ -122,6 +127,25 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _walletCurrencies.isNotEmpty) {
       _currency.text = _walletCurrencies.first;
     }
+  }
+
+  Future<void> _loadDefaultCommission() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    _defaultCommissionPercent = preferences.getDouble('workspace_royalty_default_commission_percent') ?? 0;
+    if (!widget.isEditing && _type == 'paid' && !_commissionWasEdited) {
+      _applyDefaultCommission();
+      setState(() {});
+    }
+  }
+
+  void _applyDefaultCommission() {
+    final gross = double.tryParse(_paymentAmount.text.trim());
+    if (gross == null || !gross.isFinite || gross <= 0) {
+      _ourCommission.text = '0';
+      return;
+    }
+    _ourCommission.text = (gross * _defaultCommissionPercent / 100).toStringAsFixed(2);
   }
 
   Future<void> _loadRightsData() async {
@@ -223,7 +247,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           suffixIconConstraints: suffixIconConstraints,
           helperText: helperText,
         ),
-        onChanged: (_) { if (_showValidationErrors || controller == _paymentAmount || controller == _ourCommission) setState(() {}); },
+        onChanged: (_) {
+          if (controller == _paymentAmount && !_commissionWasEdited && !widget.isEditing) {
+            _applyDefaultCommission();
+          }
+          if (controller == _ourCommission) _commissionWasEdited = true;
+          if (_showValidationErrors || controller == _paymentAmount || controller == _ourCommission) setState(() {});
+        },
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),
     );

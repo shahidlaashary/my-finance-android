@@ -149,8 +149,10 @@ class BackupRestoreService {
 
       final manifestFile = File(p.join(staging.path, 'manifest.json'));
       final financeFile = File(p.join(staging.path, _databaseFileName));
+      final aiMusicDatabaseFile = File(p.join(staging.path, _aiMusicDatabaseFileName));
       final spaceDirectory = Directory(p.join(staging.path, 'my_space'));
-      if (!await manifestFile.exists() || !await financeFile.exists() || !await spaceDirectory.exists()) {
+      if (!await manifestFile.exists() || !await financeFile.exists() ||
+          !await aiMusicDatabaseFile.exists() || !await spaceDirectory.exists()) {
         throw const FormatException('This is not a complete My Finance backup.');
       }
       final manifest = jsonDecode(await manifestFile.readAsString());

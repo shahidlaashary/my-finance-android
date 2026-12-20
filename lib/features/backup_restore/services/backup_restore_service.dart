@@ -13,7 +13,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/ai_music/infrastructure/database/ai_music_database_manager.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
-/// Full local backup containing Finance, attachments and My Space data.
+/// Full local backup containing Finance, attachments and Workspace data.
 class BackupRestoreService {
   BackupRestoreService._();
 
@@ -70,7 +70,7 @@ class BackupRestoreService {
         'format': 'my_finance_full_backup',
         'version': _backupVersion,
         'created_at': DateTime.now().toIso8601String(),
-        'contents': [_databaseFileName, _aiMusicDatabaseFileName, _attachmentsFolderName, 'my_space', 'managed_media'],
+        'contents': [_databaseFileName, _aiMusicDatabaseFileName, _attachmentsFolderName, 'workspace', 'managed_media'],
       };
       await File(p.join(work.path, 'manifest.json')).writeAsString(jsonEncode(manifest));
 
@@ -151,7 +151,7 @@ class BackupRestoreService {
       final manifestFile = File(p.join(staging.path, 'manifest.json'));
       final financeFile = File(p.join(staging.path, _databaseFileName));
       final aiMusicDatabaseFile = File(p.join(staging.path, _aiMusicDatabaseFileName));
-      final spaceDirectory = Directory(p.join(staging.path, 'my_space'));
+      final spaceDirectory = Directory(p.join(staging.path, 'workspace'));
       if (!await manifestFile.exists() || !await financeFile.exists() ||
           !await aiMusicDatabaseFile.exists() || !await spaceDirectory.exists()) {
         throw const FormatException('This is not a complete My Finance backup.');

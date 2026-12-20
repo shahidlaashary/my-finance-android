@@ -99,7 +99,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                       const SizedBox(width: 8),
                       SizedBox(
-                        width: 104,
+                        width: 88,
                         child: TextFormField(
                           controller: cityCodeController,
                           textCapitalization: TextCapitalization.characters,
@@ -108,7 +108,7 @@ Future<bool?> showEStampVendorEditor({
                             border: OutlineInputBorder(),
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
+                              horizontal: 8,
                               vertical: 8,
                             ),
                             constraints: BoxConstraints.tightFor(height: 48),
@@ -117,6 +117,30 @@ Future<bool?> showEStampVendorEditor({
                               value == null || value.trim().isEmpty
                                   ? 'City code is required'
                                   : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 132,
+                        child: TextFormField(
+                          controller: serialController,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Next Vendor Serial',
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
+                            constraints: BoxConstraints.tightFor(height: 48),
+                          ),
+                          validator: (value) {
+                            final serial = int.tryParse(value?.trim() ?? '');
+                            return serial == null || serial < 1
+                                ? 'Enter a serial greater than zero'
+                                : null;
+                          },
                         ),
                       ),
                     ],
@@ -137,24 +161,6 @@ Future<bool?> showEStampVendorEditor({
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Court / Office text is required'
                         : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: serialController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Next Vendor Serial',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      constraints: BoxConstraints.tightFor(height: 48),
-                    ),
-                    validator: (value) {
-                      final serial = int.tryParse(value?.trim() ?? '');
-                      return serial == null || serial < 1
-                          ? 'Enter a serial greater than zero'
-                          : null;
-                    },
                   ),
                   const SizedBox(height: 12),
                   buildProvinceField(

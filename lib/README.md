@@ -18,10 +18,10 @@ This directory contains the Flutter application source code, organized into appl
 - `modules/committee/` — committee cycles, members, installments and payouts.
 - `modules/installments/` — installment contracts and payments.
 - `modules/partners/` — partner profiles and linked financial records.
-- `modules/space/` — My Space, including Docs, Work (Agreements), the Business Catalog, Content ID and AI Music. Content ID database tables are stored in My Space's `space.db`.
+- `modules/space/` — Workspace, including Docs, Work (Agreements), the Business Catalog, Content ID and AI Music. Content ID database tables are stored in Workspace's `workspace.db`.
 - `modules/space/ai_music/` — AI Music creative tools, generation, recording and audio production.
 - `modules/space/content_id/` — Content ID domain schema, media library, audio/video fingerprinting and matching, reference library, processing queue and fingerprint management; its database connection is owned by `MySpaceService`.
-- `modules/space/catalog/` — Business Catalog and rights-management domain code. The Business Catalog UI and catalog services are owned by My Space.
+- `modules/space/catalog/` — Business Catalog and rights-management domain code. The Business Catalog UI and catalog services are owned by Workspace.
 - `modules/staff/` — staff profiles, attendance and salary records.
 - `modules/stock/` — stock and inventory management.
 - `modules/vehicles/` — vehicle records, fuel, expenses and related reports.
@@ -32,7 +32,7 @@ The Parties module is the shared source for party-management screens and party o
 ## App-wide Features
 
 - `features/dashboard/` — home dashboard and financial snapshot.
-- `features/backup_restore/` — full local Backup & Restore for Finance, My Space, AI Music and managed media.
+- `features/backup_restore/` — full local Backup & Restore for Finance, Workspace, AI Music and managed media.
 - `features/notifications/` — reminders and local notification scheduling.
 - `features/recycle_bin/` — supported deleted-record archive and restore flows.
 - `features/search/` — global record search.
@@ -64,8 +64,8 @@ The repository-root `test/` directory contains the centralized automated test su
 
 - Android is the active development and APK testing target.
 - Finance uses the shared `DatabaseManager` connection and local `finance.db`.
-- My Space owns `space.db`, including Docs, Agreements, Catalog and all Content ID tables.
-- AI Music is part of My Space and owns `ai_music.db` for projects, generation jobs and recordings.
+- Workspace owns `workspace.db`, including Docs, Agreements, Catalog and all Content ID tables.
+- AI Music is part of Workspace and owns `ai_music.db` for projects, generation jobs and recordings.
 - Database migrations, legacy-schema compatibility and fallback paths are not part of the current development setup unless explicitly requested.
 - Cloud synchronization is not currently a complete production feature.
 - Backup & Restore is active for local data protection; test data remains disposable. Recycle Bin is also active.

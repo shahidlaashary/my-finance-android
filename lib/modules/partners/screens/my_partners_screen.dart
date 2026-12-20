@@ -117,7 +117,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
       body: (context, setS) => Form(key: key, child: Column(children: [
         DropdownButtonFormField<String>(
           value: type, decoration: InputDecoration(labelText: appText(context, "Partner Type", "Partner Type")),
-          items: const [DropdownMenuItem(value: 'Business', child: Text(appText(context, "Business Partner", "Business Partner"))), DropdownMenuItem(value: 'Personal', child: Text(appText(context, "Personal Partner", "Personal Partner")))],
+          items: [DropdownMenuItem(value: 'Business', child: Text(appText(context, "Business Partner", "Business Partner"))), DropdownMenuItem(value: 'Personal', child: Text(appText(context, "Personal Partner", "Personal Partner")))],
           onChanged: (v) => setS(() => type = v ?? type),
         ),
         TextFormField(controller: name, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: appText(context, "Partner Name *", "Partner Name *")), validator: (v) => v == null || v.trim().isEmpty ? 'Enter partner name.' : null),
@@ -393,7 +393,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
         DropdownButtonFormField<bool>(
           value: walletToPartner,
           decoration: InputDecoration(labelText: appText(context, "Transfer Direction", "Transfer Direction")),
-          items: const [
+          items: [
             DropdownMenuItem(value: true, child: Text(appText(context, "Existing Wallet → Partner", "Existing Wallet → Partner"))),
             DropdownMenuItem(value: false, child: Text(appText(context, "Partner → Existing Wallet", "Partner → Existing Wallet"))),
           ],
@@ -489,7 +489,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
           }
         }, itemBuilder: (_) => [
           PopupMenuItem(value: 'active', child: Text((p?['is_active'] as int? ?? 1) == 1 ? 'Deactivate Partner' : 'Activate Partner')),
-          const PopupMenuItem(value: 'delete', child: Text(appText(context, "Move to Recycle Bin", "Move to Recycle Bin"))),
+          PopupMenuItem(value: 'delete', child: Text(appText(context, "Move to Recycle Bin", "Move to Recycle Bin"))),
         ]),
       ]),
       floatingActionButton: FloatingActionButton.extended(onPressed: _addTransaction, backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, icon: Icon(Icons.add), label: Text(appText(context, "Add Transaction", "Add Transaction"))),

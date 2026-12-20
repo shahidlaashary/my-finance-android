@@ -15,6 +15,8 @@ class CatalogService {
   String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
   static const String _isrcPrefixPreferenceKey = 'catalog_isrc_prefix';
+  static const String _isrcModePreferenceKey = 'catalog_isrc_generation_mode';
+  static const String _isrcAutoPreferenceKey = 'catalog_isrc_auto_generation';
   static const String _defaultIsrcPrefix = 'UKJ8H';
 
   Future<String> _currentIsrcPrefix() async {
@@ -29,14 +31,24 @@ class CatalogService {
     final preferences = await SharedPreferences.getInstance();
     return <String, Object>{
       'prefix': preferences.getString(_isrcPrefixPreferenceKey) ?? _defaultIsrcPrefix,
+      'mode': preferences.getString(_isrcModePreferenceKey) ?? 'Custom',
+      'autoEnabled': preferences.getBool(_isrcAutoPreferenceKey) ?? true,
       'nextSerial': rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt(),
     };
   }
 
-  Future<void> saveReleaseTrackIsrcSettings({required String prefix, required int nextSerial}) async {
+  Future<void> saveReleaseTrackIsrcSettings({
+    required String prefix,
+    required int nextSerial,
+    String mode = 'Custom',
+    bool autoEnabled = true,
+  }) async {
     final normalizedPrefix = prefix.trim().toUpperCase();
     if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}$').hasMatch(normalizedPrefix)) {
       throw const FormatException('ISRC prefix must contain 2 letters followed by 3 letters or numbers.');
+    }
+    if (mode != 'Custom' && mode != 'Official') {
+      throw const FormatException('Select Custom or Official ISRC generation mode.');
     }
     if (nextSerial < 1 || nextSerial > 99999) {
       throw const FormatException('Next ISRC serial must be between 1 and 99999.');
@@ -58,6 +70,8 @@ class CatalogService {
     });
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(_isrcPrefixPreferenceKey, normalizedPrefix);
+    await preferences.setString(_isrcModePreferenceKey, mode);
+    await preferences.setBool(_isrcAutoPreferenceKey, autoEnabled);
   }
 
 
@@ -101,6 +115,10 @@ class CatalogService {
   /// Reserves the next Catalog-wide ISRC serial number.
   /// The sequence is shared by every Release, regardless of release type.
   Future<String> nextReleaseTrackIsrc() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (!(preferences.getBool(_isrcAutoPreferenceKey) ?? true)) {
+      throw StateError('Automatic ISRC generation is turned off in Catalog Controls.');
+    }
     final db = await _db;
     final prefix = await _currentIsrcPrefix();
     return db.transaction((txn) async {

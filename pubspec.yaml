@@ -77,8 +77,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/data/global_card_catalog.json
-    - assets/data/card_verification_report.json
     - assets/licenses/GeneralUser-GS-LICENSE.txt
     - assets/licenses/AI-STEM-SEPARATION-LICENSES.txt
     - assets/licenses/ONNX-RUNTIME-MIT.txt

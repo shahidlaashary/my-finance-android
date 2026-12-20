@@ -176,7 +176,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                   TextFormField(
                     controller: name,
                     autofocus: true,
-                    decoration: const InputDecoration(labelText: appText(context, 'Party Name *', 'پارٹی کا نام *')),
+                    decoration: InputDecoration(labelText: appText(context, 'Party Name *', 'پارٹی کا نام *')),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Party name is required'
                         : null,
@@ -184,17 +184,17 @@ class AssetsScreenState extends State<AssetsScreen> {
                   TextFormField(
                     controller: phone,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(labelText: appText(context, 'Phone Number', 'فون نمبر')),
+                    decoration: InputDecoration(labelText: appText(context, 'Phone Number', 'فون نمبر')),
                   ),
                   TextFormField(
                     controller: address,
-                    decoration: const InputDecoration(labelText: appText(context, 'Address', 'پتہ')),
+                    decoration: InputDecoration(labelText: appText(context, 'Address', 'پتہ')),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: selectedCurrency,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: appText(context, 'Party Currency *', 'پارٹی کی کرنسی *')),
+                    decoration: InputDecoration(labelText: appText(context, 'Party Currency *', 'پارٹی کی کرنسی *')),
                     items: currencies.map((currency) => DropdownMenuItem(
                       value: currency,
                       child: Text(currency),
@@ -391,7 +391,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                                   value: (party['id'] as num).toInt().toString(),
                                   child: Text('${party['name']} • ${(party['currency'] ?? 'PKR').toString().toUpperCase()}', overflow: TextOverflow.ellipsis),
                                 )),
-                                const DropdownMenuItem<String>(
+                                DropdownMenuItem<String>(
                                   value: '__new_party__',
                                   child: Text(appText(context, '＋ Create Party', '＋ پارٹی بنائیں')),
                                 ),
@@ -947,10 +947,10 @@ class AssetsScreenState extends State<AssetsScreen> {
                   }
                 },
                 itemBuilder: (context) => [
-                  if (!asset.isSold) const PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'))),
-                  if (!asset.isSold) const PopupMenuItem(value: 'valuation', child: Text(appText(context, 'Update Valuation', 'مالیت اپ ڈیٹ کریں'))),
-                  if (!asset.isSold) const PopupMenuItem(value: 'sell', child: Text(appText(context, 'Sell Asset', 'اثاثہ فروخت کریں'))),
-                  const PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete Asset', 'اثاثہ حذف کریں'))),
+                  if (!asset.isSold) PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'))),
+                  if (!asset.isSold) PopupMenuItem(value: 'valuation', child: Text(appText(context, 'Update Valuation', 'مالیت اپ ڈیٹ کریں'))),
+                  if (!asset.isSold) PopupMenuItem(value: 'sell', child: Text(appText(context, 'Sell Asset', 'اثاثہ فروخت کریں'))),
+                  PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete Asset', 'اثاثہ حذف کریں'))),
                 ],
               ),
             ]),

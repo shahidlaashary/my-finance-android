@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-/// Content ID's V1 tables, hosted inside My Space's shared space.db database.
+/// Content ID's V1 tables, hosted inside Workspace's shared workspace.db database.
 class DatabaseSchema {
   DatabaseSchema._();
 
@@ -182,7 +182,7 @@ class DatabaseSchema {
     ''');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_compare_date ON comparison_histories(created_at DESC)');
 
-    // Composition Match uses the existing My Space database. The polyphonic
+    // Composition Match uses the existing Workspace database. The polyphonic
     // note events are stored in the original Composition Match feature table.
     await db.execute('''
       CREATE TABLE IF NOT EXISTS composition_fingerprints (

@@ -246,8 +246,8 @@ class _CatalogFormsState extends State<CatalogForms> {
           _releaseTrackAiGenerated[0] = _aiGeneratedValue(item['ai_generated']);
           _releaseTrackArtistModes[0] = item['artist_source']?.toString() == 'other' ? 'other' : 'release';
           _releaseTrackArtistIds[0] = item['artist_id']?.toString();
-          _releaseTrackComposerIds[0] = item['composer_artist_id']?.toString();
-          _releaseTrackLyricistIds[0] = item['lyricist_artist_id']?.toString();
+          _releaseTrackComposerIds[0] = item['composer_contributor_id']?.toString();
+          _releaseTrackLyricistIds[0] = item['lyricist_contributor_id']?.toString();
           _releaseTrackFeatureArtistIds[0] = item['feature_artist_id']?.toString();
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
@@ -257,8 +257,8 @@ class _CatalogFormsState extends State<CatalogForms> {
           _releaseTrackAiGenerated.add(_aiGeneratedValue(item['ai_generated']));
           _releaseTrackArtistModes.add(item['artist_source']?.toString() == 'other' ? 'other' : 'release');
           _releaseTrackArtistIds.add(item['artist_id']?.toString());
-          _releaseTrackComposerIds.add(item['composer_artist_id']?.toString());
-          _releaseTrackLyricistIds.add(item['lyricist_artist_id']?.toString());
+          _releaseTrackComposerIds.add(item['composer_contributor_id']?.toString());
+          _releaseTrackLyricistIds.add(item['lyricist_contributor_id']?.toString());
           _releaseTrackFeatureArtistIds.add(item['feature_artist_id']?.toString());
         }
       }
@@ -523,6 +523,32 @@ class _CatalogFormsState extends State<CatalogForms> {
           child: Text(artist['display_name']?.toString() ?? '', overflow: TextOverflow.ellipsis),
         )),
       ], onChanged);
+
+  Widget _releaseContributorDropdown(
+    String role,
+    String? value,
+    ValueChanged<String?> onChanged,
+  ) {
+    final contributors = _contributorsForRole(role);
+    final validValue = contributors.any((row) => row['id']?.toString() == value)
+        ? value
+        : null;
+    return _dropdown<String?>(
+      role == 'composer' ? 'Composer' : 'Lyricist',
+      validValue,
+      [
+        const DropdownMenuItem<String?>(value: null, child: Text('Select Contributor')),
+        ...contributors.map((contributor) => DropdownMenuItem<String?>(
+          value: contributor['id']?.toString(),
+          child: Text(
+            contributor['display_name']?.toString() ?? '',
+            overflow: TextOverflow.ellipsis,
+          ),
+        )),
+      ],
+      onChanged,
+    );
+  }
 
   String _artistName(String? id) {
     if (id == null || id.isEmpty) return 'Not selected';
@@ -977,10 +1003,10 @@ class _CatalogFormsState extends State<CatalogForms> {
               child: Text(_artistName(_releaseMainArtistId)),
             ),
           Row(children: [
-            Expanded(child: _releaseArtistDropdown('Composer', _releaseTrackComposerIds[i],
+            Expanded(child: _releaseContributorDropdown('composer', _releaseTrackComposerIds[i],
               (value) => setState(() => _releaseTrackComposerIds[i] = value))),
             const SizedBox(width: 8),
-            Expanded(child: _releaseArtistDropdown('Lyricist', _releaseTrackLyricistIds[i],
+            Expanded(child: _releaseContributorDropdown('lyricist', _releaseTrackLyricistIds[i],
               (value) => setState(() => _releaseTrackLyricistIds[i] = value))),
           ]),
           _releaseArtistDropdown('Feature Artist', _releaseTrackFeatureArtistIds[i],
@@ -2030,8 +2056,8 @@ class _CatalogFormsState extends State<CatalogForms> {
       'aiGenerated': _releaseTrackAiGenerated[i] == 'Yes' ? true : _releaseTrackAiGenerated[i] == 'No' ? false : null,
       'artistSource': _releaseType == 'compilation' ? _releaseTrackArtistModes[i] : 'release',
       'artistId': _releaseType == 'compilation' && _releaseTrackArtistModes[i] == 'other' ? _releaseTrackArtistIds[i] : null,
-      'composerArtistId': _releaseTrackComposerIds[i],
-      'lyricistArtistId': _releaseTrackLyricistIds[i],
+      'composerContributorId': _releaseTrackComposerIds[i],
+      'lyricistContributorId': _releaseTrackLyricistIds[i],
       'featureArtistId': _releaseTrackFeatureArtistIds[i],
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
     if (widget.kind == 'Composition') ...{

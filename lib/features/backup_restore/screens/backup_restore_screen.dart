@@ -205,11 +205,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     final colors = Theme.of(context).colorScheme;
     final lastBackupText = _lastAutomaticBackup == null
         ? appText(context, 'Last backup: Not yet', 'آخری بیک اپ: ابھی نہیں')
-        : appText(
-            context,
-            'Last backup: ${DateFormat('d MMM, h:mm a').format(_lastAutomaticBackup!)}',
-            'آخری بیک اپ: ${DateFormat('d MMM, h:mm a').format(_lastAutomaticBackup!)}',
-          );
+        : '${appText(context, 'Last backup:', 'آخری بیک اپ:')} ${DateFormat('d MMM, h:mm a').format(_lastAutomaticBackup!)}';
 
     return Card(
       elevation: 1,

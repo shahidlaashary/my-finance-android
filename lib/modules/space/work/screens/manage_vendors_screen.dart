@@ -262,7 +262,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                           ),
                                           icon: const Icon(Icons.more_vert),
                                           itemBuilder: (context) => [
-                                            const PopupMenuItem<String>(
+                                            PopupMenuItem<String>(
                                               value: 'edit',
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
@@ -273,7 +273,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                                 ],
                                               ),
                                             ),
-                                            const PopupMenuItem<String>(
+                                            PopupMenuItem<String>(
                                               value: 'delete',
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
@@ -313,7 +313,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.value,
-    this.decoration = InputDecoration(),
+    this.decoration = const InputDecoration(),
     this.hint,
   });
 

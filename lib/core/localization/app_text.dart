@@ -2582,6 +2582,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Refresh": "ریفریش کریں",
     "Retry": "دوبارہ کوشش کریں",
 
+    "Create Party": "پارٹی بنائیں",
+    "＋ Create Party": "＋ پارٹی بنائیں",
+    "Party Name *": "پارٹی کا نام *",
+    "Phone Number": "فون نمبر",
+    "Party Currency *": "پارٹی کی کرنسی *",
+    "Manage Asset": "اثاثہ منظم کریں",
+    "View asset analytics": "اثاثے کا تجزیہ دیکھیں",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -2916,6 +2924,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Rights Reports": "تقارير الحقوق",
     "Refresh": "تحديث",
     "Retry": "إعادة المحاولة",
+
+    "Create Party": "إنشاء طرف",
+    "＋ Create Party": "＋ إنشاء طرف",
+    "Party Name *": "اسم الطرف *",
+    "Phone Number": "رقم الهاتف",
+    "Party Currency *": "عملة الطرف *",
+    "Manage Asset": "إدارة الأصل",
+    "View asset analytics": "عرض تحليلات الأصل",
 
   },
   'hi': {
@@ -3252,6 +3268,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Refresh": "रीफ़्रेश करें",
     "Retry": "फिर प्रयास करें",
 
+    "Create Party": "पक्ष बनाएँ",
+    "＋ Create Party": "＋ पक्ष बनाएँ",
+    "Party Name *": "पक्ष का नाम *",
+    "Phone Number": "फ़ोन नंबर",
+    "Party Currency *": "पक्ष की मुद्रा *",
+    "Manage Asset": "संपत्ति प्रबंधित करें",
+    "View asset analytics": "संपत्ति विश्लेषण देखें",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3586,6 +3610,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Rights Reports": "حق دیاں رپورٹس",
     "Refresh": "ریفریش کرو",
     "Retry": "ولدا کوشش کرو",
+
+    "Create Party": "پارٹی بݨاؤ",
+    "＋ Create Party": "＋ پارٹی بݨاؤ",
+    "Party Name *": "پارٹی دا ناں *",
+    "Phone Number": "فون نمبر",
+    "Party Currency *": "پارٹی دی کرنسی *",
+    "Manage Asset": "اثاثہ سنبھالو",
+    "View asset analytics": "اثاثے دا تجزیہ ویکھو",
 
   },
   'skr': {
@@ -3922,6 +3954,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Refresh": "ریفریش کرو",
     "Retry": "ولدا کوشش کرو",
 
+    "Create Party": "پارٹی بݨاؤ",
+    "＋ Create Party": "＋ پارٹی بݨاؤ",
+    "Party Name *": "پارٹی دا ناں *",
+    "Phone Number": "فون نمبر",
+    "Party Currency *": "پارٹی دی کرنسی *",
+    "Manage Asset": "اثاثہ سنبھالو",
+    "View asset analytics": "اثاثے دا تجزیہ ویکھو",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4256,6 +4296,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Rights Reports": "حقن جون رپورٽون",
     "Refresh": "ريفريش ڪريو",
     "Retry": "ٻيهر ڪوشش ڪريو",
+
+    "Create Party": "پارٽي ٺاهيو",
+    "＋ Create Party": "＋ پارٽي ٺاهيو",
+    "Party Name *": "پارٽي جو نالو *",
+    "Phone Number": "فون نمبر",
+    "Party Currency *": "پارٽي جي ڪرنسي *",
+    "Manage Asset": "اثاثي جو انتظام ڪريو",
+    "View asset analytics": "اثاثي جو تجزيو ڏسو",
 
   },
   'bal': {
@@ -4619,6 +4667,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Refresh": "ریفریش کن",
     "Retry": "دوبارہ کوشش کن",
 
+    "Create Party": "پارٹی بݨاؤ",
+    "＋ Create Party": "＋ پارٹی بݨاؤ",
+    "Party Name *": "پارٹی ءِ نام *",
+    "Phone Number": "فون نمبر",
+    "Party Currency *": "پارٹی ءِ کرنسی *",
+    "Manage Asset": "اثاثہ سنبھال",
+    "View asset analytics": "اثاثہ ءِ تجزیہ ویکھ",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -4980,6 +5036,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Rights Reports": "د حقونو راپورونه",
     "Refresh": "تازه کول",
     "Retry": "بیا هڅه وکړئ",
+
+    "Create Party": "ګوند جوړ کړئ",
+    "＋ Create Party": "＋ ګوند جوړ کړئ",
+    "Party Name *": "د ګوند نوم *",
+    "Phone Number": "د ټیلیفون شمېره",
+    "Party Currency *": "د ګوند پیسه *",
+    "Manage Asset": "شتمني سمبالول",
+    "View asset analytics": "د شتمنۍ شننه وګورئ",
 
   },
 };

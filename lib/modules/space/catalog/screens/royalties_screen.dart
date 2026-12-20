@@ -470,6 +470,8 @@ extension RoyaltiesRead on CatalogSectionState {
                       setState(() => royaltyReportPeriod = v);
                     }
                   })),
+                ],
+              ),
               const SizedBox(height: 18),
               Text('Totals by currency', style: Theme.of(context).textTheme.titleMedium),
               if (reportTotals.isEmpty)
@@ -482,7 +484,7 @@ extension RoyaltiesRead on CatalogSectionState {
                   spacing: 10,
                   runSpacing: 8,
                   children: reportTotals.entries.map((entry) => SizedBox(
-                    width: cardWidth,
+                    width: (MediaQuery.sizeOf(context).width - 42) / 2,
                     child: Card(
                       child: Padding(
                         padding: const EdgeInsets.all(12),

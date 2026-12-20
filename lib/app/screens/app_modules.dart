@@ -47,7 +47,7 @@ class AppModules extends StatelessWidget {
         title: Text(appText(context, 'App Modules', 'ایپ ماڈیولز'), style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            tooltip: 'Settings',
+            tooltip: appText(context, 'Settings', 'ترتیبات'),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppSettingsScreen())),
             icon: const Icon(Icons.settings_outlined),
           ),

@@ -156,6 +156,17 @@ extension RoyaltyEditActions on CatalogSectionState {
 extension RoyaltiesRead on CatalogSectionState {
   Widget royaltiesPage() {
     final received = royalties.where((r) => r['record_type'] == 'received').toList();
+    final recordSearchQuery = (tabSearchQueries['Royalties'] ?? '').trim().toLowerCase();
+    final visibleReceived = recordSearchQuery.isEmpty
+        ? received
+        : received.where((row) => row.values.any(
+            (value) => value?.toString().toLowerCase().contains(recordSearchQuery) ?? false,
+          )).toList();
+    final visiblePayments = recordSearchQuery.isEmpty
+        ? royaltyPayments
+        : royaltyPayments.where((row) => row.values.any(
+            (value) => value?.toString().toLowerCase().contains(recordSearchQuery) ?? false,
+          )).toList();
     final receivedTotals = <String, double>{};
     for (final row in received) {
       final currency = (row['currency_code'] ?? '').toString().toUpperCase();
@@ -235,6 +246,37 @@ extension RoyaltiesRead on CatalogSectionState {
     }
 
     return ListView(padding: const EdgeInsets.all(16), children: [
+          if (searchOpen) ...[
+            TextField(
+              controller: searchController,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Search royalties',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          searchController.clear();
+                          updateView(() => tabSearchQueries.remove('Royalties'));
+                        },
+                      ),
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+              onChanged: (value) => updateView(() {
+                if (value.trim().isEmpty) {
+                  tabSearchQueries.remove('Royalties');
+                } else {
+                  tabSearchQueries['Royalties'] = value;
+                }
+              }),
+            ),
+            const SizedBox(height: 10),
+          ],
           const _RoyaltyCommissionControls(),
           const SizedBox(height: 10),
           LayoutBuilder(
@@ -572,7 +614,7 @@ extension RoyaltiesRead on CatalogSectionState {
                 child: Center(child: Text('No royalties received yet.')),
               )
             else
-              ...received.map(royaltyRecordTile),
+              ...visibleReceived.map(royaltyRecordTile),
           ] else ...[
             FutureBuilder<List<Map<String, Object?>>>(
               future: Future.value(royaltyPayments),
@@ -586,7 +628,7 @@ extension RoyaltiesRead on CatalogSectionState {
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
-                final payments = snapshot.data!;
+                final payments = visiblePayments;
                 if (payments.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),

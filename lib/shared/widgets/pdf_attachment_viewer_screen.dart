@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
 
-/// My Space ki PDF file ko app ke andar open aur read karne ka reader.
+/// Workspace ki PDF file ko app ke andar open aur read karne ka reader.
 class PdfAttachmentViewerScreen extends StatefulWidget {
   final String? filePath;
   final String? documentTitle;

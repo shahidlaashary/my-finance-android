@@ -120,8 +120,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               ),
               items: _vendors.map((vendor) => DropdownMenuItem<int>(
                 value: vendor['id'] as int,
-                child: Text(
-                  '${vendor['vendor_name']} • ${vendor['city']}',
+                child: Text('${vendor['vendor_name']} • ${vendor['city']}',
                   overflow: TextOverflow.ellipsis,
                 ),
               )).toList(),
@@ -279,14 +278,13 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               ),
               if (vendorId != null) ...[
                 const SizedBox(height: 6),
-                Text(
-                  '${stampCounts[vendorId] ?? 0} of ${VendorStampService.maxStampsPerVendor} stamps used for this vendor',
+                Text('${stampCounts[vendorId] ?? 0} of ${VendorStampService.maxStampsPerVendor} stamps used for this vendor',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 if (stamp == null && (stampCounts[vendorId] ?? 0) >= VendorStampService.maxStampsPerVendor)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('This vendor has reached the 5-stamp limit.', style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+                    child: Text(appText(context, "This vendor has reached the 5-stamp limit.", "This vendor has reached the 5-stamp limit."), style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
                   ),
               ],
               const SizedBox(height: 7),
@@ -337,7 +335,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               ),
               const SizedBox(height: 5),
               Row(children: [
-                Expanded(child: Text('Text Areas', style: TextStyle(fontWeight: FontWeight.w600))),
+                Expanded(child: Text(appText(context, "Text Areas", "Text Areas"), style: TextStyle(fontWeight: FontWeight.w600))),
                 TextButton.icon(
                   onPressed: () => setDialogState(() => textBlocks.add({
                     'controller': TextEditingController(),
@@ -446,7 +444,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 ],
               ),
               if (imageData.isNotEmpty)
-                Padding(padding: const EdgeInsets.only(top:3), child: Text('Stamp image attached', style: Theme.of(ctx).textTheme.bodySmall)),
+                Padding(padding: const EdgeInsets.only(top:3), child: Text(appText(context, "Stamp image attached", "Stamp image attached"), style: Theme.of(ctx).textTheme.bodySmall)),
               const SizedBox(height: 3),
               _compactStampSlider(ctx, 'Rotation', '${rotation.round()}°', rotation, -45, 45,
                 (v) => setDialogState(()=>rotation=v)),
@@ -719,8 +717,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                                                     style: const TextStyle(fontWeight: FontWeight.w600),
                                                   ),
                                                   const SizedBox(height: 2),
-                                                  Text(
-                                                    '${row['stamp_type']} • ${row['shape']}',
+                                                  Text('${row['stamp_type']} • ${row['shape']}',
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
                                                   ),

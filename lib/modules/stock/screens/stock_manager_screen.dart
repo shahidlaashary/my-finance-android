@@ -15,8 +15,8 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
   void _onAppDataChanged(){if(mounted)_load();}
   @override void dispose(){AppRefreshController.revision.removeListener(_onAppDataChanged);super.dispose();}
   /// Stock service se items aur current stock quantities load karta hai.
-  Future<void> _load() async {try{final v=await StockService.getItems();if(mounted)setState(()=>_items=v);}catch(e){_msg('Unable to load stock: $e');}finally{if(mounted)setState(()=>_loading=false);}}
-  void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
+  Future<void> _load() async {try{final v=await StockService.getItems();if(mounted)setState(()=>_items=v);}catch(e){_msg('${tr('Unable to load stock:')} $e');}finally{if(mounted)setState(()=>_loading=false);}}
+  String tr(String value) => appText(context, value, value);\n  void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
   String _qty(double n)=>n==n.roundToDouble()?n.toStringAsFixed(0):n.toStringAsFixed(2);
   Future<void> _edit([StockItem? item]) async {
     final saved = await AppFormSheet.show<bool>(
@@ -28,7 +28,7 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
     );
     if (saved == true && mounted) {
       await _load();
-      _msg(item == null ? 'Stock item added.' : 'Stock item updated.');
+      _msg(item == null ? tr('Stock item added.') : tr('Stock item updated.'));
     }
   }
 
@@ -41,13 +41,13 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
         Text('Available: ${_qty(item.quantity)} ${item.unit}'),
         TextField(controller:qty,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText: appText(context, "Quantity *", "Quantity *"))),
-        TextField(controller:price,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText:type=='IN'?'Purchase Price per Unit':'Sale Price per Unit')),
+        TextField(controller:price,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText:type=='IN'?tr('Purchase Price per Unit'):tr('Sale Price per Unit'))),
         ListTile(contentPadding:EdgeInsets.zero,title:Text(appText(context, "Date", "Date")),subtitle:Text(fmt(date)),trailing:const Icon(Icons.calendar_month),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:date,firstDate:DateTime(2000),lastDate:DateTime(2100));if(d!=null)setD(()=>date=d);}),
         TextField(controller:note,decoration:InputDecoration(labelText: appText(context, "Note", "Note"))),
       ])),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "Cancel"))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(type=='IN'?'Add Stock':'Remove Stock'))],
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "Cancel"))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(type=='IN'?tr('Add Stock'):tr('Remove Stock')))],
     )));
-    if(ok==true){final q=double.tryParse(qty.text),p=double.tryParse(price.text);if(q==null||p==null||q<=0||p<0){_msg('Enter a valid quantity and price.');}else{try{await StockService.adjustStock(itemId:item.id!,type:type,quantity:q,unitPrice:p,date:fmt(date),note:note.text);await _load();_msg(type=='IN'?'Stock added.':'Stock removed.');}catch(e){_msg('Stock update failed: $e');}}}
+    if(ok==true){final q=double.tryParse(qty.text),p=double.tryParse(price.text);if(q==null||p==null||q<=0||p<0){_msg(tr('Enter a valid quantity and price.'));}else{try{await StockService.adjustStock(itemId:item.id!,type:type,quantity:q,unitPrice:p,date:fmt(date),note:note.text);await _load();_msg(type=='IN'?tr('Stock added.'):tr('Stock removed.'));}catch(e){_msg('${tr('Stock update failed:')} $e');}}}
     qty.dispose();price.dispose();note.dispose();
   }
   Future<void> _history(StockItem item) async {
@@ -62,13 +62,13 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
     final lowCount=_items.where((i)=>i.isLowStock).length;
     return Scaffold(appBar:AppBar(title:Text(appText(context, "Stock Manager", "Stock Manager"),style:TextStyle(fontWeight:FontWeight.w800)),actions:[IconButton(tooltip:appText(context, "Add stock item", "Add stock item"),onPressed:()=>_edit(),icon:const Icon(Icons.add_box_outlined)),IconButton(onPressed:_load,icon:const Icon(Icons.refresh))]),
       body:_loading?const Center(child:CircularProgressIndicator()):RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.fromLTRB(14,12,14,100),children:[
-        Row(children:[Expanded(child:_summary('Total Items','${_items.length}',Icons.inventory_2_outlined)),const SizedBox(width:10),Expanded(child:_summary('Low Stock','$lowCount',Icons.warning_amber_rounded,color:lowCount>0?Theme.of(context).colorScheme.tertiary:null))]),
+        Row(children:[Expanded(child:_summary(tr('Total Items'),'${_items.length}',Icons.inventory_2_outlined)),const SizedBox(width:10),Expanded(child:_summary(tr('Low Stock'),'$lowCount',Icons.warning_amber_rounded,color:lowCount>0?Theme.of(context).colorScheme.tertiary:null))]),
         const SizedBox(height:12),
         TextField(onChanged:(v)=>setState(()=>_search=v),decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText: appText(context, "Search item, SKU or category", "Search item, SKU or category"),border:OutlineInputBorder())),
         const SizedBox(height:10),
         SwitchListTile(contentPadding:const EdgeInsets.symmetric(horizontal:12),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)),tileColor:Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha:.45),title:Text(appText(context, "Show low-stock items only", "Show low-stock items only")),value:_lowOnly,onChanged:(v)=>setState(()=>_lowOnly=v)),
         const SizedBox(height:8),
-        if(visible.isEmpty)Padding(padding:const EdgeInsets.all(28),child:Center(child:Text(_items.isEmpty?'No stock items yet. Add your first item.':query.isNotEmpty?'No matching stock items.':_lowOnly?'No low-stock items. Everything is above its alert level.':'No stock items to show.'))),
+        if(visible.isEmpty)Padding(padding:const EdgeInsets.all(28),child:Center(child:Text(_items.isEmpty?tr('No stock items yet. Add your first item.'):query.isNotEmpty?tr('No matching stock items.'):_lowOnly?tr('No low-stock items. Everything is above its alert level.'):tr('No stock items to show.')))),
         ...visible.map((i)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Row(children:[Expanded(child:Text(i.name,style:const TextStyle(fontSize:16,fontWeight:FontWeight.w800))),if(i.isLowStock)Chip(label:Text(appText(context, "Low Stock", "Low Stock")),backgroundColor:Theme.of(context).colorScheme.tertiaryContainer)]),
           Text('${i.category} • ${i.sku.isEmpty?'No SKU':i.sku}'),
@@ -78,8 +78,8 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
           Wrap(spacing:2,children:[
             TextButton.icon(onPressed:()=>_movement(i,'IN'),icon:const Icon(Icons.add_circle_outline),label:Text(appText(context, "Stock In", "Stock In"))),
             TextButton.icon(onPressed:()=>_movement(i,'OUT'),icon:const Icon(Icons.remove_circle_outline),label:Text(appText(context, "Stock Out", "Stock Out"))),
-            IconButton(tooltip:'History',onPressed:()=>_history(i),icon:const Icon(Icons.history)),
-            IconButton(tooltip:'Edit',onPressed:()=>_edit(i),icon:const Icon(Icons.edit_outlined)),
+            IconButton(tooltip:tr('History'),onPressed:()=>_history(i),icon:const Icon(Icons.history)),
+            IconButton(tooltip:tr('Edit'),onPressed:()=>_edit(i),icon:const Icon(Icons.edit_outlined)),
             IconButton(tooltip:'Delete',onPressed:()async{final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(appText(context, "Delete item?", "Delete item?")),content:Text(appText(context, "This also deletes its stock movement history.", "This also deletes its stock movement history.")),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(appText(context, "Cancel", "Cancel"))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(appText(context, "Delete", "Delete")))]));if(ok==true){await StockService.deleteItem(i.id!);await _load();}},icon:Icon(Icons.delete_outline,color:Theme.of(context).colorScheme.error)),
           ]),
         ])))),
@@ -149,7 +149,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
   }
 
   String? _requiredName(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Item name is required.';
+    if (value == null || value.trim().isEmpty) return tr('Item name is required.');
     return null;
   }
 
@@ -157,7 +157,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
     final number = double.tryParse(value?.trim() ?? '');
     if (number == null || !number.isFinite ||
         (mustBePositive ? number <= 0 : number < 0)) {
-      return mustBePositive ? 'Enter a quantity greater than zero.' : 'Enter a valid number (0 or more).';
+      return mustBePositive ? tr('Enter a quantity greater than zero.') : tr('Enter a valid number (0 or more).');
     }
     return null;
   }
@@ -206,7 +206,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save item: $error')),
+        SnackBar(content: Text('${tr('Could not save item:')} $error')),
       );
       setState(() => _saving = false);
     }
@@ -222,7 +222,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
         child: Material(
           color: theme.colorScheme.surface,
           child: AppFormSheetHeader(
-            title: _isEditing ? 'Edit Stock Item' : 'Add Stock Item',
+            title: _isEditing ? tr('Edit Stock Item') : tr(tr('Add Stock Item')),
             onClose: () => Navigator.of(context).pop(false),
             height: 56,
           ),
@@ -239,7 +239,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                _isEditing ? 'Update item details' : 'Enter the details of your inventory item',
+                _isEditing ? tr('Update item details') : tr('Enter the details of your inventory item'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
               ),
               const SizedBox(height: 16),
@@ -247,7 +247,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: _decoration('Item Name *', Icons.inventory_2_outlined),
+                decoration: _decoration(tr('Item Name *'), Icons.inventory_2_outlined),
                 validator: _requiredName,
               ),
               const SizedBox(height: 12),
@@ -257,7 +257,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                     child: TextFormField(
                       controller: _sku,
                       textInputAction: TextInputAction.next,
-                      decoration: _decoration('SKU / Barcode', Icons.qr_code_2_rounded),
+                      decoration: _decoration(tr('SKU / Barcode'), Icons.qr_code_2_rounded),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -279,17 +279,17 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                       controller: _unit,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      decoration: _decoration('Unit', Icons.straighten_rounded),
+                      decoration: _decoration(tr('Unit'), Icons.straighten_rounded),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _numberField(
                       _quantity,
-                      _isEditing ? 'Current Quantity' : 'Opening Quantity',
+                      _isEditing ? tr('Current Quantity') : tr('Opening Quantity'),
                       Icons.numbers_rounded,
                       enabled: !_isEditing,
-                      helper: _isEditing ? 'Change via Stock In / Out' : null,
+                      helper: _isEditing ? tr('Change via Stock In / Out') : null,
                     ),
                   ),
                 ],
@@ -300,7 +300,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                   Expanded(
                     child: _numberField(
                       _lowStock,
-                      'Low Stock Alert At',
+                      tr('Low Stock Alert At'),
                       Icons.warning_amber_rounded,
                     ),
                   ),
@@ -308,7 +308,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                   Expanded(
                     child: _numberField(
                       _purchasePrice,
-                      'Purchase Price / Unit',
+                      tr('Purchase Price / Unit'),
                       Icons.shopping_cart_outlined,
                     ),
                   ),
@@ -317,7 +317,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
               const SizedBox(height: 12),
               _numberField(
                 _salePrice,
-                'Sale Price per Unit',
+                tr('Sale Price per Unit'),
                 Icons.sell_outlined,
               ),
               const SizedBox(height: 12),
@@ -326,7 +326,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                 textCapitalization: TextCapitalization.sentences,
                 minLines: 2,
                 maxLines: 4,
-                decoration: _decoration('Notes (Optional)', Icons.notes_rounded),
+                decoration: _decoration(tr('Notes (Optional)'), Icons.notes_rounded),
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -343,7 +343,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(_isEditing ? 'Save Changes' : 'Add Stock Item'),
+                    : Text(_isEditing ? tr('Save Changes') : tr(tr('Add Stock Item'))),
               ),
             ],
           ),

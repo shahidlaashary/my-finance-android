@@ -122,8 +122,6 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
             )),
           if (widget.showRecords) ...[
           const SizedBox(height: 18),
-          Text('Royalty records', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
           if (rows.isEmpty)
             const Text('No royalty records.')
           else

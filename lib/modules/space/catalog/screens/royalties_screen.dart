@@ -330,18 +330,27 @@ extension RoyaltiesRead on CatalogSectionState {
                   child: Text('No royalty records match these filters.'),
                 ))
               else
-                ...reportTotals.entries.map((entry) => Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
-                      const SizedBox(height: 8),
-                      Text('Royalty received: ${entry.value['received']!.toStringAsFixed(2)}'),
-                      Text('Royalties paid: ${entry.value['paid']!.toStringAsFixed(2)}',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    ]),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: reportTotals.entries.map((entry) => SizedBox(
+                      width: cardWidth,
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
+                            const SizedBox(height: 8),
+                            Text('Royalty received: ${entry.value['received']!.toStringAsFixed(2)}'),
+                            Text('Royalties paid: ${entry.value['paid']!.toStringAsFixed(2)}',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          ]),
+                        ),
+                      ),
+                    )).toList(),
                   ),
-                )),
+                ),
             ]);
           }),
           const SizedBox(height: 18),

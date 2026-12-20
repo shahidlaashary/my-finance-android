@@ -509,7 +509,7 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   Widget _buildCashFlowWave() {
-    if (_trend.isEmpty) return Text('Add transactions to see your cash-flow wave.');
+    if (_trend.isEmpty) return Text(appText(context, 'Add transactions to see your cash-flow wave.', 'کیش فلو گراف دیکھنے کے لیے لین دین شامل کریں۔'));
     final points = _trend.map((row) => (
       (row['income'] as num?)?.toDouble() ?? 0,
       (row['expense'] as num?)?.toDouble() ?? 0,
@@ -746,19 +746,19 @@ class _StatsScreenState extends State<StatsScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('Export / Share PDF', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                            Text(appText(context, 'Export / Share PDF', 'PDF برآمد / شیئر کریں'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                             const SizedBox(height: 10),
                             Row(children: [
                               Expanded(child: FilledButton.icon(
                                 onPressed: _exportPdfReport,
                                 icon: Icon(Icons.picture_as_pdf_rounded),
-                                label: Text('PDF Report'),
+                                label: Text(appText(context, 'PDF Report', 'PDF رپورٹ')),
                               )),
                               const SizedBox(width: 10),
                               Expanded(child: OutlinedButton.icon(
                                 onPressed: _sharePdfStatement,
                                 icon: Icon(Icons.share_rounded),
-                                label: Text('PDF Statement'),
+                                label: Text(appText(context, 'PDF Statement', 'PDF اسٹیٹمنٹ')),
                               )),
                             ]),
                           ]),

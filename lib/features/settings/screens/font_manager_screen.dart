@@ -536,6 +536,14 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       appBar: AppBar(
         title: const Text('Font Manager',
             style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          if (_selectedIndex == 0)
+            IconButton(
+              tooltip: 'Import Font',
+              onPressed: _importFont,
+              icon: const Icon(Icons.add_rounded),
+            ),
+        ],
       ),
       body: IndexedStack(
         index: _selectedIndex,
@@ -581,40 +589,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _FontManagerHeader(
-          icon: Icons.font_download_outlined,
-          title: 'Font Library',
-          subtitle: 'Imported fonts are stored on this device and work offline.',
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: _importFont,
-            icon: const Icon(Icons.add),
-            label: const Text('Add / Import Font'),
-          ),
-        ),
-        if (_categoryFilter != null) ...[
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: Text('Category: $_categoryFilter')),
-              TextButton(
-                onPressed: () => setState(() => _categoryFilter = null),
-                child: const Text('Clear'),
-              ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 12),
         if (_loading)
           const Padding(
             padding: EdgeInsets.all(32),
             child: Center(child: CircularProgressIndicator()),
           )
         else if (visibleFonts.isEmpty && _builtInsForCurrentFilter.isEmpty)
-          _EmptyFontLibrary(onImport: _importFont)
+          const _EmptyFontLibrary()
         else ...[
           if (_builtInsForCurrentFilter.isNotEmpty) ...[
             Text('Built-in Fonts', style: Theme.of(context).textTheme.labelLarge),
@@ -991,9 +972,7 @@ class _FontCategory {
 }
 
 class _EmptyFontLibrary extends StatelessWidget {
-  final VoidCallback onImport;
-
-  const _EmptyFontLibrary({required this.onImport});
+  const _EmptyFontLibrary();
 
   @override
   Widget build(BuildContext context) {
@@ -1016,12 +995,6 @@ class _EmptyFontLibrary extends StatelessWidget {
               'Import TTF or OTF files to preview and organize your fonts.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: onImport,
-              icon: const Icon(Icons.add),
-              label: const Text('Import First Font'),
             ),
           ],
         ),

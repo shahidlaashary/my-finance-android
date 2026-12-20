@@ -30,7 +30,7 @@ void main() {
     }
   });
 
-  test('initializes Space, Agreements, Documents, Catalog and Content ID tables in space.db', () async {
+  test('initializes Space, Agreements, Documents, Catalog and Content ID tables in workspace.db', () async {
     final db = await service.database;
     await DatabaseSchema.create(db, DatabaseSchema.version);
     final rows = await db.rawQuery(
@@ -168,7 +168,7 @@ void main() {
     );
   });
 
-  test('creates, terminates and reinstates an agreement in space.db', () async {
+  test('creates, terminates and reinstates an agreement in workspace.db', () async {
     final id = await service.saveAgreement({
       'title': 'Test Rights Agreement',
       'party_one': 'Rights Holder',

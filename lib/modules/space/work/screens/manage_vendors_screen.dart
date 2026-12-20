@@ -73,7 +73,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
       buildProvinceField: (province, onChanged) =>
           CompactDropdownButtonFormField<String>(
         value: province,
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           labelText: appText(context, "Province / Territory", "Province / Territory"),
           border: OutlineInputBorder(),
           isDense: true,
@@ -138,7 +138,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
           title: _searching
               ? TextField(
                   autofocus: true,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: appText(context, "Search vendors", "Search vendors"),
                     border: InputBorder.none,
                   ),
@@ -313,7 +313,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.value,
-    this.decoration = const InputDecoration(),
+    this.decoration = InputDecoration(),
     this.hint,
   });
 

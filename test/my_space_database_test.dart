@@ -34,7 +34,7 @@ void main() {
     if (await root.exists()) await root.delete(recursive: true);
   });
 
-  test('creates My Space, Catalog and Content ID tables in space.db', () async {
+  test('creates Workspace, Catalog and Content ID tables in workspace.db', () async {
     // The Content ID schema must be safe to ensure on an existing shared DB.
     await DatabaseSchema.create(database, DatabaseSchema.version);
     final rows = await database.rawQuery(

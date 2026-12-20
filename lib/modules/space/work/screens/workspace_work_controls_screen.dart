@@ -50,7 +50,7 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
       final id = (row['id'] as num).toInt();
       final serial = row['next_serial']?.toString() ?? '1';
       final barcodePrefix = row['barcode_prefix']?.toString() ??
-          '\${row['province_code']}-\${row['city_code']}';
+          '${row['province_code']}-${row['city_code']}';
       final idPrefix = row['id_prefix']?.toString() ?? '';
       _serialControllers.putIfAbsent(id, () => TextEditingController(text: serial));
       _barcodePrefixControllers.putIfAbsent(id, () => TextEditingController(text: barcodePrefix));
@@ -149,7 +149,7 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
             ),
             const SizedBox(height: 3),
             Text(
-              '\${vendor['city']}, \${vendor['province']} • \${vendor['province_code']}-\${vendor['city_code']}',
+              '${vendor['city']}, ${vendor['province']} • ${vendor['province_code']}-${vendor['city_code']}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 10),

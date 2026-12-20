@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 
@@ -12,16 +11,6 @@ class RightsManagementService {
   Future<Database> get _db => _databaseProvider();
   String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
-
-  Future<double> _maxOwnershipPercent() async {
-    final preferences = await SharedPreferences.getInstance();
-    return preferences.getDouble('workspace_rights_ownership_cap') ?? 100;
-  }
-
-  Future<bool> _exclusiveLicenseConflictCheck() async {
-    final preferences = await SharedPreferences.getInstance();
-    return preferences.getBool('workspace_rights_exclusive_conflicts') ?? true;
-  }
 
   Future<void> ensureDefaultTerritories() async {
     final db = await _db;
@@ -167,8 +156,8 @@ class RightsManagementService {
     required String assetId, required double share, required String territory,
     String? startDate, String? endDate, String? notes,
   }) async {
-    if (!share.isFinite || share <= 0 || share > await _maxOwnershipPercent()) {
-      throw ArgumentError('Share exceeds the configured ownership limit.');
+    if (!share.isFinite || share <= 0 || share > 100) {
+      throw ArgumentError('Share exceeds the 100% ownership limit.');
     }
     if (assetType.trim().isEmpty || assetId.trim().isEmpty || territory.trim().isEmpty) throw ArgumentError('Asset type, asset ID and territory are required.');
     final start = _ownershipDate(startDate, 'start date');
@@ -202,7 +191,7 @@ class RightsManagementService {
           final rowEnd = _ownershipDate(row['end_date'] as String?, 'end date');
           if ((rowStart == null || !point.isBefore(rowStart)) && (rowEnd == null || !point.isAfter(rowEnd))) total += (row['share_percent'] as num).toDouble();
         }
-        if (total > await _maxOwnershipPercent() + 0.000001) throw StateError('Ownership shares would exceed the configured limit for this asset, territory and date range.');
+        if (total > 100 + 0.000001) throw StateError('Ownership shares would exceed the 100% limit for this asset, territory and date range.');
       }
       await txn.update('ownership_records', {
         'holder_id': holderId, 'asset_type': assetType.trim(), 'asset_id': assetId.trim(),
@@ -249,8 +238,8 @@ class RightsManagementService {
     String? endDate,
     String? notes,
   }) async {
-    if (!share.isFinite || share <= 0 || share > await _maxOwnershipPercent()) {
-      throw ArgumentError('Share exceeds the configured ownership limit.');
+    if (!share.isFinite || share <= 0 || share > 100) {
+      throw ArgumentError('Share exceeds the 100% ownership limit.');
     }
     if (assetType.trim().isEmpty || assetId.trim().isEmpty ||
         territory.trim().isEmpty) {
@@ -305,9 +294,9 @@ class RightsManagementService {
               total += (record['share_percent'] as num).toDouble();
             }
           }
-          if (total > await _maxOwnershipPercent() + 0.000001) {
+          if (total > 100 + 0.000001) {
             throw StateError(
-              'Ownership shares would exceed the configured limit for this asset, territory and date range.',
+              'Ownership shares would exceed the 100% limit for this asset, territory and date range.',
             );
           }
         }
@@ -359,7 +348,7 @@ class RightsManagementService {
 
     final db = await _db;
     await db.transaction((txn) async {
-      if (exclusive && status == 'active' && await _exclusiveLicenseConflictCheck()) {
+      if (exclusive && status == 'active' && true) {
         final existing = await txn.query('licenses',
             where: "asset_type = ? AND asset_id = ? AND usage_type = ? AND exclusive = 1 AND status = 'active'",
             whereArgs: [assetType.trim(), assetId.trim(), usage.trim()]);
@@ -411,7 +400,7 @@ class RightsManagementService {
     await db.transaction((txn) async {
       final target = await txn.query('licenses', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
       if (target.isEmpty) throw ArgumentError('License was not found.');
-      if (exclusive && status == 'active' && await _exclusiveLicenseConflictCheck()) {
+      if (exclusive && status == 'active' && true) {
         final rows = await txn.query('licenses',
           where: "asset_type = ? AND asset_id = ? AND usage_type = ? AND exclusive = 1 AND status = 'active' AND id != ?",
           whereArgs: [assetType.trim(), assetId.trim(), usage.trim(), id]);

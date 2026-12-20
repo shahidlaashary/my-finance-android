@@ -91,7 +91,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
       (title: 'Compositions', key: 'compositions', count: _compositionsCount, icon: Icons.library_music_outlined),
       (title: 'Royalties', key: 'royalties', count: _royaltiesCount, icon: Icons.payments_outlined),
     ];
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return Center(child: CircularProgressIndicator());
     if (_error != null) return Center(child: Padding(padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(appText(context, 'Catalog could not be loaded', 'کیٹلاگ لوڈ نہیں ہو سکا')), const SizedBox(height: 8),
@@ -152,10 +152,10 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
         const SizedBox(height: 12),
         Row(children: [Expanded(child: Text(appText(context, 'Recent Activity', 'حالیہ سرگرمیاں'),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
-          TextButton(onPressed: _load, child: const Text('Refresh'))]),
+          TextButton(onPressed: _load, child: Text('Refresh'))]),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(14),
           child: _activity.isEmpty
-            ? const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: Text(appText(context, 'Your latest catalog activity will appear here.', 'آپ کی تازہ کیٹلاگ سرگرمی یہاں نظر آئے گی۔'))))
+            ? Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: Text(appText(context, 'Your latest catalog activity will appear here.', 'آپ کی تازہ کیٹلاگ سرگرمی یہاں نظر آئے گی۔'))))
             : Column(children: _activity.take(6).toList().map((item) {
                 final kind = item['kind']?.toString() ?? 'Record';
                 final timestamp = item['updated_at'] ?? item['created_at'];

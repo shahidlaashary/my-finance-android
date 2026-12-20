@@ -45,6 +45,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _documentsKey = GlobalKey<SpaceDocumentsScreenState>();
   final _workKey = GlobalKey<WorkScreenState>();
   final _catalogTabKey = GlobalKey<CatalogTabScreenState>();
+  final _catalogAddRecordKey = GlobalKey<CatalogAddRecordControllerState>();
   final _aiMusicKey = GlobalKey<AiMusicScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
     for (final index in const [1, 2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
@@ -145,13 +146,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     _selectTab(2);
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
-    final navigator = _tabNavigatorKeys[2]?.currentState;
-    if (navigator == null) return;
-    await navigator.push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const CatalogAddRecordScreen(),
-      ),
-    );
+    await _catalogAddRecordKey.currentState?.openAddRecord();
   }
 
 
@@ -420,6 +415,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             1 => AiMusicScreen(key: _aiMusicKey),
             2 => CatalogTabScreen(
               key: _catalogTabKey,
+              addRecordControllerKey: _catalogAddRecordKey,
               onOpenPage: (pageKey) {
                 final page = _catalogPageForKey(pageKey);
                 pushSpacePage(context, page);

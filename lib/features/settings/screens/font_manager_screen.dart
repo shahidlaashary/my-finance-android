@@ -803,7 +803,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const _FontManagerHeader(
+        _FontManagerHeader(
           icon: Icons.category_outlined,
           title: appText(context, "Categories", "Categories"),
           subtitle: appText(context, "Choose a category to view its assigned fonts.", "Choose a category to view its assigned fonts."),

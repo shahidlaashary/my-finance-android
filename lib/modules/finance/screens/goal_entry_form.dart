@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/finance/models/goals_model.dart';
 import 'package:my_finance/modules/finance/services/goals_service.dart';
@@ -86,7 +85,6 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
         startDate: _start, targetDate: _targetDate, walletId: _walletId,
         notes: _notes.text.trim(), createdAt: DateTime.now(),
       ));
-      await SoundSettingsService.instance.play('save');
       var failed = 0;
       for (final file in _attachments) {
         try {

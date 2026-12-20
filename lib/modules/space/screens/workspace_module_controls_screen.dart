@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/workspace_advanced_settings_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
-/// Controls existing Partner and Royalty workflows.
+/// Controls existing Royalty workflows.
 class WorkspaceModuleControlsScreen extends StatefulWidget {
   const WorkspaceModuleControlsScreen({super.key, required this.section});
   final String section;
@@ -17,8 +17,6 @@ class _WorkspaceModuleControlsScreenState
   final _settings = WorkspaceAdvancedSettingsService();
   bool _loading = true;
   bool _saving = false;
-  bool _partnerDuplicateCheck = true;
-  bool _partnerRequireEmail = false;
   double _royaltyDefaultCommission = 0;
   bool _royaltyAutoCommission = true;
   int _royaltyRoundingDecimals = 2;
@@ -37,8 +35,6 @@ class _WorkspaceModuleControlsScreenState
   Future<void> _load() async {
     try {
       final values = await Future.wait<Object>([
-        _settings.partnerDuplicateCheck,
-        _settings.partnerRequireEmail,
         _settings.royaltyDefaultCommissionPercent,
         _settings.royaltyAutoCommission,
         _settings.royaltyRoundingDecimals,
@@ -49,16 +45,14 @@ class _WorkspaceModuleControlsScreenState
       ]);
       if (!mounted) return;
       setState(() {
-        _partnerDuplicateCheck = values[0] as bool;
-        _partnerRequireEmail = values[1] as bool;
-        _royaltyDefaultCommission = values[2] as double;
-        _royaltyAutoCommission = values[3] as bool;
-        _royaltyRoundingDecimals = values[4] as int;
-        _royaltyMinimumPayout = values[5] as double;
+        _royaltyDefaultCommission = values[0] as double;
+        _royaltyAutoCommission = values[1] as bool;
+        _royaltyRoundingDecimals = values[2] as int;
+        _royaltyMinimumPayout = values[3] as double;
         _royaltyMinimumController.text = _royaltyMinimumPayout.toStringAsFixed(2);
-        _royaltyRequireReference = values[6] as bool;
-        _royaltyReportCurrency = values[7] as String;
-        _royaltyReportPeriod = values[8] as String;
+        _royaltyRequireReference = values[4] as bool;
+        _royaltyReportCurrency = values[5] as String;
+        _royaltyReportPeriod = values[6] as String;
         _loading = false;
       });
     } catch (error) {
@@ -128,7 +122,6 @@ class _WorkspaceModuleControlsScreenState
   Widget build(BuildContext context) {
     final section = widget.section;
     final title = switch (section) {
-      'Partners' => 'Partners Controls',
       'Royalties' => 'Royalties Controls',
       _ => 'Workspace Controls',
     };
@@ -139,36 +132,7 @@ class _WorkspaceModuleControlsScreenState
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: [
-                if (section == 'Partners') ...[
-                  _card(
-                    title: 'Partner Validation',
-                    description: 'Apply these checks when creating or editing companies, labels, publishers and distributors.',
-                    child: Column(children: [
-                      _switch(
-                        title: 'Prevent duplicate names',
-                        subtitle: 'Block a partner name already used by the same partner type.',
-                        value: _partnerDuplicateCheck,
-                        onChanged: (value) => setState(() => _partnerDuplicateCheck = value),
-                      ),
-                      _switch(
-                        title: 'Require contact email',
-                        subtitle: 'Require an email address for new and edited partner records.',
-                        value: _partnerRequireEmail,
-                        onChanged: (value) => setState(() => _partnerRequireEmail = value),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: _saving ? null : () => _save(() async {
-                            await _settings.setPartnerDuplicateCheck(_partnerDuplicateCheck);
-                            await _settings.setPartnerRequireEmail(_partnerRequireEmail);
-                          }),
-                          child: const Text('Save Changes'),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ] else if (section == 'Royalties') ...[
+                if (section == 'Royalties') ...[
                   _card(
                     title: 'Calculation & Revenue Split',
                     description: 'Default commission, automatic calculation and rounding precision for new payouts.',

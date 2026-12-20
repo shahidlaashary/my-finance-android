@@ -25,7 +25,7 @@ import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 
 extension ContributorCrud on CatalogSectionState {
-Future<void> openContributorProfileEditor({Map<String, Object?>? existing}) async {
+Future<Map<String, Object?>?> openContributorProfileEditor({Map<String, Object?>? existing, String? initialRole}) async {
       final name = TextEditingController(text: existing?['display_name']?.toString() ?? '');
       final legalName = TextEditingController(text: existing?['legal_name']?.toString() ?? '');
       final email = TextEditingController(text: existing?['email']?.toString() ?? '');
@@ -35,7 +35,9 @@ Future<void> openContributorProfileEditor({Map<String, Object?>? existing}) asyn
       final selectedRoles = <String>{
         ...(existing?['contributor_roles']?.toString() ?? '')
             .split(',').map((value) => value.trim()).where(contributorRoleOptions.contains),
+        if (initialRole != null) (initialRole == 'composer' ? 'Composer' : 'Lyricist'),
       };
+      Map<String, Object?>? savedContributor;
       try {
         await AppFormSheet.show<void>(
           context: context, useRootNavigator: true, isScrollControlled: true,
@@ -100,6 +102,7 @@ Future<void> openContributorProfileEditor({Map<String, Object?>? existing}) asyn
                             )['id'].toString();
                         await service.setContributorRoles(contributorId, selectedRoles.toList());
                         await refreshRecords();
+                        savedContributor = contributors.firstWhere((row) => row['id']?.toString() == contributorId);
                         if (sheet.mounted) Navigator.pop(sheet);
                         if (mounted) showMessage(existing == null
                             ? 'Contributor added.' : 'Contributor updated.');
@@ -118,6 +121,7 @@ Future<void> openContributorProfileEditor({Map<String, Object?>? existing}) asyn
       } finally {
         name.dispose(); legalName.dispose(); email.dispose(); phone.dispose(); notes.dispose();
       }
+      return savedContributor;
     }
   
   Future<void> deleteContributor(Map<String, Object?> row) async {

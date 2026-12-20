@@ -41,7 +41,7 @@ class AgreementModesScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             tooltip: 'Format options',
             onSelected: (value) => _open(context, format, value),
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'edit', child: ListTile(
                 dense: true, contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.edit_outlined), title: Text(appText(context, "Edit", "Edit")))),
@@ -318,7 +318,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Description',
               border: OutlineInputBorder(),
             ),
@@ -358,7 +358,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Description',
               border: OutlineInputBorder(),
             ),
@@ -440,7 +440,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
               alignment: Alignment.centerLeft,
               child: Text(value, overflow: TextOverflow.ellipsis),
             )),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(appText(context, "Add Another", "Add Another")),
             ),
@@ -477,7 +477,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                               }
                             },
                             itemBuilder: (context) => [
-                              const PopupMenuItem<String>(
+                              PopupMenuItem<String>(
                                 value: 'edit',
                                 child: Row(children: [
                                   Icon(Icons.edit_outlined, size: 18),
@@ -503,7 +503,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 ],
               ),
             )),
-            const DropdownMenuItem<String>(
+            DropdownMenuItem<String>(
               value: '__add_another__',
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -592,12 +592,12 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                     ? _config['declarationType']?.toString()
                                     : 'standard',
                                 isExpanded: true,
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   labelText: 'Declaration',
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
-                                items: const [
+                                items: [
                                   DropdownMenuItem(value: 'standard',
                                     child: Text(appText(context, "Standard Declaration", "Standard Declaration"))),
                                   DropdownMenuItem(value: 'accuracy',
@@ -660,12 +660,12 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                             child: DropdownButtonFormField<String>(
                                 value: declarationLanguage,
                                 isExpanded: true,
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   labelText: 'Language',
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
-                                items: const [
+                                items: [
                                   DropdownMenuItem(value: 'English', child: Text(appText(context, "English", "English"))),
                                   DropdownMenuItem(value: 'Urdu', child: Text(appText(context, "Urdu", "Urdu"))),
                                 ],
@@ -1580,7 +1580,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       future: _loading,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) return Center(child: Text(appText(context, "Unable to load format: ", "Unable to load format: ") + snapshot.error.toString()));
         final fields = _fields;
@@ -1635,17 +1635,17 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
               child: DropdownButtonFormField<String>(
                 value: _config['fontFamily']?.toString() ?? 'Helvetica',
                 isDense: true,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Font Family',
                   border: OutlineInputBorder(),
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
                 items: [
-                  const DropdownMenuItem(value: 'Helvetica', child: Text(appText(context, "Helvetica", "Helvetica"))),
-                  const DropdownMenuItem(value: 'Arial', child: Text(appText(context, "Arial", "Arial"))),
-                  const DropdownMenuItem(value: 'Times', child: Text(appText(context, "Times Roman", "Times Roman"))),
-                  const DropdownMenuItem(value: 'Courier', child: Text(appText(context, "Courier", "Courier"))),
+                  DropdownMenuItem(value: 'Helvetica', child: Text(appText(context, "Helvetica", "Helvetica"))),
+                  DropdownMenuItem(value: 'Arial', child: Text(appText(context, "Arial", "Arial"))),
+                  DropdownMenuItem(value: 'Times', child: Text(appText(context, "Times Roman", "Times Roman"))),
+                  DropdownMenuItem(value: 'Courier', child: Text(appText(context, "Courier", "Courier"))),
                 ],
                 onChanged: (value) => setState(() => _config['fontFamily'] = value ?? 'Helvetica'),
               ),
@@ -1773,7 +1773,7 @@ class AgreementModePreviewScreen extends StatelessWidget {
       future: AgreementModeService.instance.sampleAgreement(format),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) return Center(child: Text(appText(context, "Unable to prepare preview: ", "Unable to prepare preview: ") + snapshot.error.toString()));
         final sample = snapshot.data!;

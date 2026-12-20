@@ -845,14 +845,6 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('Commission Settings', style: Theme.of(context).textTheme.titleSmall),
-          SwitchListTile.adaptive(
-            dense: true,
-            visualDensity: VisualDensity.compact,
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Auto-calculate commission'),
-            value: _autoCommission,
-            onChanged: _saving ? null : (value) => setState(() => _autoCommission = value),
-          ),
           Text('Default commission: ${_defaultCommission.toStringAsFixed(1)}%'),
           Text('Recipient share: ${(100 - _defaultCommission).toStringAsFixed(1)}%'),
           Slider(

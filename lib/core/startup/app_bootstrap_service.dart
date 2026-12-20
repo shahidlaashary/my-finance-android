@@ -13,6 +13,7 @@ import 'package:my_finance/core/database/finance_database.dart';
 import 'package:my_finance/core/theme/appearance_settings_service.dart';
 import 'package:my_finance/core/preferences/language_settings_service.dart';
 import 'package:my_finance/core/startup/app_startup_service.dart';
+import 'package:my_finance/features/backup_restore/services/automatic_backup_service.dart';
 import 'package:my_finance/core/security/installation_identity_service.dart';
 import 'package:my_finance/core/security/firebase_installation_auth_service.dart';
 
@@ -89,6 +90,9 @@ class AppBootstrapService {
     // Database tayyar hone ke baad due recurring transactions process karta hai.
     // Is se app ke normal startup par scheduled income aur expenses miss nahi hote.
     await AppStartupService.initialize();
+
+    // Daily full local backup runs only when the user has enabled it.
+    await AutomaticBackupService.runIfDue();
 
     final appearance = AppearanceSettingsService.instance;
     appearance.configure(

@@ -37,7 +37,7 @@ The Parties module is the shared source for party-management screens and party o
 - `features/recycle_bin/` — supported deleted-record archive and restore flows.
 - `features/search/` — global record search.
 - `features/security/` — app-lock user interface and security flows.
-- `features/settings/` — language, base currency, general preferences and sound settings.
+- `features/settings/` — language, base currency and general preferences.
 
 ## App Layer
 
@@ -56,7 +56,7 @@ The repository-root `test/` directory contains the centralized automated test su
 - `core/platform/` — platform capability abstractions.
 - `core/security/` — secure local app-lock and installation-related services.
 - `core/services/` — shared attachment and app-refresh services.
-- `core/preferences/` — local preferences and sound/language settings.
+- `core/preferences/` — local preferences and language settings.
 - `core/startup/` — startup initialization and coordination.
 - `core/theme/` — application appearance and theme settings.
 

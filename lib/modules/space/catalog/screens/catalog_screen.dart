@@ -601,28 +601,34 @@ extension CatalogSearchActions on CatalogSectionState {
 
 }
 
-/// Temporary route host for the bottom-navigation Add Record action.
-/// It loads catalog data and opens the shared Add to Catalog sheet directly,
-/// without routing through an Artists management page.
-class CatalogAddRecordScreen extends StatefulWidget implements SpaceSectionHost {
-  const CatalogAddRecordScreen({super.key});
+/// Mounted inside the existing Catalog tab (offstage) to reuse the
+/// catalog data and form actions without pushing an intermediate route.
+class CatalogAddRecordController extends StatefulWidget implements SpaceSectionHost {
+  const CatalogAddRecordController({super.key});
 
   @override
   String get initialPage => 'Catalog';
   @override
   bool get showAppBar => false;
   @override
-  String? get initialAction => 'add';
+  String? get initialAction => null;
   @override
   Map<String, Object?>? get initialSearchResult => null;
   @override
   ValueChanged<String>? get onPageChanged => null;
 
   @override
-  State<CatalogAddRecordScreen> createState() => _CatalogAddRecordScreenState();
+  CatalogAddRecordControllerState createState() => CatalogAddRecordControllerState();
 }
 
-class _CatalogAddRecordScreenState extends CatalogSectionState<CatalogAddRecordScreen> {}
+class CatalogAddRecordControllerState
+    extends CatalogSectionState<CatalogAddRecordController> {
+  Future<void> openAddRecord() async {
+    await loadRecords();
+    if (!mounted || loading || error != null) return;
+    await openAddSheet();
+  }
+}
 
 /// Catalog overview entry point. Each item opens its catalog list and CRUD flow.
 class CatalogScreen extends StatelessWidget {

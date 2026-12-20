@@ -2084,7 +2084,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Edit Stock Item':'تعديل صنف المخزون','Add Stock Item':'إضافة صنف مخزون','Update item details':'تحديث تفاصيل الصنف',
     'Enter the details of your inventory item':'أدخل تفاصيل صنف المخزون','Item Name *':'اسم الصنف *','SKU / Barcode':'SKU / الرمز الشريطي',
     'Unit':'الوحدة','Current Quantity':'الكمية الحالية','Opening Quantity':'الكمية الافتتاحية','Change via Stock In / Out':'غيّرها عبر إدخال أو إخراج المخزون',
-    'Low Stock Alert At':'حد تنبيه انخفاض المخزون','Purchase Price / Unit':'سعر الشراء / الوحدة','Sale Price per Unit':'سعر البيع للوحدة',
+    'Low Stock Alert At':'حد تنبيه انخفاض المخزون','Purchase Price / Unit':'سعر الشراء / الوحدة',
     'Notes (Optional)':'ملاحظات (اختياري)','Save Changes':'حفظ التغييرات','Item name is required.':'اسم الصنف مطلوب.',
     'Enter a quantity greater than zero.':'أدخل كمية أكبر من صفر.','Enter a valid number (0 or more).':'أدخل رقمًا صحيحًا (صفر أو أكثر).',
     'Could not save item:':'تعذر حفظ الصنف:'

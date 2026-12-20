@@ -730,7 +730,22 @@ class _CatalogFormsState extends State<CatalogForms> {
     setState(() => _isrcGeneratingTrackIndexes.add(index));
     try {
       final code = (await generate()).trim().toUpperCase();
-      if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}
+      if (code.length != 12 || !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}').hasMatch(code)) {
+        throw StateError('Generated ISRC is not a valid 12-character code.');
+      }
+      if (!mounted || index >= _releaseTrackIsrcs.length) return;
+      setState(() => _releaseTrackIsrcs[index].text = code);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not generate ISRC: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isrcGeneratingTrackIndexes.remove(index));
+    }
+  }
+
 
   String _generateInternalIswcReference() {
     final digits = Random.secure().nextInt(1000000000).toString().padLeft(9, '0');

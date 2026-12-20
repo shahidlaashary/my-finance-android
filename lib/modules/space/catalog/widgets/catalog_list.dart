@@ -112,6 +112,7 @@ extension CatalogSharedLists on CatalogSectionState {
         'Stores / Platforms' => [row['name'], row['platform_type'], row['website']],
         'Labels' => [row['name']],
         'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
+        'Tracks' => [row['title'], row['isrc'], row['release_title']],
         'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
         'Royalties' => [row['distributor'], row['publisher'], row['recipient_name'], row['rights_holder_name'], row['asset_name'], row['currency_code'], row['status'], row['reference'], row['receipt_number']],
         _ => [row['title'], row['isrc'], row['release_titles']],
@@ -329,6 +330,44 @@ extension CatalogSharedLists on CatalogSectionState {
                         style: TextStyle(color: scheme.onSurfaceVariant)),
                     ],
                   ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+
+      if (tabName == 'Tracks') {
+        return Column(
+          children: [
+            if (controls != null) controls,
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    SizedBox(
+                      height: constraints.maxHeight,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
+                              const SizedBox(height: 12),
+                              Text(emptyTitle, textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleMedium),
+                              const SizedBox(height: 6),
+                              Text('Tracks added within Releases will appear here.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

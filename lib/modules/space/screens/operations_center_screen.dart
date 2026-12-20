@@ -12,7 +12,7 @@ import 'package:my_finance/modules/space/work/screens/agreement_modes_screen.dar
 import 'package:my_finance/modules/space/work/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart';
 
-/// Main entry point for My Space operational tools.
+/// Main entry point for Workspace operational tools.
 class OperationsCenterScreen extends StatelessWidget {
   const OperationsCenterScreen({super.key});
   @override

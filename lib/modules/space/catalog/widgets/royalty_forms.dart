@@ -77,6 +77,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   bool _showValidationErrors = false;
   bool _commissionWasEdited = false;
   double _defaultCommissionPercent = 0;
+  int _roundingDecimals = 2;
+  double _minimumPayout = 0;
+  bool _autoCommissionEnabled = true;
+  bool _requirePaymentReference = false;
 
   @override
   void initState() {
@@ -133,7 +137,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final preferences = await SharedPreferences.getInstance();
     if (!mounted) return;
     _defaultCommissionPercent = preferences.getDouble('workspace_royalty_default_commission_percent') ?? 0;
-    if (!widget.isEditing && _type == 'paid' && !_commissionWasEdited) {
+    _roundingDecimals = preferences.getInt('workspace_royalty_rounding_decimals') ?? 2;
+    _minimumPayout = preferences.getDouble('workspace_royalty_minimum_payout') ?? 0;
+    _autoCommissionEnabled = preferences.getBool('workspace_royalty_auto_commission') ?? true;
+    _requirePaymentReference = preferences.getBool('workspace_royalty_require_payment_reference') ?? false;
+    if (!widget.isEditing && _type == 'paid' && !_commissionWasEdited && _autoCommissionEnabled) {
       _applyDefaultCommission();
       setState(() {});
     }
@@ -145,7 +153,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       _ourCommission.text = '0';
       return;
     }
-    _ourCommission.text = (gross * _defaultCommissionPercent / 100).toStringAsFixed(2);
+    _ourCommission.text = (gross * _defaultCommissionPercent / 100).toStringAsFixed(_roundingDecimals);
   }
 
   Future<void> _loadRightsData() async {
@@ -248,7 +256,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           helperText: helperText,
         ),
         onChanged: (_) {
-          if (controller == _paymentAmount && !_commissionWasEdited && !widget.isEditing) {
+          if (controller == _paymentAmount && !_commissionWasEdited && !widget.isEditing && _autoCommissionEnabled) {
             _applyDefaultCommission();
           }
           if (controller == _ourCommission) _commissionWasEdited = true;
@@ -507,7 +515,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
         _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
       ),
-      Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)), child: Text((gross - commission).toStringAsFixed(2), style: Theme.of(context).textTheme.titleMedium)); }),
+      Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
       DropdownButtonFormField<int>(
         value: _walletId,
         isExpanded: true,
@@ -518,7 +526,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         validator: (v) => v == null ? 'Select a payment wallet' : null,
       ),
       _textField(_currency, 'Currency code', required: true),
-      _textField(_reference, 'Payment reference', lines: 1),
+      _textField(_reference, 'Payment reference', required: _requirePaymentReference, lines: 1),
       _textField(_paidNotes, 'Notes', lines: 2),
     ];
   }
@@ -535,7 +543,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross, deduction and wallet details.')));
         return;
       }
-    } else if (amount == null || !amount.isFinite || amount <= 0 || commission == null || !commission.isFinite || commission < 0 || commission >= amount || _walletId == null || _recipientId == null || _assetName == null) {
+    } else if (amount == null || !amount.isFinite || amount <= 0 || commission == null || !commission.isFinite || commission < 0 || commission >= amount || _walletId == null || _recipientId == null || _assetName == null || (_requirePaymentReference && _reference.text.trim().isEmpty) || (_minimumPayout > 0 && amount - commission < _minimumPayout)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid payment details.')));
       return;
     }

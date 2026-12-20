@@ -214,7 +214,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     future: _records,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Center(child: CircularProgressIndicator());
+        return Center(child: CircularProgressIndicator());
       }
       if (snapshot.hasError) return Center(child: Text('${_agreementUiText('Unable to load Agreements', 'معاہدے لوڈ نہیں ہو سکے')}: ${snapshot.error}'));
       final rows = snapshot.data ?? [];
@@ -960,7 +960,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!mounted || stamp == null) return;
     if (stamp['vendor_id'] != _stampVendorCityId) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(appText(context, 'This stamp belongs to a different E-Stamp vendor.', 'یہ اسٹیمپ کسی دوسرے ای اسٹیمپ وینڈر کا ہے۔'))),
+        SnackBar(content: Text(appText(context, 'This stamp belongs to a different E-Stamp vendor.', 'یہ اسٹیمپ کسی دوسرے ای اسٹیمپ وینڈر کا ہے۔'))),
       );
       return;
     }
@@ -1045,7 +1045,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ),
         ),
       ))),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(appText(context, 'Close', 'بند کریں')))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appText(context, 'Close', 'بند کریں')))],
     ));
   }
 
@@ -1275,7 +1275,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _saving ? null : () => _addEStampTrackRow(),
                       icon: const Icon(Icons.add),
-                      label: const Text(appText(context, 'Add Track', 'ٹریک شامل کریں')),
+                      label: Text(appText(context, 'Add Track', 'ٹریک شامل کریں')),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 56),
                         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1400,7 +1400,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           title: Row(
             children: [
-              const Expanded(child: Text(appText(context, 'Manage Vendors', 'وینڈرز کا انتظام'))),
+              Expanded(child: Text(appText(context, 'Manage Vendors', 'وینڈرز کا انتظام'))),
               IconButton(
                 tooltip: 'Add Vendor',
                 visualDensity: VisualDensity.compact,
@@ -1445,11 +1445,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           final confirmed = await showDialog<bool>(
                             context: dialogContext,
                             builder: (ctx) => AlertDialog(
-                              title: const Text(appText(context, 'Delete vendor?', 'وینڈر حذف کریں؟')),
+                              title: Text(appText(context, 'Delete vendor?', 'وینڈر حذف کریں؟')),
                               content: Text('Delete ${row['vendor_name']} and its associated city details from the vendor list?'),
                               actions: [
-                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
-                                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(appText(context, 'Delete', 'حذف کریں'))),
+                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+                                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, 'Delete', 'حذف کریں'))),
                               ],
                             ),
                           );
@@ -1463,12 +1463,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                               await showDialog<void>(
                                 context: dialogContext,
                                 builder: (ctx) => AlertDialog(
-                                  title: const Text(appText(context, 'Vendor is in use', 'وینڈر استعمال میں ہے')),
+                                  title: Text(appText(context, 'Vendor is in use', 'وینڈر استعمال میں ہے')),
                                   content: Text(error.message),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(ctx),
-                                      child: const Text('OK'),
+                                      child: Text('OK'),
                                     ),
                                   ],
                                 ),
@@ -1621,7 +1621,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       final value = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text(appText(context, 'Add Description', 'تفصیل شامل کریں')),
+          title: Text(appText(context, 'Add Description', 'تفصیل شامل کریں')),
           content: TextField(
             controller: controller,
             autofocus: true,
@@ -1631,10 +1631,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-              child: const Text(appText(context, 'Add', 'شامل کریں')),
+              child: Text(appText(context, 'Add', 'شامل کریں')),
             ),
           ],
         ),
@@ -1730,7 +1730,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           }
 
           return AlertDialog(
-            title: const Text('Select Territories'),
+            title: Text('Select Territories'),
             content: SizedBox(
               width: 420,
               height: 460,
@@ -1756,7 +1756,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       CheckboxListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Worldwide', style: TextStyle(fontWeight: FontWeight.w600)),
+                        title: Text('Worldwide', style: TextStyle(fontWeight: FontWeight.w600)),
                         value: selected.contains('Worldwide'),
                         onChanged: (value) => toggle('Worldwide', value),
                       ),
@@ -1817,10 +1817,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ]),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, selected),
-                child: const Text('Apply'),
+                child: Text('Apply'),
               ),
             ],
           );
@@ -1871,11 +1871,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _terminateAgreement() async {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Terminate Agreement?'),
-      content: const Text('This agreement will be marked Terminated. Record the termination date and an optional reason.'),
+      title: Text('Terminate Agreement?'),
+      content: Text('This agreement will be marked Terminated. Record the termination date and an optional reason.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(appText(context, 'Terminate', 'ختم کریں'))),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, 'Terminate', 'ختم کریں'))),
       ],
     ));
     if (yes == true && mounted) setState(() {
@@ -1985,7 +1985,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!mounted) return;
     if (fonts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No fonts available. Check Font Manager.')),
+        SnackBar(content: Text('No fonts available. Check Font Manager.')),
       );
       return;
     }
@@ -1997,7 +1997,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const ListTile(
+            ListTile(
               title: Text('Font Library', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
             ...fonts.map((font) => ListTile(
@@ -2205,13 +2205,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         stampConfig['descriptionRequired'] == true &&
         _stampDescription.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Description is required.')),
+        SnackBar(content: Text('Description is required.')),
       );
       return;
     }
     if (_isEStampFormat && _vendorStampVisible && vendorStampRequired &&
         _vendorStampSnapshot == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vendor Stamp is required. Please select a stamp from My Stamps.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Vendor Stamp is required. Please select a stamp from My Stamps.')));
       return;
     }
     final missingFormatField = await _missingRequiredFormatField();
@@ -2697,7 +2697,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 10),
-            const Text('Select a Format to open its form.', textAlign: TextAlign.center),
+            Text('Select a Format to open its form.', textAlign: TextAlign.center),
           ]))
         else ...[
         if (_isEStampFormat && !_stageTwo)
@@ -2856,7 +2856,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
-                      hint: const Text('Choose from Vendor Stamps'),
+                      hint: Text('Choose from Vendor Stamps'),
                       items: _vendorStampOptions.map((item) => DropdownMenuItem<int>(
                         value: item['id'] as int,
                         child: Text(item['name']?.toString() ?? 'Stamp',
@@ -2939,7 +2939,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   label: Text(_firstPartySign.isEmpty ? 'First Party Sign' : 'Update First Party Sign'),
                 ),
                 if (_firstPartySign.isNotEmpty)
-                  const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+                  Text('Signature captured.', style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 _dateField(_firstPartySignedController, 'First Party Signed', optional: true),
               ],
@@ -2965,7 +2965,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   label: Text(_secondPartySign.isEmpty ? 'Second Party Sign' : 'Update Second Party Sign'),
                 ),
                 if (_secondPartySign.isNotEmpty)
-                  const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+                  Text('Signature captured.', style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 _dateField(_secondPartySignedController, 'Second Party Signed', optional: true),
               ],
@@ -3109,7 +3109,7 @@ class AgreementDocumentPreviewScreen extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: SpaceAppBar(title: const Text(appText(context, 'Agreement Preview', 'معاہدے کا پیش نظارہ'))),
+      appBar: SpaceAppBar(title: Text(appText(context, 'Agreement Preview', 'معاہدے کا پیش نظارہ'))),
       body: PdfPreview(
         build: (pageFormat) => AgreementPdfService.instance.build(
           agreement,
@@ -3330,13 +3330,13 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         _signatureColorButton(Colors.blue, 'Blue'),
       ],
     ),
-    const Align(alignment: Alignment.centerLeft, child: Text('Handwritten fonts', style: TextStyle(fontWeight: FontWeight.w600))),
+    Align(alignment: Alignment.centerLeft, child: Text('Handwritten fonts', style: TextStyle(fontWeight: FontWeight.w600))),
     if (!_fontsLoaded)
       SizedBox(
         height: 204,
         child: Center(
           child: _fontLoadError == null
-              ? const Column(
+              ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircularProgressIndicator(),
@@ -3480,7 +3480,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
 
   Widget _drawPanel() => Column(mainAxisSize: MainAxisSize.min, children: [
-    const Text('Sign inside the box using your finger or stylus.'),
+    Text('Sign inside the box using your finger or stylus.'),
     const SizedBox(height: 10),
     Container(
       height: 170, width: double.infinity,
@@ -3540,13 +3540,13 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       IconButton(tooltip: 'Blue', onPressed: () => setState(() { _ink = Colors.blue; _eraser = false; }), icon: const Icon(Icons.circle, color: Colors.blue, size: 17)),
     ]),
     Row(children: [
-      const Text('Pen size'),
+      Text('Pen size'),
       Expanded(child: Slider(value: _width, min: 1, max: 6, onChanged: (v) => setState(() => _width = v))),
     ]),
   ]);
 
   Widget _capturePanel() => Column(mainAxisSize: MainAxisSize.min, children: [
-    const Text('Capture a signature on paper. Use dark ink and plain paper for best results.'),
+    Text('Capture a signature on paper. Use dark ink and plain paper for best results.'),
     const SizedBox(height: 10),
     Container(
       height: 170, width: double.infinity, alignment: Alignment.center,
@@ -3580,7 +3580,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
               padding: const EdgeInsets.symmetric(horizontal: 6),
             ),
             icon: const Icon(Icons.upload_file_outlined, size: 18),
-            label: const Text(
+            label: Text(
               'Upload Image',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -3682,7 +3682,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Signature'),
+    title: Text('Signature'),
     content: SizedBox(
       width: 440,
       height: MediaQuery.sizeOf(context).height * 0.62,
@@ -3710,7 +3710,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
               child: OutlinedButton(
                 onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _signatureFontCount).toInt()),
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
-                child: const FittedBox(fit: BoxFit.scaleDown, child: Text('View More')),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text('View More')),
               ),
             ),
           if (_mode == 1 && _visibleFonts < _signatureFontCount)
@@ -3730,7 +3730,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
                   }
                 },
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
-                child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Use Signature')),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text('Use Signature')),
               ),
             ),
           if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
@@ -3739,7 +3739,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
             child: OutlinedButton(
               onPressed: () => Navigator.pop(context),
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
-              child: const FittedBox(fit: BoxFit.scaleDown, child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
             ),
           ),
         ],

@@ -343,11 +343,14 @@ void main() {
     expect((await catalog.releaseCatalog()).single['id'], releaseId);
   });
 
-  test('cleans dependent credits when catalog records are deleted', () async {
-    await catalog.createArtist('Linked Composer');
+  test('keeps composition contributor credits separate from artists and cleans release tracks', () async {
+    await catalog.createArtist('Linked Artist');
     final artistId = (await catalog.artists()).single['id']! as String;
+    await catalog.saveContributor(displayName: 'Linked Composer');
+    final contributorId = (await catalog.contributors()).single['id']! as String;
+    await catalog.setContributorRoles(contributorId, ['Composer']);
     final compositionId = await compositions.createComposition(
-      title: 'Linked Composition', credits: {'composer': [artistId]});
+      title: 'Linked Composition', credits: {'composer': [contributorId]});
     await catalog.createRelease(title: 'Direct Delete Release', releaseType: 'single');
     await catalog.createRelease(title: 'Bulk Delete Release', releaseType: 'single');
     final releases = await catalog.releaseCatalog();
@@ -359,7 +362,9 @@ void main() {
     await catalog.createReleaseTrack(title: 'Bulk Track', releaseId: bulkReleaseId);
 
     await catalog.deleteCatalogRecord('Artist', artistId);
-    expect(await compositions.creditsForComposition(compositionId), isEmpty);
+    final compositionCredits = await compositions.creditsForComposition(compositionId);
+    expect(compositionCredits, hasLength(1));
+    expect(compositionCredits.single['contributor_id'], contributorId);
     await catalog.deleteCatalogRecord('Release', directReleaseId);
     await catalog.bulkDeleteCatalogRecords({'Release': [bulkReleaseId]});
     expect(await catalogDatabase.query('release_tracks'), isEmpty);

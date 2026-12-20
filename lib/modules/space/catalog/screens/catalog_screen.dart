@@ -156,7 +156,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     activeTabName = host.initialPage;
     loadRecords().then((_) async {
       if (!mounted || loading || error != null) return;
-      if (host.initialAction == 'add') {
+      if (host.initialPage != 'Tracks' && host.initialAction == 'add') {
         await openAddSheet();
       } else if (host.initialSearchResult != null) {
         await handleInitialSearchResult(host.initialSearchResult!);

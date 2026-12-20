@@ -259,6 +259,27 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     }
   }
 
+  String _agreementLifecycleStatus({
+    required Object? agreementDateValue,
+    required Object? endDateValue,
+    required Object? termYearsValue,
+    required DateTime today,
+  }) {
+    final agreementDate = DateTime.tryParse(agreementDateValue?.toString() ?? '');
+    if (agreementDate == null) return 'Draft';
+
+    final explicitEndDate = DateTime.tryParse(endDateValue?.toString() ?? '');
+    final years = int.tryParse(termYearsValue?.toString() ?? '') ?? 10;
+    final agreementDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
+    final expiry = explicitEndDate != null
+        ? DateTime(explicitEndDate.year, explicitEndDate.month, explicitEndDate.day)
+        : DateTime(agreementDate.year + years, agreementDate.month, agreementDate.day);
+
+    if (today.isBefore(agreementDay)) return 'Draft';
+    if (!today.isBefore(expiry)) return 'Expired';
+    return 'Active';
+  }
+
   Future<List<Map<String, Object?>>> getAgreements() async {
     final db = await database;
     final rows = (await db.query('work_agreements', orderBy: 'updated_at DESC'))
@@ -268,26 +289,17 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final today = DateTime(now.year, now.month, now.day);
     for (final row in rows) {
       final id = row['id'] as int;
-      final agreementDate = DateTime.tryParse(row['agreement_date']?.toString() ?? '');
-      final explicitEndDate = DateTime.tryParse(row['end_date']?.toString() ?? '');
-      final years = int.tryParse(row['term_years']?.toString() ?? '') ?? 10;
-      var status = 'Draft';
-      if (row['termination_date']?.toString().trim().isNotEmpty == true ||
-          row['status']?.toString() == 'Terminated') {
-        status = 'Terminated';
-      } else if (agreementDate != null) {
-        final agreementDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
-        final expiry = explicitEndDate != null
-            ? DateTime(explicitEndDate.year, explicitEndDate.month, explicitEndDate.day)
-            : DateTime(agreementDate.year + years, agreementDate.month, agreementDate.day);
-        if (today.isBefore(agreementDay)) {
-          status = 'Draft';
-        } else if (!today.isBefore(expiry)) {
-          status = 'Expired';
-        } else {
-          status = 'Active';
-        }
-      }
+      final isTerminated =
+          row['termination_date']?.toString().trim().isNotEmpty == true ||
+          row['status']?.toString() == 'Terminated';
+      final status = isTerminated
+          ? 'Terminated'
+          : _agreementLifecycleStatus(
+              agreementDateValue: row['agreement_date'],
+              endDateValue: row['end_date'],
+              termYearsValue: row['term_years'],
+              today: today,
+            );
       if (row['status']?.toString() != status) {
         // A calculated lifecycle status change is not a user edit. Keep updated_at
         // unchanged so automatic expiry/status checks do not distort Recent Activity.
@@ -767,23 +779,12 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final row = rows.first;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final agreementDate = DateTime.tryParse(row['agreement_date']?.toString() ?? '');
-    final explicitEndDate = DateTime.tryParse(row['end_date']?.toString() ?? '');
-    final years = int.tryParse(row['term_years']?.toString() ?? '') ?? 10;
-    var status = 'Draft';
-    if (agreementDate != null) {
-      final agreementDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
-      final expiry = explicitEndDate != null
-          ? DateTime(explicitEndDate.year, explicitEndDate.month, explicitEndDate.day)
-          : DateTime(agreementDate.year + years, agreementDate.month, agreementDate.day);
-      if (today.isBefore(agreementDay)) {
-        status = 'Draft';
-      } else if (!today.isBefore(expiry)) {
-        status = 'Expired';
-      } else {
-        status = 'Active';
-      }
-    }
+    final status = _agreementLifecycleStatus(
+      agreementDateValue: row['agreement_date'],
+      endDateValue: row['end_date'],
+      termYearsValue: row['term_years'],
+      today: today,
+    );
     await db.update(
       'work_agreements',
       {

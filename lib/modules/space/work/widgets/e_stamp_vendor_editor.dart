@@ -126,7 +126,7 @@ Future<bool?> showEStampVendorEditor({
                           controller: serialController,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            labelText: 'Next Vendor Serial',
+                            labelText: 'Next Serial',
                             border: OutlineInputBorder(),
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(

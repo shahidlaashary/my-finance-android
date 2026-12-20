@@ -22,11 +22,6 @@ class WorkspaceControlsScreen extends StatelessWidget {
       icon: Icons.handshake_outlined,
     ),
     (
-      title: 'Rights',
-      subtitle: 'Ownership limits, territories and license conflicts',
-      icon: Icons.gavel_outlined,
-    ),
-    (
       title: 'Royalties',
       subtitle: 'Commission, payout rules and reporting defaults',
       icon: Icons.payments_outlined,
@@ -61,7 +56,6 @@ class WorkspaceControlsScreen extends StatelessWidget {
     final page = switch (section) {
       'Catalog' => const CatalogIdentifierControlsScreen(),
       'Partners' => const WorkspaceModuleControlsScreen(section: 'Partners'),
-      'Rights' => const WorkspaceModuleControlsScreen(section: 'Rights'),
       'Royalties' => const WorkspaceModuleControlsScreen(section: 'Royalties'),
       'Work' => const WorkspaceWorkControlsScreen(),
       _ => null,

@@ -258,7 +258,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
         toolbarHeight: 56,
-        title: Text(_appBarTitle, style: TextStyle(
+        title: Text(appText(context, _appBarTitle, _appBarTitle), style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w800,
           color: Theme.of(context).colorScheme.onSurface,

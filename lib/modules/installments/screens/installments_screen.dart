@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -104,7 +105,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                               children: [
                                 TextFormField(
                                   controller: item,
-                                  decoration: const InputDecoration(labelText: 'Item / Product name *'),
+                                  decoration: InputDecoration(labelText: appText(context, "Item / Product name *", "Item / Product name *")),
                                   validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                                 ),
                                 TextFormField(
@@ -115,28 +116,28 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                 TextField(
                                   controller: phone,
                                   keyboardType: TextInputType.phone,
-                                  decoration: const InputDecoration(labelText: 'Phone number'),
+                                  decoration: InputDecoration(labelText: appText(context, "Phone number", "Phone number")),
                                 ),
                                 TextField(
                                   controller: total,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: const InputDecoration(labelText: 'Total price *'),
+                                  decoration: InputDecoration(labelText: appText(context, "Total price *", "Total price *")),
                                 ),
                                 TextField(
                                   controller: advance,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: const InputDecoration(labelText: 'Advance payment'),
+                                  decoration: InputDecoration(labelText: appText(context, "Advance payment", "Advance payment")),
                                 ),
                                 TextField(
                                   controller: installment,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: const InputDecoration(labelText: 'Each installment *'),
+                                  decoration: InputDecoration(labelText: appText(context, "Each installment *", "Each installment *")),
                                 ),
                                 const SizedBox(height: 10),
                                 DropdownButtonFormField<int>(
                                   value: walletId,
                                   isExpanded: true,
-                                  decoration: const InputDecoration(labelText: 'Linked wallet'),
+                                  decoration: InputDecoration(labelText: appText(context, "Linked wallet", "Linked wallet")),
                                   items: _wallets.map((w) => DropdownMenuItem(
                                     value: w['id'] as int,
                                     child: Text('${w['name']} (${w['currency'] ?? 'PKR'})'),
@@ -145,13 +146,13 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                 ),
                                 DropdownButtonFormField<String>(
                                   value: frequency,
-                                  decoration: const InputDecoration(labelText: 'Installment frequency'),
+                                  decoration: InputDecoration(labelText: appText(context, "Installment frequency", "Installment frequency")),
                                   items: ['Weekly', 'Bi-weekly', 'Monthly'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                                   onChanged: (v) { if (v != null) setD(() => frequency = v); },
                                 ),
                                 ListTile(
                                   contentPadding: EdgeInsets.zero,
-                                  title: const Text('First installment date'),
+                                  title: Text(appText(context, "First installment date", "First installment date")),
                                   subtitle: Text(_date(start)),
                                   trailing: const Icon(Icons.calendar_month),
                                   onTap: () async {
@@ -162,7 +163,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                 TextField(
                                   controller: notes,
                                   maxLines: 2,
-                                  decoration: const InputDecoration(labelText: 'Notes'),
+                                  decoration: InputDecoration(labelText: appText(context, "Notes", "Notes")),
                                 ),
                               ],
                             ),
@@ -176,7 +177,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                             Expanded(
                               child: OutlinedButton(
                                 onPressed: () => Navigator.pop(sheetContext, false),
-                                child: const Text('Cancel'),
+                                child: Text(appText(context, "Cancel", "Cancel")),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -187,7 +188,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                     Navigator.pop(sheetContext, true);
                                   }
                                 },
-                                child: const Text('Create Plan'),
+                                child: Text(appText(context, "Create Plan", "Create Plan")),
                               ),
                             ),
                           ],
@@ -222,13 +223,13 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
         title: Text(c['direction'] == 'sell' ? 'Receive Installment' : 'Pay Installment'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('${c['item_name']} • Balance: ${_currency(c['wallet_id'] as int)} ${_cash((c['total_amount'] as num).toDouble() - (c['paid_amount'] as num).toDouble())}'),
-          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Payment amount')),
-          ListTile(contentPadding: EdgeInsets.zero, title: const Text('Payment date'), subtitle: Text(_date(date)), trailing: const Icon(Icons.calendar_month),
+          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, "Payment amount", "Payment amount"))),
+          ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, "Payment date", "Payment date")), subtitle: Text(_date(date)), trailing: const Icon(Icons.calendar_month),
             onTap: () async { final d = await showDatePicker(context: ctx, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) setD(() => date = d); }),
-          TextField(controller: note, decoration: const InputDecoration(labelText: 'Note')),
+          TextField(controller: note, decoration: InputDecoration(labelText: appText(context, "Note", "Note"))),
         ]),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save Payment'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, "Cancel", "Cancel"))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, "Save Payment", "Save Payment")))],
       ),
     ));
     if (result == true) {
@@ -258,9 +259,9 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           const SizedBox(height: 14),
           LinearProgressIndicator(value: total == 0 ? 0 : (paid / total).clamp(0.0, 1.0)),
           const SizedBox(height: 18),
-          const Text('Payment history', style: TextStyle(fontWeight: FontWeight.bold)),
+          Text(appText(context, "Payment history", "Payment history"), style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Expanded(child: payments.isEmpty ? const Center(child: Text('No payments recorded yet.')) :
+          Expanded(child: payments.isEmpty ? Center(child: Text(appText(context, "No payments recorded yet.", "No payments recorded yet."))) :
             ListView.builder(itemCount: payments.length, itemBuilder: (_, i) {
               final p = payments[i];
               return ListTile(dense: true, leading: const CircleAvatar(child: Icon(Icons.check_rounded, size: 18)),
@@ -280,11 +281,11 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
 
   Future<void> _deleteContract(Map<String,dynamic> contract) async {
     final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Move to Recycle Bin?'),
+      title: Text(appText(context, "Move to Recycle Bin?", "Move to Recycle Bin?")),
       content: Text('“${contract['item_name']}” and its payment history will be moved to Recycle Bin. Wallet balance will be reversed.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, "Cancel", "Cancel"))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, "Delete", "Delete"))),
       ],
     ));
     if (confirmed != true) return;
@@ -302,16 +303,16 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final receivable = active.where((c) => c['direction'] == 'sell').fold<double>(0, (s, c) => s + (c['total_amount'] as num).toDouble() - (c['paid_amount'] as num).toDouble());
     final payable = active.where((c) => c['direction'] == 'buy').fold<double>(0, (s, c) => s + (c['total_amount'] as num).toDouble() - (c['paid_amount'] as num).toDouble());
     return Scaffold(
-      appBar: AppBar(title: const Text('Installment Manager'), actions: [
-        IconButton(tooltip: 'Add installment plan', onPressed: _showAddMenu, icon: const Icon(Icons.add_card_rounded)),
+      appBar: AppBar(title: Text(appText(context, "Installment Manager", "Installment Manager")), actions: [
+        IconButton(tooltip: appText(context, "Add installment plan", "Add installment plan"), onPressed: _showAddMenu, icon: const Icon(Icons.add_card_rounded)),
       ]),
-      body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(onRefresh: _load,
+      body: _loading ? Center(child: CircularProgressIndicator()) : RefreshIndicator(onRefresh: _load,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
           Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
             gradient: AppTheme.sectionCardGradient(context),
             borderRadius: BorderRadius.circular(20)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('INSTALLMENT OVERVIEW', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 11, letterSpacing: 1)),
+              Text(appText(context, "INSTALLMENT OVERVIEW", "INSTALLMENT OVERVIEW"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 11, letterSpacing: 1)),
               const SizedBox(height: 14),
               Row(children: [Expanded(child: _whiteMetric('To Receive', receivable)), Expanded(child: _whiteMetric('To Pay', payable))]),
               const SizedBox(height: 14),
@@ -319,16 +320,16 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
             ])),
           const SizedBox(height: 18),
           SegmentedButton<String>(segments: const [
-            ButtonSegment(value: 'all', label: Text('All')),
-            ButtonSegment(value: 'sell', label: Text('Giving')),
-            ButtonSegment(value: 'buy', label: Text('Taking')),
+            ButtonSegment(value: 'all', label: Text(appText(context, "All", "All"))),
+            ButtonSegment(value: 'sell', label: Text(appText(context, "Giving", "Giving"))),
+            ButtonSegment(value: 'buy', label: Text(appText(context, "Taking", "Taking"))),
           ], selected: {_filter}, onSelectionChanged: (v) => setState(() => _filter = v.first)),
           const SizedBox(height: 14),
           if (filtered.isEmpty) Container(padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18)),
             child: Column(children: [Icon(Icons.receipt_long_outlined, size: 42, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 10), const Text('No installment plans yet', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4), const Text('Create a plan to track buying or selling on installments.', textAlign: TextAlign.center)]))
+              const SizedBox(height: 10), Text(appText(context, "No installment plans yet", "No installment plans yet"), style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4), Text(appText(context, "Create a plan to track buying or selling on installments.", "Create a plan to track buying or selling on installments."), textAlign: TextAlign.center)]))
           else ...filtered.map((c) => _contractCard(c)),
         ])),
     );
@@ -356,7 +357,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
               Text('${c['party_name']} • ${sell ? 'Giving' : 'Taking'}', style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
             ])),
             Text(c['status'] == 'completed' ? 'PAID' : 'ACTIVE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: c['status'] == 'completed' ? Theme.of(context).colorScheme.secondary : color)),
-            IconButton(tooltip: 'Move to Recycle Bin', visualDensity: VisualDensity.compact, onPressed: () => _deleteContract(c), icon: const Icon(Icons.delete_outline_rounded)),
+            IconButton(tooltip: appText(context, "Move to Recycle Bin", "Move to Recycle Bin"), visualDensity: VisualDensity.compact, onPressed: () => _deleteContract(c), icon: const Icon(Icons.delete_outline_rounded)),
           ]),
           const SizedBox(height: 13),
           Row(children: [Expanded(child: _metric('Total', '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
@@ -374,12 +375,12 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
   void _showAddMenu() {
     showModalBottomSheet(context: context, showDragHandle: true, builder: (ctx) => SafeArea(child: Padding(
       padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('Create Installment Plan', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+        Text(appText(context, "Create Installment Plan", "Create Installment Plan"), style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
-        ListTile(leading: const CircleAvatar(child: Icon(Icons.north_east_rounded)), title: const Text('Give / Sell on Installments'),
-          subtitle: const Text('Track payments you will receive'), onTap: () { Navigator.pop(ctx); _addContract('sell'); }),
-        ListTile(leading: const CircleAvatar(child: Icon(Icons.south_west_rounded)), title: const Text('Take / Buy on Installments'),
-          subtitle: const Text('Track payments you need to make'), onTap: () { Navigator.pop(ctx); _addContract('buy'); }),
+        ListTile(leading: const CircleAvatar(child: Icon(Icons.north_east_rounded)), title: Text(appText(context, "Give / Sell on Installments", "Give / Sell on Installments")),
+          subtitle: Text(appText(context, "Track payments you will receive", "Track payments you will receive")), onTap: () { Navigator.pop(ctx); _addContract('sell'); }),
+        ListTile(leading: const CircleAvatar(child: Icon(Icons.south_west_rounded)), title: Text(appText(context, "Take / Buy on Installments", "Take / Buy on Installments")),
+          subtitle: Text(appText(context, "Track payments you need to make", "Track payments you need to make")), onTap: () { Navigator.pop(ctx); _addContract('buy'); }),
       ]))));
   }
 }

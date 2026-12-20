@@ -34,7 +34,7 @@ String _agreementUiText(String english, String urdu) =>
         ? urdu
         : english;
 
-/// Shared Add/Edit Agreement bottom sheet used by both My Space and Work.
+/// Shared Add/Edit Agreement bottom sheet used by both Workspace and Work.
 Future<void> showAgreementFormSheet(
   BuildContext context, {
   Map<String, Object?>? record,
@@ -48,7 +48,7 @@ Future<void> showAgreementFormSheet(
   );
 }
 
-/// My Space agreements create, edit aur review karne ki screen.
+/// Workspace agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
   const AgreementsScreen({super.key});
 

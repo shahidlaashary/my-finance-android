@@ -74,7 +74,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
           CompactDropdownButtonFormField<String>(
         value: province,
         decoration: const InputDecoration(
-          labelText: 'Province / Territory',
+          labelText: appText(context, "Province / Territory", "Province / Territory"),
           border: OutlineInputBorder(),
           isDense: true,
           contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -139,7 +139,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
               ? TextField(
                   autofocus: true,
                   decoration: const InputDecoration(
-                    hintText: 'Search vendors',
+                    hintText: appText(context, "Search vendors", "Search vendors"),
                     border: InputBorder.none,
                   ),
                   onChanged: (value) => setState(() => _searchQuery = value),
@@ -149,7 +149,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
             IconButton(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 48),
               padding: EdgeInsets.zero,
-              tooltip: 'Manage Stamps',
+              tooltip: appText(context, "Manage Stamps", "Manage Stamps"),
               icon: const Icon(Icons.verified_outlined),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -170,7 +170,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
             IconButton(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 48),
               padding: EdgeInsets.zero,
-              tooltip: 'Add Vendor',
+              tooltip: appText(context, "Add Vendor", "Add Vendor"),
               icon: const Icon(Icons.add),
               onPressed: () => _edit(),
             ),
@@ -255,7 +255,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                         width: 36,
                                         height: 36,
                                         child: PopupMenuButton<String>(
-                                          tooltip: 'More options',
+                                          tooltip: appText(context, "More options", "More options"),
                                           padding: EdgeInsets.zero,
                                           constraints: const BoxConstraints(
                                             minWidth: 160,

@@ -340,68 +340,67 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: _selectWallet,
         validator: (v) => v == null ? 'Select a receiving wallet' : null,
       ),
-      InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Reference',
-          border: OutlineInputBorder(),
-          constraints: BoxConstraints.tightFor(height: 52),
-          isDense: true,
-          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      Container(
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
+          borderRadius: BorderRadius.circular(4),
         ),
-        child: SizedBox(
-          height: 24,
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _reference,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter reference',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                  ),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _reference,
+                decoration: const InputDecoration(
+                  labelText: 'Reference',
+                  hintText: 'Enter reference',
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
                 ),
               ),
-              Expanded(
-                child: _statementPath == null
-                    ? Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          onPressed: _pickStatement,
-                          icon: const Icon(Icons.attach_file, size: 16),
-                          label: const Text('Attach PDF', maxLines: 1, softWrap: false),
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            minimumSize: const Size(0, 28),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            visualDensity: VisualDensity.compact,
+            ),
+            Expanded(
+              child: _statementPath == null
+                  ? Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: _pickStatement,
+                        icon: const Icon(Icons.attach_file, size: 16),
+                        label: const Text('Attach PDF', maxLines: 1, softWrap: false),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          minimumSize: const Size(0, 28),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                    )
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _statementPath!.split(RegExp(r'[/\\\\]')).last,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            softWrap: false,
                           ),
                         ),
-                      )
-                    : Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _statementPath!.split(RegExp(r'[/\\\\]')).last,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              softWrap: false,
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => setState(() => _statementPath = null),
-                            icon: const Icon(Icons.close, size: 16),
-                            tooltip: 'Remove attached PDF',
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints.tightFor(width: 24, height: 24),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ],
-                      ),
-              ),
-            ],
-          ),
+                        IconButton(
+                          onPressed: () => setState(() => _statementPath = null),
+                          icon: const Icon(Icons.close, size: 16),
+                          tooltip: 'Remove attached PDF',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
       _textField(_receivedNotes, 'Notes', lines: 2),

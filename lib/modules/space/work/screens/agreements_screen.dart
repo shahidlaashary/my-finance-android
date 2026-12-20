@@ -1306,7 +1306,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
 
   String _stampVendorInformation(Map<String, Object?> row, int serial) =>
-      '${row['vendor_name']} | ${row['province_code']}-${row['city_code']}-$serial | ${row['court_office_shop'] ?? 'District Courts'}, ${row['city']}';
+      '${row['vendor_name']} | ${row['barcode_prefix'] ?? '${row['province_code']}-${row['city_code']}'}-$serial | ${row['court_office_shop'] ?? 'District Courts'}, ${row['city']}';
 
   void _refreshStampVendorOptions() {
     _stampVendorOptions = MySpaceService.instance.getEStampVendorCities().then((allRows) {
@@ -2237,7 +2237,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _stampSerial ??= await MySpaceService.instance.allocateEStampSerial(cityVendorId);
           _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
           _stampBarcodeValue =
-              '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
+              '${selectedVendor['barcode_prefix'] ?? '${selectedVendor['province_code']}-${selectedVendor['city_code']}'}-$_stampSerial';
           _syncStampIdPrefix(selectedVendor);
         }
       }
@@ -2348,7 +2348,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             _stampSerial = await MySpaceService.instance.allocateEStampSerial(_stampVendorCityId!);
             _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
             _stampBarcodeValue =
-                '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
+                '${selectedVendor['barcode_prefix'] ?? '${selectedVendor['province_code']}-${selectedVendor['city_code']}'}-$_stampSerial';
           } else {
             _stampId = _newStampId(selectedVendor);
           }
@@ -2444,7 +2444,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _stampSerial = await MySpaceService.instance.allocateEStampSerial(cityVendorId);
         _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
         _stampBarcodeValue =
-            '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
+            '${selectedVendor['barcode_prefix'] ?? '${selectedVendor['province_code']}-${selectedVendor['city_code']}'}-$_stampSerial';
         _syncStampIdPrefix(selectedVendor);
       }
       var previewNotes = _notes.text.trim();

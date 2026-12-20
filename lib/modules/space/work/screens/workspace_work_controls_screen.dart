@@ -11,6 +11,7 @@ class WorkspaceWorkControlsScreen extends StatefulWidget {
 class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScreen> {
   List<Map<String, Object?>> _vendors = [];
   final Map<int, TextEditingController> _serialControllers = {};
+  final Map<int, TextEditingController> _prefixControllers = {};
   final Set<int> _savingIds = {};
   bool _loading = true;
 
@@ -20,6 +21,7 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
   @override
   void dispose() {
     for (final controller in _serialControllers.values) { controller.dispose(); }
+    for (final controller in _prefixControllers.values) { controller.dispose(); }
     super.dispose();
   }
 
@@ -29,6 +31,9 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
     for (final row in rows) {
       final id = row['id'] as int;
       final value = row['next_serial']?.toString() ?? '1';
+      final prefix = row['barcode_prefix']?.toString() ?? '${row['province_code']}-${row['city_code']}';
+      final prefixController = _prefixControllers.putIfAbsent(id, () => TextEditingController(text: prefix));
+      if (!_savingIds.contains(id)) prefixController.text = prefix;
       final controller = _serialControllers.putIfAbsent(id, () => TextEditingController(text: value));
       if (!_savingIds.contains(id)) controller.text = value;
     }
@@ -38,7 +43,87 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
   Future<void> _saveSerial(Map<String, Object?> vendor) async {
     final id = vendor['id'] as int;
     final value = int.tryParse(_serialControllers[id]?.text.trim() ?? '');
-    if (value == null || value < 1) {
+    final prefix = _prefixControllers[id]?.text.trim() ?? '';
+    if (value == null || value < 1 || !RegExp(r'^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid positive next serial.')));
+      return;
+    }
+    setState(() => _savingIds.add(id));
+    try {
+      await MySpaceService.instance.setEStampVendorBarcodePrefix(id: id, prefix: prefix);
+      await MySpaceService.instance.setEStampVendorNextSerial(id: id, nextSerial: value);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vendor serial updated.')));
+      await _load();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not update vendor serial: $error')));
+    } finally {
+      if (mounted) setState(() => _savingIds.remove(id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: const SpaceAppBar(title: Text('Work Controls')),
+    body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Vendor Serial Numbers', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 5),
+              Text(
+                'Set the next serial separately for each vendor. Changes apply only to future E-Stamp barcodes; issued identifiers remain unchanged.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 10),
+        for (final vendor in _vendors) ...[
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(vendor['vendor_name']?.toString() ?? '', style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 3),
+                Text('${vendor['city']}, ${vendor['province']} • ${vendor['province_code']}-${vendor['city_code']}', style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _prefixControllers[vendor['id'] as int],
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(labelText: 'Barcode Prefix', helperText: 'Future barcode values use PREFIX-SERIAL.', border: OutlineInputBorder(), isDense: true),
+                ),
+                const SizedBox(height: 9),
+                Row(children: [
+                  Expanded(child: TextField(
+                    controller: _serialControllers[vendor['id'] as int],
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Next Vendor Serial', border: OutlineInputBorder(), isDense: true),
+                  )),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    tooltip: 'Save next serial',
+                    onPressed: _savingIds.contains(vendor['id']) ? null : () => _saveSerial(vendor),
+                    icon: _savingIds.contains(vendor['id'])
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.save_outlined),
+                  ),
+                ]),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 9),
+        ],
+      ],
+    ),
+  );
+}
+).hasMatch(prefix) || prefix.length > 24) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid positive next serial.')));
       return;
     }

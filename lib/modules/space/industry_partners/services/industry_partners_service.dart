@@ -15,6 +15,39 @@ class IndustryPartnersService {
       '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
 
+  Future<void> _validateUniqueName(
+    DatabaseExecutor executor,
+    String table,
+    String name, {
+    String? excludingId,
+  }) async {
+    const allowedTables = {'companies', 'labels', 'publishers', 'distributors'};
+    if (!allowedTables.contains(table)) {
+      throw ArgumentError('Unsupported partner type.');
+    }
+    final rows = await executor.query(
+      table,
+      columns: ['id'],
+      where: "name = ? COLLATE NOCASE${excludingId == null ? '' : ' AND id != ?'}",
+      whereArgs: excludingId == null ? [name.trim()] : [name.trim(), excludingId],
+      limit: 1,
+    );
+    if (rows.isNotEmpty) {
+      throw ArgumentError('A $table record with this name already exists.');
+    }
+  }
+
+  Future<void> _validateCompany(DatabaseExecutor executor, String companyId) async {
+    final rows = await executor.query(
+      'companies',
+      columns: ['id'],
+      where: 'id = ?',
+      whereArgs: [companyId.trim()],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw ArgumentError('Selected Company does not exist.');
+  }
+
   Future<void> createCompany(
     String name, {
     String? contactPerson,
@@ -27,8 +60,10 @@ class IndustryPartnersService {
   }) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Company name is required.');
+    final db = await _db;
+    await _validateUniqueName(db, 'companies', value);
     final now = _now();
-    await (await _db).insert('companies', {
+    await db.insert('companies', {
       'id': _id('companies'),
       'name': value,
       'contact_person': contactPerson,
@@ -58,7 +93,9 @@ class IndustryPartnersService {
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Company ID and name are required.');
     }
-    await (await _db).update('companies', {
+    final db = await _db;
+    await _validateUniqueName(db, 'companies', value, excludingId: id);
+    await db.update('companies', {
       'name': value,
       'contact_person': contactPerson?.trim(),
       'email': email?.trim(),
@@ -84,8 +121,11 @@ class IndustryPartnersService {
     if (value.isEmpty || companyId.trim().isEmpty) {
       throw ArgumentError('Label name and Company are required.');
     }
+    final db = await _db;
+    await _validateUniqueName(db, 'labels', value);
+    await _validateCompany(db, companyId);
     final now = _now();
-    await (await _db).insert('labels', {
+    await db.insert('labels', {
       'id': _id('labels'),
       'name': value,
       'company_id': companyId.trim(),
@@ -114,6 +154,8 @@ class IndustryPartnersService {
       throw ArgumentError('Label ID, name and Company are required.');
     }
     final db = await _db;
+    await _validateUniqueName(db, 'labels', value, excludingId: id);
+    await _validateCompany(db, companyId);
     await db.transaction((txn) async {
       await txn.update('labels', {
         'name': value,
@@ -147,8 +189,10 @@ class IndustryPartnersService {
   }) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Publisher name is required.');
+    final db = await _db;
+    await _validateUniqueName(db, 'publishers', value);
     final now = _now();
-    await (await _db).insert('publishers', {
+    await db.insert('publishers', {
       'id': _id('publishers'),
       'name': value,
       'website': website,
@@ -180,7 +224,9 @@ class IndustryPartnersService {
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Publisher ID and name are required.');
     }
-    await (await _db).update('publishers', {
+    final db = await _db;
+    await _validateUniqueName(db, 'publishers', value, excludingId: id);
+    await db.update('publishers', {
       'name': value,
       'website': website?.trim(),
       'contact_person': contactPerson?.trim(),
@@ -208,8 +254,10 @@ class IndustryPartnersService {
   }) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Distributor name is required.');
+    final db = await _db;
+    await _validateUniqueName(db, 'distributors', value);
     final now = _now();
-    await (await _db).insert('distributors', {
+    await db.insert('distributors', {
       'id': _id('distributors'),
       'name': value,
       'website': website,
@@ -243,7 +291,9 @@ class IndustryPartnersService {
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Distributor ID and name are required.');
     }
-    await (await _db).update('distributors', {
+    final db = await _db;
+    await _validateUniqueName(db, 'distributors', value, excludingId: id);
+    await db.update('distributors', {
       'name': value,
       'website': website?.trim(),
       'portal_url': portalUrl?.trim(),

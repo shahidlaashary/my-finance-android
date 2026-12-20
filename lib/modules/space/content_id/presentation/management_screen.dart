@@ -372,8 +372,7 @@ class _ManagementScreenState extends State<ManagementScreen>
         ],
         bottom: TabBar(
           controller: _tabs,
-          tabAlignment: TabAlignment.start,
-          isScrollable: true,
+          isScrollable: false,
           tabs: [
             Tab(
               child: Align(

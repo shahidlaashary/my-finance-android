@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_identifier_controls_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';
@@ -642,6 +643,7 @@ class CatalogScreen extends StatelessWidget {
     'releases' => const ReleasesScreen(),
     'tracks' => const TracksScreen(),
     'stores_platforms' => const StoresPlatformsScreen(),
+    'identifier' => const CatalogIdentifierControlsScreen(),
     _ => throw ArgumentError.value(key, 'key', 'Unknown catalog page'),
   };
 
@@ -652,6 +654,7 @@ class CatalogScreen extends StatelessWidget {
     (title: 'Releases', subtitle: 'Manage releases and their details', pageKey: 'releases', icon: Icons.album_outlined),
     (title: 'Tracks', subtitle: 'Manage tracks within releases', pageKey: 'tracks', icon: Icons.audiotrack_outlined),
     (title: 'Stores / Platforms', subtitle: 'Manage music, video and download platforms', pageKey: 'stores_platforms', icon: Icons.public_outlined),
+    (title: 'Identifier', subtitle: 'UPC and ISRC profile settings', pageKey: 'identifier', icon: Icons.qr_code_2_outlined),
   ];
 
   @override

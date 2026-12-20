@@ -101,11 +101,11 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text(appText(context, 'Delete vendor?', 'وینڈر حذف کریں؟')),
+        title: Text(appText(context, 'Delete vendor?', 'وینڈر حذف کریں؟')),
         content: Text('Delete ${row['vendor_name']} and its associated city details from the vendor list?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(appText(context, 'Delete', 'حذف کریں'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, 'Delete', 'حذف کریں'))),
         ],
       ),
     );
@@ -118,12 +118,12 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
         await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text(appText(context, 'Vendor is in use', 'وینڈر استعمال میں ہے')),
+            title: Text(appText(context, 'Vendor is in use', 'وینڈر استعمال میں ہے')),
             content: Text(error.message),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text('OK'),
               ),
             ],
           ),
@@ -144,7 +144,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                   ),
                   onChanged: (value) => setState(() => _searchQuery = value),
                 )
-              : const Text(appText(context, 'Manage Vendors', 'وینڈرز کا انتظام')),
+              : Text(appText(context, 'Manage Vendors', 'وینڈرز کا انتظام')),
           actions: [
             IconButton(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 48),
@@ -177,11 +177,11 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
           ],
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? Center(child: CircularProgressIndicator())
             : _rows.isEmpty
-                ? const Center(child: Text(appText(context, 'No vendors added yet', 'ابھی کوئی وینڈر شامل نہیں کیا گیا')))
+                ? Center(child: Text(appText(context, 'No vendors added yet', 'ابھی کوئی وینڈر شامل نہیں کیا گیا')))
                 : _filteredRows.isEmpty
-                    ? const Center(child: Text(appText(context, 'No matching vendors', 'کوئی مماثل وینڈر نہیں ملا')))
+                    ? Center(child: Text(appText(context, 'No matching vendors', 'کوئی مماثل وینڈر نہیں ملا')))
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                         itemCount: _filteredRows.length,

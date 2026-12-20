@@ -51,6 +51,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   final _receivedNotes = TextEditingController();
   final _paymentDate = TextEditingController(text: _today());
   final _paymentAmount = TextEditingController();
+  final _ourCommission = TextEditingController(text: '0');
   final _paidNotes = TextEditingController();
 
   static String _today() {
@@ -109,7 +110,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     if (_assetId != null) _assetSelection = '$_assetType|$_assetId';
     _assetName = v['asset_name']?.toString();
     _paymentDate.text = v['payment_date']?.toString() ?? _today();
-    _paymentAmount.text = v['amount']?.toString() ?? '';
+    _paymentAmount.text = v['gross_amount']?.toString() ?? v['amount']?.toString() ?? '';
+    _ourCommission.text = v['commission_amount']?.toString() ?? '0';
     _paidNotes.text = v['notes']?.toString() ?? '';
     if (_walletId == null && widget.wallets.isNotEmpty) {
       _walletId = (widget.wallets.first['id'] as num).toInt();
@@ -142,7 +144,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   @override
   void dispose() {
     for (final c in [_periodStart, _periodEnd, _receivedDate, _gross, _deductions,
-      _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _paidNotes]) {
+      _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _ourCommission, _paidNotes]) {
       c.dispose();
     }
     super.dispose();
@@ -221,7 +223,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           suffixIconConstraints: suffixIconConstraints,
           helperText: helperText,
         ),
-        onChanged: (_) { if (_showValidationErrors) setState(() {}); },
+        onChanged: (_) { if (_showValidationErrors || controller == _paymentAmount || controller == _ourCommission) setState(() {}); },
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),
     );
@@ -468,9 +470,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           validator: (v) => v == null ? 'Select a release or track' : null,
         ),
       _dateField(_paymentDate, 'Payment date'),
-      _textField(_paymentAmount, 'Paid amount', required: true,
-        keyboard: const TextInputType.numberWithOptions(decimal: true),
-        validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid paid amount' : null; }),
+      _fieldRow(
+        _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
+        _textField(_ourCommission, 'Our Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
+      ),
+      Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)), child: Text((gross - commission).toStringAsFixed(2), style: Theme.of(context).textTheme.titleMedium)); }),
       DropdownButtonFormField<int>(
         value: _walletId,
         isExpanded: true,
@@ -492,12 +496,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final gross = double.tryParse(_gross.text.trim());
     final deductions = double.tryParse(_deductions.text.trim());
     final amount = double.tryParse(_paymentAmount.text.trim());
+    final commission = double.tryParse(_ourCommission.text.trim());
     if (_type == 'received') {
       if (gross == null || deductions == null || gross <= 0 || deductions < 0 || deductions >= gross || _walletId == null) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross, deduction and wallet details.')));
         return;
       }
-    } else if (amount == null || amount <= 0 || _walletId == null || _recipientId == null || _assetName == null) {
+    } else if (amount == null || !amount.isFinite || amount <= 0 || commission == null || !commission.isFinite || commission < 0 || commission >= amount || _walletId == null || _recipientId == null || _assetName == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid payment details.')));
       return;
     }
@@ -520,7 +525,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               'recipient_id': _recipientId,
               'recipient_name': _lookupName(recipientRowsForType, _recipientId,
                   _recipientType == 'artist' ? 'display_name' : 'name'),
-              'asset_name': _assetName ?? '', 'amount': amount,
+              'asset_name': _assetName ?? '', 'gross_amount': amount, 'commission_amount': commission, 'amount': amount - commission,
               'payment_date': _paymentDate.text.trim(),
               'currency_code': _currency.text.trim().toUpperCase(),
               'wallet_id': _walletId, 'reference': _reference.text.trim(),

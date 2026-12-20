@@ -220,13 +220,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final newBalance = await showDialog<double>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Adjust Balance'),
+        title: Text(appText(context, 'Adjust Balance', 'بیلنس ایڈجسٹ کریں')),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
           decoration: InputDecoration(
-            labelText: 'New balance',
+            labelText: appText(context, 'New balance', 'نیا بیلنس'),
             prefixText: '${wallet['currency']} ',
             border: const OutlineInputBorder(),
           ),
@@ -264,7 +264,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       await loadTransactions();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Balance adjusted. Adjustment transaction added.')),
+        const SnackBar(content: Text(appText(context, 'Balance adjusted. Adjustment transaction added.', 'بیلنس ایڈجسٹ ہو گیا۔ ایڈجسٹمنٹ کا لین دین شامل کر دیا گیا۔'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -360,14 +360,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, updateDialog) => AlertDialog(
-          title: Text('Edit Adjustment'),
+          title: Text(appText(context, 'Edit Adjustment', 'ایڈجسٹمنٹ میں ترمیم کریں')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               TextField(
                 controller: controller,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 decoration: const InputDecoration(
-                  labelText: 'Balance change (+ / -)',
+                  labelText: appText(context, 'Balance change (+ / -)', 'بیلنس میں تبدیلی (+ / -)'),
                   helperText: 'Use + to increase and - to decrease the wallet balance',
                   border: OutlineInputBorder(),
                 ),
@@ -375,7 +375,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               const SizedBox(height: 14),
               TextField(
                 controller: noteController,
-                decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: appText(context, 'Description', 'تفصیل'), border: OutlineInputBorder()),
               ),
               const SizedBox(height: 8),
               ListTile(
@@ -403,7 +403,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 final delta = double.tryParse(controller.text.trim());
                 if (delta == null || !delta.isFinite || delta == 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Enter a valid non-zero balance change.')),
+                    const SnackBar(content: Text(appText(context, 'Enter a valid non-zero balance change.', 'بیلنس میں صفر سے مختلف درست تبدیلی درج کریں۔'))),
                   );
                   return;
                 }
@@ -1062,7 +1062,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                           ),
                                         )),
                                         icon: Icon(Icons.view_list_rounded),
-                                        label: Text('View All Transactions'),
+                                        label: Text(appText(context, 'View All Transactions', 'تمام لین دین دیکھیں')),
                                       ),
                                     ),
                                   );
@@ -1075,7 +1075,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       children: [
                                         OutlinedButton(
                                           onPressed: safePage > 0 ? () => setState(() => currentPage--) : null,
-                                          child: Text('Previous'),
+                                          child: Text(appText(context, 'Previous', 'پچھلا')),
                                         ),
                                         Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1083,7 +1083,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                         ),
                                         OutlinedButton(
                                           onPressed: safePage < pageCount - 1 ? () => setState(() => currentPage++) : null,
-                                          child: Text('Next'),
+                                          child: Text(appText(context, 'Next', 'اگلا')),
                                         ),
                                       ],
                                     ),

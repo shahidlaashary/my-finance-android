@@ -29,18 +29,46 @@ import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.da
 extension RoyaltyCrud on CatalogSectionState {
   Future<void> saveRoyaltyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     if (data['record_type'] == 'paid') {
-      await royaltyService.createPaid(
-        recipientType: data['recipient_type']?.toString() ?? 'rights_holder',
-        recipientId: data['recipient_id']?.toString() ?? '',
-        recipientName: data['recipient_name']?.toString() ?? '',
-        assetName: data['asset_name']?.toString() ?? '',
-        amount: (data['amount'] as num?)?.toDouble() ?? 0,
-        paymentDate: data['payment_date']?.toString() ?? '',
-        currencyCode: data['currency_code']?.toString() ?? '',
-        walletId: (data['wallet_id'] as num?)?.toInt() ?? 0,
-        reference: data['reference']?.toString(),
-        notes: data['notes']?.toString(),
-      );
+      final args = {
+        'recipientType': data['recipient_type']?.toString() ?? 'rights_holder',
+        'recipientId': data['recipient_id']?.toString() ?? '',
+        'recipientName': data['recipient_name']?.toString() ?? '',
+        'assetName': data['asset_name']?.toString() ?? '',
+        'amount': (data['amount'] as num?)?.toDouble() ?? 0,
+        'paymentDate': data['payment_date']?.toString() ?? '',
+        'currencyCode': data['currency_code']?.toString() ?? '',
+        'walletId': (data['wallet_id'] as num?)?.toInt() ?? 0,
+        'reference': data['reference']?.toString(),
+        'notes': data['notes']?.toString(),
+      };
+      if (existing != null) {
+        await royaltyService.updatePaid(
+          id: existing['id'].toString(),
+          recipientType: args['recipientType'] as String,
+          recipientId: args['recipientId'] as String,
+          recipientName: args['recipientName'] as String,
+          assetName: args['assetName'] as String,
+          amount: args['amount'] as double,
+          paymentDate: args['paymentDate'] as String,
+          currencyCode: args['currencyCode'] as String,
+          walletId: args['walletId'] as int,
+          reference: args['reference'] as String?,
+          notes: args['notes'] as String?,
+        );
+      } else {
+        await royaltyService.createPaid(
+          recipientType: args['recipientType'] as String,
+          recipientId: args['recipientId'] as String,
+          recipientName: args['recipientName'] as String,
+          assetName: args['assetName'] as String,
+          amount: args['amount'] as double,
+          paymentDate: args['paymentDate'] as String,
+          currencyCode: args['currencyCode'] as String,
+          walletId: args['walletId'] as int,
+          reference: args['reference'] as String?,
+          notes: args['notes'] as String?,
+        );
+      }
       return;
     }
     final args = {
@@ -588,6 +616,44 @@ extension RoyaltiesRead on CatalogSectionState {
                                 if (context.mounted) showMessage('Could not create receipt: $error');
                               }
                             },
+                          ),
+                          PopupMenuButton<String>(
+                            tooltip: 'Record actions',
+                            onSelected: (action) async {
+                              if (action == 'edit') {
+                                await openForm('Royalty', existing: <String, Object?>{
+                                  ...payment,
+                                  'record_type': 'paid',
+                                });
+                                if (mounted) await loadRecords();
+                              } else if (action == 'delete') {
+                                final confirmed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    title: const Text('Delete paid royalty?'),
+                                    content: const Text('This payment and its linked finance transaction will be deleted.'),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(dialogContext, false),
+                                        child: const Text('Cancel'),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () => Navigator.pop(dialogContext, true),
+                                        child: const Text('Delete'),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (confirmed == true) {
+                                  await royaltyService.deletePayment(payment);
+                                  await loadRecords();
+                                }
+                              }
+                            },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(value: 'edit', child: Text('Edit')),
+                              PopupMenuItem(value: 'delete', child: Text('Delete')),
+                            ],
                           ),
                         ]),
                       ),

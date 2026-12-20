@@ -9,7 +9,7 @@ import 'package:my_finance/modules/space/work/services/vendor_stamp_service.dart
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_mode_service.dart';
 
-/// Stamp library opened from My Space > Work > Agreement Mode Settings.
+/// Stamp library opened from Workspace > Work > Agreement Mode Settings.
 class VendorStampsScreen extends StatefulWidget {
   const VendorStampsScreen({super.key});
   @override

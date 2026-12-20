@@ -28,12 +28,12 @@ class WorkspaceControlsScreen extends StatelessWidget {
     ),
     (
       title: 'Royalties',
-      subtitle: 'Default commission and net payout calculation',
+      subtitle: 'Commission, payout rules and reporting defaults',
       icon: Icons.payments_outlined,
     ),
     (
       title: 'Work',
-      subtitle: 'Barcode, ID and vendor serial controls',
+      subtitle: 'Vendor-wise E-Stamp serial controls',
       icon: Icons.description_outlined,
     ),
   ];

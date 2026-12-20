@@ -1,4 +1,3 @@
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -267,7 +266,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             isCompleted: goal?.isCompleted ?? false, createdAt: goal?.createdAt ?? DateTime.now());
                           if (attachmentGoalId == null) {
                             final newId = await GoalsService.addGoal(model);
-                            await SoundSettingsService.instance.play('save');
                             var failedAttachments = 0;
                             for (final attachment in pendingAttachments) {
                               try {
@@ -286,7 +284,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             }
                           } else {
                             await GoalsService.updateGoal(model);
-                            await SoundSettingsService.instance.play('update');
                           }
                           if (!sheetContext.mounted) return;
                           Navigator.pop(sheetContext);
@@ -349,14 +346,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
         amount: amount,
       );
       if (!wasCompleted && goal.savedAmount + amount >= goal.targetAmount) {
-        await SoundSettingsService.instance.play('achievement');
       } else {
-        await SoundSettingsService.instance.play('income');
       }
       await _loadData();
       _message('Savings contribution added.');
     } catch (e) {
-      await SoundSettingsService.instance.play('error');
       _message('Error adding savings: $e');
     }
   }
@@ -435,9 +429,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
     if (confirm != true) return;
     try {
-      await SoundSettingsService.instance.play('delete_warning');
       await GoalsService.deleteGoal(goal.id!);
-      await SoundSettingsService.instance.play('delete_success');
       await _loadData();
       _message('Savings goal deleted.');
     } catch (e) {

@@ -4,16 +4,16 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 
 ## Current implementation
 
-- Studio uses its own `studio.db` database (fresh schema V1), which stores Studio recordings and AI Music data.
+- AI Music uses its own `ai_music.db` database (fresh schema V1), which stores projects, recordings and generation data.
 - A native Kotlin bridge now connects Flutter to the pinned QVAC Android all-capabilities runtime (v0.25.2) through its isolated Android worker service, with both Media and LLM capabilities.
 - The connected song-generation path supports ACE-Step 1.5 Turbo Q4 (default), Turbo Q8 (higher precision) and SFT Q8 (quality-focused). Only the selected profile's catalog assets are checked/downloaded. Existing cached model files are retained; Q8 profiles are blocked unless conservative device-memory thresholds are met. No 22 GB model is offered or downloaded.
 - AI Lyrics uses a separate on-device Qwen3 1.7B Q4 language model through the QVAC LLM capability; the all-capabilities Android runtime is required alongside ACE-Step Media generation. LLM model loading has a bounded 10-minute timeout and keeps downloaded model files when a load fails. Users can generate lyrics from a song idea or enter their own lyrics; generated lyrics remain editable before song generation.
-- Generation returns a local PCM-derived WAV master, which is imported into Studio Media Library and sent through the existing Content ID fingerprint workflow.
+- Generation returns a local PCM-derived WAV master, which is imported into the shared managed-media library and sent through the existing Content ID fingerprint workflow.
 - Runtime preflight checks Android 10+, ARM64, at least 5 GB free storage and 768 MB available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use and inference steps; low-memory devices receive a shorter recommended song-length limit. QVAC's native AudioGen and llama.cpp model-fit assessments now run before downloads; a measured does-not-fit verdict blocks download, while unknown remains explicitly inconclusive.
 - Song projects and voice consent records are stored locally.
 - Original Pakistani/Saraiki-inspired voice-style descriptions are available; these are not trained singer voices.
 - Authorized custom voice-reference recordings are saved with consent/revocation records and passed to ACE-Step `referenceAudio` for timbre conditioning during generation. This guides vocal timbre/style; it is not exact voice cloning or per-speaker LoRA training.
-- Final audio import to Studio Media Library, fingerprinting and first-pass originality reporting are implemented.
+- Final audio import to the shared managed-media library, fingerprinting and first-pass originality reporting are implemented.
 - The DAW now supports audio-track import, per-track gain/pan/offset, mute/solo, non-destructive trim metadata applied during WAV mixdown, destructive split-to-two-WAV segments, track reordering, effects during mixdown, WAV export and project-persisted Standard MIDI note data/export.
 - DAW import/split/export staging files are cleaned up on failures; MIDI and trim persistence/validation have automated database tests.
 - AI engine actions are mutually exclusive in the Create UI, and the active native coroutine can be cancelled.

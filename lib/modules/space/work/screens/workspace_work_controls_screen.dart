@@ -169,29 +169,6 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
-                  Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Vendor Identifier Controls',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            'Set each vendor barcode prefix and next serial. Duplicate barcode values are skipped automatically. Changes apply only to future E-Stamps; issued identifiers remain unchanged.',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
                   const SizedBox(height: 10),
                   for (final vendor in _vendors) ...[
                     _vendorCard(vendor),

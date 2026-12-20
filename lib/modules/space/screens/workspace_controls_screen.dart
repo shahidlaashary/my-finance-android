@@ -3,7 +3,7 @@ import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_identifier_controls_screen.dart';
 import 'package:my_finance/modules/space/screens/workspace_module_controls_screen.dart';
-import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart';
+import 'package:my_finance/modules/space/work/screens/workspace_work_controls_screen.dart';
 import 'package:my_finance/modules/space/widgets/space_management_card.dart';
 
 /// Central entry point for Workspace configuration areas.
@@ -33,7 +33,7 @@ class WorkspaceControlsScreen extends StatelessWidget {
     ),
     (
       title: 'Work',
-      subtitle: 'Vendor codes, E-Stamp IDs and serial counters',
+      subtitle: 'Barcode, ID and vendor serial controls',
       icon: Icons.description_outlined,
     ),
   ];
@@ -63,7 +63,7 @@ class WorkspaceControlsScreen extends StatelessWidget {
       'Partners' => const WorkspaceModuleControlsScreen(section: 'Partners'),
       'Rights' => const WorkspaceModuleControlsScreen(section: 'Rights'),
       'Royalties' => const WorkspaceModuleControlsScreen(section: 'Royalties'),
-      'Work' => const ManageVendorsScreen(),
+      'Work' => const WorkspaceWorkControlsScreen(),
       _ => null,
     };
     if (page != null) pushSpacePage(context, page);

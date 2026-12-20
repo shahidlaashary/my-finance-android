@@ -55,7 +55,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   late final PageController _pageController;
   static const List<int> _swipeOrder = [1, 2, 3, 4, 5, 6];
   int? _catalogReturnTabIndex;
-  String _catalogPageTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
   static const Map<int, String> _tabLabels = {
@@ -77,7 +76,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   };
 
   String get _appBarTitle => _selectedTabIndex == 2
-      ? _catalogPageTitle
+      ? 'Catalog'
       : (_selectedTabIndex == 3
           ? 'Content ID'
           : (_selectedTabIndex == 5

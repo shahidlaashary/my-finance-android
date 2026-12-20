@@ -30,8 +30,9 @@ void main() {
     }
   });
 
-  test('initializes Space, Agreements, Documents, Catalog and Content ID tables in workspace.db', () async {
+  test('initializes Workspace, Agreements, Documents, Catalog and Content ID tables in workspace.db', () async {
     final db = await service.database;
+    expect(db.path.endsWith('workspace.db'), isTrue);
     await DatabaseSchema.create(db, DatabaseSchema.version);
     final rows = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table'",

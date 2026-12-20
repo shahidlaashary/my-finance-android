@@ -122,9 +122,13 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   initialValues: initialValues, isEditing: editing,
                   onGenerateIsrc: service.nextReleaseTrackIsrc,
                   onCreateContributor: (role) async {
-                    await openContributorProfileEditor(initialRole: role);
+                    final created = await openContributorProfileEditor(initialRole: role);
                     await refreshRecords();
-                    return contributors;
+                    if (created == null) return contributors;
+                    return [
+                      ...contributors.where((row) => row['id']?.toString() != created['id']?.toString()),
+                      created,
+                    ];
                   },
                   onCreateArtist: (name) async {
                     await service.createArtist(name);

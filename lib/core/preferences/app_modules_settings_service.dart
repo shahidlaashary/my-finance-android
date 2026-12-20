@@ -33,7 +33,7 @@ class AppModulesSettingsService {
     final preferences = await SharedPreferences.getInstance();
     return {
       for (final module in modules)
-        module.id: preferences.getBool(_key(module.id)) ?? false,
+        module.id: preferences.getBool(_key(module.id)) ?? module.id == 'my_space',
     };
   }
 

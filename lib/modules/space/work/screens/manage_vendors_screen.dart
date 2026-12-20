@@ -229,8 +229,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         const SizedBox(height: 2),
-                                        Text(
-                                          '${row['province_code']}-${row['city_code']} • ${row['city']}',
+                                        Text('${row['province_code']}-${row['city_code']} • ${row['city']}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),

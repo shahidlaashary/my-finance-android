@@ -81,7 +81,7 @@ class AppTheme {
     return LinearGradient(
       colors: [
         scheme.primary,
-        Color.lerp(scheme.primary, scheme.surface, 0.24)!,
+        Color.lerp(scheme.primary, scheme.surface, 0.06)!,
       ],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,

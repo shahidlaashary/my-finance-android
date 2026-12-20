@@ -502,61 +502,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         vendors.city COLLATE NOCASE,
         vendors.province COLLATE NOCASE
     ''');
-    final prefs = await SharedPreferences.getInstance();
-    return rows.map((row) {
-      final vendor = Map<String, Object?>.from(row);
-      final id = (vendor['id'] as num).toInt();
-      vendor['barcode_prefix'] = prefs.getString('workspace_estamp_vendor_barcode_prefix_$id') ??
-          '${vendor['province_code']}-${vendor['city_code']}';
-      return vendor;
-    }).toList();
-  }
-
-  Future<void> setEStampVendorNextSerial({
-    required int id,
-    required int nextSerial,
-  }) async {
-    if (nextSerial < 1) {
-      throw const FormatException('Next serial must be greater than zero.');
-    }
-    final db = await database;
-    final rows = await db.query(
-      'estamp_vendors',
-      columns: ['id'],
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
-    if (rows.isEmpty) throw StateError('Vendor could not be found.');
-    await db.update(
-      'estamp_vendors',
-      {'next_serial': nextSerial},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-  }
-
-  Future<void> setEStampVendorBarcodePrefix({
-    required int id,
-    required String prefix,
-  }) async {
-    final normalized = prefix.trim().toUpperCase();
-    if (!RegExp(r'^[A-Z0-9]+(?:-[A-Z0-9]+)*$').hasMatch(normalized) ||
-        normalized.length > 24) {
-      throw const FormatException(
-        'Barcode prefix may contain letters, numbers and single hyphens only (maximum 24 characters).',
-      );
-    }
-    final rows = await (await database).query(
-      'estamp_vendors',
-      columns: ['id'],
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
-    if (rows.isEmpty) throw StateError('Vendor could not be found.');
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('workspace_estamp_vendor_barcode_prefix_$id', normalized);
+    return rows.map((row) => Map<String, Object?>.from(row)).toList();
   }
 
   Future<void> setEStampVendorActive({

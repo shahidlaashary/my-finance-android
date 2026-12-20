@@ -12,14 +12,16 @@ class WorkspaceAdvancedSettingsService {
   Future<bool> get partnerDuplicateCheck async =>
       (await SharedPreferences.getInstance()).getBool(_partnerDuplicateKey) ?? true;
 
-  Future<void> setPartnerDuplicateCheck(bool value) async =>
-      (await SharedPreferences.getInstance()).setBool(_partnerDuplicateKey, value);
+  Future<void> setPartnerDuplicateCheck(bool value) async {
+    await (await SharedPreferences.getInstance()).setBool(_partnerDuplicateKey, value);
+  }
 
   Future<bool> get partnerRequireEmail async =>
       (await SharedPreferences.getInstance()).getBool(_partnerEmailKey) ?? false;
 
-  Future<void> setPartnerRequireEmail(bool value) async =>
-      (await SharedPreferences.getInstance()).setBool(_partnerEmailKey, value);
+  Future<void> setPartnerRequireEmail(bool value) async {
+    await (await SharedPreferences.getInstance()).setBool(_partnerEmailKey, value);
+  }
 
   Future<double> get rightsOwnershipCap async =>
       (await SharedPreferences.getInstance()).getDouble(_rightsOwnershipCapKey) ?? 100;
@@ -35,8 +37,9 @@ class WorkspaceAdvancedSettingsService {
   Future<bool> get rightsExclusiveConflictCheck async =>
       (await SharedPreferences.getInstance()).getBool(_rightsExclusiveConflictKey) ?? true;
 
-  Future<void> setRightsExclusiveConflictCheck(bool value) async =>
-      (await SharedPreferences.getInstance()).setBool(_rightsExclusiveConflictKey, value);
+  Future<void> setRightsExclusiveConflictCheck(bool value) async {
+    await (await SharedPreferences.getInstance()).setBool(_rightsExclusiveConflictKey, value);
+  }
 
   Future<double> get royaltyDefaultCommissionPercent async =>
       (await SharedPreferences.getInstance()).getDouble(_royaltyCommissionKey) ?? 0;

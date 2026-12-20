@@ -330,6 +330,14 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: host.showAppBar ? SpaceAppBar(
+        leading: canGoBack
+            ? IconButton(
+                tooltip: 'Back',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: goBack,
+              )
+            : null,
+        automaticallyImplyLeading: false,
         title: Text(activeTabName),
         actions: [
           if (activeTabName != 'Royalties' || activeTabName == 'Royalty Records')

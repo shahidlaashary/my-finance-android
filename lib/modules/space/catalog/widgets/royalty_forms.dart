@@ -454,7 +454,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Paid To', hasError: false),
+        decoration: _validationDropdownDecoration('Paid To', hasError: false, height: 56),
         items: const [
           DropdownMenuItem(value: 'artist', child: Text('Artist')),
           DropdownMenuItem(value: 'label', child: Text('Label')),
@@ -467,7 +467,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         isExpanded: true,
         decoration: _validationDropdownDecoration(
           _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
-          hasError: _showValidationErrors && _recipientId == null),
+          hasError: _showValidationErrors && _recipientId == null, height: 56),
         items: recipientRows.map((row) => DropdownMenuItem<String>(
           value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),

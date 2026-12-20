@@ -622,6 +622,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                       _currency.text = _walletCurrencies.first;
                     }
                   });
+                  if (value.first == 'paid' && !_commissionWasEdited) {
+                    _loadDefaultCommission();
+                  }
                 },
               ),
             ),

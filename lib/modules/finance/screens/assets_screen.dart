@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -1105,11 +1106,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primaryContainer],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      gradient: AppTheme.sectionCardGradient(context),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
@@ -1136,7 +1133,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                         ),
                         SizedBox(height: 5),
                         Text('$primaryCurrency ${_money(currentTotal)}',
-                          style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 25, fontWeight: FontWeight.w800)),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 25, fontWeight: FontWeight.w800)),
                         SizedBox(height: 10),
                         Row(
                           children: [
@@ -1387,11 +1384,7 @@ class AssetDetailsScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.primary],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: AppTheme.sectionCardGradient(context),
               borderRadius: BorderRadius.circular(20),
               boxShadow: [BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: .14), blurRadius: 14, offset: const Offset(0, 6))],
             ),
@@ -1401,11 +1394,11 @@ class AssetDetailsScreen extends StatelessWidget {
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Container(width: 42, height: 42,
                     decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)),
-                    child: Icon(Icons.inventory_2_outlined, color: Theme.of(context).colorScheme.surface, size: 23)),
+                    child: Icon(Icons.inventory_2_outlined, color: Theme.of(context).colorScheme.onPrimary, size: 23)),
                   const SizedBox(width: 11),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 17, fontWeight: FontWeight.w800)),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 17, fontWeight: FontWeight.w800)),
                     Text(
                       '${asset.category}${asset.paymentType.toLowerCase() == 'loan' ? ' • ${_partyName(asset.partyId)}' : ''} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
                       maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -1416,11 +1409,11 @@ class AssetDetailsScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
+                      color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .16),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(asset.isSold ? 'Sold' : 'Active',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer, fontSize: 10, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 10, fontWeight: FontWeight.w700)),
                   ),
                 ]),
                 const SizedBox(height: 10),

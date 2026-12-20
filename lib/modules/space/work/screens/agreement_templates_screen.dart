@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:my_finance/modules/space/work/services/agreement_template_service.dart';
@@ -89,14 +90,14 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Agreement Template?'),
+        title: Text(appText(context, "Delete Agreement Template?", "Delete Agreement Template?")),
         content: Text('“$title” will be removed from Agreement Templates and the Reason list.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "Cancel"))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Theme.of(dialogContext).colorScheme.error),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: Text(appText(context, "Delete", "Delete")),
           ),
         ],
       ),
@@ -107,7 +108,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
       if (mounted) {
         setState(_refresh);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Agreement clause deleted.')),
+          const SnackBar(content: Text(appText(context, "Agreement clause deleted.", "Agreement clause deleted."))),
         );
       }
     } catch (error) {
@@ -138,7 +139,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                       ),
               ),
             )
-          : const Text('Agreement Templates'),
+          : Text(appText(context, "Agreement Templates", "Agreement Templates")),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(48),
         child: TabBar(
@@ -193,7 +194,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
           return Center(child: Text('No $_selectedLanguage templates. Tap + to add one.'));
         }
         if (visibleRows.isEmpty) {
-          return const Center(child: Text('No matching templates.'));
+          return const Center(child: Text(appText(context, "No matching templates.", "No matching templates.")));
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -222,11 +223,11 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                   itemBuilder: (_) => const [
                     PopupMenuItem(value: 'edit', child: ListTile(
                       dense: true, contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.edit_outlined), title: Text('Edit'),
+                      leading: Icon(Icons.edit_outlined), title: Text(appText(context, "Edit", "Edit")),
                     )),
                     PopupMenuItem(value: 'delete', child: ListTile(
                       dense: true, contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.delete_outline), title: Text('Delete'),
+                      leading: Icon(Icons.delete_outline), title: Text(appText(context, "Delete", "Delete")),
                     )),
                   ],
                 ),
@@ -293,7 +294,7 @@ class _AgreementTemplatePreviewPageState extends State<_AgreementTemplatePreview
             ],
           ),
           child: widget.body.trim().isEmpty
-            ? const Text('No template content added.')
+            ? Text(appText(context, "No template content added.", "No template content added."))
             : quill.QuillEditor.basic(
                 controller: _controller,
                 config: quill.QuillEditorConfig(

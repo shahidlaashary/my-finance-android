@@ -138,21 +138,25 @@ Future<bool?> showEStampVendorEditor({
                       () => province = value ?? 'Punjab',
                     ),
                   ),
-                  if (showSerialControl && existing != null) ...[
+                  if (showSerialControl) ...[
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: nextSerialController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Next Vendor Serial',
-                        helperText: 'Applies to future E-Stamp barcodes only.',
+                        labelText: existing == null ? 'Vendor Serial Starts From' : 'Next Vendor Serial',
+                        helperText: existing == null
+                            ? 'Leave blank to use the automatic starting serial.'
+                            : 'Applies to future E-Stamp barcodes only.',
                         border: OutlineInputBorder(),
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         constraints: BoxConstraints.tightFor(height: 58),
                       ),
                       validator: (value) {
-                        final serial = int.tryParse(value?.trim() ?? '');
+                        final text = value?.trim() ?? '';
+                        if (text.isEmpty && existing == null) return null;
+                        final serial = int.tryParse(text);
                         if (serial == null || serial < 1) return 'Enter a valid positive serial';
                         return null;
                       },
@@ -187,6 +191,9 @@ Future<bool?> showEStampVendorEditor({
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
                       CourtOfficeShop: values['CourtOfficeShop']!,
+                      startingSerial: showSerialControl && nextSerialController.text.trim().isNotEmpty
+                          ? int.tryParse(nextSerialController.text.trim())
+                          : null,
                     );
                   } else {
                     await MySpaceService.instance.updateEStampVendorCity(

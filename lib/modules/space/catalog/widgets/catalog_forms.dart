@@ -485,6 +485,22 @@ class _CatalogFormsState extends State<CatalogForms> {
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),
     );
+  Widget _artistField(
+    TextEditingController controller,
+    String label, {
+    int lines = 1,
+    TextInputType? keyboard,
+    TextCapitalization capitalization = TextCapitalization.sentences,
+    String? Function(String?)? validator,
+  }) => TextFormField(
+    controller: controller,
+    maxLines: lines,
+    keyboardType: keyboard,
+    textCapitalization: capitalization,
+    decoration: InputDecoration(labelText: label),
+    validator: validator,
+  );
+
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items,
       ValueChanged<T?> onChanged, {bool required = false}) {
@@ -613,9 +629,8 @@ class _CatalogFormsState extends State<CatalogForms> {
   }
 
   Widget _artistHeaderFields() {
-    const fieldHeight = 52.0;
     const fieldGap = 8.0;
-    const photoSize = fieldHeight * 2 + fieldGap;
+    const photoSize = 120.0;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -647,9 +662,14 @@ class _CatalogFormsState extends State<CatalogForms> {
         Expanded(
           child: Column(
             children: [
-              _field(_name, 'Artist Name', required: true),
+              _artistField(
+                _name,
+                'Artist Name',
+                validator: (value) =>
+                    value == null || value.trim().isEmpty ? 'Required' : null,
+              ),
               const SizedBox(height: fieldGap),
-              _field(_legal, 'Legal / Stage Name'),
+              _artistField(_legal, 'Legal / Stage Name'),
             ],
           ),
         ),
@@ -1121,23 +1141,13 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget _artistRoleSelector() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text('Roles', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+      const Text('Roles'),
       const SizedBox(height: 6),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SegmentedButton<String>(
-          showSelectedIcon: false,
           multiSelectionEnabled: true,
           emptySelectionAllowed: true,
-          style: ButtonStyle(
-            visualDensity: VisualDensity.compact,
-            padding: const WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            ),
-            textStyle: const WidgetStatePropertyAll(
-              TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-          ),
           segments: CatalogService.contributorRoleOptions.map((role) =>
             ButtonSegment<String>(value: role, label: Text(role, maxLines: 1, softWrap: false))
           ).toList(growable: false),
@@ -1158,16 +1168,16 @@ class _CatalogFormsState extends State<CatalogForms> {
         return [
           _artistHeaderFields(),
           _artistRoleSelector(),
-          _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
-          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
-          _field(_address, 'Address'),
-          _field(_city, 'City'),
-          _field(_country, 'Country'),
-          _field(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
-          _field(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
-          _field(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
-          _field(_socialMediaLinks, 'Social Media Links', capitalization: TextCapitalization.none),
-          _field(_notes, 'Notes / Biography', lines: 2),
+          _artistField(_phone, 'Phone Number', keyboard: TextInputType.phone),
+          _artistField(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _artistField(_address, 'Address'),
+          _artistField(_city, 'City'),
+          _artistField(_country, 'Country'),
+          _artistField(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _artistField(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _artistField(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _artistField(_socialMediaLinks, 'Social Media Links', capitalization: TextCapitalization.none),
+          _artistField(_notes, 'Notes / Biography', lines: 2),
         ];
       case 'Label':
         return [

@@ -2572,6 +2572,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "View Details": "تفصیلات دیکھیں",
     "Document Details": "دستاویز کی تفصیلات",
 
+    "Catalog could not be loaded": "کیٹلاگ لوڈ نہیں ہو سکا",
+    "Catalog at a Glance": "کیٹلاگ ایک نظر میں",
+    "Recent Activity": "حالیہ سرگرمیاں",
+    "Your latest catalog activity will appear here.": "آپ کی تازہ کیٹلاگ سرگرمی یہاں نظر آئے گی۔",
+    "Rights overview could not be loaded.": "حقوق کا خلاصہ لوڈ نہیں ہو سکا۔",
+    "Your latest rights activity will appear here.": "آپ کی تازہ حقوق سے متعلق سرگرمی یہاں نظر آئے گی۔",
+    "Rights Reports": "حقوق کی رپورٹس",
+    "Refresh": "ریفریش کریں",
+    "Retry": "دوبارہ کوشش کریں",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -2896,6 +2906,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "30 days before": "قبل 30 يومًا",
     "60 days before": "قبل 60 يومًا",
     "90 days before": "قبل 90 يومًا",
+
+    "Catalog could not be loaded": "تعذر تحميل الفهرس",
+    "Catalog at a Glance": "نظرة عامة على الفهرس",
+    "Recent Activity": "النشاط الأخير",
+    "Your latest catalog activity will appear here.": "سيظهر هنا أحدث نشاط للفهرس.",
+    "Rights overview could not be loaded.": "تعذر تحميل نظرة عامة على الحقوق.",
+    "Your latest rights activity will appear here.": "سيظهر هنا أحدث نشاط للحقوق.",
+    "Rights Reports": "تقارير الحقوق",
+    "Refresh": "تحديث",
+    "Retry": "إعادة المحاولة",
 
   },
   'hi': {
@@ -3222,6 +3242,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "60 days before": "60 दिन पहले",
     "90 days before": "90 दिन पहले",
 
+    "Catalog could not be loaded": "कैटलॉग लोड नहीं हो सका",
+    "Catalog at a Glance": "कैटलॉग एक नज़र में",
+    "Recent Activity": "हाल की गतिविधि",
+    "Your latest catalog activity will appear here.": "आपकी नवीनतम कैटलॉग गतिविधि यहाँ दिखाई देगी।",
+    "Rights overview could not be loaded.": "अधिकार अवलोकन लोड नहीं हो सका।",
+    "Your latest rights activity will appear here.": "आपकी नवीनतम अधिकार गतिविधि यहाँ दिखाई देगी।",
+    "Rights Reports": "अधिकार रिपोर्ट",
+    "Refresh": "रीफ़्रेश करें",
+    "Retry": "फिर प्रयास करें",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3546,6 +3576,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "30 days before": "30 ݙینہں پہلے",
     "60 days before": "60 ݙینہں پہلے",
     "90 days before": "90 ݙینہں پہلے",
+
+    "Catalog could not be loaded": "کیٹلاگ لوڈ نئیں تھی سکیا",
+    "Catalog at a Glance": "کیٹلاگ ہک نظر وچ",
+    "Recent Activity": "حالیہ سرگرمیاں",
+    "Your latest catalog activity will appear here.": "تہاݙی تازہ کیٹلاگ سرگرمی ایتھے نظر آویسی۔",
+    "Rights overview could not be loaded.": "حق دا خلاصہ لوڈ نئیں تھی سکیا۔",
+    "Your latest rights activity will appear here.": "تہاݙی تازہ حق سرگرمی ایتھے نظر آویسی۔",
+    "Rights Reports": "حق دیاں رپورٹس",
+    "Refresh": "ریفریش کرو",
+    "Retry": "ولدا کوشش کرو",
 
   },
   'skr': {
@@ -3872,6 +3912,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "60 days before": "60 ݙینہں پہلے",
     "90 days before": "90 ݙینہں پہلے",
 
+    "Catalog could not be loaded": "کیٹلاگ لوڈ کائنی تھی سڳیا",
+    "Catalog at a Glance": "کیٹلاگ ہک نظر وچ",
+    "Recent Activity": "حالیہ سرگرمیاں",
+    "Your latest catalog activity will appear here.": "تہاݙی تازہ کیٹلاگ سرگرمی ایتھے نظر آویسی۔",
+    "Rights overview could not be loaded.": "حق دا خلاصہ لوڈ کائنی تھی سڳیا۔",
+    "Your latest rights activity will appear here.": "تہاݙی تازہ حق سرگرمی ایتھے نظر آویسی۔",
+    "Rights Reports": "حق دیاں رپورٹس",
+    "Refresh": "ریفریش کرو",
+    "Retry": "ولدا کوشش کرو",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4196,6 +4246,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "30 days before": "30 ڏينهن اڳ",
     "60 days before": "60 ڏينهن اڳ",
     "90 days before": "90 ڏينهن اڳ",
+
+    "Catalog could not be loaded": "ڪيٽلاگ لوڊ نه ٿي سگهيو",
+    "Catalog at a Glance": "ڪيٽلاگ هڪ نظر ۾",
+    "Recent Activity": "تازيون سرگرميون",
+    "Your latest catalog activity will appear here.": "توهان جي تازي ڪيٽلاگ سرگرمي هتي نظر ايندي.",
+    "Rights overview could not be loaded.": "حقن جو جائزو لوڊ نه ٿي سگهيو.",
+    "Your latest rights activity will appear here.": "توهان جي تازي حقن واري سرگرمي هتي نظر ايندي.",
+    "Rights Reports": "حقن جون رپورٽون",
+    "Refresh": "ريفريش ڪريو",
+    "Retry": "ٻيهر ڪوشش ڪريو",
 
   },
   'bal': {
@@ -4549,6 +4609,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "View Details": "تفصیل ویکھ",
     "Document Details": "دستاویز ءِ تفصیل",
 
+    "Catalog could not be loaded": "کیٹلاگ لوڈ نہ بیتگ",
+    "Catalog at a Glance": "کیٹلاگ یک نظر ءَ",
+    "Recent Activity": "حالیہ سرگرمی",
+    "Your latest catalog activity will appear here.": "تہاݙی تازہ کیٹلاگ سرگرمی ایتھاں نظر آویسی۔",
+    "Rights overview could not be loaded.": "حق ءِ خلاصہ لوڈ نہ بیتگ۔",
+    "Your latest rights activity will appear here.": "تہاݙی تازہ حق سرگرمی ایتھاں نظر آویسی۔",
+    "Rights Reports": "حق ءِ رپورٹس",
+    "Refresh": "ریفریش کن",
+    "Retry": "دوبارہ کوشش کن",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -4900,6 +4970,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Delete Document?": "سند ړنګ کړئ؟",
     "View Details": "جزئیات وګورئ",
     "Document Details": "د سند جزئیات",
+
+    "Catalog could not be loaded": "کتلاګ نه شو پورته کېدای",
+    "Catalog at a Glance": "کتلاګ په یوه کتنه کې",
+    "Recent Activity": "وروستی فعالیت",
+    "Your latest catalog activity will appear here.": "ستاسو د کتلاګ وروستی فعالیت به دلته ښکاره شي.",
+    "Rights overview could not be loaded.": "د حقونو لنډیز پورته نه شو.",
+    "Your latest rights activity will appear here.": "ستاسو د حقونو وروستی فعالیت به دلته ښکاره شي.",
+    "Rights Reports": "د حقونو راپورونه",
+    "Refresh": "تازه کول",
+    "Retry": "بیا هڅه وکړئ",
 
   },
 };

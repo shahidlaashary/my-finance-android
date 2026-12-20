@@ -94,7 +94,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) return Center(child: Padding(padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text(appText(context, 'Catalog could not be loaded', 'کیٹلاگ لوڈ نہیں ہو سکا')), const SizedBox(height: 8),
+        Text(appText(context, 'Catalog could not be loaded', 'کیٹلاگ لوڈ نہیں ہو سکا')), const SizedBox(height: 8),
         Text(_error!, textAlign: TextAlign.center),
         TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Retry')),
       ])));

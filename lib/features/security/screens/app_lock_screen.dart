@@ -310,7 +310,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
             context,
             icon: Icons.lock_outline_rounded,
             title: appText(context, 'App Lock', 'ایپ لاک'),
-            subtitle: appText(context, "Require your PIN or enabled biometrics", "Require your PIN or enabled biometrics"),
+            subtitle: appText(context, "Unlock with your PIN or biometrics", "Unlock with your PIN or biometrics"),
             trailing: Switch(
               value: _enabled,
               onChanged: _saving ? null : _setEnabled,
@@ -320,7 +320,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
             context,
             icon: Icons.fingerprint_rounded,
             title: appText(context, 'Face / Finger Unlock', 'فیس / فنگر ان لاک'),
-            subtitle: appText(context, "Use Face / Fingerprint authentication. PIN remains as backup.", "Use Face / Fingerprint authentication. PIN remains as backup."),
+            subtitle: appText(context, "Biometric unlock with PIN backup", "Biometric unlock with PIN backup"),
             trailing: Switch(
               value: _biometricEnabled,
               onChanged: _enabled && !_saving ? _setBiometricEnabled : null,
@@ -337,7 +337,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
             context,
             icon: Icons.timer_outlined,
             title: appText(context, 'Auto-lock', 'خودکار لاک'),
-            subtitle: appText(context, 'Lock again after leaving the app', 'ایپ سے باہر جانے کے بعد دوبارہ لاک کریں'),
+            subtitle: appText(context, 'Set when the app locks automatically', 'ایپ کے خودکار لاک ہونے کا وقت مقرر کریں'),
             trailing: DropdownButton<int>(
               value: _timeout,
               underline: const SizedBox.shrink(),

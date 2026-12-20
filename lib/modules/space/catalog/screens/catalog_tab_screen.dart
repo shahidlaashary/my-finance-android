@@ -4,6 +4,7 @@ import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
+import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 
 class CatalogTabScreen extends StatefulWidget {
@@ -177,9 +178,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
           margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ReportsScreen()),
-            ),
+            onTap: () => pushSpacePage(context, const ReportsScreen()),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               child: Row(children: [

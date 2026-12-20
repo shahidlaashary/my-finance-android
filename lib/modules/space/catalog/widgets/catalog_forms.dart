@@ -2198,10 +2198,12 @@ class ReleaseForm extends CatalogForms {
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     List<Map<String,Object?>> platforms = const [],
-    List<Map<String,Object?>> audioFiles = const [], required CatalogFormSave onSave})
+    List<Map<String,Object?>> audioFiles = const [],
+    Future<String> Function()? onGenerateIsrc,
+    required CatalogFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,platforms:platforms,
-          audioFiles:audioFiles,onSave:onSave);
+          audioFiles:audioFiles,onGenerateIsrc:onGenerateIsrc,onSave:onSave);
 }
 class CompositionForm extends CatalogForms {
   const CompositionForm({Key? key, required List<Map<String,Object?>> artists,

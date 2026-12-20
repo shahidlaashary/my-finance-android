@@ -180,9 +180,17 @@ extension RoyaltiesRead on CatalogSectionState {
                   _royaltyMetric(context, 'Paid', royaltyPayments.length.toString(), Icons.north_east_rounded),
                 ),
                 const SizedBox(height: 8),
-                metricRow(
-                  _royaltyMetric(context, 'Paid out', royaltyPayments.fold<double>(0, (sum, row) => sum + ((row['amount'] as num?)?.toDouble() ?? 0)).toStringAsFixed(2), Icons.check_circle_outline_rounded),
-                  _royaltyMetric(context, 'Statements attached', received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString(), Icons.description_outlined),
+                SizedBox(
+                  width: constraints.maxWidth,
+                  child: _royaltyMetric(
+                    context,
+                    'Paid out',
+                    royaltyPayments.fold<double>(
+                      0,
+                      (sum, row) => sum + ((row['amount'] as num?)?.toDouble() ?? 0),
+                    ).toStringAsFixed(2),
+                    Icons.check_circle_outline_rounded,
+                  ),
                 ),
                 if (totals.isNotEmpty) const SizedBox(height: 8),
                 for (var i = 0; i < currencyEntries.length; i += 2) ...[

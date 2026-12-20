@@ -208,7 +208,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
         );
         await _load();
         _message('Installment plan created successfully.');
-      } catch (e) { await SoundSettingsService.instance.play('error'); _message(e.toString().replaceFirst('Exception: ', '')); }
+      } catch (e) {  _message(e.toString().replaceFirst('Exception: ', '')); }
     }
     for (final c in [item, party, phone, total, advance, installment, notes]) { c.dispose(); }
   }

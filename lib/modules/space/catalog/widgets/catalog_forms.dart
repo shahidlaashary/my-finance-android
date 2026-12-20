@@ -629,32 +629,21 @@ class _CatalogFormsState extends State<CatalogForms> {
   }
 
   Widget _artistHeaderFields() {
-    const photoSize = 120.0;
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
           onTap: _pickArtistPhoto,
-          child: SizedBox(
-            width: photoSize,
-            height: photoSize,
-            child: ClipOval(
-              child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                child: _artistPhotoPath == null
-                    ? const Center(
-                        child: Icon(Icons.person_add_alt_1_outlined, size: 36),
-                      )
-                    : Image.file(
-                        File(_artistPhotoPath!),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Center(
-                          child: Icon(Icons.person_outline, size: 36),
-                        ),
-                      ),
-              ),
-            ),
+          child: CircleAvatar(
+            radius: 60,
+            backgroundImage: _artistPhotoPath == null
+                ? null
+                : FileImage(File(_artistPhotoPath!)),
+            onBackgroundImageError:
+                _artistPhotoPath == null ? null : (_, __) {},
+            child: _artistPhotoPath == null
+                ? const Icon(Icons.person_add_alt_1_outlined)
+                : null,
           ),
         ),
         const SizedBox(width: 10),

@@ -359,7 +359,7 @@ class LoansScreenState extends State<LoansScreen> {
       MaterialPageRoute(
         builder: (pageContext) => Scaffold(
           appBar: AppBar(
-            title: const Text(appText(context, 'Loan Details', 'قرض کی تفصیلات')),
+            title: Text(appText(pageContext, 'Loan Details', 'قرض کی تفصیلات')),
             backgroundColor: Theme.of(pageContext).colorScheme.surface,
             foregroundColor: Theme.of(pageContext).colorScheme.onSurface,
             elevation: 0,
@@ -1276,7 +1276,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                         : Theme.of(context).colorScheme.error,
                                                   ),
                                                   const SizedBox(width: 10),
-                                                  const Text(appText(context, 'Delete', 'حذف کریں')),
+                                                  Text(appText(context, 'Delete', 'حذف کریں')),
                                                 ],
                                               ),
                                             ),

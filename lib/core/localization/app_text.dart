@@ -2352,6 +2352,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Licenses": "لائسنسز",
     "Claims": "کلیمز",
 
+    "Last backup:": "آخری بیک اپ:",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -2489,6 +2491,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Ownerships": "الملكيات",
     "Licenses": "التراخيص",
     "Claims": "المطالبات",
+
+    "Last backup:": "آخر نسخة احتياطية:",
 
   },
   'hi': {
@@ -2628,6 +2632,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Licenses": "लाइसेंस",
     "Claims": "दावे",
 
+    "Last backup:": "अंतिम बैकअप:",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -2765,6 +2771,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Ownerships": "ملکیت",
     "Licenses": "لائسنس",
     "Claims": "دعوے",
+
+    "Last backup:": "آخری بیک اپ:",
 
   },
   'skr': {
@@ -2904,6 +2912,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Licenses": "لائسنس",
     "Claims": "دعوے",
 
+    "Last backup:": "آخری بیک اپ:",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -3041,6 +3051,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Ownerships": "ملڪيتون",
     "Licenses": "لائسنس",
     "Claims": "دعويٰ",
+
+    "Last backup:": "آخري بيڪ اپ:",
 
   },
   'bal': {
@@ -3180,6 +3192,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Licenses": "لائسنس",
     "Claims": "دعویٰ",
 
+    "Last backup:": "آخری بیک اپ:",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -3317,6 +3331,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Ownerships": "ملکیتونه",
     "Licenses": "جوازونه",
     "Claims": "ادعاوې",
+
+    "Last backup:": "وروستی شاتړ:",
 
   },
 };

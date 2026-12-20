@@ -278,6 +278,38 @@ void main() {
 
   });
 
+  test('links release composer and lyricist to contributors and feature artist to artist', () async {
+    await catalog.saveContributor(displayName: 'Release Composer');
+    await catalog.saveContributor(displayName: 'Release Lyricist');
+    final contributors = await catalog.contributors();
+    final composerId = contributors.firstWhere(
+      (row) => row['display_name'] == 'Release Composer')['id']! as String;
+    final lyricistId = contributors.firstWhere(
+      (row) => row['display_name'] == 'Release Lyricist')['id']! as String;
+    await catalog.setContributorRoles(composerId, ['Composer']);
+    await catalog.setContributorRoles(lyricistId, ['Lyricist']);
+    await catalog.createArtist('Release Feature Artist');
+    final featureArtistId = (await catalog.artists()).single['id']! as String;
+    final releaseId = await catalog.createRelease(
+      title: 'Contributor Linked Release',
+      releaseType: 'single',
+    );
+
+    await catalog.replaceReleaseTracks(releaseId, [
+      {
+        'title': 'Contributor Linked Track',
+        'composerContributorId': composerId,
+        'lyricistContributorId': lyricistId,
+        'featureArtistId': featureArtistId,
+      },
+    ]);
+
+    final track = (await catalog.releaseTracks(releaseId)).single;
+    expect(track['composer_contributor_id'], composerId);
+    expect(track['lyricist_contributor_id'], lyricistId);
+    expect(track['feature_artist_id'], featureArtistId);
+  });
+
   test('records release takedown requests without deleting the release', () async {
     await catalog.savePlatform(
       name: 'Takedown Store',

@@ -105,7 +105,7 @@ class BackupRestoreService {
     );
   }
 
-  Future<void> restoreFromPicker() async {
+  Future<bool> restoreFromPicker() async {
     final selection = await FilePicker.platform.pickFiles(
       dialogTitle: 'Select My Finance Backup',
       type: FileType.custom,
@@ -113,12 +113,13 @@ class BackupRestoreService {
       withData: true,
       allowMultiple: false,
     );
-    if (selection == null || selection.files.isEmpty) return;
+    if (selection == null || selection.files.isEmpty) return false;
     final bytes = selection.files.single.bytes;
     if (bytes == null || bytes.isEmpty) {
       throw const FormatException('The selected backup file could not be read.');
     }
     await restoreFromBytes(bytes);
+    return true;
   }
 
   Future<void> restoreFromBytes(List<int> bytes) async {

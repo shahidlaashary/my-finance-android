@@ -850,40 +850,107 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
     } finally { if (mounted) setState(() => _saving = false); }
   }
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-      child: _loading ? const LinearProgressIndicator() : Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Commission Settings', style: Theme.of(context).textTheme.titleSmall),
-          Text('Default commission: ${_defaultCommission.toStringAsFixed(1)}%'),
-          Text('Recipient share: ${(100 - _defaultCommission).toStringAsFixed(1)}%'),
-          Slider(
-            value: _defaultCommission,
-            min: 0,
-            max: 30,
-            divisions: 60,
-            label: '${_defaultCommission.toStringAsFixed(1)}%',
-            onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value),
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final commission = _defaultCommission.toStringAsFixed(1);
+    final share = (100 - _defaultCommission).toStringAsFixed(1);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              colors.primaryContainer.withValues(alpha: 0.62),
+              colors.surface,
+              colors.tertiaryContainer.withValues(alpha: 0.28),
+            ],
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, 32),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 10),
+        child: _loading
+            ? const LinearProgressIndicator()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(Icons.percent_rounded, color: colors.primary),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Default commission',
+                                style: Theme.of(context).textTheme.labelLarge),
+                            Text('$commission%',
+                                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.primary,
+                                )),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: colors.secondaryContainer,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('Recipient share',
+                                style: Theme.of(context).textTheme.labelSmall),
+                            Text('$share%',
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.onSecondaryContainer,
+                                )),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 7),
+                  Slider(
+                    value: _defaultCommission,
+                    min: 0,
+                    max: 30,
+                    divisions: 60,
+                    label: '$commission%',
+                    onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _saving ? null : _save,
+                      icon: _saving
+                          ? const SizedBox(width: 16, height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.check_rounded, size: 18),
+                      label: const Text('Save'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 34),
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              onPressed: _saving ? null : _save,
-              child: const Text('Save Changes'),
-            ),
-          ),
-        ],
       ),
-    ),
-  );
+    );
+  }
 }

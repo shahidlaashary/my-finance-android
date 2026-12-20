@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:my_finance/modules/finance/models/budgets_model.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
@@ -84,7 +83,6 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         startDate: _start, endDate: _end, currency: _currency,
         createdAt: DateTime.now(),
       ));
-      await SoundSettingsService.instance.play('save');
       if (mounted) setState(() { _savedBudgetId = id; _saving = false; });
     } catch (e) {
       if (mounted) { _message('Error: $e'); setState(() => _saving = false); }

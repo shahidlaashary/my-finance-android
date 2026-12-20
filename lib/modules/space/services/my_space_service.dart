@@ -8,7 +8,7 @@ import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dar
 import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart' as content_id;
 
-/// My Space ka independent local data store, including Catalog and Content ID.
+/// Workspace ka independent local data store, including Catalog and Content ID.
 /// Finance database aur finance records yahan kabhi open ya modify nahi hote.
 class MySpaceService {
   MySpaceService._({Future<Directory> Function()? documentsDirectoryProvider})
@@ -23,12 +23,12 @@ class MySpaceService {
 
   final Future<Directory> Function()? _documentsDirectoryProvider;
 
-  static const _databaseName = 'space.db';
+  static const _databaseName = 'workspace.db';
 
   Database? _database;
   Future<Database>? _opening;
 
-  /// Shared file storage for active My Space modules such as Catalog and Royalty.
+  /// Shared file storage for active Workspace modules such as Catalog and Royalty.
   /// Books-specific storage and database features are not part of this directory API.
   Future<Directory> get filesDirectory => spaceDirectory;
 
@@ -37,7 +37,7 @@ class MySpaceService {
     final appDir = provider == null
         ? await getApplicationDocumentsDirectory()
         : await provider();
-    final directory = Directory(p.join(appDir.path, 'my_space'));
+    final directory = Directory(p.join(appDir.path, 'workspace'));
     await directory.create(recursive: true);
     return directory;
   }
@@ -815,7 +815,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   Future<void> copyIntoFullBackup(Directory backupRoot) async {
     await closeForBackupOrRestore();
     final source = await spaceDirectory;
-    final destination = Directory(p.join(backupRoot.path, 'my_space'));
+    final destination = Directory(p.join(backupRoot.path, 'workspace'));
     if (await destination.exists()) await destination.delete(recursive: true);
     await destination.create(recursive: true);
     await for (final entity in source.list(recursive: true, followLinks: false)) {
@@ -843,9 +843,9 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   /// Restores the module payload supplied by the full-app restore process.
   Future<void> restoreFromFullBackup(Directory backupRoot) async {
     await closeForBackupOrRestore();
-    final source = Directory(p.join(backupRoot.path, 'my_space'));
+    final source = Directory(p.join(backupRoot.path, 'workspace'));
     if (!await source.exists()) {
-      throw StateError('My Space data is missing from the selected backup.');
+      throw StateError('Workspace data is missing from the selected backup.');
     }
     final destination = await spaceDirectory;
     final staging = Directory('${destination.path}_restore_tmp');

@@ -136,6 +136,30 @@ void main() {
     expect(second['next_serial'], isNot(first['next_serial']));
   });
 
+  test('applies Work Controls vendor prefixes and next serial only to future identifiers', () async {
+    final vendorId = await service.addEStampVendorCity(
+      vendorName: 'Prefix Test Vendor',
+      city: 'Prefix Test City',
+      cityCode: 'PFX',
+      province: 'Punjab',
+      provinceCode: 'PB',
+      startingSerial: 7,
+    );
+
+    await service.setEStampVendorBarcodePrefix(id: vendorId, prefix: 'CUSTOM-01');
+    await service.setEStampVendorIdPrefix(id: vendorId, prefix: 'AB12');
+    await service.setEStampVendorNextSerial(id: vendorId, nextSerial: 25);
+
+    final vendor = (await service.getEStampVendorCities())
+        .singleWhere((row) => row['id'] == vendorId);
+    expect(vendor['barcode_prefix'], 'CUSTOM-01');
+    expect(vendor['id_prefix'], 'AB12');
+    expect(vendor['next_serial'], 25);
+
+    expect(await service.allocateEStampSerial(vendorId), 25);
+    expect(await service.allocateEStampSerial(vendorId), 26);
+  });
+
   test('prevents deleting a vendor linked to an E-Stamp Agreement', () async {
     final vendorId = await service.addEStampVendorCity(
       vendorName: 'Protected Vendor',

@@ -211,9 +211,66 @@ extension RoyaltiesRead on CatalogSectionState {
       };
     }
 
+    void openRoyaltyDetails(Map<String, Object?> row, {required bool paid}) {
+      final partyName = paid
+          ? (row['recipient_name']?.toString() ?? 'Recipient')
+          : ((row['type'] == 'publisher' ? row['publisher'] : row['distributor'])?.toString() ?? 'Royalty');
+      final amount = paid ? row['amount'] : row['net_amount'];
+      final currency = row['currency_code']?.toString() ?? '';
+      final details = row.entries.where((entry) {
+        if (entry.value == null || entry.value.toString().trim().isEmpty) return false;
+        return !const {'id', 'created_at', 'updated_at', 'deleted_at'}.contains(entry.key);
+      }).toList();
+      Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(paid ? 'Payment Details' : 'Royalty Details')),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(partyName, style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 8),
+                      Text(
+                        '$currency ${((amount as num?)?.toDouble() ?? 0).toStringAsFixed(2)}',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: Column(
+                  children: details.map((entry) {
+                    final label = entry.key
+                        .replaceAll('_', ' ')
+                        .split(' ')
+                        .where((part) => part.isNotEmpty)
+                        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+                        .join(' ');
+                    return ListTile(
+                      dense: true,
+                      title: Text(label, style: Theme.of(context).textTheme.labelMedium),
+                      subtitle: Text(entry.value.toString()),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ));
+    }
+
     Widget royaltyRecordTile(Map<String, Object?> row) {
       final title = ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString();
       return Card(child: ListTile(
+        onTap: () => openRoyaltyDetails(row, paid: false),
         leading: const CircleAvatar(child: Icon(Icons.call_received_rounded)),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}', maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -584,136 +641,68 @@ extension RoyaltiesRead on CatalogSectionState {
             else
               ...visibleReceived.map(royaltyRecordTile),
           ] else if (recordsOnly) ...[
-            Builder(builder: (context) {
-              final parties = <String, List<Map<String, Object?>>>{};
-              for (final payment in visiblePayments) {
-                final recipientName = (payment['recipient_name']?.toString().trim().isNotEmpty ?? false)
-                    ? payment['recipient_name'].toString().trim()
-                    : 'Recipient';
-                final recipientId = payment['recipient_id']?.toString() ?? '';
-                final recipientType = payment['recipient_type']?.toString() ?? '';
-                final key = recipientId.isNotEmpty
-                    ? '$recipientType:$recipientId'
-                    : recipientName.toLowerCase();
-                parties.putIfAbsent(key, () => []).add(payment);
-              }
-              if (parties.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: Text('No royalties paid yet.')),
-                );
-              }
-              final partyEntries = parties.entries.toList()
-                ..sort((a, b) => a.value.first['recipient_name'].toString()
-                    .toLowerCase().compareTo(b.value.first['recipient_name'].toString().toLowerCase()));
-              return Column(
-                children: partyEntries.map((entry) {
-                  final partyPayments = entry.value;
-                  final name = partyPayments.first['recipient_name']?.toString() ?? 'Recipient';
-                  final totals = <String, double>{};
-                  for (final payment in partyPayments) {
-                    final currency = payment['currency_code']?.toString().toUpperCase() ?? '';
-                    totals[currency] = (totals[currency] ?? 0) +
-                        ((payment['amount'] as num?)?.toDouble() ?? 0);
-                  }
-                  final latestDate = partyPayments
-                      .map((p) => p['payment_date']?.toString() ?? '')
-                      .toList()..sort((a, b) => b.compareTo(a));
-                  return Card(
-                    child: ListTile(
-                      leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
-                      title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(
-                        '${partyPayments.length} payment${partyPayments.length == 1 ? '' : 's'} • Last: ${latestDate.isEmpty || latestDate.first.isEmpty ? '—' : latestDate.first}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: totals.entries.take(2).map((e) =>
-                          Text('${e.key} ${e.value.toStringAsFixed(2)}',
-                            style: Theme.of(context).textTheme.labelMedium),
-                        ).toList(),
-                      ),
-                      onTap: () {
-                        Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
-                          builder: (_) => Scaffold(
-                            appBar: AppBar(title: Text(name)),
-                            body: ListView(
-                              padding: const EdgeInsets.all(16),
-                              children: partyPayments.map((payment) {
-                                final asset = payment['asset_name']?.toString() ?? 'Catalog asset';
-                                final date = payment['payment_date']?.toString() ?? '—';
-                                final amount = (payment['amount'] as num?)?.toDouble() ?? 0;
-                                return Card(
-                                  child: ListTile(
-                                    title: Text(asset, maxLines: 1, overflow: TextOverflow.ellipsis),
-                                    subtitle: Text('$date • Receipt: ${payment['receipt_number'] ?? '—'}'),
-                                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                                      Text('${payment['currency_code'] ?? ''} ${amount.toStringAsFixed(2)}'),
-                                      IconButton(
-                                        tooltip: 'Share PDF receipt',
-                                        icon: const Icon(Icons.picture_as_pdf_outlined),
-                                        onPressed: () async {
-                                          try {
-                                            await RoyaltyReceiptService.share(payment);
-                                          } catch (error) {
-                                            if (context.mounted) showMessage('Could not create receipt: $error');
-                                          }
-                                        },
-                                      ),
-                                      PopupMenuButton<String>(
-                                        tooltip: 'Record actions',
-                                        onSelected: (action) async {
-                                          if (action == 'edit') {
-                                            await openForm('Royalty', existing: <String, Object?>{
-                                              ...payment, 'record_type': 'paid',
-                                            });
-                                            if (mounted) {
-                                              await loadRecords();
-                                              Navigator.of(context, rootNavigator: true).pop();
-                                            }
-                                          } else if (action == 'delete') {
-                                            final confirmed = await showDialog<bool>(
-                                              context: context,
-                                              builder: (dialogContext) => AlertDialog(
-                                                title: const Text('Delete paid royalty?'),
-                                                content: const Text('This payment and its linked finance transaction will be deleted.'),
-                                                actions: [
-                                                  TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-                                                  FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
-                                                ],
-                                              ),
-                                            );
-                                            if (confirmed == true) {
-                                              await royaltyService.deletePayment(payment);
-                                              await loadRecords();
-                                              if (mounted) Navigator.of(context, rootNavigator: true).pop();
-                                            }
-                                          }
-                                        },
-                                        itemBuilder: (_) => const [
-                                          PopupMenuItem(value: 'edit', child: Text('Edit')),
-                                          PopupMenuItem(value: 'delete', child: Text('Delete')),
-                                        ],
-                                      ),
-                                    ]),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        ));
-                      },
+            if (visiblePayments.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: Text('No royalties paid yet.')),
+              )
+            else
+              ...visiblePayments.map((payment) {
+                final partyName = payment['recipient_name']?.toString() ?? 'Recipient';
+                final amount = (payment['amount'] as num?)?.toDouble() ?? 0;
+                final currency = payment['currency_code']?.toString() ?? '';
+                final date = payment['payment_date']?.toString() ?? '—';
+                return Card(
+                  child: ListTile(
+                    leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
+                    title: Text(partyName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(
+                      '$date • Receipt: ${payment['receipt_number'] ?? '—'}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  );
-                }).toList(),
-              );
-            }),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('$currency ${amount.toStringAsFixed(2)}'),
+                        PopupMenuButton<String>(
+                          tooltip: 'Record actions',
+                          onSelected: (action) async {
+                            if (action == 'edit') {
+                              await openForm('Royalty', existing: <String, Object?>{
+                                ...payment, 'record_type': 'paid',
+                              });
+                              if (mounted) await loadRecords();
+                            } else if (action == 'delete') {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) => AlertDialog(
+                                  title: const Text('Delete paid royalty?'),
+                                  content: const Text('This payment and its linked finance transaction will be deleted.'),
+                                  actions: [
+                                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+                                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+                                  ],
+                                ),
+                              );
+                              if (confirmed == true) {
+                                await royaltyService.deletePayment(payment);
+                                await loadRecords();
+                              }
+                            }
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'edit', child: Text('Edit')),
+                            PopupMenuItem(value: 'delete', child: Text('Delete')),
+                          ],
+                        ),
+                      ],
+                    ),
+                    onTap: () => openRoyaltyDetails(payment, paid: true),
+                  ),
+                );
+              }),
           ],
-        ]);
   }
 
   Widget _royaltyMetric          ],

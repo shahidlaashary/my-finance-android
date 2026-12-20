@@ -18,6 +18,8 @@ class _CatalogIdentifierControlsScreenState
   final _formKey = GlobalKey<FormState>();
   bool _loading = true;
   bool _saving = false;
+  bool _autoEnabled = true;
+  String _mode = 'Custom';
 
   @override
   void initState() {
@@ -31,6 +33,8 @@ class _CatalogIdentifierControlsScreenState
       if (!mounted) return;
       _prefixController.text = settings['prefix'].toString();
       _nextSerialController.text = settings['nextSerial'].toString();
+      _autoEnabled = settings['autoEnabled'] as bool? ?? true;
+      _mode = settings['mode']?.toString() ?? 'Custom';
       setState(() => _loading = false);
     } catch (error) {
       if (!mounted) return;
@@ -48,6 +52,8 @@ class _CatalogIdentifierControlsScreenState
       await _service.saveReleaseTrackIsrcSettings(
         prefix: _prefixController.text,
         nextSerial: int.parse(_nextSerialController.text.trim()),
+        mode: _mode,
+        autoEnabled: _autoEnabled,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -89,13 +95,31 @@ class _CatalogIdentifierControlsScreenState
                             Text('ISRC Generation',
                                 style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 14),
+                            SwitchListTile.adaptive(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('Automatic ISRC generation'),
+                              subtitle: const Text('Controls the Generate ISRC action for future tracks.'),
+                              value: _autoEnabled,
+                              onChanged: _saving ? null : (value) => setState(() => _autoEnabled = value),
+                            ),
+                            const SizedBox(height: 8),
+                            DropdownButtonFormField<String>(
+                              value: _mode,
+                              decoration: const InputDecoration(labelText: 'Generation mode', border: OutlineInputBorder()),
+                              items: const [
+                                DropdownMenuItem(value: 'Custom', child: Text('Custom')),
+                                DropdownMenuItem(value: 'Official', child: Text('Official')),
+                              ],
+                              onChanged: _saving ? null : (value) { if (value != null) setState(() => _mode = value); },
+                            ),
+                            const SizedBox(height: 10),
                             TextFormField(
                               controller: _prefixController,
                               textCapitalization: TextCapitalization.characters,
                               maxLength: 5,
                               decoration: const InputDecoration(
                                 labelText: 'ISRC Prefix',
-                                helperText: '2 letters + 3 letters or numbers',
+                                helperText: _mode == 'Official'\n                                    ? 'Enter your assigned ISRC country and registrant code (2 + 3 characters). Official allocation is not performed by this app.'\n                                    : '2 letters + 3 letters or numbers',
                                 border: OutlineInputBorder(),
                               ),
                               validator: (value) =>
@@ -124,7 +148,7 @@ class _CatalogIdentifierControlsScreenState
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Only newly generated ISRCs use these settings. Existing ISRCs are not changed. The next serial cannot be moved backwards.',
+                              'These settings apply only to future ISRC generation. Existing ISRCs remain unchanged. Official mode requires an identifier prefix assigned to you by the relevant ISRC agency; this app manages your sequence but does not issue registrant codes.',
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),

@@ -601,10 +601,14 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String province,
     required String provinceCode,
     String CourtOfficeShop = 'District Courts',
+    int? nextSerial,
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
     final cleanVendor = vendorName.trim();
+    if (nextSerial != null && nextSerial < 1) {
+      throw const FormatException('Next serial must be greater than zero.');
+    }
     if (cleanCity.isEmpty || cleanVendor.isEmpty) {
       throw const FormatException('City and vendor name are required.');
     }
@@ -665,6 +669,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
         'court_office_shop': CourtOfficeShop.trim(),
+        if (nextSerial != null) 'next_serial': nextSerial,
       }, where: 'id = ?', whereArgs: [id]);
     });
   }

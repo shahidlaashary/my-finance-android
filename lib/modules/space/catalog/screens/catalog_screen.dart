@@ -366,7 +366,8 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                     IconButton(
                       tooltip: 'Category Link',
                       icon: const Icon(Icons.link_rounded),
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      onPressed: () => showDialog<void>(
+                        context: context,
                         builder: (_) => RoyaltyCategoryLinkScreen(
                           distributors: distributors,
                           publishers: publishers,
@@ -374,7 +375,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                           companies: companies,
                           artists: artists,
                         ),
-                      )),
+                      ),
                     ),
                     IconButton(
                       tooltip: searchOpen ? 'Close search' : 'Search $activeTabName',

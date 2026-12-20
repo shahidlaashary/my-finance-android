@@ -22,6 +22,13 @@ class _WorkspaceModuleControlsScreenState
   bool _rightsExclusiveConflictCheck = true;
   double _rightsOwnershipCap = 100;
   double _royaltyDefaultCommission = 0;
+  bool _royaltyAutoCommission = true;
+  int _royaltyRoundingDecimals = 2;
+  double _royaltyMinimumPayout = 0;
+  bool _royaltyRequireReference = false;
+  String _royaltyReportCurrency = 'All';
+  String _royaltyReportPeriod = 'All time';
+  final _royaltyMinimumController = TextEditingController(text: '0');
 
   @override
   void initState() {
@@ -37,6 +44,12 @@ class _WorkspaceModuleControlsScreenState
         _settings.rightsExclusiveConflictCheck,
         _settings.rightsOwnershipCap,
         _settings.royaltyDefaultCommissionPercent,
+        _settings.royaltyAutoCommission,
+        _settings.royaltyRoundingDecimals,
+        _settings.royaltyMinimumPayout,
+        _settings.royaltyRequirePaymentReference,
+        _settings.royaltyReportCurrency,
+        _settings.royaltyReportPeriod,
       ]);
       if (!mounted) return;
       setState(() {
@@ -45,6 +58,13 @@ class _WorkspaceModuleControlsScreenState
         _rightsExclusiveConflictCheck = values[2] as bool;
         _rightsOwnershipCap = values[3] as double;
         _royaltyDefaultCommission = values[4] as double;
+        _royaltyAutoCommission = values[5] as bool;
+        _royaltyRoundingDecimals = values[6] as int;
+        _royaltyMinimumPayout = values[7] as double;
+        _royaltyMinimumController.text = _royaltyMinimumPayout.toStringAsFixed(2);
+        _royaltyRequireReference = values[8] as bool;
+        _royaltyReportCurrency = values[9] as String;
+        _royaltyReportPeriod = values[10] as String;
         _loading = false;
       });
     } catch (error) {
@@ -54,6 +74,12 @@ class _WorkspaceModuleControlsScreenState
         SnackBar(content: Text('Could not load controls: $error')),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _royaltyMinimumController.dispose();
+    super.dispose();
   }
 
   Future<void> _save(Future<void> Function() action) async {
@@ -183,29 +209,48 @@ class _WorkspaceModuleControlsScreenState
                   ),
                 ] else if (section == 'Royalties') ...[
                   _card(
-                    title: 'Default Payment Commission',
-                    description: 'Automatically prefill the commission amount on new paid royalty entries. You can still edit it before saving.',
+                    title: 'Calculation & Revenue Split',
+                    description: 'Default commission, automatic calculation and rounding precision for new payouts.',
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      _switch(title: 'Auto-calculate commission', subtitle: 'Apply the default percentage to new paid royalty entries.', value: _royaltyAutoCommission, onChanged: (v) => setState(() => _royaltyAutoCommission = v)),
                       Text('Default commission: ${_royaltyDefaultCommission.toStringAsFixed(1)}%'),
-                      Slider(
-                        value: _royaltyDefaultCommission,
-                        min: 0,
-                        max: 30,
-                        divisions: 60,
-                        label: '${_royaltyDefaultCommission.toStringAsFixed(1)}%',
-                        onChanged: _saving ? null : (value) => setState(() => _royaltyDefaultCommission = value),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: _saving ? null : () => _save(
-                            () => _settings.setRoyaltyDefaultCommissionPercent(_royaltyDefaultCommission),
-                          ),
-                          child: const Text('Save Changes'),
-                        ),
-                      ),
+                      Slider(value: _royaltyDefaultCommission, min: 0, max: 30, divisions: 60, label: '${_royaltyDefaultCommission.toStringAsFixed(1)}%', onChanged: _saving ? null : (v) => setState(() => _royaltyDefaultCommission = v)),
+                      DropdownButtonFormField<int>(value: _royaltyRoundingDecimals, decoration: const InputDecoration(labelText: 'Rounding precision', border: OutlineInputBorder(), isDense: true), items: [0,1,2,3,4].map((v) => DropdownMenuItem(value: v, child: Text('$v decimal places'))).toList(), onChanged: _saving ? null : (v) { if (v != null) setState(() => _royaltyRoundingDecimals = v); }),
                     ]),
                   ),
+                  const SizedBox(height: 10),
+                  _card(
+                    title: 'Payment Rules',
+                    description: 'Minimum net payout and payment reference validation.',
+                    child: Column(children: [
+                      TextField(controller: _royaltyMinimumController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum net payout', helperText: '0 disables the threshold.', border: OutlineInputBorder(), isDense: true), onChanged: (v) { final n = double.tryParse(v.trim()); if (n != null && n.isFinite && n >= 0) _royaltyMinimumPayout = n; }),
+                      _switch(title: 'Require payment reference', subtitle: 'A reference must be entered before saving a payout.', value: _royaltyRequireReference, onChanged: (v) => setState(() => _royaltyRequireReference = v)),
+                    ]),
+                  ),
+                  const SizedBox(height: 10),
+                  _card(
+                    title: 'Reporting Defaults',
+                    description: 'Initial currency filter and reporting period for royalty reports.',
+                    child: Column(children: [
+                      TextFormField(initialValue: _royaltyReportCurrency, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Report currency', helperText: 'Use All or a three-letter currency code, e.g. PKR or USD.', border: OutlineInputBorder(), isDense: true), onChanged: (v) => _royaltyReportCurrency = v.trim().isEmpty ? 'All' : v.trim().toUpperCase()),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String>(value: _royaltyReportPeriod, decoration: const InputDecoration(labelText: 'Default reporting period', border: OutlineInputBorder(), isDense: true), items: const ['All time','30 days','90 days','12 months'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: _saving ? null : (v) { if (v != null) setState(() => _royaltyReportPeriod = v); }),
+                    ]),
+                  ),
+                  Align(alignment: Alignment.centerRight, child: TextButton(
+                    onPressed: _saving ? null : () => _save(() async {
+                      final minimum = double.tryParse(_royaltyMinimumController.text.trim());
+                      if (minimum == null || !minimum.isFinite || minimum < 0) throw ArgumentError('Enter a valid minimum payout.');
+                      await _settings.setRoyaltyDefaultCommissionPercent(_royaltyDefaultCommission);
+                      await _settings.setRoyaltyAutoCommission(_royaltyAutoCommission);
+                      await _settings.setRoyaltyRoundingDecimals(_royaltyRoundingDecimals);
+                      await _settings.setRoyaltyMinimumPayout(minimum);
+                      await _settings.setRoyaltyRequirePaymentReference(_royaltyRequireReference);
+                      await _settings.setRoyaltyReportCurrency(_royaltyReportCurrency);
+                      await _settings.setRoyaltyReportPeriod(_royaltyReportPeriod);
+                    }),
+                    child: const Text('Save Changes'),
+                  )),
                 ],
                 if (_saving) const Padding(
                   padding: EdgeInsets.only(top: 12),

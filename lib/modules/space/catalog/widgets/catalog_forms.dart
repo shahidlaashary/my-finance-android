@@ -668,42 +668,26 @@ class _CatalogFormsState extends State<CatalogForms> {
     final selectedNames = _contributorsForRole(role).where((row) => selectedIds.contains(row['id']?.toString())).map((row) => row['display_name']?.toString() ?? '').where((name) => name.isNotEmpty).toList(growable: false);
     return Padding(
       padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _creditRoleLabel(role),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: () => _openCreditPicker(role),
+        child: InputDecorator(
+          isEmpty: selectedNames.isEmpty,
+          decoration: InputDecoration(
+            labelText: _creditRoleLabel(role),
+            hintText: 'Select Contributor',
+            border: const OutlineInputBorder(),
+            constraints: const BoxConstraints.tightFor(height: 52),
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            suffixIcon: const Icon(Icons.arrow_drop_down),
           ),
-          const SizedBox(height: 6),
-          InkWell(
-            borderRadius: BorderRadius.circular(4),
-            onTap: () => _openCreditPicker(role),
-            child: InputDecorator(
-              isEmpty: selectedNames.isEmpty,
-              decoration: const InputDecoration(
-                hintText: 'Select Contributor',
-                border: OutlineInputBorder(),
-                constraints: BoxConstraints.tightFor(height: 52),
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                suffixIcon: Icon(Icons.arrow_drop_down),
-              ),
-              child: Text(
-                selectedNames.isEmpty ? 'Select Contributor' : selectedNames.join(', '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: selectedNames.isEmpty
-                      ? Theme.of(context).hintColor
-                      : Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
+          child: Text(
+            selectedNames.join(', '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
+        ),
       ),
     );
   }

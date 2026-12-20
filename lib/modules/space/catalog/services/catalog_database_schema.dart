@@ -214,7 +214,7 @@ class CatalogDatabaseSchema {
         position INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (composition_id, contributor_id, credit_role),
         FOREIGN KEY (composition_id) REFERENCES compositions(id) ON DELETE CASCADE,
-        FOREIGN KEY (contributor_id) REFERENCES catalog_contributors(id) ON DELETE RESTRICT
+        FOREIGN KEY (contributor_id) REFERENCES catalog_contributors(id) ON DELETE CASCADE
       )
     ''');
     await db.execute('''

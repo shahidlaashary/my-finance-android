@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/content_id/infrastructure/storage/stora
 
 typedef CatalogFormSave = Future<void> Function(Map<String, Object?> values);
 typedef CatalogArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
+typedef CatalogContributorCreate = Future<List<Map<String, Object?>>> Function(String role);
 typedef CatalogCompanyCreate = Future<List<Map<String, Object?>>> Function(String name);
 typedef CatalogPublisherCreate = Future<List<Map<String, Object?>>> Function(String name);
 
@@ -31,6 +32,8 @@ class CatalogForms extends StatefulWidget {
     this.audioFiles = const [],
     this.platforms = const [],
     this.territories = const [],
+    this.contributors = const [],
+    this.onCreateContributor,
     this.onCreateArtist,
     this.onCreateCompany,
     this.onCreatePublisher,
@@ -47,9 +50,11 @@ class CatalogForms extends StatefulWidget {
   final List<Map<String, Object?>> audioFiles;
   final List<Map<String, Object?>> platforms;
   final List<Map<String, Object?>> territories;
+  final List<Map<String, Object?>> contributors;
   final CatalogFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
+  final CatalogContributorCreate? onCreateContributor;
   final CatalogArtistCreate? onCreateArtist;
   final CatalogCompanyCreate? onCreateCompany;
   final CatalogPublisherCreate? onCreatePublisher;
@@ -138,14 +143,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   bool _saving = false;
   bool _releaseTitleRequiredError = false;
   bool _showValidationErrors = false;
-  String? _activeCreateArtistRole;
-  String? _activePickerRole;
-  OverlayEntry? _creditPickerEntry;
-  final Map<String, LayerLink> _creditFieldLinks = {};
-  final Map<String, GlobalKey> _creditFieldKeys = {};
-  final _creditSearchController = TextEditingController();
-  final _createArtistController = TextEditingController();
-  bool _creatingArtist = false;
+  late List<Map<String, Object?>> _availableContributors;
   late List<Map<String, Object?>> _availableArtists;
   late List<Map<String, Object?>> _availableCompanies;
   late List<Map<String, Object?>> _availablePublishers;
@@ -156,6 +154,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     _releaseTrackPlaybackSubscription = _releaseTrackPlayer.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playingReleaseTrackIndex = null);
     });
+    _availableContributors = List<Map<String, Object?>>.of(widget.contributors);
     _availableArtists = List<Map<String, Object?>>.of(widget.artists);
     _availableCompanies = List<Map<String, Object?>>.of(widget.companies);
     _availablePublishers = List<Map<String, Object?>>.of(widget.publishers);
@@ -330,14 +329,13 @@ class _CatalogFormsState extends State<CatalogForms> {
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_appleMusicProfile,_socialMediaLinks,_portalUrl,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
-      _currency,_paidAt,_reference,_iswc,_publisher,_originalWorkTitle,_originalComposer,_adaptationDetails,_arrangementDetails,_creditSearchController,_createArtistController,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) {
+      _currency,_paidAt,_reference,_iswc,_publisher,_originalWorkTitle,_originalComposer,_adaptationDetails,_arrangementDetails,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) {
       c.dispose();
     }
     for (final row in _medleyCompositions) {
       row['title']!.dispose();
       row['composer']!.dispose();
     }
-    _closeCreditPicker();
     _releaseTrackPlaybackSubscription?.cancel();
     _releaseTrackPlayer.dispose();
     super.dispose();
@@ -628,256 +626,72 @@ class _CatalogFormsState extends State<CatalogForms> {
     );
   }
 
+  String _creditRoleLabel(String role) => role == 'composer' ? 'Composer' : 'Lyricist';
+
+  List<Map<String, Object?>> _contributorsForRole(String role) {
+    final roleLabel = _creditRoleLabel(role).toLowerCase();
+    return _availableContributors.where((contributor) {
+      final roles = (contributor['contributor_roles']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase());
+      return roles.contains(roleLabel);
+    }).toList(growable: false);
+  }
+
   Widget _creditField(String role) {
     final selectedIds = _compositionCredits[role]!;
-    final selectedNames = _availableArtists
-        .where((artist) => selectedIds.contains(artist['id']?.toString()))
-        .map((artist) => artist['display_name']?.toString() ?? '')
-        .where((name) => name.isNotEmpty)
-        .toList(growable: false);
-    final title = role[0].toUpperCase() + role.substring(1);
-
-    final link = _creditFieldLinks.putIfAbsent(role, () => LayerLink());
-    final fieldKey = _creditFieldKeys.putIfAbsent(role, () => GlobalKey());
+    final selectedNames = _contributorsForRole(role).where((row) => selectedIds.contains(row['id']?.toString())).map((row) => row['display_name']?.toString() ?? '').where((name) => name.isNotEmpty).toList(growable: false);
     return Padding(
       padding: EdgeInsets.zero,
-      child: CompositedTransformTarget(
-        link: link,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: fieldKey,
-            borderRadius: BorderRadius.circular(4),
-            onTap: () => _toggleCreditPicker(role),
-            child: InputDecorator(
-              isEmpty: selectedNames.isEmpty,
-              decoration: InputDecoration(
-                labelText: title,
-                hintText: _availableArtists.isEmpty
-                    ? 'No artists yet — select to create one'
-                    : 'Select artists or create new',
-                border: const OutlineInputBorder(),
-                constraints: const BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                enabled: true,
-                suffixIcon: const Icon(Icons.arrow_drop_down),
-              ),
-              child: Text(
-                selectedNames.isEmpty ? 'None selected' : selectedNames.join(', '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: selectedNames.isEmpty
-                      ? Theme.of(context).hintColor
-                      : Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: () => _openCreditPicker(role),
+        child: InputDecorator(
+          isEmpty: selectedNames.isEmpty,
+          decoration: InputDecoration(
+            labelText: _creditRoleLabel(role), hintText: 'Select Contributor',
+            border: const OutlineInputBorder(),
+            constraints: const BoxConstraints.tightFor(height: 52),
+            isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            suffixIcon: const Icon(Icons.arrow_drop_down),
           ),
+          child: Text(selectedNames.isEmpty ? 'Select Contributor' : selectedNames.join(', '), maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: selectedNames.isEmpty ? Theme.of(context).hintColor : Theme.of(context).colorScheme.onSurface)),
         ),
       ),
     );
   }
 
-
-  Widget _inlineCreateArtistField(String role) => Padding(
-    padding: const EdgeInsets.only(top: 0, bottom: 12),
-    child: Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: _createArtistController,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'New artist name',
-              border: OutlineInputBorder(),
-              isDense: true,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        FilledButton(
-          onPressed: _creatingArtist || widget.onCreateArtist == null
-              ? null
-              : () async {
-                  final name = _createArtistController.text.trim();
-                  if (name.isEmpty) return;
-                  setState(() => _creatingArtist = true);
-                  try {
-                    final updated = await widget.onCreateArtist!(name);
-                    if (!mounted) return;
-                    final created = updated.firstWhere(
-                      (artist) => (artist['display_name']?.toString().toLowerCase() ?? '') == name.toLowerCase(),
-                    );
-                    setState(() {
-                      _availableArtists = List<Map<String, Object?>>.of(updated);
-                      _compositionCredits[role]!.add(created['id'].toString());
-                      _createArtistController.clear();
-                      _activeCreateArtistRole = null;
-                      _creatingArtist = false;
-                    });
-                  } catch (error) {
-                    if (!mounted) return;
-                    setState(() => _creatingArtist = false);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Could not create artist: $error')),
-                    );
-                  }
-                },
-          child: _creatingArtist
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Add'),
-        ),
-      ],
-    ),
-  );
-
-  void _toggleCreditPicker(String role) {
-    if (_activePickerRole == role) {
-      _closeCreditPicker();
-      setState(() {
-        _activePickerRole = null;
-        _activeCreateArtistRole = null;
-        _creditSearchController.clear();
-        _createArtistController.clear();
-      });
-      return;
-    }
-    _closeCreditPicker();
-    setState(() {
-      _activePickerRole = role;
-      _activeCreateArtistRole = null;
-      _creditSearchController.clear();
-      _createArtistController.clear();
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showCreditPicker(role));
-  }
-
-  void _closeCreditPicker() {
-    _creditPickerEntry?.remove();
-    _creditPickerEntry?.dispose();
-    _creditPickerEntry = null;
-  }
-
-  void _showCreditPicker(String role) {
-    if (!mounted || _activePickerRole != role) return;
-    final box = _creditFieldKeys[role]?.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) return;
-    final position = box.localToGlobal(Offset.zero);
-    final fieldSize = box.size;
-    final media = MediaQuery.of(context);
-    final bottomLimit = media.size.height - media.viewInsets.bottom - 8;
-    const maxPopupHeight = 330.0;
-    final spaceBelow = bottomLimit - (position.dy + fieldSize.height) - 6;
-    final spaceAbove = position.dy - media.padding.top - 8;
-    final openAbove = spaceBelow < maxPopupHeight && spaceAbove > spaceBelow;
-    final availableSpace = openAbove ? spaceAbove : spaceBelow;
-    final popupHeight = availableSpace.clamp(160.0, maxPopupHeight).toDouble();
-    _creditPickerEntry = OverlayEntry(builder: (_) {
-      return CompositedTransformFollower(
-        link: _creditFieldLinks[role]!,
-        showWhenUnlinked: false,
-        targetAnchor: Alignment.topLeft,
-        followerAnchor: openAbove ? Alignment.bottomLeft : Alignment.topLeft,
-        offset: Offset(0, openAbove ? -6 : fieldSize.height + 6),
-        child: Material(
-          elevation: 8,
-          borderRadius: BorderRadius.circular(12),
-          child: SizedBox(
-            width: fieldSize.width,
-            height: popupHeight,
-            child: _inlineCreditPicker(role),
-          ),
-        ),
-      );
-    });
-    Overlay.of(context, rootOverlay: true).insert(_creditPickerEntry!);
-  }
-
-  Widget _inlineCreditPicker(String role) {
-    final selectedIds = _compositionCredits[role]!;
-    final query = _creditSearchController.text.trim().toLowerCase();
-    final filteredArtists = _availableArtists.where((artist) {
-      final name = artist['display_name']?.toString() ?? '';
-      return name.toLowerCase().contains(query);
-    }).toList(growable: false);
-
-    return Padding(
-      padding: const EdgeInsets.only(left: 8, right: 8, bottom: 12),
-      child: Material(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _creditSearchController,
-                onChanged: (_) { setState(() {}); _creditPickerEntry?.markNeedsBuild(); },
-                decoration: const InputDecoration(
-                  hintText: 'Search artists',
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextButton.icon(
-                onPressed: widget.onCreateArtist == null
-                    ? null
-                    : () => setState(() {
-                          _activeCreateArtistRole = role;
-                          _createArtistController.clear();
-                        }),
-                
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Create artist'),
-              ),
-              if (_activeCreateArtistRole == role) _inlineCreateArtistField(role),
-              if (filteredArtists.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text('No artists found'),
-                )
-              else
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 220),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: filteredArtists.length,
-                    itemBuilder: (context, index) {
-                      final artist = filteredArtists[index];
-                      final id = artist['id'].toString();
-                      final name = artist['display_name']?.toString() ?? '';
-                      return CheckboxListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(name),
-                        value: selectedIds.contains(id),
-                        onChanged: (checked) => setState(() {
-                          if (checked == true) {
-                            selectedIds.add(id);
-                          } else {
-                            selectedIds.remove(id);
-                          }
-                        }),
-                      );
-                      _creditPickerEntry?.markNeedsBuild();
-                    },
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+  Future<void> _openCreditPicker(String role) async {
+    final roleContributors = _contributorsForRole(role);
+    final selectedIds = Set<String>.of(_compositionCredits[role]!);
+    final searchController = TextEditingController();
+    await showModalBottomSheet<void>(
+      context: context, useRootNavigator: true, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
+      builder: (sheetContext) {
+        var query = '';
+        return StatefulBuilder(builder: (sheetContext, setSheetState) {
+          final filtered = roleContributors.where((row) => (row['display_name']?.toString() ?? '').toLowerCase().contains(query.toLowerCase())).toList(growable: false);
+          return SizedBox(height: MediaQuery.of(sheetContext).size.height * .68, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text('Select ${_creditRoleLabel(role)}', style: Theme.of(sheetContext).textTheme.titleMedium)),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextField(controller: searchController, onChanged: (value) => setSheetState(() => query = value.trim()), decoration: const InputDecoration(hintText: 'Search contributors', prefixIcon: Icon(Icons.search), border: OutlineInputBorder(), isDense: true))),
+            Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 4), child: Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+              onPressed: widget.onCreateContributor == null ? null : () async {
+                Navigator.pop(sheetContext);
+                final updated = await widget.onCreateContributor!(role);
+                if (!mounted) return;
+                final roleLabel = _creditRoleLabel(role).toLowerCase();
+                final created = updated.where((row) => (row['contributor_roles']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase()).contains(roleLabel)).toList();
+                setState(() { _availableContributors = List<Map<String, Object?>>.of(updated); if (created.isNotEmpty) _compositionCredits[role]!.add(created.last['id'].toString()); });
+              }, icon: const Icon(Icons.add, size: 18), label: const Text('Create Contributor')))),
+            const Divider(height: 1),
+            Expanded(child: filtered.isEmpty ? Center(child: Text(roleContributors.isEmpty ? 'No ${_creditRoleLabel(role).toLowerCase()} contributors yet.' : 'No contributors found.')) : ListView.builder(
+              itemCount: filtered.length, itemBuilder: (context, index) { final row = filtered[index]; final id = row['id'].toString(); return CheckboxListTile(dense: true, value: selectedIds.contains(id), title: Text(row['display_name']?.toString() ?? ''), onChanged: (checked) => setSheetState(() { if (checked == true) { selectedIds.add(id); } else { selectedIds.remove(id); } })); })),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), child: FilledButton(onPressed: () { setState(() { _compositionCredits[role]!..clear()..addAll(selectedIds); }); Navigator.pop(sheetContext); }, child: const Text('Done'))),
+          ]));
+        });
+      },
     );
+    searchController.dispose();
   }
-
-
   Future<void> _generateReleaseTrackIsrc(int index) async {
     try {
       final generate = widget.onGenerateIsrc;

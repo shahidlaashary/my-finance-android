@@ -21,6 +21,8 @@ class CatalogService {
   static const String _upcPrefixKey = 'catalog_upc_company_prefix';
   static const String _upcAutoKey = 'catalog_upc_auto_generation';
   static const String _upcModeKey = 'catalog_upc_generation_mode';
+  static const String _iswcAutoKey = 'catalog_iswc_auto_generation';
+  static const String _iswcModeKey = 'catalog_iswc_generation_mode';
 
   Future<String> _currentIsrcPrefix() async {
     final preferences = await SharedPreferences.getInstance();
@@ -2367,6 +2369,76 @@ class CatalogService {
       }
       final check = (10 - (sum % 10)) % 10;
       return '$body$check';
+    });
+  }
+
+  Future<Map<String, Object>> iswcGenerationSettings() async {
+    final rows = await (await _db).query('id_sequences', columns: ['next_value'],
+        where: 'entity_type = ?', whereArgs: ['composition_iswc'], limit: 1);
+    final prefs = await SharedPreferences.getInstance();
+    return <String, Object>{
+      'mode': prefs.getString(_iswcModeKey) ?? 'Custom Sequence',
+      'autoEnabled': prefs.getBool(_iswcAutoKey) ?? true,
+      'nextSerial': rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt(),
+    };
+  }
+
+  Future<void> saveIswcGenerationSettings({
+    required String mode,
+    required bool autoEnabled,
+    required int nextSerial,
+  }) async {
+    if (mode != 'Custom Sequence' && mode != 'Official (manual assignment)') {
+      throw const FormatException('Select a valid ISWC generation mode.');
+    }
+    if (mode == 'Official (manual assignment)' && autoEnabled) {
+      throw const FormatException('Official ISWC numbers must be assigned by an authorized ISWC agency; automatic local generation must be off.');
+    }
+    if (nextSerial < 1 || nextSerial > 999999999) {
+      throw const FormatException('ISWC sequence must be between 1 and 999999999.');
+    }
+    final db = await _db;
+    await db.transaction((txn) async {
+      final rows = await txn.query('id_sequences', columns: ['next_value'],
+          where: 'entity_type = ?', whereArgs: ['composition_iswc'], limit: 1);
+      final current = rows.isEmpty ? 1 : (rows.first['next_value'] as num).toInt();
+      if (nextSerial < current) {
+        throw FormatException('Next ISWC sequence cannot be lower than the current sequence ($current).');
+      }
+      final values = <String, Object?>{'next_value': nextSerial, 'updated_at': _now()};
+      if (rows.isEmpty) {
+        await txn.insert('id_sequences', {'entity_type': 'composition_iswc', ...values});
+      } else {
+        await txn.update('id_sequences', values, where: 'entity_type = ?', whereArgs: ['composition_iswc']);
+      }
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_iswcModeKey, mode);
+    await prefs.setBool(_iswcAutoKey, autoEnabled);
+  }
+
+  Future<String> nextCompositionIswc() async {
+    final prefs = await SharedPreferences.getInstance();
+    final mode = prefs.getString(_iswcModeKey) ?? 'Custom Sequence';
+    if (mode != 'Custom Sequence' || !(prefs.getBool(_iswcAutoKey) ?? true)) {
+      throw StateError('Automatic ISWC generation is disabled. Enter an officially assigned ISWC manually.');
+    }
+    final db = await _db;
+    return db.transaction((txn) async {
+      final serial = await _nextCatalogNumber(txn, 'composition_iswc');
+      if (serial > 999999999) throw StateError('The nine-digit ISWC reference sequence is exhausted.');
+      final digits = serial.toString().padLeft(9, '0');
+      var sum = 0;
+      for (var i = digits.length - 1; i >= 0; i--) {
+        var value = int.parse(digits[i]);
+        if ((digits.length - 1 - i).isEven) {
+          value *= 2;
+          if (value > 9) value -= 9;
+        }
+        sum += value;
+      }
+      final check = (10 - (sum % 10)) % 10;
+      return 'T-${digits.substring(0, 3)}.${digits.substring(3, 6)}.${digits.substring(6, 9)}-$check';
     });
   }
 

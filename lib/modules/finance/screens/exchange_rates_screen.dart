@@ -114,7 +114,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
               DropdownButtonFormField<String>(
                 value: from,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: appText(context, 'From currency', 'کس کرنسی سے')),
+                decoration: InputDecoration(labelText: appText(context, 'From currency', 'کس کرنسی سے')),
                 items: CurrencyCatalog.supported.map((code) =>
                     DropdownMenuItem(value: code, child: Text(code))).toList(),
                 onChanged: (value) => setDialogState(() => from = value ?? from),
@@ -123,7 +123,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
               DropdownButtonFormField<String>(
                 value: to,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: appText(context, 'To currency', 'کس کرنسی میں')),
+                decoration: InputDecoration(labelText: appText(context, 'To currency', 'کس کرنسی میں')),
                 items: CurrencyCatalog.supported.map((code) =>
                     DropdownMenuItem(value: code, child: Text(code))).toList(),
                 onChanged: (value) => setDialogState(() => to = value ?? to),
@@ -132,7 +132,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
               TextField(
                 controller: rateController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: appText(context, 'Exchange rate', 'شرح مبادلہ')),
+                decoration: InputDecoration(labelText: appText(context, 'Exchange rate', 'شرح مبادلہ')),
               ),
             ],
           ),

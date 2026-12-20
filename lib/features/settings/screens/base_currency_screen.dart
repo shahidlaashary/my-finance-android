@@ -352,7 +352,12 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                 const SizedBox(height: 12),
                 Material(
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(18),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                  ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(18),
                     onTap: _saving ? null : _showCurrencyPicker,

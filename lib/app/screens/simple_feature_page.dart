@@ -17,7 +17,7 @@ class SimpleFeaturePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          title,
+          appText(context, title, title),
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: buildMainSectionAppBarActions(context),
@@ -35,7 +35,7 @@ class SimpleFeaturePage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                title,
+                appText(context, title, title),
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,

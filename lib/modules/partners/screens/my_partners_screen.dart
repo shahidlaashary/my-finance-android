@@ -1,4 +1,3 @@
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
@@ -130,7 +129,6 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
     if (saved == true) {
       try {
         await _service.savePartner(id: partner?['id'] as int?, name: name.text, type: type, phone: phone.text, notes: notes.text, profitShare: double.tryParse(share.text) ?? 50, openingBalance: double.tryParse(opening.text) ?? 0);
-        await SoundSettingsService.instance.play(partner == null ? 'save' : 'update');
         await _load();
       } catch (e) { _message(e.toString()); }
     }

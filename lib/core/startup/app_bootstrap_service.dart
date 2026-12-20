@@ -92,7 +92,11 @@ class AppBootstrapService {
     await AppStartupService.initialize();
 
     // Daily full local backup runs only when the user has enabled it.
-    await AutomaticBackupService.runIfDue();
+    try {
+      await AutomaticBackupService.runIfDue();
+    } catch (_) {
+      // Backup errors must not prevent the app from opening.
+    }
 
     final appearance = AppearanceSettingsService.instance;
     appearance.configure(

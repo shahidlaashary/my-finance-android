@@ -2530,6 +2530,39 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Suggested maximum song length:": "تجویز کردہ زیادہ سے زیادہ گانے کا دورانیہ:",
     "minutes. Longer generation may fail or take much longer.": "منٹ۔ طویل گانا بنانے میں ناکامی یا زیادہ وقت لگ سکتا ہے۔",
 
+    "Delete": "حذف کریں",
+    "Active": "فعال",
+    "Paused": "موقوف",
+    "Contribution Amount": "جمع کرائی گئی رقم",
+    "Continue": "جاری رکھیں",
+    "Withdraw": "رقم نکالیں",
+    "completed": "مکمل",
+    "Target:": "ہدف:",
+    "Overdue": "تاخیر شدہ",
+    "Total": "کل",
+    "Create a wallet to see wallet balances here.": "والٹ بیلنس دیکھنے کے لیے ایک والٹ بنائیں۔",
+    "Try Again": "دوبارہ کوشش کریں",
+    "Period": "مدت",
+    "Currency": "کرنسی",
+    "Delete Schedule": "شیڈول حذف کریں",
+    "Add Schedule": "شیڈول شامل کریں",
+    "End date cannot be before start date.": "اختتامی تاریخ، ابتدائی تاریخ سے پہلے نہیں ہو سکتی۔",
+    "Income": "آمدنی",
+    "Expense": "خرچ",
+    "Transfer": "منتقلی",
+    "Save": "محفوظ کریں",
+    "Unknown transaction type.": "لین دین کی نامعلوم قسم۔",
+    "Edit Transaction": "لین دین میں ترمیم کریں",
+    "Amount": "رقم",
+    "Wallet": "والٹ",
+    "Description": "تفصیل",
+    "Transaction Date": "لین دین کی تاریخ",
+    "Enter a valid amount.": "درست رقم درج کریں۔",
+    "Save Changes": "تبدیلیاں محفوظ کریں",
+    "Delete Transaction?": "لین دین حذف کریں؟",
+    "This transaction will be deleted and its effect on wallet balances will be reversed.": "یہ لین دین حذف ہو جائے گا اور والٹ بیلنس پر اس کا اثر واپس ہو جائے گا۔",
+    "Edit": "ترمیم کریں",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -2845,6 +2878,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "CPU mode": "وضع CPU",
     "Suggested maximum song length:": "الحد الأقصى المقترح لمدة الأغنية:",
     "minutes. Longer generation may fail or take much longer.": "دقائق. قد يفشل إنشاء الأغاني الأطول أو يستغرق وقتًا أطول.",
+
+    "Create a wallet to see wallet balances here.": "أنشئ محفظة لعرض أرصدتها هنا.",
+    "This transaction will be deleted and its effect on wallet balances will be reversed.": "سيتم حذف هذه المعاملة وعكس تأثيرها على أرصدة المحافظ.",
 
   },
   'hi': {
@@ -3162,6 +3198,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Suggested maximum song length:": "सुझाई गई अधिकतम गीत अवधि:",
     "minutes. Longer generation may fail or take much longer.": "मिनट। लंबा गीत बनाने में विफलता हो सकती है या अधिक समय लग सकता है।",
 
+    "Create a wallet to see wallet balances here.": "वॉलेट बैलेंस देखने के लिए वॉलेट बनाएँ।",
+    "This transaction will be deleted and its effect on wallet balances will be reversed.": "यह लेन-देन हट जाएगा और वॉलेट बैलेंस पर इसका प्रभाव वापस हो जाएगा।",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3477,6 +3516,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "CPU mode": "CPU موڈ",
     "Suggested maximum song length:": "تجویز کردہ گانے دا زیادہ توں زیادہ دورانیہ:",
     "minutes. Longer generation may fail or take much longer.": "منٹ۔ لمبا گانا بݨاوݨ وچ ناکامی یا زیادہ وقت لگ سکدا اے۔",
+
+    "Create a wallet to see wallet balances here.": "والٹ بیلنس ویکھݨ کیتے والٹ بݨاؤ۔",
+    "This transaction will be deleted and its effect on wallet balances will be reversed.": "ایہہ لین دین مٹ ویسی تے والٹ بیلنس تے ایندا اثر واپس تھی ویسی۔",
 
   },
   'skr': {
@@ -3794,6 +3836,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Suggested maximum song length:": "تجویز کردہ گانے دا زیادہ توں زیادہ دورانیہ:",
     "minutes. Longer generation may fail or take much longer.": "منٹ۔ لمبا گانا بݨاوݨ وچ ناکامی یا زیادہ وقت لگ سکدا اے۔",
 
+    "Create a wallet to see wallet balances here.": "والٹ بیلنس ویکھݨ کیتے والٹ بݨاؤ۔",
+    "This transaction will be deleted and its effect on wallet balances will be reversed.": "ایہہ لین دین ختم تھی ویسی تے والٹ بیلنس تے ایندا اثر واپس تھی ویسی۔",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4109,6 +4154,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "CPU mode": "CPU موڊ",
     "Suggested maximum song length:": "گاني جو تجويز ڪيل وڌ ۾ وڌ مدو:",
     "minutes. Longer generation may fail or take much longer.": "منٽ. وڌيڪ ڊگهو گانو ٺاهڻ ناڪام ٿي سگهي ٿو يا وڌيڪ وقت وٺي سگهي ٿو.",
+
+    "Create a wallet to see wallet balances here.": "والٽ جا بيلنس ڏسڻ لاءِ والٽ ٺاهيو.",
+    "This transaction will be deleted and its effect on wallet balances will be reversed.": "هي ڏيتي ليتي ختم ٿيندي ۽ والٽ بيلنس تي ان جو اثر واپس ٿيندو.",
 
   },
   'bal': {
@@ -4426,6 +4474,33 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Suggested maximum song length:": "گانا ءِ تجویز تھئے زیادہ دورانیہ:",
     "minutes. Longer generation may fail or take much longer.": "منٹ۔ دراز گانا بݨاوگ ناکام بیتگ یا زیادہ وقت گریتگ۔",
 
+    "Active": "فعال",
+    "Show Sold Assets": "فروخت شدہ اثاثے دکھاؤ",
+    "Paused": "روکیتگ",
+    "Contribution Amount": "جمع کرگیں رقم",
+    "Withdraw": "رقم نکال کن",
+    "completed": "مکمل",
+    "Target:": "ہدف:",
+    "Overdue": "تاخیر شدہ",
+    "No income or expense trend available yet.": "ہنوز آمدنی یا خرچہ ءِ رجحان دستیاب نہ انت۔",
+    "No expense categories recorded for this period.": "ایں مدت ءَ خرچہ ءِ قسم ریکارڈ نہ بیتگ۔",
+    "Create a wallet to see wallet balances here.": "والٹ ءِ بیلنس ویکھگ ءَ والٹ بݨاؤ۔",
+    "Try Again": "دوبارہ کوشش کن",
+    "Period": "مدت",
+    "Delete Schedule": "شیڈول حذف کن",
+    "No recurring transactions yet": "ہنوز بار بار لین دین نہ انت",
+    "Add Schedule": "شیڈول شامل کن",
+    "End date cannot be before start date.": "اختتامی تاریخ شروع ءِ تاریخ ءَ پیشتر نہ بیتگ۔",
+    "No wallets available.": "والٹ دستیاب نہ انت۔",
+    "Unknown transaction type.": "لین دین ءِ نامعلوم قسم۔",
+    "Edit Transaction": "لین دین ترمیم کن",
+    "No category": "قسم نہ انت",
+    "Transaction Date": "لین دین ءِ تاریخ",
+    "Enter a valid amount.": "درست رقم درج کن۔",
+    "Save Changes": "تبدیلی محفوظ کن",
+    "Delete Transaction?": "لین دین حذف کن؟",
+    "This transaction will be deleted and its effect on wallet balances will be reversed.": "ایہہ لین دین حذف بیتگ ءُ والٹ بیلنس ءَ اثر واپس بیتگ۔",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -4741,6 +4816,33 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "CPU mode": "د CPU حالت",
     "Suggested maximum song length:": "د سندرې وړاندیز شوې اعظمي موده:",
     "minutes. Longer generation may fail or take much longer.": "دقیقې. د اوږدې سندرې جوړول ښايي ناکام شي یا ډېر وخت ونیسي.",
+
+    "Active": "فعال",
+    "Show Sold Assets": "پلورل شوې شتمنۍ وښایئ",
+    "Paused": "ځنډول شوی",
+    "Contribution Amount": "د ونډې اندازه",
+    "Withdraw": "ایستل",
+    "completed": "بشپړ شوی",
+    "Target:": "موخه:",
+    "Overdue": "له وخته تېر",
+    "No income or expense trend available yet.": "تر اوسه د عاید یا لګښت بهیر نشته.",
+    "No expense categories recorded for this period.": "د دې مودې لپاره د لګښت کټګورۍ نه دي ثبت شوي.",
+    "Create a wallet to see wallet balances here.": "د بټوې بیلانس لیدلو لپاره بټوه جوړه کړئ.",
+    "Try Again": "بیا هڅه وکړئ",
+    "Period": "موده",
+    "Delete Schedule": "مهالویش ړنګ کړئ",
+    "No recurring transactions yet": "تر اوسه تکراري معاملې نشته",
+    "Add Schedule": "مهالویش زیات کړئ",
+    "End date cannot be before start date.": "د پای نېټه د پیل له نېټې مخکې نه شي کېدای.",
+    "No wallets available.": "بټوه شتون نه لري.",
+    "Unknown transaction type.": "د معاملې ډول نامعلوم دی.",
+    "Edit Transaction": "معامله سمول",
+    "No category": "کټګوري نشته",
+    "Transaction Date": "د معاملې نېټه",
+    "Enter a valid amount.": "سمه اندازه ولیکئ.",
+    "Save Changes": "بدلونونه خوندي کړئ",
+    "Delete Transaction?": "معامله ړنګه کړئ؟",
+    "This transaction will be deleted and its effect on wallet balances will be reversed.": "دا معامله به ړنګه شي او د بټوې په بیلانس کې به یې اغېز بېرته وګرځول شي.",
 
   },
 };

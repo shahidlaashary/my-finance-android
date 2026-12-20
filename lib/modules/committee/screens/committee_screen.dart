@@ -1,4 +1,3 @@
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -196,7 +195,6 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
           startDate: start,
           firstDueDate: due,
         );
-        await SoundSettingsService.instance.play('save');
         await _load();
       } catch (e) {
         _message(e.toString());
@@ -359,7 +357,6 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
       if(paymentMethod=='Existing Wallet'&&walletId==null){_msg('Select a wallet or choose Without Wallet.');return;}
       await CommitteeService.recordEntry(committeeId:id,memberId:memberId,entryType:type,
         amount:double.parse(amount.text.trim()),walletId:paymentMethod=='Existing Wallet'?walletId:null,date:date,note:note.text);
-      await SoundSettingsService.instance.play(type.toLowerCase() == 'payout' ? 'expense' : 'income');
       await _load();
     }catch(e){_msg(e.toString());}}
   }

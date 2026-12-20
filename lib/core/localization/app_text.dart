@@ -2598,6 +2598,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Loan options": "قرض کے اختیارات",
     "View loans analytics": "قرضوں کا تجزیہ دیکھیں",
 
+    "Add Attachments": "منسلک فائلیں شامل کریں",
+    "No attachments selected yet.": "ابھی کوئی منسلک فائل منتخب نہیں کی گئی۔",
+    "Camera": "کیمرہ",
+    "Gallery": "گیلری",
+    "Add PDFs": "PDF فائلیں شامل کریں",
+    "Add transactions to see your cash-flow wave.": "کیش فلو گراف دیکھنے کے لیے لین دین شامل کریں۔",
+    "Export / Share PDF": "PDF برآمد / شیئر کریں",
+    "PDF Report": "PDF رپورٹ",
+    "PDF Statement": "PDF اسٹیٹمنٹ",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -2948,6 +2958,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Attachments": "المرفقات",
     "Loan options": "خيارات القرض",
     "View loans analytics": "عرض تحليلات القروض",
+
+    "Add Attachments": "إضافة مرفقات",
+    "No attachments selected yet.": "لم يتم اختيار مرفقات بعد.",
+    "Camera": "الكاميرا",
+    "Gallery": "المعرض",
+    "Add PDFs": "إضافة ملفات PDF",
+    "Add transactions to see your cash-flow wave.": "أضف معاملات لعرض مخطط التدفق النقدي.",
+    "Export / Share PDF": "تصدير / مشاركة PDF",
+    "PDF Report": "تقرير PDF",
+    "PDF Statement": "كشف PDF",
 
   },
   'hi': {
@@ -3300,6 +3320,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Loan options": "ऋण विकल्प",
     "View loans analytics": "ऋण विश्लेषण देखें",
 
+    "Add Attachments": "अटैचमेंट जोड़ें",
+    "No attachments selected yet.": "अभी कोई अटैचमेंट नहीं चुना गया।",
+    "Camera": "कैमरा",
+    "Gallery": "गैलरी",
+    "Add PDFs": "PDF जोड़ें",
+    "Add transactions to see your cash-flow wave.": "कैश-फ़्लो ग्राफ़ देखने के लिए लेन-देन जोड़ें।",
+    "Export / Share PDF": "PDF निर्यात / साझा करें",
+    "PDF Report": "PDF रिपोर्ट",
+    "PDF Statement": "PDF विवरण",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3650,6 +3680,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Attachments": "منسلک فائلیں",
     "Loan options": "قرض دے اختیار",
     "View loans analytics": "قرض دا تجزیہ ویکھو",
+
+    "Add Attachments": "منسلک فائلیں شامل کرو",
+    "No attachments selected yet.": "اڄے کوئی منسلک فائل نئیں چݨی۔",
+    "Camera": "کیمرہ",
+    "Gallery": "گیلری",
+    "Add PDFs": "PDF شامل کرو",
+    "Add transactions to see your cash-flow wave.": "کیش فلو گراف ویکھݨ کیتے لین دین شامل کرو۔",
+    "Export / Share PDF": "PDF برآمد / شیئر کرو",
+    "PDF Report": "PDF رپورٹ",
+    "PDF Statement": "PDF اسٹیٹمنٹ",
 
   },
   'skr': {
@@ -4002,6 +4042,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Loan options": "قرض دے اختیار",
     "View loans analytics": "قرض دا تجزیہ ویکھو",
 
+    "Add Attachments": "منسلک فائلیں شامل کرو",
+    "No attachments selected yet.": "اڄݨ کوئی منسلک فائل کائنی چݨی۔",
+    "Camera": "کیمرہ",
+    "Gallery": "گیلری",
+    "Add PDFs": "PDF شامل کرو",
+    "Add transactions to see your cash-flow wave.": "کیش فلو گراف ویکھݨ کیتے لین دین شامل کرو۔",
+    "Export / Share PDF": "PDF برآمد / شیئر کرو",
+    "PDF Report": "PDF رپورٹ",
+    "PDF Statement": "PDF اسٹیٹمنٹ",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4352,6 +4402,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Attachments": "منسلڪ فائلون",
     "Loan options": "قرض جا اختيار",
     "View loans analytics": "قرضن جو تجزيو ڏسو",
+
+    "Add Attachments": "منسلڪ فائلون شامل ڪريو",
+    "No attachments selected yet.": "اڃا ڪا منسلڪ فائل چونڊيل ناهي.",
+    "Camera": "ڪيمرا",
+    "Gallery": "گيلري",
+    "Add PDFs": "PDF شامل ڪريو",
+    "Add transactions to see your cash-flow wave.": "ڪيش فلو گراف ڏسڻ لاءِ ڏيتي ليتي شامل ڪريو.",
+    "Export / Share PDF": "PDF برآمد / شيئر ڪريو",
+    "PDF Report": "PDF رپورٽ",
+    "PDF Statement": "PDF اسٽيٽمينٽ",
 
   },
   'bal': {
@@ -4731,6 +4791,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Loan options": "قرض ءِ اختیار",
     "View loans analytics": "قرض ءِ تجزیہ ویکھ",
 
+    "Add Attachments": "منسلک فائلیں شامل کن",
+    "No attachments selected yet.": "ہنوز کوئی منسلک فائل چُنیتگ نہ انت۔",
+    "Camera": "کیمرہ",
+    "Gallery": "گیلری",
+    "Add PDFs": "PDF شامل کن",
+    "Add transactions to see your cash-flow wave.": "کیش فلو گراف ویکھگ ءَ لین دین شامل کن۔",
+    "Export / Share PDF": "PDF برآمد / شیئر کن",
+    "PDF Report": "PDF رپورٹ",
+    "PDF Statement": "PDF اسٹیٹمنٹ",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -5108,6 +5178,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Attachments": "ضمیمې",
     "Loan options": "د پور اختیارونه",
     "View loans analytics": "د پورونو شننه وګورئ",
+
+    "Add Attachments": "ضمیمې زیاتې کړئ",
+    "No attachments selected yet.": "تر اوسه ضمیمه نه ده ټاکل شوې.",
+    "Camera": "کمره",
+    "Gallery": "ګالري",
+    "Add PDFs": "PDF فایلونه زیات کړئ",
+    "Add transactions to see your cash-flow wave.": "د نغدو جریان ګراف لیدلو لپاره معاملې زیاتې کړئ.",
+    "Export / Share PDF": "PDF صادرول / شریکول",
+    "PDF Report": "PDF راپور",
+    "PDF Statement": "PDF بیان",
 
   },
 };

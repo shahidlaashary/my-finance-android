@@ -2,12 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -17,6 +19,7 @@ void main() {
   late MySpaceService service;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     tempDirectory = await Directory.systemTemp.createTemp('my_space_db_test_');
     service = MySpaceService.forTesting(
       documentsDirectoryProvider: () async => tempDirectory,

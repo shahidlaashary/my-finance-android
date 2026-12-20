@@ -674,6 +674,29 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
   }
 
   @override
+  InputDecoration decoration(String label, IconData icon) => InputDecoration(
+    label: Padding(
+      padding: const EdgeInsetsDirectional.only(start: 15),
+      child: Text(label),
+    ),
+    prefixIcon: Transform.translate(
+      offset: Offset(Directionality.of(context).name == 'rtl' ? -5 : 5, 0),
+      child: Icon(icon, size: 19),
+    ),
+    prefixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 40),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+    ),
+    contentPadding: const EdgeInsetsDirectional.only(start: 5, end: 8, top: 13, bottom: 13),
+    isDense: true,
+  );
+
   Widget build(BuildContext context) {
     final document = widget.document;
           Future<void> chooseFiles() async {
@@ -772,7 +795,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
           }
 
 
-    Form(
+    return Form(
             key: formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -800,7 +823,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   value: category,
                                   isExpanded: true,
                                   decoration: decoration('Category', Icons.category_outlined),
-                                  items: _categories.map((value) => DropdownMenuItem(
+                                  items: widget.categories.map((value) => DropdownMenuItem(
                                     value: value,
                                     child: Text(value, overflow: TextOverflow.ellipsis),
                                   )).toList(),

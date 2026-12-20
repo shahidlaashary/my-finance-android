@@ -41,8 +41,8 @@ class AppSettingsScreen extends StatelessWidget {
           const _YourNameSettingsTile(),
           _SettingsInfoTile(
             icon: Icons.tune_rounded,
-            title: 'App Settings',
-            subtitle: 'Manage your My Finance preferences.',
+            title: appText(context, 'App Settings', 'ایپ کی ترتیبات'),
+            subtitle: appText(context, 'Manage your My Finance preferences.', 'My Finance کی ترجیحات منظم کریں۔'),
             onTap: () => _openScreen(
               context,
               const GeneralAppPreferencesScreen(),
@@ -50,14 +50,14 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           _SettingsInfoTile(
             icon: Icons.dashboard_customize_outlined,
-            title: 'App Modules',
-            subtitle: 'Turn optional app modules on or off',
+            title: appText(context, 'App Modules', 'ایپ ماڈیولز'),
+            subtitle: appText(context, 'Turn optional app modules on or off', 'اختیاری ایپ ماڈیولز آن یا آف کریں'),
             onTap: () => _openScreen(context, const AppModulesSettingsScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.palette_outlined,
-            title: 'Appearance',
-            subtitle: 'Customize theme mode and app colors',
+            title: appText(context, 'Appearance', 'ظاہری شکل'),
+            subtitle: appText(context, 'Customize theme mode and app colors', 'تھیم موڈ اور ایپ کے رنگ تبدیل کریں'),
             onTap: () => _openScreen(
               context,
               const AppearanceScreen(),
@@ -65,8 +65,8 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           _SettingsInfoTile(
             icon: Icons.backup_rounded,
-            title: 'Backup & Restore',
-            subtitle: 'Create a manual backup or restore your finance data',
+            title: appText(context, 'Backup & Restore', 'بیک اپ اور بحالی'),
+            subtitle: appText(context, 'Create a manual backup or restore your finance data', 'دستی بیک اپ بنائیں یا اپنا مالیاتی ڈیٹا بحال کریں'),
             onTap: () => _openScreen(
               context,
               const BackupRestoreScreen(),
@@ -74,8 +74,8 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           _SettingsInfoTile(
             icon: Icons.security_rounded,
-            title: 'App Lock & Security',
-            subtitle: 'Protect with PIN, Face Unlock or Fingerprint',
+            title: appText(context, 'App Lock & Security', 'ایپ لاک اور سکیورٹی'),
+            subtitle: appText(context, 'Protect with PIN, Face Unlock or Fingerprint', 'پن، فیس ان لاک یا فنگر پرنٹ سے حفاظت کریں'),
             onTap: () => _openScreen(
               context,
               const AppLockScreen(),
@@ -83,20 +83,20 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           _SettingsInfoTile(
             icon: Icons.currency_exchange_rounded,
-            title: 'Base Currency',
-            subtitle: 'Choose the currency for consolidated totals',
+            title: appText(context, 'Base Currency', 'بنیادی کرنسی'),
+            subtitle: appText(context, 'Choose the currency for consolidated totals', 'مجموعی حساب کے لیے کرنسی منتخب کریں'),
             onTap: () => _openScreen(context, const BaseCurrencyScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.notifications_active_outlined,
-            title: 'Notifications & Reminders',
-            subtitle: 'Schedule bill, loan and personal finance reminders',
+            title: appText(context, 'Notifications & Reminders', 'اطلاعات اور یاددہانیاں'),
+            subtitle: appText(context, 'Schedule bill, loan and personal finance reminders', 'بل، قرض اور ذاتی مالی امور کی یاددہانیاں مقرر کریں'),
             onTap: () => _openScreen(context, const RemindersScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.font_download_outlined,
-            title: 'Font Manager',
-            subtitle: 'Manage fonts used across the app',
+            title: appText(context, 'Font Manager', 'فونٹ مینیجر'),
+            subtitle: appText(context, 'Manage fonts used across the app', 'ایپ میں استعمال ہونے والے فونٹس منظم کریں'),
             onTap: () => _openScreen(
               context,
               const FontManagerScreen(),
@@ -104,8 +104,8 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           _SettingsInfoTile(
             icon: Icons.chat_rounded,
-            title: 'WhatsApp Automation',
-            subtitle: 'Automate finance updates and messages on WhatsApp',
+            title: appText(context, 'WhatsApp Automation', 'واٹس ایپ آٹومیشن'),
+            subtitle: appText(context, 'Automate finance updates and messages on WhatsApp', 'واٹس ایپ پر مالی اپ ڈیٹس اور پیغامات خودکار بنائیں'),
             onTap: () => _openScreen(
               context,
               const WhatsAppAutomationScreen(),
@@ -113,20 +113,20 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           _SettingsInfoTile(
             icon: Icons.delete_outline_rounded,
-            title: 'Recycle Bin',
-            subtitle: 'Restore deleted records or permanently remove them',
+            title: appText(context, 'Recycle Bin', 'ری سائیکل بن'),
+            subtitle: appText(context, 'Restore deleted records or permanently remove them', 'حذف شدہ ریکارڈ بحال کریں یا مستقل طور پر مٹائیں'),
             onTap: () => _openScreen(context, const RecycleBinScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.language_rounded,
-            title: 'Languages',
-            subtitle: 'Choose your preferred language from the available options',
+            title: appText(context, 'Languages', 'زبانیں'),
+            subtitle: appText(context, 'Choose your preferred language from the available options', 'دستیاب زبانوں میں سے اپنی پسند کی زبان منتخب کریں'),
             onTap: () => _openScreen(context, const LanguageSettingsScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.info_outline_rounded,
-            title: 'About',
-            subtitle: 'App information, version and developer details',
+            title: appText(context, 'About', 'تعارف'),
+            subtitle: appText(context, 'App information, version and developer details', 'ایپ کی معلومات، ورژن اور ڈویلپر کی تفصیلات'),
             onTap: () => _openScreen(context, const AboutHubScreen()),
           ),
         ],

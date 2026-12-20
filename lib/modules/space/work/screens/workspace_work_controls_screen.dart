@@ -205,7 +205,7 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            'Set each vendor's barcode prefix and next serial. Duplicate barcode values are skipped automatically. Changes apply only to future E-Stamps; issued identifiers remain unchanged.',
+                            'Set each vendor barcode prefix and next serial. Duplicate barcode values are skipped automatically. Changes apply only to future E-Stamps; issued identifiers remain unchanged.',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),

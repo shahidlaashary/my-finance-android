@@ -549,60 +549,32 @@ extension RoyaltiesRead on CatalogSectionState {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.55),
+              ),
             ),
-            child: Row(children: [
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(9),
-                  onTap: () => setState(() => royaltyRecordsTab = 'received'),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: royaltyRecordsTab == 'received'
-                          ? Theme.of(context).colorScheme.surface
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Text(
-                      'Royalties Received',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: royaltyRecordsTab == 'received' ? FontWeight.w600 : FontWeight.w400,
-                        color: royaltyRecordsTab == 'received'
-                            ? Theme.of(context).colorScheme.onSurface
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _RoyaltyRecordTab(
+                    selected: royaltyRecordsTab == 'received',
+                    icon: Icons.south_west_rounded,
+                    label: 'Received',
+                    onTap: () => setState(() => royaltyRecordsTab = 'received'),
                   ),
                 ),
-              ),
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(9),
-                  onTap: () => setState(() => royaltyRecordsTab = 'paid'),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: royaltyRecordsTab == 'paid'
-                          ? Theme.of(context).colorScheme.surface
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Text(
-                      'Royalties Paid',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: royaltyRecordsTab == 'paid' ? FontWeight.w600 : FontWeight.w400,
-                        color: royaltyRecordsTab == 'paid'
-                            ? Theme.of(context).colorScheme.onSurface
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: _RoyaltyRecordTab(
+                    selected: royaltyRecordsTab == 'paid',
+                    icon: Icons.north_east_rounded,
+                    label: 'Paid',
+                    onTap: () => setState(() => royaltyRecordsTab = 'paid'),
                   ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
           if (royaltyRecordsTab == 'received') ...[
@@ -746,6 +718,71 @@ extension RoyaltiesRead on CatalogSectionState {
           ),
         ),
       );
+}
+
+class _RoyaltyRecordTab extends StatelessWidget {
+  const _RoyaltyRecordTab({
+    required this.selected,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? colors.surface : Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: selected
+                ? Border.all(color: colors.outlineVariant.withValues(alpha: 0.7))
+                : null,
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: colors.shadow.withValues(alpha: 0.07),
+                      blurRadius: 5,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 17, color: selected ? colors.primary : colors.onSurfaceVariant),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? colors.onSurface : colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class RoyaltiesScreen extends StatefulWidget implements SpaceSectionHost {

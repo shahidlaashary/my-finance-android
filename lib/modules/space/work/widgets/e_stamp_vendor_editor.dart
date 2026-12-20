@@ -54,21 +54,53 @@ Future<bool?> showEStampVendorEditor({
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextFormField(
-                    controller: vendorController,
-                    decoration: const InputDecoration(
-                      labelText: 'Vendor Person Name',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: vendorController,
+                          decoration: const InputDecoration(
+                            labelText: 'Vendor Name',
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            constraints: BoxConstraints.tightFor(height: 48),
+                          ),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                                  ? 'Vendor name is required'
+                                  : null,
+                        ),
                       ),
-                      constraints: BoxConstraints.tightFor(height: 48),
-                    ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Vendor name is required'
-                        : null,
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 132,
+                        child: TextFormField(
+                          controller: serialController,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Next Serial',
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
+                            constraints: BoxConstraints.tightFor(height: 48),
+                          ),
+                          validator: (value) {
+                            final serial = int.tryParse(value?.trim() ?? '');
+                            return serial == null || serial < 1
+                                ? 'Enter a serial greater than zero'
+                                : null;
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -118,31 +150,6 @@ Future<bool?> showEStampVendorEditor({
                                   ? 'City code is required'
                                   : null,
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        width: 132,
-                        child: TextFormField(
-                          controller: serialController,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Next Serial',
-                            border: OutlineInputBorder(),
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 8,
-                            ),
-                            constraints: BoxConstraints.tightFor(height: 48),
-                          ),
-                          validator: (value) {
-                            final serial = int.tryParse(value?.trim() ?? '');
-                            return serial == null || serial < 1
-                                ? 'Enter a serial greater than zero'
-                                : null;
-                          },
-                        ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 12),

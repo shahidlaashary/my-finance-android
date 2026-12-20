@@ -269,7 +269,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               tooltip: appText(context, 'AI Music settings', 'اے آئی میوزک کی ترتیبات'),
               icon: const Icon(Icons.settings_outlined),
               onSelected: (page) => _aiMusicKey.currentState?.selectSection(page),
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(value: 5, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.record_voice_over_outlined), title: Text(appText(context, 'Voices', 'آوازیں')))),
                 PopupMenuItem(value: 6, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.build_outlined), title: Text(appText(context, 'Tools', 'ٹولز')))),
               ],

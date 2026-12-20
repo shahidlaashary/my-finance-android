@@ -696,11 +696,11 @@ class CatalogService {
     }
 
     final preferences = await SharedPreferences.getInstance();
-    final activeUpcProfile = _enabledIdentifierProfile(preferences, 'upc');
-    final activeUpcPrefix = activeUpcProfile?['prefix']?.toString() ?? '';
-    final activeUpcSequenceKey = activeUpcProfile == null
+    final activeProfile = _enabledIdentifierProfile(preferences, 'upc');
+    final prefix = activeProfile?['prefix']?.toString() ?? '';
+    final sequenceKey = activeProfile == null
         ? null
-        : _profileSequenceKey('upc', activeUpcProfile['id'].toString());
+        : _profileSequenceKey('upc', activeProfile['id'].toString());
     final db = await _db;
     final id = _id('releases');
     await db.transaction((txn) async {
@@ -709,14 +709,40 @@ class CatalogService {
       var resolvedCompanyId = companyId;
       if (labelId != null && labelId.trim().isNotEmpty) {
         final labelRows = await txn.query('labels', columns: ['company_id'],
-          where: 'id = ?', whereArgs: [labelId], limit: 1);
+            where: 'id = ?', whereArgs: [labelId], limit: 1);
         if (labelRows.isEmpty) throw ArgumentError('Selected Label was not found.');
         resolvedCompanyId = labelRows.first['company_id']?.toString();
       }
+
       var assignedUpc = code == null || code.isEmpty ? null : code;
-      var assignedUpcSource = assignedUpc == null ? null : (upcSource ?? 'existing');
-      if (assignedUpc == null && activeUpcSequenceKey != null) {
-        if (!RegExp(r'^[0-9]{6,10}
+      var assignedUpcSource =
+          assignedUpc == null ? null : (upcSource ?? 'existing');
+      if (assignedUpc == null && sequenceKey != null) {
+        if (!RegExp(r'^[0-9]{6,10}$').hasMatch(prefix)) {
+          throw StateError('The active official UPC profile has an invalid GS1 prefix.');
+        }
+        final serial = await _nextCatalogNumber(txn, sequenceKey);
+        final itemReferenceLength = 11 - prefix.length;
+        if (serial > pow(10, itemReferenceLength).toInt() - 1) {
+          throw StateError('The UPC item-reference sequence is exhausted for this GS1 prefix length.');
+        }
+        final body = prefix + serial.toString().padLeft(itemReferenceLength, '0');
+        var sum = 0;
+        for (var i = 0; i < body.length; i++) {
+          final digit = int.parse(body[i]);
+          sum += i.isEven ? digit * 3 : digit;
+        }
+        assignedUpc = body + ((10 - (sum % 10)) % 10).toString();
+        final duplicate = await txn.query('releases', columns: ['id'],
+            where: 'upc = ?', whereArgs: [assignedUpc], limit: 1);
+        if (duplicate.isNotEmpty) {
+          throw StateError('The generated UPC already exists. Check the active profile sequence.');
+        }
+        assignedUpcSource = 'official';
+      }
+
+      await txn.insert('releases', {
+        'id': id,
         'release_number': number,
         'title': name,
         'release_type': type,
@@ -726,7 +752,9 @@ class CatalogService {
         'label_id': labelId,
         'company_id': resolvedCompanyId,
         'distributor_id': distributorId,
-        'main_artist_id': mainArtistId?.trim().isNotEmpty == true ? mainArtistId!.trim() : null,
+        'main_artist_id': mainArtistId?.trim().isNotEmpty == true
+            ? mainArtistId!.trim()
+            : null,
         'notes': notes,
         'created_at': now,
         'updated_at': now,

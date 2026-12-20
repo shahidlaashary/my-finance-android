@@ -2563,6 +2563,15 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "This transaction will be deleted and its effect on wallet balances will be reversed.": "یہ لین دین حذف ہو جائے گا اور والٹ بیلنس پر اس کا اثر واپس ہو جائے گا۔",
     "Edit": "ترمیم کریں",
 
+    "7 days before": "7 دن پہلے",
+    "15 days before": "15 دن پہلے",
+    "30 days before": "30 دن پہلے",
+    "60 days before": "60 دن پہلے",
+    "90 days before": "90 دن پہلے",
+    "Delete Document?": "دستاویز حذف کریں؟",
+    "View Details": "تفصیلات دیکھیں",
+    "Document Details": "دستاویز کی تفصیلات",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -2881,6 +2890,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
 
     "Create a wallet to see wallet balances here.": "أنشئ محفظة لعرض أرصدتها هنا.",
     "This transaction will be deleted and its effect on wallet balances will be reversed.": "سيتم حذف هذه المعاملة وعكس تأثيرها على أرصدة المحافظ.",
+
+    "7 days before": "قبل 7 أيام",
+    "15 days before": "قبل 15 يومًا",
+    "30 days before": "قبل 30 يومًا",
+    "60 days before": "قبل 60 يومًا",
+    "90 days before": "قبل 90 يومًا",
 
   },
   'hi': {
@@ -3201,6 +3216,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Create a wallet to see wallet balances here.": "वॉलेट बैलेंस देखने के लिए वॉलेट बनाएँ।",
     "This transaction will be deleted and its effect on wallet balances will be reversed.": "यह लेन-देन हट जाएगा और वॉलेट बैलेंस पर इसका प्रभाव वापस हो जाएगा।",
 
+    "7 days before": "7 दिन पहले",
+    "15 days before": "15 दिन पहले",
+    "30 days before": "30 दिन पहले",
+    "60 days before": "60 दिन पहले",
+    "90 days before": "90 दिन पहले",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3519,6 +3540,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
 
     "Create a wallet to see wallet balances here.": "والٹ بیلنس ویکھݨ کیتے والٹ بݨاؤ۔",
     "This transaction will be deleted and its effect on wallet balances will be reversed.": "ایہہ لین دین مٹ ویسی تے والٹ بیلنس تے ایندا اثر واپس تھی ویسی۔",
+
+    "7 days before": "7 ݙینہں پہلے",
+    "15 days before": "15 ݙینہں پہلے",
+    "30 days before": "30 ݙینہں پہلے",
+    "60 days before": "60 ݙینہں پہلے",
+    "90 days before": "90 ݙینہں پہلے",
 
   },
   'skr': {
@@ -3839,6 +3866,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Create a wallet to see wallet balances here.": "والٹ بیلنس ویکھݨ کیتے والٹ بݨاؤ۔",
     "This transaction will be deleted and its effect on wallet balances will be reversed.": "ایہہ لین دین ختم تھی ویسی تے والٹ بیلنس تے ایندا اثر واپس تھی ویسی۔",
 
+    "7 days before": "7 ݙینہں پہلے",
+    "15 days before": "15 ݙینہں پہلے",
+    "30 days before": "30 ݙینہں پہلے",
+    "60 days before": "60 ݙینہں پہلے",
+    "90 days before": "90 ݙینہں پہلے",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4157,6 +4190,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
 
     "Create a wallet to see wallet balances here.": "والٽ جا بيلنس ڏسڻ لاءِ والٽ ٺاهيو.",
     "This transaction will be deleted and its effect on wallet balances will be reversed.": "هي ڏيتي ليتي ختم ٿيندي ۽ والٽ بيلنس تي ان جو اثر واپس ٿيندو.",
+
+    "7 days before": "7 ڏينهن اڳ",
+    "15 days before": "15 ڏينهن اڳ",
+    "30 days before": "30 ڏينهن اڳ",
+    "60 days before": "60 ڏينهن اڳ",
+    "90 days before": "90 ڏينهن اڳ",
 
   },
   'bal': {
@@ -4501,6 +4540,15 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Delete Transaction?": "لین دین حذف کن؟",
     "This transaction will be deleted and its effect on wallet balances will be reversed.": "ایہہ لین دین حذف بیتگ ءُ والٹ بیلنس ءَ اثر واپس بیتگ۔",
 
+    "7 days before": "7 روز پیشتر",
+    "15 days before": "15 روز پیشتر",
+    "30 days before": "30 روز پیشتر",
+    "60 days before": "60 روز پیشتر",
+    "90 days before": "90 روز پیشتر",
+    "Delete Document?": "دستاویز حذف کن؟",
+    "View Details": "تفصیل ویکھ",
+    "Document Details": "دستاویز ءِ تفصیل",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -4843,6 +4891,15 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Save Changes": "بدلونونه خوندي کړئ",
     "Delete Transaction?": "معامله ړنګه کړئ؟",
     "This transaction will be deleted and its effect on wallet balances will be reversed.": "دا معامله به ړنګه شي او د بټوې په بیلانس کې به یې اغېز بېرته وګرځول شي.",
+
+    "7 days before": "۷ ورځې مخکې",
+    "15 days before": "۱۵ ورځې مخکې",
+    "30 days before": "۳۰ ورځې مخکې",
+    "60 days before": "۶۰ ورځې مخکې",
+    "90 days before": "۹۰ ورځې مخکې",
+    "Delete Document?": "سند ړنګ کړئ؟",
+    "View Details": "جزئیات وګورئ",
+    "Document Details": "د سند جزئیات",
 
   },
 };

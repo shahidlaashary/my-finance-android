@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class RoyaltyReport extends StatefulWidget {
   const RoyaltyReport({super.key, required this.records, this.embedded = false, this.showRecords = true});
@@ -14,6 +15,23 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
   String type = 'All';
   String currency = 'All';
   String period = 'All time';
+  int roundingDecimals = 2;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDefaults();
+  }
+
+  Future<void> _loadDefaults() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      currency = prefs.getString('workspace_royalty_report_currency') ?? 'All';
+      period = prefs.getString('workspace_royalty_report_period') ?? 'All time';
+      roundingDecimals = prefs.getInt('workspace_royalty_rounding_decimals') ?? 2;
+    });
+  }
 
   double _amount(Map<String, Object?> row, String key) =>
       (row[key] as num?)?.toDouble() ?? 0;
@@ -23,12 +41,13 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
     return raw == null ? null : DateTime.tryParse(raw);
   }
 
-  String _money(double value) => value.toStringAsFixed(2);
+  String _money(double value) => value.toStringAsFixed(roundingDecimals);
 
   @override
   Widget build(BuildContext context) {
     final currencies = widget.records.map((r) => r['currency_code']?.toString().toUpperCase() ?? '')
         .where((v) => v.isNotEmpty).toSet().toList()..sort();
+    final selectedCurrency = currency == 'All' || currencies.contains(currency) ? currency : 'All';
     final now = DateTime.now();
     final cutoff = period == '30 days' ? now.subtract(const Duration(days: 30))
         : period == '90 days' ? now.subtract(const Duration(days: 90))
@@ -37,7 +56,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
       final recordType = row['record_type']?.toString() ?? '';
       if (type == 'Received' && recordType != 'received') return false;
       if (type == 'Paid' && recordType != 'paid') return false;
-      if (currency != 'All' && row['currency_code']?.toString().toUpperCase() != currency) return false;
+      if (selectedCurrency != 'All' && row['currency_code']?.toString().toUpperCase() != selectedCurrency) return false;
       if (cutoff != null) {
         final date = _date(row);
         if (date == null || date.isBefore(cutoff)) return false;
@@ -78,7 +97,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
             Expanded(child: filter('Record type', type, const ['All', 'Received', 'Paid'],
               (v) => setState(() => type = v ?? 'All'))),
             const SizedBox(width: 8),
-            Expanded(child: filter('Currency', currency, ['All', ...currencies],
+            Expanded(child: filter('Currency', selectedCurrency, ['All', ...currencies],
               (v) => setState(() => currency = v ?? 'All'))),
           ]),
           const SizedBox(height: 8),

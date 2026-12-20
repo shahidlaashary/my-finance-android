@@ -307,14 +307,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: (_selectedTabIndex == 2 &&
-              !_activeTabCanPop &&
-              const {
-                'Companies', 'Distributors', 'Labels', 'Publishers',
-                'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
-              }.contains(_catalogPageTitle))
-          ? null
-          : Container(
+      bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.055), blurRadius: 14, offset: const Offset(0, -3))],

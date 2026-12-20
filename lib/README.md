@@ -32,7 +32,7 @@ The Parties module is the shared source for party-management screens and party o
 ## App-wide Features
 
 - `features/dashboard/` — home dashboard and financial snapshot.
-- `features/backup_restore/` — Backup & Restore information screen; actual backup and restore are disabled during testing.
+- `features/backup_restore/` — full local Backup & Restore for Finance, My Space, AI Music and managed media.
 - `features/notifications/` — reminders and local notification scheduling.
 - `features/recycle_bin/` — supported deleted-record archive and restore flows.
 - `features/search/` — global record search.
@@ -65,10 +65,10 @@ The repository-root `test/` directory contains the centralized automated test su
 - Android is the active development and APK testing target.
 - Finance uses the shared `DatabaseManager` connection and local `finance.db`.
 - My Space owns `space.db`, including Docs, Agreements, Catalog and all Content ID tables.
-- AI Music is part of My Space and uses its own `studio.db` for AI Music projects and recordings.
+- AI Music is part of My Space and owns `ai_music.db` for projects, generation jobs and recordings.
 - Database migrations, legacy-schema compatibility and fallback paths are not part of the current development setup unless explicitly requested.
 - Cloud synchronization is not currently a complete production feature.
-- Backup and Restore are disabled during testing; test data is disposable. Recycle Bin remains an active app feature.
+- Backup & Restore is active for local data protection; test data remains disposable. Recycle Bin is also active.
 - All automated tests are centralized directly under the repository-root `test/` folder.
 - Use package imports (`package:my_finance/...`) to keep file references stable.
 - Keep platform/plugin interactions within appropriate core services where practical.

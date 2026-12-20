@@ -644,7 +644,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Device & AI models', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                Text(appText(sheetContext, 'Device & AI models', 'ڈیوائس اور اے آئی ماڈلز'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 12),
                 _performanceProfileCard(sheetContext),
                 const SizedBox(height: 10),
@@ -666,7 +666,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     final maxDuration = (_deviceStatus['recommendedMaxDurationSeconds'] as num?)?.toInt() ?? 240;
     final gpu = _deviceStatus['gpuAcceleration'] == true;
     final message = _deviceStatus['performanceMessage']?.toString() ??
-        'Performance profile is selected automatically for this phone.';
+        appText(context, 'Performance profile is selected automatically for this phone.', 'اس فون کے لیے کارکردگی کا پروفائل خودکار طور پر منتخب کیا گیا ہے۔');
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -680,20 +680,19 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
-            lowMemory ? 'Compatibility performance mode' :
-                tier == 'balanced' ? 'Balanced performance mode' : 'Performance mode',
+            appText(context, lowMemory ? 'Compatibility performance mode' : tier == 'balanced' ? 'Balanced performance mode' : 'Performance mode', lowMemory ? 'مطابقتی کارکردگی موڈ' : tier == 'balanced' ? 'متوازن کارکردگی موڈ' : 'کارکردگی موڈ'),
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 3),
           Text(
-            '${ramGb.toStringAsFixed(1)} GB RAM · ${_deviceStatus['cpuCores'] ?? '?'} CPU cores · ${gpu ? 'GPU enabled' : 'CPU mode'}',
+            '${ramGb.toStringAsFixed(1)} GB RAM · ${_deviceStatus['cpuCores'] ?? '?'} ${appText(context, 'CPU cores', 'CPU کورز')} · ${gpu ? appText(context, 'GPU enabled', 'GPU فعال') : appText(context, 'CPU mode', 'CPU موڈ')}',
             style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
           ),
           const SizedBox(height: 4),
           Text(message, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
           if (lowMemory) ...[
             const SizedBox(height: 4),
-            Text('Suggested maximum song length: ${(maxDuration / 60).round()} minutes. Longer generation may fail or take much longer.',
+            Text('${appText(context, 'Suggested maximum song length:', 'تجویز کردہ زیادہ سے زیادہ گانے کا دورانیہ:')} ${(maxDuration / 60).round()} ${appText(context, 'minutes. Longer generation may fail or take much longer.', 'منٹ۔ طویل گانا بنانے میں ناکامی یا زیادہ وقت لگ سکتا ہے۔')}',
               style: TextStyle(color: colors.tertiary, fontSize: 11, fontWeight: FontWeight.w600)),
           ],
         ])),
@@ -715,13 +714,13 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           crossAxisSpacing: 10,
           childAspectRatio: 1.65,
           children: [
-            _homeActionCard(context, icon: Icons.auto_awesome_rounded, title: 'Create song',
-              subtitle: 'Start a new track', onTap: () => selectSection(1)),
-            _homeActionCard(context, icon: Icons.multitrack_audio_rounded, title: 'Studio',
-              subtitle: 'Edit and mix projects', onTap: () => selectSection(2)),
-            _homeActionCard(context, icon: Icons.mic_none_rounded, title: 'Recording',
-              subtitle: 'Record audio on this device', onTap: () => selectSection(3)),
-            _homeActionCard(context, icon: Icons.library_music_rounded, title: 'Library',
+            _homeActionCard(context, icon: Icons.auto_awesome_rounded, title: appText(context, 'Create song', 'گانا بنائیں'),
+              subtitle: appText(context, 'Start a new track', 'نیا ٹریک شروع کریں'), onTap: () => selectSection(1)),
+            _homeActionCard(context, icon: Icons.multitrack_audio_rounded, title: appText(context, 'Studio', 'اسٹوڈیو'),
+              subtitle: appText(context, 'Edit and mix projects', 'پروجیکٹس میں ترمیم اور مکسنگ کریں'), onTap: () => selectSection(2)),
+            _homeActionCard(context, icon: Icons.mic_none_rounded, title: appText(context, 'Recording', 'ریکارڈنگ'),
+              subtitle: appText(context, 'Record audio on this device', 'اس ڈیوائس پر آڈیو ریکارڈ کریں'), onTap: () => selectSection(3)),
+            _homeActionCard(context, icon: Icons.library_music_rounded, title: appText(context, 'Library', 'لائبریری'),
               subtitle: '${_projects.length} saved projects', onTap: () => selectSection(4)),
           ],
         ),

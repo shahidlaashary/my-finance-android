@@ -513,6 +513,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       return true;
     }).toList();
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showBudgetDialog(),
+        tooltip: appText(context, 'Create Budget', 'بجٹ بنائیں'),
+        child: const Icon(Icons.add_rounded),
+      ),
             body: _loading
           ? Center(child: CircularProgressIndicator())
           : RefreshIndicator(

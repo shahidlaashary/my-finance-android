@@ -139,6 +139,9 @@ class RoyaltyService {
     final roundingDecimals = preferences.getInt('workspace_royalty_rounding_decimals') ?? 2;
     final roundedGross = double.parse(grossAmount.toStringAsFixed(roundingDecimals));
     final roundedCommission = double.parse(commissionAmount.toStringAsFixed(roundingDecimals));
+    if (roundedGross <= 0 || roundedCommission < 0 || roundedCommission >= roundedGross) {
+      throw ArgumentError('Rounded gross amount must remain positive and commission must be lower than gross after rounding.');
+    }
     final netPaidForValidation = roundedGross - roundedCommission;
     if (minimumPayout > 0 && netPaidForValidation < minimumPayout) {
       throw ArgumentError('Net payout is below the configured minimum of $minimumPayout.');
@@ -210,6 +213,9 @@ class RoyaltyService {
     final roundingDecimals = preferences.getInt('workspace_royalty_rounding_decimals') ?? 2;
     final roundedGross = double.parse(grossAmount.toStringAsFixed(roundingDecimals));
     final roundedCommission = double.parse(commissionAmount.toStringAsFixed(roundingDecimals));
+    if (roundedGross <= 0 || roundedCommission < 0 || roundedCommission >= roundedGross) {
+      throw ArgumentError('Rounded gross amount must remain positive and commission must be lower than gross after rounding.');
+    }
     final netPaidForValidation = roundedGross - roundedCommission;
     if (minimumPayout > 0 && netPaidForValidation < minimumPayout) {
       throw ArgumentError('Net payout is below the configured minimum of $minimumPayout.');

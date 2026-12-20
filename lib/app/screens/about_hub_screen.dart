@@ -92,14 +92,14 @@ class AboutHubScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        s.title,
+                        appText(context, s.title, s.title),
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        s.subtitle,
+                        appText(context, s.subtitle, s.subtitle),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -127,7 +127,7 @@ class _AboutEntry{final String title,subtitle;final IconData icon;final VoidCall
 class _InfoPage extends StatelessWidget{
   final String title;final IconData icon;final List<Widget> children;
   const _InfoPage({required this.title,required this.icon,required this.children});
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(18),children:[Icon(icon,size:38,color:Theme.of(context).colorScheme.primary),const SizedBox(height:14),...children]));
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, title, title))),body:ListView(padding:const EdgeInsets.all(18),children:[Icon(icon,size:38,color:Theme.of(context).colorScheme.primary),const SizedBox(height:14),...children]));
 }
 class _AppDetailsPage extends StatelessWidget{
   const _AppDetailsPage();
@@ -158,8 +158,8 @@ class _QuickTourPageState extends State<_QuickTourPage>{
     (Icons.shield_outlined,'Keep your data safe','Review storage information and create backups regularly using the available backup tools.'),
   ];
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Quick Tour", "Quick Tour"))),body:Column(children:[
-    Expanded(child:PageView.builder(controller:_controller,itemCount:_steps.length,onPageChanged:(v)=>setState(()=>_index=v),itemBuilder:(context,i){final s=_steps[i];return Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(s.$1,size:76,color:Theme.of(context).colorScheme.primary),const SizedBox(height:28),Text(s.$2,style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w800)),const SizedBox(height:14),Text(s.$3,textAlign:TextAlign.center,style:Theme.of(context).textTheme.bodyLarge)]));})),
-    Padding(padding:const EdgeInsets.fromLTRB(20,8,20,28),child:Row(children:[Text('${_index+1} / ${_steps.length}'),const Spacer(),TextButton(onPressed:_index==0?null:()=>_controller.previousPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, "Back", "Back"))),const SizedBox(width:8),FilledButton(onPressed:()=>_index==_steps.length-1?Navigator.pop(context):_controller.nextPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(_index==_steps.length-1?'Finish':'Next'))])),
+    Expanded(child:PageView.builder(controller:_controller,itemCount:_steps.length,onPageChanged:(v)=>setState(()=>_index=v),itemBuilder:(context,i){final s=_steps[i];return Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(s.$1,size:76,color:Theme.of(context).colorScheme.primary),const SizedBox(height:28),Text(appText(context, s.$2, s.$2),style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w800)),const SizedBox(height:14),Text(appText(context, s.$3, s.$3),textAlign:TextAlign.center,style:Theme.of(context).textTheme.bodyLarge)]));})),
+    Padding(padding:const EdgeInsets.fromLTRB(20,8,20,28),child:Row(children:[Text('${_index+1} / ${_steps.length}'),const Spacer(),TextButton(onPressed:_index==0?null:()=>_controller.previousPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, "Back", "Back"))),const SizedBox(width:8),FilledButton(onPressed:()=>_index==_steps.length-1?Navigator.pop(context):_controller.nextPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, _index==_steps.length-1?'Finish':'Next', _index==_steps.length-1?'Finish':'Next')))])),
   ]));
 }
 class _PrivacyPage extends StatelessWidget{
@@ -205,7 +205,7 @@ class _StoragePageState extends State<_StoragePage>{
   ]));
 }
 class _PathCard extends StatelessWidget{final String path;const _PathCard({required this.path});@override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(12),child:SelectableText(path,style:Theme.of(context).textTheme.bodySmall)));}
-class _SectionTitle extends StatelessWidget{final String text;const _SectionTitle(this.text);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(top:14,bottom:7),child:Text(text,style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w800)));}
+class _SectionTitle extends StatelessWidget{final String text;const _SectionTitle(this.text);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(top:14,bottom:7),child:Text(appText(context, text, text),style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w800)));}
 class _BodyText extends StatelessWidget{final String text;const _BodyText(this.text);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Text(text,style:Theme.of(context).textTheme.bodyMedium?.copyWith(height:1.5)));}
-class _InfoLine extends StatelessWidget{final String label,value;const _InfoLine(this.label,this.value);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:Text(label,style:const TextStyle(fontWeight:FontWeight.w600))),const SizedBox(width:12),Expanded(child:Text(value,textAlign:TextAlign.end))]));}
-class _BulletList extends StatelessWidget{final List<String> items;const _BulletList(this.items);@override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:items.map((s)=>Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(appText(context, "•  ", "•  ")),Expanded(child:Text(s))]))).toList());}
+class _InfoLine extends StatelessWidget{final String label,value;const _InfoLine(this.label,this.value);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:Text(appText(context, label, label),style:const TextStyle(fontWeight:FontWeight.w600))),const SizedBox(width:12),Expanded(child:Text(value,textAlign:TextAlign.end))]));}
+class _BulletList extends StatelessWidget{final List<String> items;const _BulletList(this.items);@override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:items.map((s)=>Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(appText(context, "•  ", "•  ")),Expanded(child:Text(appText(context, s, s)))]))).toList());}

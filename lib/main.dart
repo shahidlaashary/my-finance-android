@@ -8,7 +8,6 @@ import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/app/screens/app_modules.dart' show AppModules;
 import 'package:my_finance/core/startup/app_bootstrap_service.dart';
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 
 /// Flutter app ko initialize karke startup flow aur root widget launch karta hai.
 Future<void> main() async {
@@ -31,8 +30,5 @@ Future<void> main() async {
     ),
   );
 
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    SoundSettingsService.instance.play('app_start');
-  });
 }
 

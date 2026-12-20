@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -178,7 +179,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Assign Categories'),
+          title: Text(appText(context, "Assign Categories", "Assign Categories")),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: _categories.map((category) {
@@ -202,11 +203,11 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(appText(context, "Cancel", "Cancel")),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, selected.toList()),
-              child: const Text('Save'),
+              child: Text(appText(context, "Save", "Save")),
             ),
           ],
         ),
@@ -253,11 +254,11 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(appText(context, "Cancel", "Cancel")),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, selected.toList()),
-              child: const Text('Save'),
+              child: Text(appText(context, "Save", "Save")),
             ),
           ],
         ),
@@ -278,15 +279,15 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Rename Font'),
+        title: Text(appText(context, "Rename Font", "Rename Font")),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Font name'),
+          decoration: InputDecoration(labelText: appText(context, "Font name", "Font name")),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Cancel", "Cancel"))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: Text(appText(context, "Save", "Save"))),
         ],
       ),
     );
@@ -346,18 +347,17 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Font?'),
-        content: Text(
-          '“${font.name}” will be moved to Recently Deleted. You can restore it later.',
+        title: Text(appText(context, "Delete Font?", "Delete Font?")),
+        content: Text('“${font.name}” will be moved to Recently Deleted. You can restore it later.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(appText(context, "Cancel", "Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: Text(appText(context, "Delete", "Delete")),
           ),
         ],
       ),
@@ -389,11 +389,11 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Permanently?'),
+        title: Text(appText(context, "Delete Permanently?", "Delete Permanently?")),
         content: Text('This will permanently remove "${font.name}" and cannot be undone.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete Permanently')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "Cancel"))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, "Delete Permanently", "Delete Permanently"))),
         ],
       ),
     );
@@ -419,13 +419,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * 0.7,
           child: _deletedFonts.isEmpty
-              ? const Center(child: Text('Recently Deleted is empty.'))
+              ? Center(child: Text(appText(context, "Recently Deleted is empty.", "Recently Deleted is empty.")))
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Text('Recently Deleted', style: Theme.of(sheetContext).textTheme.titleLarge),
+                    Text(appText(context, "Recently Deleted", "Recently Deleted"), style: Theme.of(sheetContext).textTheme.titleLarge),
                     const SizedBox(height: 8),
-                    const Text('Fonts stay on this device until you permanently delete them.'),
+                    Text(appText(context, "Fonts stay on this device until you permanently delete them.", "Fonts stay on this device until you permanently delete them.")),
                     const SizedBox(height: 12),
                     ..._deletedFonts.map((font) => Card(
                       child: ListTile(
@@ -438,8 +438,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                             if (value == 'delete') _permanentlyDeleteFont(font);
                           },
                           itemBuilder: (context) => const [
-                            PopupMenuItem(value: 'restore', child: Text('Restore')),
-                            PopupMenuItem(value: 'delete', child: Text('Delete Permanently')),
+                            PopupMenuItem(value: 'restore', child: Text(appText(context, "Restore", "Restore"))),
+                            PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete Permanently", "Delete Permanently"))),
                           ],
                         ),
                       ),
@@ -471,7 +471,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                     fontWeight: FontWeight.bold,
                   )),
                 const SizedBox(height: 8),
-                Text('Included with app • ' + _categoriesForBuiltIn(font).join(' • ')),
+                Text(appText(context, "Included with app • ", "Included with app • ") + _categoriesForBuiltIn(font).join(' • ')),
                 const SizedBox(height: 14),
                 _fontPreviewSamples(font.family),
               ],
@@ -515,7 +515,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                   _editCategories(font);
                 },
                 icon: const Icon(Icons.category_outlined),
-                label: const Text('Manage Categories'),
+                label: Text(appText(context, "Manage Categories", "Manage Categories")),
               ),
             ],
           ),
@@ -538,21 +538,20 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       initialIndex: _selectedFontTab,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'Font Manager',
+          title: Text(appText(context, "Font Manager", "Font Manager"),
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           leading: _selectedIndex == 0
               ? null
               : IconButton(
-                  tooltip: 'Back to Fonts',
+                  tooltip: appText(context, "Back to Fonts", "Back to Fonts"),
                   onPressed: () => setState(() => _selectedIndex = 0),
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
           actions: [
             if (_selectedIndex == 0) ...[
               IconButton(
-                tooltip: 'Categories',
+                tooltip: appText(context, "Categories", "Categories"),
                 onPressed: () => setState(() {
                   _selectedIndex = 1;
                   _categoryFilter = null;
@@ -560,7 +559,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 icon: const Icon(Icons.category_outlined),
               ),
               IconButton(
-                tooltip: 'Settings',
+                tooltip: appText(context, "Settings", "Settings"),
                 onPressed: () => setState(() {
                   _selectedIndex = 2;
                   _categoryFilter = null;
@@ -569,7 +568,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               ),
               if (_selectedFontTab == 1)
                 IconButton(
-                  tooltip: 'Import Font',
+                  tooltip: appText(context, "Import Font", "Import Font"),
                   onPressed: _importFont,
                   icon: const Icon(Icons.add_rounded),
                 ),
@@ -612,7 +611,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         if (_loading)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(32),
             child: Center(child: CircularProgressIndicator()),
           )
@@ -656,7 +655,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
             IconButton(
               constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
               padding: EdgeInsets.zero,
-              tooltip: 'Preview & Details',
+              tooltip: appText(context, "Preview & Details", "Preview & Details"),
               onPressed: () => _showBuiltInFontDetails(font),
               icon: const Icon(Icons.visibility_outlined),
             ),
@@ -667,7 +666,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 if (value == 'categories') _editBuiltInCategories(font);
               },
               itemBuilder: (context) => const [
-                PopupMenuItem(value: 'categories', child: Text('Assign Categories')),
+                PopupMenuItem(value: 'categories', child: Text(appText(context, "Assign Categories", "Assign Categories"))),
               ],
             ),
           ],
@@ -740,14 +739,14 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               ),
             ),
             if (_defaultFontId == font.id)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(right: 4),
                 child: Icon(Icons.star_rounded, color: Colors.amber, size: 20),
               ),
             IconButton(
               constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
               padding: EdgeInsets.zero,
-              tooltip: 'Preview & Details',
+              tooltip: appText(context, "Preview & Details", "Preview & Details"),
               onPressed: () => _showFontDetails(font),
               icon: const Icon(Icons.visibility_outlined),
             ),
@@ -763,12 +762,12 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 if (value == 'delete') _deleteFont(font);
               },
               itemBuilder: (context) => const [
-                PopupMenuItem(value: 'rename', child: Text('Rename Font')),
-                PopupMenuItem(value: 'replace', child: Text('Replace Font File')),
-                PopupMenuItem(value: 'default', child: Text('Set as Default')),
-                PopupMenuItem(value: 'details', child: Text('View')),
-                PopupMenuItem(value: 'categories', child: Text('Assign Categories')),
-                PopupMenuItem(value: 'delete', child: Text('Delete Font')),
+                PopupMenuItem(value: 'rename', child: Text(appText(context, "Rename Font", "Rename Font"))),
+                PopupMenuItem(value: 'replace', child: Text(appText(context, "Replace Font File", "Replace Font File"))),
+                PopupMenuItem(value: 'default', child: Text(appText(context, "Set as Default", "Set as Default"))),
+                PopupMenuItem(value: 'details', child: Text(appText(context, "View", "View"))),
+                PopupMenuItem(value: 'categories', child: Text(appText(context, "Assign Categories", "Assign Categories"))),
+                PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete Font", "Delete Font"))),
               ],
             ),
           ],
@@ -806,8 +805,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       children: [
         const _FontManagerHeader(
           icon: Icons.category_outlined,
-          title: 'Categories',
-          subtitle: 'Choose a category to view its assigned fonts.',
+          title: appText(context, "Categories", "Categories"),
+          subtitle: appText(context, "Choose a category to view its assigned fonts.", "Choose a category to view its assigned fonts."),
         ),
         const SizedBox(height: 14),
         ..._FontManagerScreenState._categories.map((category) {
@@ -886,8 +885,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       children: [
         const _FontManagerHeader(
           icon: Icons.settings_outlined,
-          title: 'Settings',
-          subtitle: 'Font storage and library information.',
+          title: appText(context, "Settings", "Settings"),
+          subtitle: appText(context, "Font storage and library information.", "Font storage and library information."),
         ),
         const SizedBox(height: 14),
         _fontInfoCard(
@@ -996,15 +995,13 @@ class _EmptyFontLibrary extends StatelessWidget {
             Icon(Icons.library_books_outlined,
                 size: 42, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 12),
-            Text(
-              'Your Font Library is Empty',
+            Text(appText(context, "Your Font Library is Empty", "Your Font Library is Empty"),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
             ),
             const SizedBox(height: 6),
-            Text(
-              'Import TTF or OTF files to preview and organize your fonts.',
+            Text(appText(context, "Import TTF or OTF files to preview and organize your fonts.", "Import TTF or OTF files to preview and organize your fonts."),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),

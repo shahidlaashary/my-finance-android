@@ -2630,6 +2630,13 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Balance change (+ / -)": "بیلنس میں تبدیلی (+ / -)",
     "Transaction Information": "لین دین کی معلومات",
 
+    "No projects yet. Create your first song to see it here.": "ابھی کوئی پروجیکٹ نہیں۔ اپنا پہلا گانا بنائیں تو یہاں نظر آئے گا۔",
+    "Voice profiles": "آواز کے پروفائلز",
+    "Vocal, drums, bass and instrument separation — pending implementation": "آواز، ڈرمز، باس اور ساز الگ کرنا — تیاری باقی ہے",
+    "Lyrics": "بول",
+    "Song settings": "گانے کی ترتیبات",
+    "Status": "حیثیت",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -3012,6 +3019,13 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "New balance": "الرصيد الجديد",
     "Balance change (+ / -)": "تغيير الرصيد (+ / -)",
     "Transaction Information": "معلومات المعاملة",
+
+    "No projects yet. Create your first song to see it here.": "لا توجد مشاريع بعد. أنشئ أغنيتك الأولى لتظهر هنا.",
+    "Voice profiles": "ملفات الأصوات",
+    "Vocal, drums, bass and instrument separation — pending implementation": "فصل الصوت والطبول والباس والآلات — قيد التنفيذ",
+    "Lyrics": "الكلمات",
+    "Song settings": "إعدادات الأغنية",
+    "Status": "الحالة",
 
   },
   'hi': {
@@ -3396,6 +3410,13 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Balance change (+ / -)": "बैलेंस में बदलाव (+ / -)",
     "Transaction Information": "लेन-देन जानकारी",
 
+    "No projects yet. Create your first song to see it here.": "अभी कोई प्रोजेक्ट नहीं है। अपना पहला गीत बनाएँ, यह यहाँ दिखाई देगा।",
+    "Voice profiles": "वॉइस प्रोफ़ाइल",
+    "Vocal, drums, bass and instrument separation — pending implementation": "वोकल, ड्रम, बास और वाद्य पृथक्करण — कार्यान्वयन बाकी",
+    "Lyrics": "गीत के बोल",
+    "Song settings": "गीत सेटिंग्स",
+    "Status": "स्थिति",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3778,6 +3799,13 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "New balance": "نواں بیلنس",
     "Balance change (+ / -)": "بیلنس وچ تبدیلی (+ / -)",
     "Transaction Information": "لین دین دی معلومات",
+
+    "No projects yet. Create your first song to see it here.": "اڄے کوئی پروجیکٹ نئیں۔ اپنا پہلا گانا بݨاؤ تاں ایتھے نظر آویسی۔",
+    "Voice profiles": "آواز دے پروفائل",
+    "Vocal, drums, bass and instrument separation — pending implementation": "آواز، ڈرم، باس تے ساز وکھرے کرݨا — تیاری باقی اے",
+    "Lyrics": "گانے دے بول",
+    "Song settings": "گانے دیاں ترتیباں",
+    "Status": "حیثیت",
 
   },
   'skr': {
@@ -4162,6 +4190,13 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Balance change (+ / -)": "بیلنس وچ تبدیلی (+ / -)",
     "Transaction Information": "لین دین دی معلومات",
 
+    "No projects yet. Create your first song to see it here.": "اڄݨ کوئی پروجیکٹ کائنی۔ اپنا پہلا گانا بݨاؤ تاں ایتھے نظر آویسی۔",
+    "Voice profiles": "آواز دے پروفائل",
+    "Vocal, drums, bass and instrument separation — pending implementation": "آواز، ڈرم، باس تے ساز وکھرے کرݨا — تیاری باقی اے",
+    "Lyrics": "گانے دے بول",
+    "Song settings": "گانے دیاں ترتیباں",
+    "Status": "حیثیت",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4544,6 +4579,13 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "New balance": "نئون بيلنس",
     "Balance change (+ / -)": "بيلنس ۾ تبديلي (+ / -)",
     "Transaction Information": "ڏيتي ليتي جي معلومات",
+
+    "No projects yet. Create your first song to see it here.": "اڃا ڪو پروجيڪٽ ناهي. پنهنجو پهريون گانو ٺاهيو ته هتي نظر ايندو.",
+    "Voice profiles": "آواز جا پروفائل",
+    "Vocal, drums, bass and instrument separation — pending implementation": "آواز، ڊرم، باس ۽ ساز الڳ ڪرڻ — تياري باقي",
+    "Lyrics": "گاني جا ٻول",
+    "Song settings": "گاني جون سيٽنگون",
+    "Status": "حالت",
 
   },
   'bal': {
@@ -4955,6 +4997,13 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Balance change (+ / -)": "بیلنس ءِ تبدیلی (+ / -)",
     "Transaction Information": "لین دین ءِ معلومات",
 
+    "No projects yet. Create your first song to see it here.": "ہنوز کوئی پروجیکٹ نہ انت۔ اپنا پہلا گانا بݨاؤ تاں ایتھاں نظر آویسی۔",
+    "Voice profiles": "آواز ءِ پروفائل",
+    "Vocal, drums, bass and instrument separation — pending implementation": "آواز، ڈرم، باس ءُ ساز جدا کرگ — تیاری باقی",
+    "Lyrics": "گانا ءِ بول",
+    "Song settings": "گانا ءِ ترتیبات",
+    "Status": "حالت",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -5364,6 +5413,13 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "New balance": "نوی بیلانس",
     "Balance change (+ / -)": "د بیلانس بدلون (+ / -)",
     "Transaction Information": "د معاملې معلومات",
+
+    "No projects yet. Create your first song to see it here.": "تر اوسه پروژه نشته. خپله لومړۍ سندره جوړه کړئ چې دلته ښکاره شي.",
+    "Voice profiles": "د غږ پروفایلونه",
+    "Vocal, drums, bass and instrument separation — pending implementation": "د غږ، ډرم، باس او ساز بېلول — لا تر کار لاندې",
+    "Lyrics": "د سندرې شعر",
+    "Song settings": "د سندرې امستنې",
+    "Status": "حالت",
 
   },
 };

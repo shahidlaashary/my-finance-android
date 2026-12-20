@@ -21,6 +21,11 @@ class IndustryPartnersService {
     if (!(preferences.getBool('workspace_partner_require_email') ?? false)) return;
     final value = email?.trim() ?? '';
     if (value.isEmpty || !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value)) {
+      throw ArgumentError('A valid contact email is required by Workspace Partner Controls.');
+    }
+  }
+
+  Future<void> _validateUniqueName(
     DatabaseExecutor executor,
     String table,
     String name, {

@@ -544,8 +544,6 @@ extension RoyaltiesRead on CatalogSectionState {
                 ),
             ]);
           }),
-          const SizedBox(height: 18),
-          Text('Royalty Records', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(4),

@@ -3,7 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/ai_music/infrastructure/database/ai_music_database_manager.dart';
 
-/// Clears Catalog references in the shared My Space database and AI Music
+/// Clears Catalog references in the shared Workspace database and AI Music
 /// references in the AI Music database before Content ID media deletion.
 class MediaReferenceCleanupService {
   MediaReferenceCleanupService({
@@ -19,7 +19,7 @@ class MediaReferenceCleanupService {
 
   /// Detaches a deleted Content ID media ID while retaining its owning records.
   ///
-  /// Catalog references are updated in My Space's shared database transaction;
+  /// Catalog references are updated in Workspace's shared database transaction;
   /// AI Music references are updated in its own database.
   Future<void> detachMediaFile(String mediaFileId) async {
     if (mediaFileId.trim().isEmpty) {

@@ -162,6 +162,63 @@ class RoyaltyService {
   Future<List<Map<String, Object?>>> allPayments() async =>
       (await _db).query('royalty_payments', orderBy: 'payment_date DESC, created_at DESC');
 
+  Future<void> updatePaid({
+    required String id,
+    required String recipientType,
+    required String recipientId,
+    required String recipientName,
+    required String assetName,
+    required double amount,
+    required String paymentDate,
+    required String currencyCode,
+    required int walletId,
+    String? reference,
+    String? notes,
+  }) async {
+    final db = await _db;
+    final rows = await db.query('royalty_payments', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isEmpty) throw ArgumentError('Paid royalty record was not found.');
+    final currency = currencyCode.trim().toUpperCase();
+    final date = DateTime.tryParse(paymentDate);
+    final type = recipientType.trim().toLowerCase();
+    if (recipientName.trim().isEmpty || recipientId.trim().isEmpty ||
+        !{'artist', 'label', 'rights_holder'}.contains(type) ||
+        assetName.trim().isEmpty || currency.length != 3 ||
+        date == null || !amount.isFinite || amount <= 0) {
+      throw ArgumentError('Enter valid recipient, asset, payment date, amount and currency.');
+    }
+    await _validateWallet(walletId, currency);
+    final old = rows.first;
+    final transactionId = (old['transaction_id'] as num?)?.toInt();
+    if (transactionId == null) throw StateError('The linked expense transaction is missing.');
+    final walletRows = await WalletService.getWallets();
+    final wallet = walletRows.firstWhere((row) => (row['id'] as num).toInt() == walletId);
+    await TransactionsService.updateTransaction(
+      id: transactionId, type: 'Expense', amount: amount, walletId: walletId,
+      category: 'Royalty Payout',
+      note: 'Royalty paid to ${recipientName.trim()} • ${assetName.trim()}',
+      date: paymentDate,
+    );
+    await db.update('royalty_payments', {
+      'amount': amount, 'payment_date': paymentDate, 'wallet_id': walletId,
+      'reference': reference?.trim(), 'notes': notes?.trim(),
+      'recipient_type': type, 'recipient_id': recipientId.trim(),
+      'recipient_name': recipientName.trim(), 'asset_name': assetName.trim(),
+      'wallet_name': (wallet['name'] ?? 'Wallet').toString(),
+      'currency_code': currency,
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deletePayment(Map<String, Object?> payment) async {
+    final db = await _db;
+    final id = payment['id'].toString();
+    final rows = await db.query('royalty_payments', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isNotEmpty && rows.first['transaction_id'] != null) {
+      await TransactionsService.deleteTransaction((rows.first['transaction_id'] as num).toInt());
+    }
+    await db.delete('royalty_payments', where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<void> updateReceived({
     required String id,
     required String sourceName,

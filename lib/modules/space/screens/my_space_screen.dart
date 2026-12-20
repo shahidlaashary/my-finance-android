@@ -31,7 +31,7 @@ import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/work/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/work/screens/work_screen.dart';
 
-/// Independent My Space library mein files aur media browse karne ki main screen.
+/// Independent Workspace library mein files aur media browse karne ki main screen.
 class MySpaceScreen extends StatefulWidget {
   const MySpaceScreen({super.key});
 
@@ -83,7 +83,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ? 'Content ID'
           : (_selectedTabIndex == 5
               ? 'Documents'
-              : (_tabLabels[_selectedTabIndex] ?? 'My Space')));
+              : (_tabLabels[_selectedTabIndex] ?? 'Workspace')));
 
   @override
   void initState() {
@@ -275,7 +275,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               ],
             ),
           IconButton(
-            tooltip: appText(context, 'Search My Space', 'میری جگہ میں تلاش کریں'),
+            tooltip: appText(context, 'Search Workspace', 'میری جگہ میں تلاش کریں'),
             icon: const Icon(Icons.search_rounded),
             onPressed: _openSpaceSearch,
           ),
@@ -312,7 +312,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                   ),
                 ),
                 PopupMenuButton<String>(
-                    tooltip: appText(context, 'Add to My Space', 'میری جگہ میں شامل کریں'),
+                    tooltip: appText(context, 'Add to Workspace', 'میری جگہ میں شامل کریں'),
                     icon: Container(
                       width: 42,
                       height: 42,

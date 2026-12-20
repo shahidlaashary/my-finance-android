@@ -75,6 +75,8 @@ class OperationsCenterScreen extends StatelessWidget {
           ],
         ),
       );
+}
+
 /// Orbit-style Workspace Controls action icon.
 class _OrbitControlIcon extends StatelessWidget {
   const _OrbitControlIcon();
@@ -124,8 +126,6 @@ class _OrbitControlPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _OrbitControlPainter oldDelegate) => oldDelegate.color != color;
-}
-
 }
 
 /// Work section entry point for agreement modes and reusable templates.

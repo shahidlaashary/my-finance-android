@@ -635,7 +635,6 @@ class _CatalogFormsState extends State<CatalogForms> {
         GestureDetector(
           onTap: _pickArtistPhoto,
           child: CircleAvatar(
-            radius: 60,
             backgroundImage: _artistPhotoPath == null
                 ? null
                 : FileImage(File(_artistPhotoPath!)),
@@ -646,7 +645,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                 : null,
           ),
         ),
-        const SizedBox(width: 10),
         Expanded(
           child: Column(
             children: [
@@ -1126,7 +1124,6 @@ class _CatalogFormsState extends State<CatalogForms> {
 
 
   Widget _artistRoleSelector() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const Text('Roles'),
       SingleChildScrollView(
@@ -2125,13 +2122,15 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget build(BuildContext context) => Form(
     key: _formKey,
     child: Column(children: [
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
-        children: _fields().asMap().entries.map((entry) => Padding(
-          padding: EdgeInsets.only(
-            bottom: widget.kind == 'Artist' ? 0 : 10,
-          ),
-          child: entry.value,
-        )).toList())),
+      Expanded(child: ListView(
+        padding: widget.kind == 'Artist' ? null : const EdgeInsets.fromLTRB(16, 5, 16, 10),
+        children: widget.kind == 'Artist'
+            ? _fields()
+            : _fields().map((field) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: field,
+              )).toList(),
+      )),
       const Divider(height: 1),
       Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(

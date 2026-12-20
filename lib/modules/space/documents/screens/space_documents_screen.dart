@@ -203,55 +203,6 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
   }
 
   Future<void> _showDocumentForm({SpaceDocumentModel? document}) async {
-    final formKey = GlobalKey<FormState>();
-    final titleController = TextEditingController(text: document?.title ?? '');
-    final numberController = TextEditingController(text: document?.documentNumber ?? '');
-    final notesController = TextEditingController(text: document?.notes ?? '');
-    final categoryControllers = <String, TextEditingController>{
-      for (final entry in document?.categoryDetails.entries ?? const <MapEntry<String, String>>[])
-        entry.key: TextEditingController(text: entry.value),
-    };
-    String category = document?.category ?? _categories.first;
-    DateTime? issueDate = document?.issueDate;
-    DateTime? expiryDate = document?.expiryDate;
-    int reminderDays = document?.reminderDays ?? 30;
-    final List<Map<String, String>> selectedFiles = [];
-    final imagePicker = ImagePicker();
-
-    InputDecoration decoration(String label, IconData icon) => InputDecoration(
-      label: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 15),
-        child: Text(label),
-      ),
-      prefixIcon: Transform.translate(
-        offset: Offset(
-          Directionality.of(context).name == 'rtl' ? -5 : 5,
-          0,
-        ),
-        child: Icon(icon, size: 19),
-      ),
-      prefixIconConstraints: const BoxConstraints(
-        minWidth: 28,
-        minHeight: 40,
-      ),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
-      ),
-      contentPadding: const EdgeInsetsDirectional.only(
-        start: 5,
-        end: 8,
-        top: 13,
-        bottom: 13,
-      ),
-      isDense: true,
-    );
-
     await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true,
@@ -260,389 +211,14 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       manageKeyboardInsets: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          Future<void> chooseFiles() async {
-            try {
-              final result = await FilePicker.platform.pickFiles(
-                type: FileType.custom,
-                allowedExtensions: [
-                  'pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic',
-                  'doc', 'docx', 'xls', 'xlsx', 'txt', 'ppt', 'pptx',
-                ],
-                allowMultiple: true,
-              );
-              if (result == null) return;
-              setSheetState(() {
-                for (final file in result.files) {
-                  if (file.path != null &&
-                      !selectedFiles.any((item) => item['path'] == file.path)) {
-                    selectedFiles.add({'path': file.path!, 'name': file.name});
-                  }
-                }
-              });
-            } catch (error) {
-              _message('File select nahi ho saki: $error');
-            }
-          }
-
-          Future<void> takePhoto() async {
-            try {
-              final photo = await imagePicker.pickImage(
-                source: ImageSource.camera,
-                imageQuality: 90,
-              );
-              if (photo == null) return;
-              setSheetState(() => selectedFiles.add({
-                'path': photo.path,
-                'name': photo.name,
-              }));
-            } catch (error) {
-              _message('Camera error: $error');
-            }
-          }
-
-          Future<void> chooseGallery() async {
-            try {
-              final photos = await imagePicker.pickMultiImage(imageQuality: 90);
-              if (photos.isEmpty) return;
-              setSheetState(() {
-                for (final photo in photos) {
-                  if (!selectedFiles.any((item) => item['path'] == photo.path)) {
-                    selectedFiles.add({'path': photo.path, 'name': photo.name});
-                  }
-                }
-              });
-            } catch (error) {
-              _message('Gallery error: $error');
-            }
-          }
-
-          Future<DateTime?> pickDate(DateTime? initial) async {
-            return showDatePicker(
-              context: context,
-              initialDate: initial ?? DateTime.now(),
-              firstDate: DateTime(1950),
-              lastDate: DateTime(2100),
-            );
-          }
-
-          Widget dateField(String label, DateTime? value, bool isExpiry) {
-            return Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () async {
-                  final picked = await pickDate(value);
-                  if (picked != null) {
-                    setSheetState(() {
-                      if (isExpiry) {
-                        expiryDate = picked;
-                      } else {
-                        issueDate = picked;
-                      }
-                    });
-                  }
-                },
-                child: InputDecorator(
-                  decoration: decoration(label, Icons.calendar_month_outlined),
-                  child: Text(
-                    value == null ? 'Not set' : DateFormat('dd MMM yyyy').format(value),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: value == null ? Theme.of(context).hintColor : Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }
-
-          return Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppFormSheetHeader(
-                  title: document == null ? 'Add Document' : 'Edit Document',
-                  onClose: () => Navigator.pop(sheetContext),
-                ),
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                    child: SingleChildScrollView(
-                      primary: false,
-                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: 10),
-                          Row(
-                            children: [
-                              Expanded(
-                                flex: 40,
-                                child: DropdownButtonFormField<String>(
-                                  value: category,
-                                  isExpanded: true,
-                                  decoration: decoration('Category', Icons.category_outlined),
-                                  items: _categories.map((value) => DropdownMenuItem(
-                                    value: value,
-                                    child: Text(value, overflow: TextOverflow.ellipsis),
-                                  )).toList(),
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setSheetState(() {
-                                        category = value;
-                                        for (final controller in categoryControllers.values) {
-                                          controller.clear();
-                                        }
-                                      });
-                                    }
-                                  },
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(
-                                flex: 60,
-                                child: TextFormField(
-                                  controller: titleController,
-                                  textCapitalization: TextCapitalization.sentences,
-                                  decoration: decoration(category == 'Book' ? 'Book Name' : 'Document Name', Icons.description_outlined),
-                                  validator: (value) => value == null || value.trim().isEmpty
-                                      ? (category == 'Book' ? 'Enter book name' : 'Enter document name') : null,
-                                ),
-                              ),
-                            ],
-                          ),
-                          if ((_documentCategoryFields[category] ?? []).isNotEmpty) ...[
-                            SizedBox(height: 12),
-                            ...List.generate(_documentCategoryFields[category]!.length, (index) {
-                              final fields = _documentCategoryFields[category]!;
-                              final field = fields[index];
-
-                              TextFormField buildCategoryField(_DocumentCategoryField item) {
-                                final controller = categoryControllers.putIfAbsent(
-                                  item.key,
-                                  () => TextEditingController(),
-                                );
-                                return TextFormField(
-                                  controller: controller,
-                                  textCapitalization: TextCapitalization.sentences,
-                                  keyboardType: item.key == 'amount' ||
-                                          item.key == 'passing_year' ||
-                                          item.key == 'publication_year'
-                                      ? TextInputType.number
-                                      : TextInputType.text,
-                                  decoration: decoration(item.label, item.icon),
-                                );
-                              }
-
-                              if (field.key == 'date_of_birth' &&
-                                  index + 1 < fields.length &&
-                                  fields[index + 1].key == 'gender') {
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: Row(
-                                    children: [
-                                      Expanded(child: buildCategoryField(field)),
-                                      SizedBox(width: 10),
-                                      Expanded(child: buildCategoryField(fields[index + 1])),
-                                    ],
-                                  ),
-                                );
-                              }
-                              if (field.key == 'gender' &&
-                                  index > 0 &&
-                                  fields[index - 1].key == 'date_of_birth') {
-                                return const SizedBox.shrink();
-                              }
-                              if (field.key == 'nationality' &&
-                                  index + 1 < fields.length &&
-                                  fields[index + 1].key == 'issuing_authority') {
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: Row(
-                                    children: [
-                                      Expanded(child: buildCategoryField(field)),
-                                      SizedBox(width: 10),
-                                      Expanded(child: buildCategoryField(fields[index + 1])),
-                                    ],
-                                  ),
-                                );
-                              }
-                              if (field.key == 'issuing_authority' &&
-                                  index > 0 &&
-                                  fields[index - 1].key == 'nationality') {
-                                return const SizedBox.shrink();
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: buildCategoryField(field),
-                              );
-                            }),
-                          ],
-                          TextFormField(
-                            controller: numberController,
-                            decoration: decoration('Document Number (Optional)', Icons.numbers_rounded),
-                          ),
-                          SizedBox(height: 12),
-                          Row(
-                            children: [
-                              dateField('Issue Date', issueDate, false),
-                              SizedBox(width: 10),
-                              dateField('Expiry Date', expiryDate, true),
-                            ],
-                          ),
-                          SizedBox(height: 12),
-                          DropdownButtonFormField<int>(
-                            value: reminderDays,
-                            isExpanded: true,
-                            decoration: decoration('Expiry Alert Window', Icons.notifications_active_outlined),
-                            items: [
-                              DropdownMenuItem(value: 7, child: Text(appText(context, "7 days before", "7 days before"))),
-                              DropdownMenuItem(value: 15, child: Text(appText(context, "15 days before", "15 days before"))),
-                              DropdownMenuItem(value: 30, child: Text(appText(context, "30 days before", "30 days before"))),
-                              DropdownMenuItem(value: 60, child: Text(appText(context, "60 days before", "60 days before"))),
-                              DropdownMenuItem(value: 90, child: Text(appText(context, "90 days before", "90 days before"))),
-                            ],
-                            onChanged: (value) {
-                              if (value != null) setSheetState(() => reminderDays = value);
-                            },
-                          ),
-                          SizedBox(height: 12),
-                          TextFormField(
-                            controller: notesController,
-                            minLines: 2,
-                            maxLines: 4,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: decoration('Notes (Optional)', Icons.notes_rounded).copyWith(
-                              suffixIcon: PopupMenuButton<String>(
-                                tooltip: 'Attach files',
-                                icon: const Icon(Icons.attach_file_rounded),
-                                onSelected: (value) {
-                                  if (value == 'files') chooseFiles();
-                                  if (value == 'camera') takePhoto();
-                                  if (value == 'gallery') chooseGallery();
-                                },
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(value: 'files', child: Text('Browse Files')),
-                                  PopupMenuItem(value: 'camera', child: Text('Scan / Camera')),
-                                  PopupMenuItem(value: 'gallery', child: Text('Gallery')),
-                                ],
-                              ),
-                            ),
-                          ),
-                          if (selectedFiles.isNotEmpty) ...[
-                            SizedBox(height: 6),
-                            ...selectedFiles.asMap().entries.map((entry) => ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(Icons.insert_drive_file_outlined, color: Theme.of(context).colorScheme.primary),
-                              title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis),
-                              trailing: IconButton(
-                                icon: Icon(Icons.close_rounded, size: 19),
-                                onPressed: () => setSheetState(() => selectedFiles.removeAt(entry.key)),
-                              ),
-                            )),
-                          ],
-                          SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () => Navigator.pop(sheetContext),
-                                  child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: ElevatedButton.icon(
-                                  icon: Icon(Icons.check_rounded),
-                                  label: Text(document == null ? 'Save Document' : 'Update Document'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Theme.of(context).colorScheme.primary,
-                                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                                    padding: const EdgeInsets.symmetric(vertical: 13),
-                                  ),
-                                  onPressed: () async {
-                                    if (!formKey.currentState!.validate()) return;
-                                    if (issueDate != null && expiryDate != null &&
-                                        expiryDate!.isBefore(issueDate!)) {
-                                      _message('Expiry date cannot be before issue date.');
-                                      return;
-                                    }
-                                    final now = DateTime.now();
-                                    final model = SpaceDocumentModel(
-                                      id: document?.id,
-                                      title: titleController.text.trim(),
-                                      category: category,
-                                      documentNumber: numberController.text.trim(),
-                                      issueDate: issueDate,
-                                      expiryDate: expiryDate,
-                                      reminderDays: reminderDays,
-                                      notes: notesController.text.trim(),
-                                      categoryDetails: {
-                                        for (final field in _documentCategoryFields[category] ?? [])
-                                          if ((categoryControllers[field.key]?.text.trim() ?? '').isNotEmpty)
-                                            field.key: categoryControllers[field.key]!.text.trim(),
-                                      },
-                                      isFavorite: document?.isFavorite ?? false,
-                                      createdAt: document?.createdAt ?? now,
-                                      updatedAt: now,
-                                    );
-                                    try {
-                                      int id;
-                                      if (document == null) {
-                                        id = await _service.addDocument(model);
-                                      } else {
-                                        await _service.updateDocument(model);
-                                        id = document.id!;
-                                      }
-                                      var failedFiles = 0;
-                                      for (final file in selectedFiles) {
-                                        try {
-                                          await AttachmentService.addAttachment(
-                                            ownerType: AttachmentOwnerTypes.document,
-                                            ownerId: id,
-                                            sourcePath: file['path']!,
-                                            originalFileName: file['name'],
-                                          );
-                                        } catch (_) {
-                                          failedFiles++;
-                                        }
-                                      }
-                                      if (!sheetContext.mounted) return;
-                                      Navigator.pop(sheetContext);
-                                      await _loadDocuments();
-                                      _message(failedFiles == 0
-                                          ? (document == null ? 'Document saved successfully.' : 'Document updated successfully.')
-                                          : 'Document saved, but $failedFiles file(s) could not be attached.');
-                                    } catch (error) {
-                                      _message('Save error: $error');
-                                    }
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+      builder: (_) => _DocumentFormSheet(
+        document: document,
+        categories: _categories,
+        service: _service,
+        onSaved: _loadDocuments,
+        onMessage: _message,
       ),
     );
-
-    titleController.dispose();
-    numberController.dispose();
-    notesController.dispose();
-    for (final controller in categoryControllers.values) {
-      controller.dispose();
-    }
   }
 
   Future<void> _toggleFavorite(SpaceDocumentModel document) async {
@@ -1035,6 +611,446 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     );
   }
 }
+
+
+class _DocumentFormSheet extends StatefulWidget {
+  const _DocumentFormSheet({
+    required this.document,
+    required this.categories,
+    required this.service,
+    required this.onSaved,
+    required this.onMessage,
+  });
+
+  final SpaceDocumentModel? document;
+  final List<String> categories;
+  final DocumentsService service;
+  final Future<void> Function() onSaved;
+  final ValueChanged<String> onMessage;
+
+  @override
+  State<_DocumentFormSheet> createState() => _DocumentFormSheetState();
+}
+
+class _DocumentFormSheetState extends State<_DocumentFormSheet> {
+  final formKey = GlobalKey<FormState>();
+  late final TextEditingController titleController;
+  late final TextEditingController numberController;
+  late final TextEditingController notesController;
+  late final Map<String, TextEditingController> categoryControllers;
+  late String category;
+  DateTime? issueDate;
+  DateTime? expiryDate;
+  late int reminderDays;
+  final List<Map<String, String>> selectedFiles = [];
+  final imagePicker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    final document = widget.document;
+    titleController = TextEditingController(text: document?.title ?? '');
+    numberController = TextEditingController(text: document?.documentNumber ?? '');
+    notesController = TextEditingController(text: document?.notes ?? '');
+    categoryControllers = {
+      for (final entry in document?.categoryDetails.entries ?? const <MapEntry<String, String>>[])
+        entry.key: TextEditingController(text: entry.value),
+    };
+    category = document?.category ?? widget.categories.first;
+    issueDate = document?.issueDate;
+    expiryDate = document?.expiryDate;
+    reminderDays = document?.reminderDays ?? 30;
+  }
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    numberController.dispose();
+    notesController.dispose();
+    for (final controller in categoryControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final document = widget.document;
+          Future<void> chooseFiles() async {
+            try {
+              final result = await FilePicker.platform.pickFiles(
+                type: FileType.custom,
+                allowedExtensions: [
+                  'pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic',
+                  'doc', 'docx', 'xls', 'xlsx', 'txt', 'ppt', 'pptx',
+                ],
+                allowMultiple: true,
+              );
+              if (result == null) return;
+              setState(() {
+                for (final file in result.files) {
+                  if (file.path != null &&
+                      !selectedFiles.any((item) => item['path'] == file.path)) {
+                    selectedFiles.add({'path': file.path!, 'name': file.name});
+                  }
+                }
+              });
+            } catch (error) {
+              widget.onMessage('File select nahi ho saki: $error');
+            }
+          }
+
+          Future<void> takePhoto() async {
+            try {
+              final photo = await imagePicker.pickImage(
+                source: ImageSource.camera,
+                imageQuality: 90,
+              );
+              if (photo == null) return;
+              setState(() => selectedFiles.add({
+                'path': photo.path,
+                'name': photo.name,
+              }));
+            } catch (error) {
+              widget.onMessage('Camera error: $error');
+            }
+          }
+
+          Future<void> chooseGallery() async {
+            try {
+              final photos = await imagePicker.pickMultiImage(imageQuality: 90);
+              if (photos.isEmpty) return;
+              setState(() {
+                for (final photo in photos) {
+                  if (!selectedFiles.any((item) => item['path'] == photo.path)) {
+                    selectedFiles.add({'path': photo.path, 'name': photo.name});
+                  }
+                }
+              });
+            } catch (error) {
+              widget.onMessage('Gallery error: $error');
+            }
+          }
+
+          Future<DateTime?> pickDate(DateTime? initial) async {
+            return showDatePicker(
+              context: context,
+              initialDate: initial ?? DateTime.now(),
+              firstDate: DateTime(1950),
+              lastDate: DateTime(2100),
+            );
+          }
+
+          Widget dateField(String label, DateTime? value, bool isExpiry) {
+            return Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () async {
+                  final picked = await pickDate(value);
+                  if (picked != null) {
+                    setState(() {
+                      if (isExpiry) {
+                        expiryDate = picked;
+                      } else {
+                        issueDate = picked;
+                      }
+                    });
+                  }
+                },
+                child: InputDecorator(
+                  decoration: decoration(label, Icons.calendar_month_outlined),
+                  child: Text(
+                    value == null ? 'Not set' : DateFormat('dd MMM yyyy').format(value),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: value == null ? Theme.of(context).hintColor : Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+
+
+    Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppFormSheetHeader(
+                  title: document == null ? 'Add Document' : 'Edit Document',
+                  onClose: () => Navigator.pop(context),
+                ),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    child: SingleChildScrollView(
+                      primary: false,
+                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 40,
+                                child: DropdownButtonFormField<String>(
+                                  value: category,
+                                  isExpanded: true,
+                                  decoration: decoration('Category', Icons.category_outlined),
+                                  items: _categories.map((value) => DropdownMenuItem(
+                                    value: value,
+                                    child: Text(value, overflow: TextOverflow.ellipsis),
+                                  )).toList(),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() {
+                                        category = value;
+                                        for (final controller in categoryControllers.values) {
+                                          controller.clear();
+                                        }
+                                      });
+                                    }
+                                  },
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              Expanded(
+                                flex: 60,
+                                child: TextFormField(
+                                  controller: titleController,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  decoration: decoration(category == 'Book' ? 'Book Name' : 'Document Name', Icons.description_outlined),
+                                  validator: (value) => value == null || value.trim().isEmpty
+                                      ? (category == 'Book' ? 'Enter book name' : 'Enter document name') : null,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if ((_documentCategoryFields[category] ?? []).isNotEmpty) ...[
+                            SizedBox(height: 12),
+                            ...List.generate(_documentCategoryFields[category]!.length, (index) {
+                              final fields = _documentCategoryFields[category]!;
+                              final field = fields[index];
+
+                              TextFormField buildCategoryField(_DocumentCategoryField item) {
+                                final controller = categoryControllers.putIfAbsent(
+                                  item.key,
+                                  () => TextEditingController(),
+                                );
+                                return TextFormField(
+                                  controller: controller,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  keyboardType: item.key == 'amount' ||
+                                          item.key == 'passing_year' ||
+                                          item.key == 'publication_year'
+                                      ? TextInputType.number
+                                      : TextInputType.text,
+                                  decoration: decoration(item.label, item.icon),
+                                );
+                              }
+
+                              if (field.key == 'date_of_birth' &&
+                                  index + 1 < fields.length &&
+                                  fields[index + 1].key == 'gender') {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Row(
+                                    children: [
+                                      Expanded(child: buildCategoryField(field)),
+                                      SizedBox(width: 10),
+                                      Expanded(child: buildCategoryField(fields[index + 1])),
+                                    ],
+                                  ),
+                                );
+                              }
+                              if (field.key == 'gender' &&
+                                  index > 0 &&
+                                  fields[index - 1].key == 'date_of_birth') {
+                                return const SizedBox.shrink();
+                              }
+                              if (field.key == 'nationality' &&
+                                  index + 1 < fields.length &&
+                                  fields[index + 1].key == 'issuing_authority') {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Row(
+                                    children: [
+                                      Expanded(child: buildCategoryField(field)),
+                                      SizedBox(width: 10),
+                                      Expanded(child: buildCategoryField(fields[index + 1])),
+                                    ],
+                                  ),
+                                );
+                              }
+                              if (field.key == 'issuing_authority' &&
+                                  index > 0 &&
+                                  fields[index - 1].key == 'nationality') {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: buildCategoryField(field),
+                              );
+                            }),
+                          ],
+                          TextFormField(
+                            controller: numberController,
+                            decoration: decoration('Document Number (Optional)', Icons.numbers_rounded),
+                          ),
+                          SizedBox(height: 12),
+                          Row(
+                            children: [
+                              dateField('Issue Date', issueDate, false),
+                              SizedBox(width: 10),
+                              dateField('Expiry Date', expiryDate, true),
+                            ],
+                          ),
+                          SizedBox(height: 12),
+                          DropdownButtonFormField<int>(
+                            value: reminderDays,
+                            isExpanded: true,
+                            decoration: decoration('Expiry Alert Window', Icons.notifications_active_outlined),
+                            items: [
+                              DropdownMenuItem(value: 7, child: Text(appText(context, "7 days before", "7 days before"))),
+                              DropdownMenuItem(value: 15, child: Text(appText(context, "15 days before", "15 days before"))),
+                              DropdownMenuItem(value: 30, child: Text(appText(context, "30 days before", "30 days before"))),
+                              DropdownMenuItem(value: 60, child: Text(appText(context, "60 days before", "60 days before"))),
+                              DropdownMenuItem(value: 90, child: Text(appText(context, "90 days before", "90 days before"))),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) setState(() => reminderDays = value);
+                            },
+                          ),
+                          SizedBox(height: 12),
+                          TextFormField(
+                            controller: notesController,
+                            minLines: 2,
+                            maxLines: 4,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: decoration('Notes (Optional)', Icons.notes_rounded).copyWith(
+                              suffixIcon: PopupMenuButton<String>(
+                                tooltip: 'Attach files',
+                                icon: const Icon(Icons.attach_file_rounded),
+                                onSelected: (value) {
+                                  if (value == 'files') chooseFiles();
+                                  if (value == 'camera') takePhoto();
+                                  if (value == 'gallery') chooseGallery();
+                                },
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(value: 'files', child: Text('Browse Files')),
+                                  PopupMenuItem(value: 'camera', child: Text('Scan / Camera')),
+                                  PopupMenuItem(value: 'gallery', child: Text('Gallery')),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (selectedFiles.isNotEmpty) ...[
+                            SizedBox(height: 6),
+                            ...selectedFiles.asMap().entries.map((entry) => ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(Icons.insert_drive_file_outlined, color: Theme.of(context).colorScheme.primary),
+                              title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              trailing: IconButton(
+                                icon: Icon(Icons.close_rounded, size: 19),
+                                onPressed: () => setState(() => selectedFiles.removeAt(entry.key)),
+                              ),
+                            )),
+                          ],
+                          SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
+                                ),
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  icon: Icon(Icons.check_rounded),
+                                  label: Text(document == null ? 'Save Document' : 'Update Document'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Theme.of(context).colorScheme.primary,
+                                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                                    padding: const EdgeInsets.symmetric(vertical: 13),
+                                  ),
+                                  onPressed: () async {
+                                    if (!formKey.currentState!.validate()) return;
+                                    if (issueDate != null && expiryDate != null &&
+                                        expiryDate!.isBefore(issueDate!)) {
+                                      widget.onMessage('Expiry date cannot be before issue date.');
+                                      return;
+                                    }
+                                    final now = DateTime.now();
+                                    final model = SpaceDocumentModel(
+                                      id: document?.id,
+                                      title: titleController.text.trim(),
+                                      category: category,
+                                      documentNumber: numberController.text.trim(),
+                                      issueDate: issueDate,
+                                      expiryDate: expiryDate,
+                                      reminderDays: reminderDays,
+                                      notes: notesController.text.trim(),
+                                      categoryDetails: {
+                                        for (final field in _documentCategoryFields[category] ?? [])
+                                          if ((categoryControllers[field.key]?.text.trim() ?? '').isNotEmpty)
+                                            field.key: categoryControllers[field.key]!.text.trim(),
+                                      },
+                                      isFavorite: document?.isFavorite ?? false,
+                                      createdAt: document?.createdAt ?? now,
+                                      updatedAt: now,
+                                    );
+                                    try {
+                                      int id;
+                                      if (document == null) {
+                                        id = await widget.service.addDocument(model);
+                                      } else {
+                                        await widget.service.updateDocument(model);
+                                        id = document.id!;
+                                      }
+                                      var failedFiles = 0;
+                                      for (final file in selectedFiles) {
+                                        try {
+                                          await AttachmentService.addAttachment(
+                                            ownerType: AttachmentOwnerTypes.document,
+                                            ownerId: id,
+                                            sourcePath: file['path']!,
+                                            originalFileName: file['name'],
+                                          );
+                                        } catch (_) {
+                                          failedFiles++;
+                                        }
+                                      }
+                                      if (!context.mounted) return;
+                                      Navigator.pop(context);
+                                      await widget.onSaved();
+                                      widget.onMessage(failedFiles == 0
+                                          ? (document == null ? 'Document saved successfully.' : 'Document updated successfully.')
+                                          : 'Document saved, but $failedFiles file(s) could not be attached.');
+                                    } catch (error) {
+                                      widget.onMessage('Save error: $error');
+                                    }
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+  }
+}
+
 
 class _DocumentDetailsScreen extends StatelessWidget {
   final SpaceDocumentModel document;

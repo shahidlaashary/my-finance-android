@@ -12,12 +12,14 @@ class RoyaltyCategoryLinkScreen extends StatefulWidget {
     required this.distributors,
     required this.publishers,
     required this.labels,
+    required this.companies,
     required this.artists,
   });
 
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> publishers;
   final List<Map<String, Object?>> labels;
+  final List<Map<String, Object?>> companies;
   final List<Map<String, Object?>> artists;
 
   @override
@@ -74,6 +76,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
       final companies = [
         ..._combine('distributor', widget.distributors),
         ..._combine('publisher', widget.publishers),
+        ..._combine('company', widget.companies),
         ..._combine('label', widget.labels),
       ]..sort((a, b) => (a['link_name'] as String).compareTo(b['link_name'] as String));
       final recipients = [

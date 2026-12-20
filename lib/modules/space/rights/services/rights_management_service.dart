@@ -409,7 +409,7 @@ class RightsManagementService {
     await db.transaction((txn) async {
       final target = await txn.query('licenses', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
       if (target.isEmpty) throw ArgumentError('License was not found.');
-      if (exclusive && status == 'active') {
+      if (exclusive && status == 'active' && await _exclusiveLicenseConflictCheck()) {
         final rows = await txn.query('licenses',
           where: "asset_type = ? AND asset_id = ? AND usage_type = ? AND exclusive = 1 AND status = 'active' AND id != ?",
           whereArgs: [assetType.trim(), assetId.trim(), usage.trim(), id]);

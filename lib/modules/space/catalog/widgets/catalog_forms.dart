@@ -654,6 +654,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 validator: (value) =>
                     value == null || value.trim().isEmpty ? 'Required' : null,
               ),
+              const SizedBox(height: 8),
               _artistField(_legal, 'Legal / Stage Name'),
             ],
           ),
@@ -1126,6 +1127,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget _artistRoleSelector() => Column(
     children: [
       const Text('Roles'),
+      const SizedBox(height: 8),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SegmentedButton<String>(
@@ -2122,15 +2124,20 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget build(BuildContext context) => Form(
     key: _formKey,
     child: Column(children: [
-      Expanded(child: ListView(
-        padding: widget.kind == 'Artist' ? null : const EdgeInsets.fromLTRB(16, 5, 16, 10),
-        children: widget.kind == 'Artist'
-            ? _fields()
-            : _fields().map((field) => Padding(
+      Expanded(child: widget.kind == 'Artist'
+          ? ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _fields().length,
+              separatorBuilder: (context, index) => const SizedBox(height: 8),
+              itemBuilder: (context, index) => _fields()[index],
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+              children: _fields().map((field) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: field,
               )).toList(),
-      )),
+            )),
       const Divider(height: 1),
       Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(

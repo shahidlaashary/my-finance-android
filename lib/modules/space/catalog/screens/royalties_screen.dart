@@ -243,7 +243,10 @@ extension RoyaltiesRead on CatalogSectionState {
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       summaryColumn('Received', Icons.call_received_rounded, receivedEntries),
@@ -256,63 +259,68 @@ extension RoyaltiesRead on CatalogSectionState {
                       summaryColumn('Paid out', Icons.check_circle_outline_rounded, paidEntries),
                     ],
                   ),
-                ),
-              );
-            },
-          ),
-          FutureBuilder<Map<String, Object?>>(
-            future: loadBaseSummary(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: LinearProgressIndicator(),
-                );
-              }
-              if (snapshot.hasError || !snapshot.hasData) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Text('Base currency totals unavailable.'),
-                );
-              }
-              final data = snapshot.data!;
-              final base = data['currency']?.toString() ?? '';
-              final missing = data['missing'] as List<String>;
-              if (missing.isNotEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Text(
-                    'Base currency ($base): exchange rate missing for ${missing.join(', ')}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                      const SizedBox(height: 12),
+                      const Divider(height: 1),
+                      const SizedBox(height: 8),
+                                FutureBuilder<Map<String, Object?>>(
+                                  future: loadBaseSummary(),
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState == ConnectionState.waiting) {
+                                      return const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                        child: LinearProgressIndicator(),
+                                      );
+                                    }
+                                    if (snapshot.hasError || !snapshot.hasData) {
+                                      return const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                        child: Text('Base currency totals unavailable.'),
+                                      );
+                                    }
+                                    final data = snapshot.data!;
+                                    final base = data['currency']?.toString() ?? '';
+                                    final missing = data['missing'] as List<String>;
+                                    if (missing.isNotEmpty) {
+                                      return Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                        child: Text(
+                                          'Base currency ($base): exchange rate missing for ${missing.join(', ')}',
+                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                            color: Theme.of(context).colorScheme.error,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                    return Padding(
+                                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                                      child: Row(
+                                        children: [
+                                          Expanded(child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text('Received total ($base)',
+                                                style: Theme.of(context).textTheme.labelSmall),
+                                              Text((data['received'] as double).toStringAsFixed(2),
+                                                style: Theme.of(context).textTheme.titleSmall),
+                                            ],
+                                          )),
+                                          const SizedBox(width: 12),
+                                          Expanded(child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text('Paid out total ($base)',
+                                                style: Theme.of(context).textTheme.labelSmall),
+                                              Text((data['paid'] as double).toStringAsFixed(2),
+                                                style: Theme.of(context).textTheme.titleSmall),
+                                            ],
+                                          )),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                    ],
                   ),
-                );
-              }
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                child: Row(
-                  children: [
-                    Expanded(child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Received total ($base)',
-                          style: Theme.of(context).textTheme.labelSmall),
-                        Text((data['received'] as double).toStringAsFixed(2),
-                          style: Theme.of(context).textTheme.titleSmall),
-                      ],
-                    )),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Paid out total ($base)',
-                          style: Theme.of(context).textTheme.labelSmall),
-                        Text((data['paid'] as double).toStringAsFixed(2),
-                          style: Theme.of(context).textTheme.titleSmall),
-                      ],
-                    )),
-                  ],
                 ),
               );
             },

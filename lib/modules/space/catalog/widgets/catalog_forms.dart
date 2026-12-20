@@ -39,6 +39,7 @@ class CatalogForms extends StatefulWidget {
     this.onCreatePublisher,
     this.onGenerateIsrc,
     this.onGenerateUpc,
+    this.onGenerateIswc,
   });
 
   final String kind;
@@ -61,6 +62,7 @@ class CatalogForms extends StatefulWidget {
   final CatalogPublisherCreate? onCreatePublisher;
   final Future<String> Function()? onGenerateIsrc;
   final Future<String> Function()? onGenerateUpc;
+  final Future<String> Function()? onGenerateIswc;
 
   @override
   State<CatalogForms> createState() => _CatalogFormsState();
@@ -183,7 +185,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     _isrc.text = v['isrc']?.toString() ?? '';
     _iswc.text = v['iswc']?.toString() ?? '';
     if (widget.kind == 'Composition' && _iswc.text.trim().isEmpty) {
-      _iswc.text = _generateInternalIswcReference();
+      _generateCompositionIswc(showMessage: false);
     }
     _publisher.text = v['publisher']?.toString() ?? '';
     _compositionType = const {'original', 'adaptation', 'arrangement', 'medley'}
@@ -762,19 +764,21 @@ class _CatalogFormsState extends State<CatalogForms> {
   }
 
 
-  String _generateInternalIswcReference() {
-    final digits = Random.secure().nextInt(1000000000).toString().padLeft(9, '0');
-    var sum = 0;
-    for (var i = digits.length - 1; i >= 0; i--) {
-      var value = int.parse(digits[i]);
-      if ((digits.length - 1 - i).isEven) {
-        value *= 2;
-        if (value > 9) value -= 9;
+  Future<void> _generateCompositionIswc({bool showMessage = true}) async {
+    final generate = widget.onGenerateIswc;
+    if (generate == null) return;
+    try {
+      final code = (await generate()).trim().toUpperCase();
+      if (!RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]$').hasMatch(code)) {
+        throw StateError('Generated ISWC reference has an invalid format.');
       }
-      sum += value;
+      if (!mounted) return;
+      setState(() => _iswc.text = code);
+    } catch (error) {
+      if (mounted && showMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not generate ISWC: $error')));
+      }
     }
-    final checkDigit = (10 - (sum % 10)) % 10;
-    return 'T-${digits.substring(0, 3)}.${digits.substring(3, 6)}.${digits.substring(6, 9)}-$checkDigit';
   }
 
   Widget _iswcField() {
@@ -792,6 +796,11 @@ class _CatalogFormsState extends State<CatalogForms> {
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(
           labelText: invalid ? 'Invalid format' : 'ISWC',
+          suffixIcon: IconButton(
+            tooltip: 'Generate ISWC reference',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: _saving ? null : () => _generateCompositionIswc(),
+          ),
           labelStyle: invalid ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: invalid ? TextStyle(color: errorColor) : null,
           border: outline,
@@ -2203,7 +2212,7 @@ class ArtistForm extends CatalogForms {
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     required CatalogFormSave onSave})
       : super(key:key,kind:'Artist',artists:artists,labels:labels,companies:companies,publishers:publishers,
-          distributors:distributors,releases:releases,onSave:onSave);
+          distributors:distributors,releases:releases,onGenerateIswc:onGenerateIswc,onSave:onSave);
 }
 class LabelForm extends CatalogForms {
   const LabelForm({Key? key, required List<Map<String,Object?>> artists,
@@ -2230,6 +2239,7 @@ class CompositionForm extends CatalogForms {
   const CompositionForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    Future<String> Function()? onGenerateIswc,
     required CatalogFormSave onSave})
       : super(key:key,kind:'Composition',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);

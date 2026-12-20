@@ -344,5 +344,5 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     );
   }
 
-  Color colorsPrimary(BuildContext context)  Color colorsPrimary(BuildContext context) => Theme.of(context).colorScheme.primary;
+  Color colorsPrimary(BuildContext context) => Theme.of(context).colorScheme.primary;
 }

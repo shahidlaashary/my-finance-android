@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -296,7 +297,7 @@ class LoansScreenState extends State<LoansScreen> {
                         label: Text(dueDate == null ? 'Set Due Date' : 'Due: ${_dateString(dueDate!)}', maxLines: 1, overflow: TextOverflow.ellipsis),
                       )),
                     ]),
-                    if (dueDate != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setSheetState(() => dueDate = null), child: Text('Clear Due Date'))),
+                    if (dueDate != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setSheetState(() => dueDate = null), child: Text(appText(context, 'Clear Due Date', 'مقررہ تاریخ صاف کریں')))),
                     const SizedBox(height: 8),
                     TextField(controller: notesController, maxLines: 3, decoration: const InputDecoration(labelText: 'Notes')),
                     const SizedBox(height: 10),
@@ -306,9 +307,9 @@ class LoansScreenState extends State<LoansScreen> {
                     ),
                     const SizedBox(height: 16),
                     Row(children: [
-                      Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext, false), child: Text('Cancel'))),
+                      Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))),
                       const SizedBox(width: 10),
-                      Expanded(child: ElevatedButton(onPressed: () => Navigator.pop(sheetContext, true), child: Text('Save Changes'))),
+                      Expanded(child: ElevatedButton(onPressed: () => Navigator.pop(sheetContext, true), child: Text(appText(context, 'Save Changes', 'تبدیلیاں محفوظ کریں')))),
                     ]),
                   ],
                 ),
@@ -358,7 +359,7 @@ class LoansScreenState extends State<LoansScreen> {
       MaterialPageRoute(
         builder: (pageContext) => Scaffold(
           appBar: AppBar(
-            title: const Text('Loan Details'),
+            title: const Text(appText(context, 'Loan Details', 'قرض کی تفصیلات')),
             backgroundColor: Theme.of(pageContext).colorScheme.surface,
             foregroundColor: Theme.of(pageContext).colorScheme.onSurface,
             elevation: 0,
@@ -398,7 +399,7 @@ class LoansScreenState extends State<LoansScreen> {
                           const SizedBox(width: 2),
                           if (!loan.isAssetLinked)
                             PopupMenuButton<String>(
-                            tooltip: 'Loan options',
+                            tooltip: appText(context, 'Loan options', 'قرض کے اختیارات'),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                             icon: Icon(Icons.more_vert_rounded, size: 21, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -424,11 +425,11 @@ class LoansScreenState extends State<LoansScreen> {
                             itemBuilder: (context) => [
                               if (!loan.isAssetLinked)
                                 const PopupMenuItem(value: 'edit', child: Row(
-                                  children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 10), Text('Edit')],
+                                  children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 10), Text(appText(context, 'Edit', 'ترمیم کریں'))],
                                 )),
                               if (!loan.isAssetLinked)
                                 PopupMenuItem(value: 'delete', child: Row(
-                                  children: [Icon(Icons.delete_outline, size: 18, color: Theme.of(context).colorScheme.error), SizedBox(width: 10), Text('Delete')],
+                                  children: [Icon(Icons.delete_outline, size: 18, color: Theme.of(context).colorScheme.error), SizedBox(width: 10), Text(appText(context, 'Delete', 'حذف کریں'))],
                                 )),
                             ],
                           ),
@@ -725,17 +726,17 @@ class LoansScreenState extends State<LoansScreen> {
                                               final confirm = await showDialog<bool>(
                                                 context: pageContext,
                                                 builder: (dialogContext) => AlertDialog(
-                                                  title: Text('Delete Payment?'),
+                                                  title: Text(appText(context, 'Delete Payment?', 'ادائیگی حذف کریں؟')),
                                                   content: Text(
                                                     'This will reverse the wallet balance and loan balance.'),
                                                   actions: [
                                                     TextButton(
                                                       onPressed: () => Navigator.pop(dialogContext, false),
-                                                      child: Text('Cancel'),
+                                                      child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
                                                     ),
                                                     TextButton(
                                                       onPressed: () => Navigator.pop(dialogContext, true),
-                                                      child: Text('Delete'),
+                                                      child: Text(appText(context, 'Delete', 'حذف کریں')),
                                                     ),
                                                   ],
                                                 ),
@@ -758,7 +759,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                   children: [
                                                     Icon(Icons.edit_outlined, size: 18),
                                                     SizedBox(width: 9),
-                                                    Text('Edit Entry'),
+                                                    Text(appText(context, 'Edit Entry', 'اندراج میں ترمیم کریں')),
                                                   ],
                                                 ),
                                               ),
@@ -768,7 +769,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                   children: [
                                                     Icon(Icons.attach_file, size: 18),
                                                     SizedBox(width: 9),
-                                                    Text('Attachments'),
+                                                    Text(appText(context, 'Attachments', 'منسلک فائلیں')),
                                                   ],
                                                 ),
                                               ),
@@ -778,7 +779,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                   children: [
                                                     Icon(Icons.delete_outline, size: 18, color: Theme.of(context).colorScheme.error),
                                                     SizedBox(width: 9),
-                                                    Text('Delete'),
+                                                    Text(appText(context, 'Delete', 'حذف کریں')),
                                                   ],
                                                 ),
                                               ),
@@ -932,7 +933,7 @@ class LoansScreenState extends State<LoansScreen> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'View loans analytics',
+                              tooltip: appText(context, 'View loans analytics', 'قرضوں کا تجزیہ دیکھیں'),
                               visualDensity: VisualDensity.compact,
                               constraints: const BoxConstraints.tightFor(width: 38, height: 38),
                               padding: EdgeInsets.zero,
@@ -1231,7 +1232,7 @@ class LoansScreenState extends State<LoansScreen> {
                                       Transform.translate(
                                         offset: const Offset(0, -9),
                                         child: PopupMenuButton<String>(
-                                          tooltip: 'Loan options',
+                                          tooltip: appText(context, 'Loan options', 'قرض کے اختیارات'),
                                           padding: EdgeInsets.zero,
                                           constraints: const BoxConstraints(
                                             minWidth: 32,
@@ -1258,7 +1259,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                 children: [
                                                   Icon(Icons.edit_outlined, size: 18),
                                                   SizedBox(width: 10),
-                                                  Text('Edit'),
+                                                  Text(appText(context, 'Edit', 'ترمیم کریں')),
                                                 ],
                                               ),
                                             ),
@@ -1275,7 +1276,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                         : Theme.of(context).colorScheme.error,
                                                   ),
                                                   const SizedBox(width: 10),
-                                                  const Text('Delete'),
+                                                  const Text(appText(context, 'Delete', 'حذف کریں')),
                                                 ],
                                               ),
                                             ),

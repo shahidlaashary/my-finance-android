@@ -1,4 +1,3 @@
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
@@ -139,14 +138,12 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         attachments,
       );
 
-      await SoundSettingsService.instance.play('save');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Asset and attachments saved successfully.')),
       );
       Navigator.pop(context, true);
     } catch (e) {
-      await SoundSettingsService.instance.play('error');
       if (mounted) _msg(e);
     } finally {
       if (mounted) setState(() => _saving = false);

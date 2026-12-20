@@ -2860,6 +2860,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Ink Color": "سیاہی کا رنگ",
     "Add Stamp": "اسٹیمپ شامل کریں",
 
+    "Language": "زبان",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -3469,6 +3471,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Enter stamp text": "أدخل نص الختم",
     "Ink Color": "لون الحبر",
     "Add Stamp": "إضافة ختم",
+
+    "Language": "اللغة",
 
   },
   'hi': {
@@ -4080,6 +4084,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Ink Color": "स्याही का रंग",
     "Add Stamp": "स्टाम्प जोड़ें",
 
+    "Language": "भाषा",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -4689,6 +4695,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Enter stamp text": "اسٹیمپ دا متن درج کرو",
     "Ink Color": "سیاہی دا رنگ",
     "Add Stamp": "اسٹیمپ شامل کرو",
+
+    "Language": "زبان",
 
   },
   'skr': {
@@ -5300,6 +5308,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Ink Color": "سیاہی دا رنگ",
     "Add Stamp": "اسٹیمپ شامل کرو",
 
+    "Language": "زبان",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -5909,6 +5919,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Enter stamp text": "اسٽيمپ جو متن داخل ڪريو",
     "Ink Color": "مس جو رنگ",
     "Add Stamp": "اسٽيمپ شامل ڪريو",
+
+    "Language": "ٻولي",
 
   },
   'bal': {
@@ -6550,6 +6562,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Ink Color": "سیاہی ءِ رنگ",
     "Add Stamp": "اسٹیمپ شامل کن",
 
+    "Language": "زبان",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -7189,6 +7203,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Enter stamp text": "د ټاپې متن ولیکئ",
     "Ink Color": "د رنګ سیوری",
     "Add Stamp": "ټاپه زیاتول",
+
+    "Language": "ژبه",
 
   },
 };

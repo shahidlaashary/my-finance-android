@@ -3786,7 +3786,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.value,
-    this.decoration = InputDecoration(),
+    this.decoration = const InputDecoration(),
     this.hint,
     this.openBelow = false,
     this.isExpanded = false,

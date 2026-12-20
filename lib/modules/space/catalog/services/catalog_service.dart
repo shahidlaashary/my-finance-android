@@ -253,8 +253,7 @@ class CatalogService {
   }
 
   static const List<String> contributorRoleOptions = [
-    'Artist', 'Featured Artist', 'Vocalist', 'Arranger', 'Composer',
-    'Lyricist', 'Musician', 'Music Producer', 'Remixer',
+    'Arranger', 'Composer', 'Lyricist', 'Musician', 'Music Producer', 'Remixer',
   ];
 
   Future<List<Map<String, Object?>>> contributors() async =>

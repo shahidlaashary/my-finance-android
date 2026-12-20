@@ -1,41 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/modules/space/navigation/space_navigation.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_identifier_controls_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
+import 'package:my_finance/modules/space/rights/screens/rights_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
+import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart';
 import 'package:my_finance/modules/space/widgets/space_management_card.dart';
 
 /// Central entry point for Workspace configuration areas.
 class WorkspaceControlsScreen extends StatelessWidget {
   const WorkspaceControlsScreen({super.key});
 
-  static const _sections = <({String title, String subtitle, IconData icon, List<String> controls})>[
+  static const _sections = <({String title, String subtitle, IconData icon})>[
     (
       title: 'Catalog',
-      subtitle: 'Identifiers · Metadata · Automation',
+      subtitle: 'ISRC prefix and sequence',
       icon: Icons.library_music_outlined,
-      controls: ['Identifiers', 'Metadata', 'Automation'],
     ),
     (
       title: 'Partners',
-      subtitle: 'Partner Types · Validation · Relationships',
+      subtitle: 'Open partner records and existing partner tools',
       icon: Icons.handshake_outlined,
-      controls: ['Partner Types', 'Validation', 'Relationships'],
     ),
     (
       title: 'Rights',
-      subtitle: 'Ownership · Territories · Licensing · Conflicts',
+      subtitle: 'Open rights records and existing rights tools',
       icon: Icons.gavel_outlined,
-      controls: ['Ownership', 'Territories', 'Licensing', 'Conflict Detection'],
     ),
     (
       title: 'Royalties',
-      subtitle: 'Calculation · Payments · Reporting',
+      subtitle: 'Open royalty records and existing calculation tools',
       icon: Icons.payments_outlined,
-      controls: ['Calculation', 'Payments', 'Reporting'],
     ),
     (
       title: 'Work',
-      subtitle: 'Barcode · QR Code · Agreement ID · Serial Numbers',
+      subtitle: 'Vendor codes and next E-Stamp serial',
       icon: Icons.description_outlined,
-      controls: ['Barcode', 'QR Code', 'Agreement ID', 'Serial Number', 'Vendor Serial'],
     ),
   ];
 
@@ -50,7 +51,7 @@ class WorkspaceControlsScreen extends StatelessWidget {
                 icon: section.icon,
                 title: section.title,
                 subtitle: section.subtitle,
-                onTap: () => _showSection(context, section.title, section.controls),
+                onTap: () => _openSection(context, section.title),
               ),
               const SizedBox(height: 9),
             ],
@@ -58,31 +59,15 @@ class WorkspaceControlsScreen extends StatelessWidget {
         ),
       );
 
-  void _showSection(BuildContext context, String title, List<String> controls) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final control in controls)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(control),
-              ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Close',
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            icon: const Icon(Icons.close),
-          ),
-        ],
-      ),
-    );
+  void _openSection(BuildContext context, String section) {
+    final page = switch (section) {
+      'Catalog' => const CatalogIdentifierControlsScreen(),
+      'Partners' => const IndustryPartnersScreen(),
+      'Rights' => const RightsScreen(),
+      'Royalties' => const RoyaltiesScreen(),
+      'Work' => const ManageVendorsScreen(),
+      _ => null,
+    };
+    if (page != null) pushSpacePage(context, page);
   }
 }

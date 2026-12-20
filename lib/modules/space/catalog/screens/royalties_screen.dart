@@ -20,6 +20,7 @@ import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/services/workspace_advanced_settings_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
@@ -234,6 +235,8 @@ extension RoyaltiesRead on CatalogSectionState {
     }
 
     return ListView(padding: const EdgeInsets.all(16), children: [
+          const _RoyaltyCommissionControls(),
+          const SizedBox(height: 10),
           LayoutBuilder(
             builder: (context, constraints) {
               final receivedEntries = receivedTotals.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
@@ -719,3 +722,58 @@ class RoyaltiesScreen extends StatefulWidget implements SpaceSectionHost {
   State<RoyaltiesScreen> createState() => _RoyaltiesScreenState();
 }
 class _RoyaltiesScreenState extends CatalogSectionState<RoyaltiesScreen> {}
+
+class _RoyaltyCommissionControls extends StatefulWidget {
+  const _RoyaltyCommissionControls();
+  @override
+  State<_RoyaltyCommissionControls> createState() => _RoyaltyCommissionControlsState();
+}
+
+class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> {
+  final _settings = WorkspaceAdvancedSettingsService();
+  bool _loading = true;
+  bool _saving = false;
+  bool _autoCommission = true;
+  double _defaultCommission = 0;
+  @override
+  void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    try {
+      final values = await Future.wait<Object>([_settings.royaltyAutoCommission, _settings.royaltyDefaultCommissionPercent]);
+      if (!mounted) return;
+      setState(() { _autoCommission = values[0] as bool; _defaultCommission = values[1] as double; _loading = false; });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not load commission settings: $error')));
+    }
+  }
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      await _settings.setRoyaltyAutoCommission(_autoCommission);
+      await _settings.setRoyaltyDefaultCommissionPercent(_defaultCommission);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Commission settings saved.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save commission settings: $error')));
+    } finally { if (mounted) setState(() => _saving = false); }
+  }
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      child: _loading ? const LinearProgressIndicator() : Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Commission Settings', style: Theme.of(context).textTheme.titleMedium),
+          SwitchListTile.adaptive(contentPadding: EdgeInsets.zero, title: const Text('Auto-calculate commission'), subtitle: const Text('Apply the default percentage to new paid royalty entries.'), value: _autoCommission, onChanged: _saving ? null : (value) => setState(() => _autoCommission = value)),
+          Text('Default commission: ${_defaultCommission.toStringAsFixed(1)}%'),
+          Text('Recipient share: ${(100 - _defaultCommission).toStringAsFixed(1)}%'),
+          Slider(value: _defaultCommission, min: 0, max: 30, divisions: 60, label: '${_defaultCommission.toStringAsFixed(1)}%', onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value)),
+          Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _saving ? null : _save, child: const Text('Save Changes'))),
+        ],
+      ),
+    ),
+  );
+}

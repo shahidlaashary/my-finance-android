@@ -13,7 +13,6 @@ Future<bool?> showEStampVendorEditor({
     String province,
     ValueChanged<String?> onChanged,
   ) buildProvinceField,
-  bool showSerialControl = false,
 }) async {
   final cityController = TextEditingController(
     text: existing?['city']?.toString() ?? '',
@@ -27,9 +26,6 @@ Future<bool?> showEStampVendorEditor({
   );
   final CourtOfficeShopController = TextEditingController(
     text: existing?['court_office_shop']?.toString() ?? '',
-  );
-  final nextSerialController = TextEditingController(
-    text: existing?['next_serial']?.toString() ?? '',
   );
   var province = existing?['province']?.toString() ?? 'Punjab';
   final formKey = GlobalKey<FormState>();
@@ -138,30 +134,6 @@ Future<bool?> showEStampVendorEditor({
                       () => province = value ?? 'Punjab',
                     ),
                   ),
-                  if (showSerialControl) ...[
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: nextSerialController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: existing == null ? 'Vendor Serial Starts From' : 'Next Vendor Serial',
-                        helperText: existing == null
-                            ? 'Leave blank to use the automatic starting serial.'
-                            : 'Applies to future E-Stamp barcodes only.',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        constraints: BoxConstraints.tightFor(height: 58),
-                      ),
-                      validator: (value) {
-                        final text = value?.trim() ?? '';
-                        if (text.isEmpty && existing == null) return null;
-                        final serial = int.tryParse(text);
-                        if (serial == null || serial < 1) return 'Enter a valid positive serial';
-                        return null;
-                      },
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -191,9 +163,6 @@ Future<bool?> showEStampVendorEditor({
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
                       CourtOfficeShop: values['CourtOfficeShop']!,
-                      startingSerial: showSerialControl && nextSerialController.text.trim().isNotEmpty
-                          ? int.tryParse(nextSerialController.text.trim())
-                          : null,
                     );
                   } else {
                     await MySpaceService.instance.updateEStampVendorCity(
@@ -204,7 +173,6 @@ Future<bool?> showEStampVendorEditor({
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
                       CourtOfficeShop: values['CourtOfficeShop']!,
-                      nextSerial: showSerialControl ? int.tryParse(nextSerialController.text.trim()) : null,
                     );
                   }
                   if (dialogContext.mounted) {
@@ -241,6 +209,5 @@ Future<bool?> showEStampVendorEditor({
     cityCodeController.dispose();
     vendorController.dispose();
     CourtOfficeShopController.dispose();
-    nextSerialController.dispose();
   }
 }

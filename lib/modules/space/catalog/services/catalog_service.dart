@@ -656,12 +656,37 @@ class CatalogService {
     final officialUpcPrefix = (preferences.getString(_upcPrefixKey) ?? '').trim();
     final officialUpcEnabled =
         (preferences.getBool(_upcOfficialEnabledKey) ?? false) &&
-        RegExp(r'^[0-9]{6}
+        RegExp(r'^[0-9]{6}$').hasMatch(officialUpcPrefix);
+    final db = await _db;
+    final id = _id('releases');
+    await db.transaction((txn) async {
+      final now = _now();
+      final number = await _nextCatalogNumber(txn, 'releases');
+      var assignedUpc = code == null || code.isEmpty ? null : code;
+      var assignedUpcSource =
+          assignedUpc == null ? null : (upcSource ?? 'existing');
+      if (assignedUpc == null && officialUpcEnabled) {
+        final serial = await _nextCatalogNumber(txn, 'release_upc');
+        if (serial > 99999) {
+          throw StateError('The UPC item-reference sequence is exhausted.');
+        }
+        final body = officialUpcPrefix + serial.toString().padLeft(5, '0');
+        var sum = 0;
+        for (var i = 0; i < body.length; i++) {
+          final digit = int.parse(body[i]);
+          sum += i.isEven ? digit * 3 : digit;
+        }
+        final checkDigit = (10 - (sum % 10)) % 10;
+        assignedUpc = body + checkDigit.toString();
+        assignedUpcSource = 'official';
+      }
       var resolvedCompanyId = companyId;
       if (labelId != null && labelId.trim().isNotEmpty) {
         final labelRows = await txn.query('labels', columns: ['company_id'],
-          where: 'id = ?', whereArgs: [labelId], limit: 1);
-        if (labelRows.isEmpty) throw ArgumentError('Selected Label was not found.');
+            where: 'id = ?', whereArgs: [labelId], limit: 1);
+        if (labelRows.isEmpty) {
+          throw ArgumentError('Selected Label was not found.');
+        }
         resolvedCompanyId = labelRows.first['company_id']?.toString();
       }
       await txn.insert('releases', {
@@ -675,8 +700,10 @@ class CatalogService {
         'label_id': labelId,
         'company_id': resolvedCompanyId,
         'distributor_id': distributorId,
-        'main_artist_id': mainArtistId?.trim().isNotEmpty == true ? mainArtistId!.trim() : null,
+        'main_artist_id':
+            mainArtistId?.trim().isNotEmpty == true ? mainArtistId!.trim() : null,
         'notes': notes,
+        'artwork_path': artworkPath,
         'created_at': now,
         'updated_at': now,
       });

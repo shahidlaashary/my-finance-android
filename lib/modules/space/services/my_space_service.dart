@@ -845,7 +845,9 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   Future<void> restoreFromFullBackup(Directory backupRoot) async {
     await closeForBackupOrRestore();
     final source = Directory(p.join(backupRoot.path, 'my_space'));
-    if (!await source.exists()) return; // Older backups may not contain a Space.
+    if (!await source.exists()) {
+      throw StateError('My Space data is missing from the selected backup.');
+    }
     final destination = await spaceDirectory;
     final staging = Directory('${destination.path}_restore_tmp');
     if (await staging.exists()) await staging.delete(recursive: true);

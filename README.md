@@ -16,7 +16,7 @@ My Finance is a personal and business management app. It brings financial record
 
 ## Workspace
 
-Workspace is the workspace for personal files, music-business records and agreements. Its main sections are:
+Workspace brings together personal files, music-business records and agreements. Its main sections are:
 
 - **Docs** — manage document records, details and attachments.
 - **Studio** — AI Music creation, lyrics, recording and music-production tools.

@@ -359,21 +359,23 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _dateField(_periodStart, 'Period start'),
         _dateField(_periodEnd, 'Period end'),
       ),
-      _dateField(_receivedDate, 'Receiving date'),
+      _fieldRow(
+        _dateField(_receivedDate, 'Receiving date'),
+              DropdownButtonFormField<int>(
+                value: _walletId,
+                isExpanded: true,
+                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
+                items: widget.wallets.map((w) => DropdownMenuItem<int>(
+                  value: (w['id'] as num).toInt(),
+                  child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
+                )).toList(),
+                onChanged: _selectWallet,
+                validator: (v) => v == null ? 'Select a receiving wallet' : null,
+              ),
+      ),
       _fieldRow(
         _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
         _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_gross.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid deduction' : null; }),
-      ),
-      DropdownButtonFormField<int>(
-        value: _walletId,
-        isExpanded: true,
-        decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
-        items: widget.wallets.map((w) => DropdownMenuItem<int>(
-          value: (w['id'] as num).toInt(),
-          child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
-        )).toList(),
-        onChanged: _selectWallet,
-        validator: (v) => v == null ? 'Select a receiving wallet' : null,
       ),
       Container(
         height: 52,

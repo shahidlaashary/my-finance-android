@@ -101,7 +101,7 @@ class MediaLibraryService {
     );
     final fingerprints = await catalog.getForMediaFile(id);
 
-    // Detach references owned by My Space and AI Music before removing the
+    // Detach references owned by Workspace and AI Music before removing the
     // Content ID record. If either owner database is unavailable, keep the media
     // and its managed files so the user can retry without breaking references.
     await _referenceCleanupService.detachMediaFile(id);

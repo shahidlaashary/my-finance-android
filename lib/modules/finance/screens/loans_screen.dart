@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:image_picker/image_picker.dart';
@@ -877,11 +878,7 @@ class LoansScreenState extends State<LoansScreen> {
                     height: 110,
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Theme.of(context).colorScheme.primary, Color.lerp(Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.surface, .20)!, Theme.of(context).colorScheme.primaryContainer],
-                      ),
+                      gradient: AppTheme.sectionCardGradient(context),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.35)),
                       boxShadow: [

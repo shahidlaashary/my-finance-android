@@ -15,8 +15,8 @@ class WorkspaceAdvancedSettingsService {
       (await SharedPreferences.getInstance()).getDouble(_royaltyCommissionKey) ?? 0;
 
   Future<void> setRoyaltyDefaultCommissionPercent(double value) async {
-    if (!value.isFinite || value < 0 || value > 30) {
-      throw ArgumentError('Default commission must be between 0% and 30%.');
+    if (!value.isFinite || value < 0 || value > 50) {
+      throw ArgumentError('Default commission must be between 0% and 50%.');
     }
     await (await SharedPreferences.getInstance()).setDouble(_royaltyCommissionKey, value);
   }

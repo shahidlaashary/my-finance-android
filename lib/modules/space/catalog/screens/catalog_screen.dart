@@ -15,6 +15,7 @@ import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
+import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';

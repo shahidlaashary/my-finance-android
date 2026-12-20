@@ -853,14 +853,23 @@ class CatalogService {
       final release = await txn.query('releases', columns: ['id', 'release_type'], where: 'id = ?', whereArgs: [releaseId], limit: 1);
       if (release.isEmpty) throw ArgumentError('Release was not found.');
       final isCompilation = release.first['release_type']?.toString() == 'compilation';
-      final existing = await txn.query('release_tracks', columns: ['id'], where: 'release_id = ?', whereArgs: [releaseId]);
+      final existing = await txn.query('release_tracks', columns: ['id', 'isrc', 'isrc_source'], where: 'release_id = ?', whereArgs: [releaseId]);
       final existingIds = existing.map((row) => row['id'].toString()).toSet();
+      final existingById = <String, Map<String, Object?>>{
+        for (final row in existing) row['id'].toString(): row,
+      };
       final retainedIds = <String>{};
       for (final track in tracks) {
         final title = (track['title'] ?? '').toString().trim();
         if (title.isEmpty) continue;
         var code = (track['isrc'] ?? '').toString().trim().toUpperCase();
         var isrcSource = code.isEmpty ? null : 'existing';
+        final suppliedId = (track['id'] ?? '').toString();
+        final previous = existingById[suppliedId];
+        if (code.isEmpty && previous != null) {
+          code = (previous['isrc'] ?? '').toString().trim().toUpperCase();
+          isrcSource = previous['isrc_source']?.toString() ?? (code.isEmpty ? null : 'existing');
+        }
         if (code.isEmpty && sequenceKey != null) {
           final serial = await _nextCatalogNumber(txn, sequenceKey);
           if (serial > 99999) throw StateError('The five-digit ISRC designation range is exhausted.');
@@ -874,7 +883,6 @@ class CatalogService {
           throw ArgumentError('ISRC must use the standard 12-character format.');
         }
         final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
-        final suppliedId = (track['id'] ?? '').toString();
         final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId) ? suppliedId : _id('release_tracks');
         final now = _now();
         final values = {

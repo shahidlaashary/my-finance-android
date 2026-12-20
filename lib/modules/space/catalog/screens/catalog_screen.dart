@@ -369,6 +369,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                           distributors: distributors,
                           publishers: publishers,
                           labels: labels,
+                          companies: companies,
                           artists: artists,
                         ),
                       )),

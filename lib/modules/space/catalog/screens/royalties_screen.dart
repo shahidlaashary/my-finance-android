@@ -927,8 +927,8 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                   Slider(
                     value: _defaultCommission,
                     min: 0,
-                    max: 30,
-                    divisions: 60,
+                    max: 50,
+                    divisions: 100,
                     label: '$commission%',
                     onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value),
                   ),

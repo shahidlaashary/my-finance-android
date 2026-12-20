@@ -374,9 +374,14 @@ class _ManagementScreenState extends State<ManagementScreen>
           controller: _tabs,
           tabAlignment: TabAlignment.start,
           isScrollable: true,
-          tabs: const [
-            Tab(text: 'System'),
-            Tab(text: 'Processing Queue'),
+          tabs: [
+            Tab(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: const Text('System'),
+              ),
+            ),
+            const Tab(text: 'Processing Queue'),
           ],
         ),
       ),

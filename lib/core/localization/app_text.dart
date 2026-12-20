@@ -2590,6 +2590,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Manage Asset": "اثاثہ منظم کریں",
     "View asset analytics": "اثاثے کا تجزیہ دیکھیں",
 
+    "Clear Due Date": "مقررہ تاریخ صاف کریں",
+    "Loan Details": "قرض کی تفصیلات",
+    "Delete Payment?": "ادائیگی حذف کریں؟",
+    "Edit Entry": "اندراج میں ترمیم کریں",
+    "Attachments": "منسلک فائلیں",
+    "Loan options": "قرض کے اختیارات",
+    "View loans analytics": "قرضوں کا تجزیہ دیکھیں",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -2932,6 +2940,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Party Currency *": "عملة الطرف *",
     "Manage Asset": "إدارة الأصل",
     "View asset analytics": "عرض تحليلات الأصل",
+
+    "Clear Due Date": "مسح تاريخ الاستحقاق",
+    "Loan Details": "تفاصيل القرض",
+    "Delete Payment?": "حذف الدفعة؟",
+    "Edit Entry": "تعديل الإدخال",
+    "Attachments": "المرفقات",
+    "Loan options": "خيارات القرض",
+    "View loans analytics": "عرض تحليلات القروض",
 
   },
   'hi': {
@@ -3276,6 +3292,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Manage Asset": "संपत्ति प्रबंधित करें",
     "View asset analytics": "संपत्ति विश्लेषण देखें",
 
+    "Clear Due Date": "नियत तारीख साफ़ करें",
+    "Loan Details": "ऋण विवरण",
+    "Delete Payment?": "भुगतान हटाएँ?",
+    "Edit Entry": "प्रविष्टि संपादित करें",
+    "Attachments": "अटैचमेंट",
+    "Loan options": "ऋण विकल्प",
+    "View loans analytics": "ऋण विश्लेषण देखें",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3618,6 +3642,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Party Currency *": "پارٹی دی کرنسی *",
     "Manage Asset": "اثاثہ سنبھالو",
     "View asset analytics": "اثاثے دا تجزیہ ویکھو",
+
+    "Clear Due Date": "مقرر تاریخ صاف کرو",
+    "Loan Details": "قرض دیاں تفصیلاں",
+    "Delete Payment?": "ادائیگی مٹاؤ؟",
+    "Edit Entry": "اندراج وچ ترمیم کرو",
+    "Attachments": "منسلک فائلیں",
+    "Loan options": "قرض دے اختیار",
+    "View loans analytics": "قرض دا تجزیہ ویکھو",
 
   },
   'skr': {
@@ -3962,6 +3994,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Manage Asset": "اثاثہ سنبھالو",
     "View asset analytics": "اثاثے دا تجزیہ ویکھو",
 
+    "Clear Due Date": "مقرر تاریخ صاف کرو",
+    "Loan Details": "قرض دیاں تفصیلاں",
+    "Delete Payment?": "ادائیگی ختم کرو؟",
+    "Edit Entry": "اندراج وچ تبدیلی کرو",
+    "Attachments": "منسلک فائلیں",
+    "Loan options": "قرض دے اختیار",
+    "View loans analytics": "قرض دا تجزیہ ویکھو",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4304,6 +4344,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Party Currency *": "پارٽي جي ڪرنسي *",
     "Manage Asset": "اثاثي جو انتظام ڪريو",
     "View asset analytics": "اثاثي جو تجزيو ڏسو",
+
+    "Clear Due Date": "مقرر تاريخ صاف ڪريو",
+    "Loan Details": "قرض جا تفصيل",
+    "Delete Payment?": "ادائيگي ختم ڪجي؟",
+    "Edit Entry": "اندراج ۾ ترميم ڪريو",
+    "Attachments": "منسلڪ فائلون",
+    "Loan options": "قرض جا اختيار",
+    "View loans analytics": "قرضن جو تجزيو ڏسو",
 
   },
   'bal': {
@@ -4675,6 +4723,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Manage Asset": "اثاثہ سنبھال",
     "View asset analytics": "اثاثہ ءِ تجزیہ ویکھ",
 
+    "Clear Due Date": "مقررہ تاریخ صاف کن",
+    "Loan Details": "قرض ءِ تفصیل",
+    "Delete Payment?": "ادائیگی حذف کن؟",
+    "Edit Entry": "اندراج ترمیم کن",
+    "Attachments": "منسلک فائلیں",
+    "Loan options": "قرض ءِ اختیار",
+    "View loans analytics": "قرض ءِ تجزیہ ویکھ",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -5044,6 +5100,14 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Party Currency *": "د ګوند پیسه *",
     "Manage Asset": "شتمني سمبالول",
     "View asset analytics": "د شتمنۍ شننه وګورئ",
+
+    "Clear Due Date": "ټاکلې نېټه پاکول",
+    "Loan Details": "د پور جزئیات",
+    "Delete Payment?": "تادیه ړنګه کړئ؟",
+    "Edit Entry": "ثبت سمول",
+    "Attachments": "ضمیمې",
+    "Loan options": "د پور اختیارونه",
+    "View loans analytics": "د پورونو شننه وګورئ",
 
   },
 };

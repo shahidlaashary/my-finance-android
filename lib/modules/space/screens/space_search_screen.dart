@@ -342,7 +342,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: SpaceAppBar(
-        title: Text(appText(context, 'Search My Space', 'میری جگہ میں تلاش کریں')),
+        title: Text(appText(context, 'Search Workspace', 'میری جگہ میں تلاش کریں')),
         actions: [IconButton(
           tooltip: appText(context, 'Document filters', 'دستاویز کے فلٹرز'), onPressed: _showFilters,
           icon: const Icon(Icons.tune_rounded),
@@ -356,7 +356,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) { _debounce?.cancel(); _runSearch(); },
             decoration: InputDecoration(
-              hintText: appText(context, 'Search My Space', 'میری جگہ میں تلاش کریں'),
+              hintText: appText(context, 'Search Workspace', 'میری جگہ میں تلاش کریں'),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,

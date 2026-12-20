@@ -139,6 +139,21 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     _workKey.currentState?.refreshAgreements();
   }
 
+  Future<void> _openCatalogAddRecord() async {
+    if (!mounted) return;
+    _selectTab(2);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final navigator = _tabNavigatorKeys[2]?.currentState;
+    if (navigator == null) return;
+    await navigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => _catalogPageForKey('artists', initialAction: 'add'),
+      ),
+    );
+  }
+
+
   Future<void> _openSpaceSearch() async {
     await _tabNavigatorKeys[_selectedTabIndex]!.currentState?.push<void>(
       MaterialPageRoute(
@@ -332,7 +347,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       } else if (type == 'agreement') {
                         _openAgreementForm();
                       } else if (type == 'catalog') {
-                        _selectTab(2);
+                        _openCatalogAddRecord();
                       }
                     },
                     position: PopupMenuPosition.under,

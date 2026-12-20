@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:flutter/services.dart';
@@ -285,11 +286,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.surfaceContainerLowest],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppTheme.sectionCardGradient(context),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
@@ -299,11 +296,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.11),
+              color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(13),
             ),
             child: Icon(IconData(iconCode, fontFamily: 'MaterialIcons'),
-                color: Theme.of(context).colorScheme.primary, size: 25),
+                color: Theme.of(context).colorScheme.onPrimary, size: 25),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -312,11 +309,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               children: [
                 Text(wallet['name']?.toString() ?? 'Wallet',
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onPrimary)),
                 const SizedBox(height: 4),
                 Text(hideBalances ? '${currency} ••••••' : '${currency} ${money(balance, conceal: false)}',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
-                        color: Theme.of(context).colorScheme.primary)),
+                        color: Theme.of(context).colorScheme.onPrimary)),
               ],
             ),
           ),
@@ -324,6 +321,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           FilledButton.tonal(
             onPressed: adjustWalletBalance,
             style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.onPrimary,
               foregroundColor: Theme.of(context).colorScheme.primary,
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
               visualDensity: VisualDensity.compact,

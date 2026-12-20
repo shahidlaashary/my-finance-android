@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
-
-import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
-import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/reports_screen.dart' as rights_reports;
+import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 /// Rights overview entry point. Record actions live in dedicated Rights screens.
 class RightsScreen extends StatelessWidget {
   const RightsScreen({super.key});
-
-  Future<void> _open(BuildContext context, Widget screen) async {
-    await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
-  }
 
   Widget _pageForKey(String key) => switch (key) {
     'rights_holders' => const rights_pages.RightsHolderScreen(),
@@ -52,7 +46,7 @@ class RightsScreen extends StatelessWidget {
                 leading: const Icon(Icons.analytics_outlined),
                 title: const Text('Reports'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _open(context, const rights_reports.RightsReportsScreen(title: 'Rights Reports')),
+                onTap: () => pushSpacePage(context, const rights_reports.RightsReportsScreen(title: 'Rights Reports')),
               ),
             );
           }
@@ -64,7 +58,7 @@ class RightsScreen extends StatelessWidget {
               leading: Icon(record.icon, color: Theme.of(context).colorScheme.primary),
               title: Text(record.title),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => _open(context, _pageForKey(record.key)),
+              onTap: () => pushSpacePage(context, _pageForKey(record.key)),
             ),
           );
         },

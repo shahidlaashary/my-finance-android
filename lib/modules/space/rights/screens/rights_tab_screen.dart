@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-
-import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
-
-import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 class RightsTabScreen extends StatefulWidget {
   const RightsTabScreen({super.key, this.onOpenPage, required this.onOpenReports});

@@ -2,33 +2,34 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
-import 'package:my_finance/modules/space/screens/space_section_host.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:my_finance/modules/space/catalog/widgets/catalog_plus_sheet.dart';
-import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
-import 'package:my_finance/modules/space/catalog/widgets/royalty_forms.dart';
-import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
-import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
-import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
-import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
-import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
-import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';
-import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
-import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
+import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
+import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_plus_sheet.dart';
+import 'package:my_finance/modules/space/catalog/widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
+import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
+import 'package:my_finance/modules/space/screens/space_section_host.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/navigation/space_navigation.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   SpaceSectionHost get host => widget as SpaceSectionHost;
@@ -589,12 +590,6 @@ extension CatalogSearchActions on CatalogSectionState {
 class CatalogScreen extends StatelessWidget {
   const CatalogScreen({super.key});
 
-  Future<void> _open(BuildContext context, Widget screen) async {
-    await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
-  }
-
   Widget _pageForKey(String key) => switch (key) {
     'artists' => const ArtistsScreen(),
     'compositions' => const CompositionsScreen(),
@@ -629,7 +624,7 @@ class CatalogScreen extends StatelessWidget {
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => _open(context, const ReportsScreen()),
+                onTap: () => pushSpacePage(context, const ReportsScreen()),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   child: Row(
@@ -666,7 +661,7 @@ class CatalogScreen extends StatelessWidget {
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => _open(context, _pageForKey(entry.pageKey)),
+              onTap: () => pushSpacePage(context, _pageForKey(entry.pageKey)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 child: Row(

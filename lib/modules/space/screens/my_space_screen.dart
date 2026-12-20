@@ -22,13 +22,13 @@ import 'package:my_finance/modules/space/rights/screens/reports_screen.dart' as 
 import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/rights_tab_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/screens/operations_center_screen.dart';
 import 'package:my_finance/modules/space/screens/space_search_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/work/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/work/screens/work_screen.dart';
-
 
 /// Independent My Space library mein files aur media browse karne ki main screen.
 class MySpaceScreen extends StatefulWidget {
@@ -196,13 +196,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     _ => throw ArgumentError.value(pageKey, 'pageKey', 'Unknown management section'),
   };
 
-  void _pushRootSpacePage(Widget page) {
-    if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(builder: (_) => page),
-    );
-  }
-
   bool get _canHandleCatalogBack => _selectedTabIndex == 2 && _catalogReturnTabIndex != null;
 
   bool get _activeTabCanPop =>
@@ -288,7 +281,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           IconButton(
             tooltip: 'Operations Center',
             icon: const Icon(Icons.dashboard_customize_rounded),
-            onPressed: () => _pushRootSpacePage(const OperationsCenterScreen()),
+            onPressed: () => pushSpacePage(context, const OperationsCenterScreen()),
           ),
         ],
         bottom: PreferredSize(
@@ -340,7 +333,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       } else if (type == 'catalog') {
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
-                          _pushRootSpacePage(
+                          pushSpacePage(context,
                             _catalogPageForKey('releases', initialAction: 'add'),
                           );
                         });
@@ -388,7 +381,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget _buildRightsTab() {
     return RightsTabScreen(
       onOpenReports: (title) {
-        _pushRootSpacePage(rights_reports.RightsReportsScreen(title: title));
+        pushSpacePage(context, rights_reports.RightsReportsScreen(title: title));
       },
       onOpenPage: (pageKey) {
         final Widget? page = switch (pageKey) {
@@ -399,7 +392,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           _ => null,
         };
         if (page == null) return;
-        _pushRootSpacePage(page);
+        pushSpacePage(context, page);
       },
     );
   }
@@ -417,10 +410,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               key: _catalogTabKey,
               onOpenPage: (pageKey) {
                 final page = _catalogPageForKey(pageKey);
-                _pushRootSpacePage(page);
+                pushSpacePage(context, page);
               },
             ),
-            3 => ContentIdScreen(embedded: true, onOpenPage: _pushRootSpacePage),
+            3 => ContentIdScreen(embedded: true, onOpenPage: (page) => pushSpacePage(context, page)),
             4 => _buildRightsTab(),
             5 => SpaceDocumentsScreen(key: _documentsKey),
             6 => WorkScreen(key: _workKey),

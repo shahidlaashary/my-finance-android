@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 
 extension IndustryPartnerLists on IndustryPartnersSectionState {
   Future<void> showIndustryPartnerDetails(

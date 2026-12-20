@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_identifier_controls_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
-import 'package:my_finance/modules/space/rights/screens/rights_screen.dart';
 import 'package:my_finance/modules/space/screens/workspace_module_controls_screen.dart';
 import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart';
 import 'package:my_finance/modules/space/widgets/space_management_card.dart';

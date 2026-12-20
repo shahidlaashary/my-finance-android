@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
+import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
@@ -171,6 +172,28 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
                   ])),
                 ]));
               }).toList()))),
+        const SizedBox(height: 12),
+        Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ReportsScreen()),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              child: Row(children: [
+                Icon(Icons.analytics_outlined, color: colors.primary),
+                const SizedBox(width: 12),
+                Expanded(child: Text(
+                  appText(context, 'Catalog Reports', 'کیٹلاگ رپورٹس'),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                )),
+                Icon(Icons.chevron_right_rounded, color: colors.primary),
+              ]),
+            ),
+          ),
+        ),
       ],
     ));
   }

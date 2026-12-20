@@ -81,7 +81,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       _selectedDefaultStampId = stampId;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text(appText(context, 'Default stamp saved.', 'ڈیفالٹ اسٹیمپ محفوظ ہو گیا۔'))),
+      SnackBar(content: Text(appText(context, 'Default stamp saved.', 'ڈیفالٹ اسٹیمپ محفوظ ہو گیا۔'))),
     );
   }
 
@@ -337,14 +337,14 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               ),
               const SizedBox(height: 5),
               Row(children: [
-                const Expanded(child: Text('Text Areas', style: TextStyle(fontWeight: FontWeight.w600))),
+                Expanded(child: Text('Text Areas', style: TextStyle(fontWeight: FontWeight.w600))),
                 TextButton.icon(
                   onPressed: () => setDialogState(() => textBlocks.add({
                     'controller': TextEditingController(),
                     'fontSize': 10.0, 'bold': true, 'italic': false,
                     'fontFamily': 'Sans Serif', 'align': 'Center',
                   })),
-                  icon: const Icon(Icons.add, size: 18), label: const Text(appText(context, 'Add Text', 'متن شامل کریں')),
+                  icon: const Icon(Icons.add, size: 18), label: Text(appText(context, 'Add Text', 'متن شامل کریں')),
                 ),
               ]),
               ...List.generate(textBlocks.length, (index) {
@@ -387,12 +387,12 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                           onChanged: (v) => setDialogState(() => block['fontSize'] = v ?? 10.0),
                         ),
                         FilterChip(
-                          label: const Text('B'), selected: block['bold'] == true,
+                          label: Text('B'), selected: block['bold'] == true,
                           visualDensity: VisualDensity.compact,
                           onSelected: (v) => setDialogState(() => block['bold'] = v),
                         ),
                         FilterChip(
-                          label: const Text('I', style: TextStyle(fontStyle: FontStyle.italic)),
+                          label: Text('I', style: TextStyle(fontStyle: FontStyle.italic)),
                           selected: block['italic'] == true, visualDensity: VisualDensity.compact,
                           onSelected: (v) => setDialogState(() => block['italic'] = v),
                         ),
@@ -506,13 +506,13 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             ],
           )))),
           actions: [
-            TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+            TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, 'Cancel', 'منسوخ کریں'))),
             FilledButton(
               onPressed: vendorId == null ||
                       (stamp == null && (stampCounts[vendorId] ?? 0) >= VendorStampService.maxStampsPerVendor)
                   ? null
                   : () => Navigator.pop(ctx, true),
-              child: const Text(appText(context, 'Save', 'محفوظ کریں')),
+              child: Text(appText(context, 'Save', 'محفوظ کریں')),
             ),
           ],
         )),
@@ -642,31 +642,31 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
           ),
         ),
       ))),
-      actions: [TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text(appText(context, 'Close', 'بند کریں')))],
+      actions: [TextButton(onPressed:()=>Navigator.pop(ctx),child:Text(appText(context, 'Close', 'بند کریں')))],
     ));
   }
 
   Future<void> _deleteVendorStamp(Map<String,Object?> stamp) async {
     final yes = await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-      title:const Text(appText(context, 'Delete Vendor Stamp?', 'وینڈر اسٹیمپ حذف کریں؟')), content:Text('Delete "${stamp['name']}" from Vendor Stamps?'),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
-        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text(appText(context, 'Delete', 'حذف کریں')))],
+      title:Text(appText(context, 'Delete Vendor Stamp?', 'وینڈر اسٹیمپ حذف کریں؟')), content:Text('Delete "${stamp['name']}" from Vendor Stamps?'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(appText(context, 'Delete', 'حذف کریں')))],
     ));
     if (yes==true) { await _vendorStampService.deleteVendorStamp(stamp['id'] as int); if(mounted)setState(_refreshVendorStamps); }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: const Text(appText(context, 'Manage Stamps', 'اسٹیمپس کا انتظام')), actions:[IconButton(tooltip: 'Add Stamp', onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
+    appBar: SpaceAppBar(title: Text(appText(context, 'Manage Stamps', 'اسٹیمپس کا انتظام')), actions:[IconButton(tooltip: 'Add Stamp', onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
     body: _loadingVendors
-        ? const Center(child: CircularProgressIndicator())
+        ? Center(child: CircularProgressIndicator())
         : _vendors.isEmpty
-            ? const Center(child: Text(appText(context, 'Add an E-Stamp vendor before creating vendor stamps.', 'وینڈر اسٹیمپس بنانے سے پہلے ای اسٹیمپ وینڈر شامل کریں۔')))
+            ? Center(child: Text(appText(context, 'Add an E-Stamp vendor before creating vendor stamps.', 'وینڈر اسٹیمپس بنانے سے پہلے ای اسٹیمپ وینڈر شامل کریں۔')))
             : FutureBuilder<List<Map<String,Object?>>>(
                 future: _vendorStamps,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
+                    return Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
                     return Center(child: Text('Unable to load stamps: ${snapshot.error}'));
@@ -680,7 +680,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                       _stampSettings(rows),
                       Expanded(
                         child: vendorRows.isEmpty
-                            ? const Center(child: Text(appText(context, 'No stamps added for this vendor yet.', 'اس وینڈر کے لیے ابھی کوئی اسٹیمپ شامل نہیں کیا گیا۔')))
+                            ? Center(child: Text(appText(context, 'No stamps added for this vendor yet.', 'اس وینڈر کے لیے ابھی کوئی اسٹیمپ شامل نہیں کیا گیا۔')))
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                                 itemCount: vendorRows.length,

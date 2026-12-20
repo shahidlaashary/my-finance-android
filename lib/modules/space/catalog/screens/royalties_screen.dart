@@ -633,7 +633,7 @@ extension RoyaltiesRead on CatalogSectionState {
           ),
           if (recordsOnly) const SizedBox(height: 8),
           if (recordsOnly && royaltyRecordsTab == 'received') ...[
-            if (received.isEmpty)
+            if (visibleReceived.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(child: Text('No royalties received yet.')),
@@ -703,9 +703,6 @@ extension RoyaltiesRead on CatalogSectionState {
                 );
               }),
           ],
-  }
-
-  Widget _royaltyMetric          ],
         ]);
   }
 

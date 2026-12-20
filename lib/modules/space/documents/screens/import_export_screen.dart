@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/documents/services/space_import_export_service.dart';
 
@@ -57,7 +58,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
   Future<void> _exportCatalog() async {
     if (_working) return;
     if (_selectedCategories.isEmpty) {
-      _message('Select at least one Catalog category to export.');
+      _message(appText(context, 'Select at least one Catalog category to export.', 'برآمد کے لیے کیٹلاگ کی کم از کم ایک قسم منتخب کریں۔'));
       return;
     }
     setState(() => _working = true);
@@ -66,7 +67,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
         selectedCategories: Set<String>.of(_selectedCategories),
       );
       final path = await FilePicker.platform.saveFile(
-        dialogTitle: 'Export Catalog',
+        dialogTitle: appText(context, 'Export Catalog', 'کیٹلاگ برآمد کریں'),
         fileName: 'my_finance_catalog.json',
         type: FileType.custom,
         allowedExtensions: ['json'],
@@ -79,9 +80,9 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           await file.writeAsString(content, flush: true);
         }
       }
-      _message('Catalog export completed.');
+      _message(appText(context, 'Catalog export completed.', 'کیٹلاگ کامیابی سے برآمد ہو گیا۔'));
     } catch (error) {
-      _message('Catalog export failed: $error');
+      _message('${appText(context, 'Catalog export failed:', 'کیٹلاگ برآمد ناکام:')} $error');
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -104,12 +105,12 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           ? utf8.decode(bytes)
           : (path == null ? '' : await File(path).readAsString());
       if (content.isEmpty) {
-        throw const FormatException('The selected Catalog file is empty.');
+        throw FormatException(appText(context, 'The selected Catalog file is empty.', 'منتخب کی گئی کیٹلاگ فائل خالی ہے۔'));
       }
       final inserted = await _service.importJson(content);
-      _message('Catalog import completed: $inserted new records added. Existing records were kept.');
+      _message('${appText(context, 'Catalog import completed:', 'کیٹلاگ درآمد مکمل:')} $inserted ${appText(context, 'new records added. Existing records were kept.', 'نئے ریکارڈ شامل ہوئے۔ موجودہ ریکارڈ برقرار رکھے گئے۔')}');
     } catch (error) {
-      _message('Catalog import failed: $error');
+      _message('${appText(context, 'Catalog import failed:', 'کیٹلاگ درآمد ناکام:')} $error');
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -209,7 +210,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  category,
+                  appText(context, category, category),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -228,7 +229,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           children: [
             Expanded(
               child: Text(
-                'Select categories',
+                appText(context, 'Select categories', 'اقسام منتخب کریں'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
@@ -266,7 +267,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          group.key,
+                          appText(context, group.key, group.key),
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -298,7 +299,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
                     title: Text(
-                      'Select entire group',
+                      appText(context, 'Select entire group', 'پورا گروپ منتخب کریں'),
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -357,7 +358,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                 ? null
                 : _exportCatalog,
             icon: const Icon(Icons.file_download_outlined),
-            label: Text('Export Selected ($selectedTotal)'),
+            label: Text('${appText(context, 'Export Selected', 'منتخب شدہ برآمد کریں')} ($selectedTotal)'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 13),
             ),
@@ -369,7 +370,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: const Text('Import & Export')),
+    appBar: SpaceAppBar(title: Text(appText(context, 'Import & Export', 'درآمد اور برآمد'))),
     body: Stack(
       children: [
         ListView(
@@ -377,8 +378,8 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           children: [
             _action(
               icon: Icons.file_upload_outlined,
-              title: 'Import Catalog',
-              subtitle: 'Import Catalog records and linked relationships from a JSON backup',
+              title: appText(context, 'Import Catalog', 'کیٹلاگ درآمد کریں'),
+              subtitle: appText(context, 'Import Catalog records and linked relationships from a JSON backup', 'JSON بیک اپ سے کیٹلاگ ریکارڈ اور متعلقہ روابط درآمد کریں'),
               onTap: _importCatalog,
             ),
             const SizedBox(height: 9),

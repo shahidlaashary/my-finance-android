@@ -106,10 +106,15 @@ extension TracksRead on CatalogSectionState {
         trailing: PopupMenuButton<String>(
           tooltip: 'Track actions',
           onSelected: (action) {
-            if (action == 'edit') editReleaseTrack(track);
+            if (action == 'edit') {
+              editReleaseTrack(track);
+            } else if (action == 'delete') {
+              deleteCatalogRecord('Track', track);
+            }
           },
           itemBuilder: (_) => const [
             PopupMenuItem(value: 'edit', child: Text('Edit')),
+            PopupMenuItem(value: 'delete', child: Text('Delete')),
           ],
         ),
       ),

@@ -98,6 +98,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   final _arrangementDetails = TextEditingController();
   final List<Map<String, TextEditingController>> _medleyCompositions = [];
   String _compositionType = 'original';
+  final Set<String> _artistRoles = <String>{};
   final _createCompanyController = TextEditingController();
   final _createPublisherController = TextEditingController();
   final _assetType = TextEditingController(text: 'release_track');
@@ -178,6 +179,15 @@ class _CatalogFormsState extends State<CatalogForms> {
     _youtubeChannel.text = v['youtubeChannel']?.toString() ?? '';
     _appleMusicProfile.text = v['appleMusicProfile']?.toString() ?? '';
     _socialMediaLinks.text = v['socialMediaLinks']?.toString() ?? '';
+    final initialArtistRoles = v['artistRoles'];
+    if (initialArtistRoles is Iterable) {
+      _artistRoles.addAll(initialArtistRoles.map((role) => role.toString())
+          .where(CatalogService.contributorRoleOptions.contains));
+    } else {
+      _artistRoles.addAll((v['artistRoles']?.toString() ?? '')
+          .split(',').map((role) => role.trim())
+          .where(CatalogService.contributorRoleOptions.contains));
+    }
     _artistPhotoPath = v['artistPhotoPath']?.toString();
     _portalUrl.text = v['portalUrl']?.toString() ?? '';
     _date.text = v['date'] == null ? '' : (_parseDateValue(v['date'].toString()) == null ? '' : _displayDate(_parseDateValue(v['date'].toString())!));
@@ -1208,11 +1218,46 @@ class _CatalogFormsState extends State<CatalogForms> {
   ];
 
 
+  Widget _artistRoleSelector() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text('Roles', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 6),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SegmentedButton<String>(
+          showSelectedIcon: false,
+          multiSelectionEnabled: true,
+          emptySelectionAllowed: true,
+          style: ButtonStyle(
+            visualDensity: VisualDensity.compact,
+            padding: const WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            ),
+            textStyle: const WidgetStatePropertyAll(
+              TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
+          segments: CatalogService.contributorRoleOptions.map((role) =>
+            ButtonSegment<String>(value: role, label: Text(role, maxLines: 1, softWrap: false))
+          ).toList(growable: false),
+          selected: _artistRoles,
+          onSelectionChanged: (selection) => setState(() {
+            _artistRoles
+              ..clear()
+              ..addAll(selection);
+          }),
+        ),
+      ),
+    ],
+  );
+
   List<Widget> _fields() {
     switch (widget.kind) {
       case 'Artist':
         return [
           _artistHeaderFields(),
+          _artistRoleSelector(),
           _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
           _field(_email, 'Email', keyboard: TextInputType.emailAddress),
           _field(_address, 'Address'),
@@ -2077,6 +2122,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         },
     }, 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
     'artistPhotoPath': _artistPhotoPath, 'clearArtistPhoto': _clearArtistPhoto,
+    'artistRoles': _artistRoles.toList(),
     'city': _city.text.trim(), 'spotifyProfile': _spotifyProfile.text.trim(),
     'youtubeChannel': _youtubeChannel.text.trim(), 'appleMusicProfile': _appleMusicProfile.text.trim(),
     'socialMediaLinks': _socialMediaLinks.text.trim(),

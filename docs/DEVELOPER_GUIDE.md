@@ -59,7 +59,7 @@ The main application source is under `lib/`:
 - `lib/features/` — app-wide capabilities shared across modules.
 - `lib/shared/` — reusable UI and helpers.
 
-Important domain areas include Finance, Parties, My Space, Studio, Properties, Staff, Stock, Vehicles, Installments, Committee and Partners. The detailed module map and ownership boundaries are maintained in [Application Architecture](../lib/README.md).
+Important domain areas include Finance, Parties, My Space (including AI Music), Properties, Staff, Stock, Vehicles, Installments, Committee and Partners. The detailed module map and ownership boundaries are maintained in [Application Architecture](../lib/README.md).
 
 Keep shared domain records under one authoritative owner. For example, use the Parties module for shared party records instead of creating duplicate party-management stores in other modules.
 
@@ -84,17 +84,17 @@ The current local data ownership is separated by domain:
 
 - Finance uses the shared `DatabaseManager` connection and the local `finance.db` database.
 - My Space owns `space.db`, including Docs, Agreements, Catalog and Content ID database tables.
-- Studio owns `studio.db` for Studio recordings and AI Music project/generation data.
+- AI Music owns `ai_music.db` for projects, recordings and generation data.
 - Media files and generated assets are stored through the relevant app-managed storage services.
 
-Development data is disposable. Backup and Restore are currently disabled, and complete production cloud synchronization is not available.
+Development data is disposable. Local Backup and Restore is active; complete production cloud synchronization is not available.
 
 **Schema and compatibility rule for this project:** during the current development phase, implement the intended fresh schema directly. Do not add database migrations, legacy-record compatibility, fallback schema paths or old-data preservation code unless the product owner explicitly requests it. Do not assume that a development database contains production records.
 
 ## Automated tests and CI
 
 - Flutter test files are centralized directly in the repository-root `test/` directory.
-- The current root test directory contains 38 `*_test.dart` files covering selected Finance, agreement PDF, My Space, Catalog/Rights, Content ID, storage, platform and Studio/AI Music services.
+- The current root test directory contains 38 `*_test.dart` files covering selected Finance, agreement PDF, My Space, Catalog/Rights, Content ID, storage, platform and AI Music services.
 - Run the suite with `flutter test`. Coverage is selective and does not replace device-level or full workflow testing.
 
 Relevant GitHub Actions workflows:
@@ -122,8 +122,8 @@ See [Cross-platform Architecture](CROSS_PLATFORM_ARCHITECTURE.md) for the archit
 
 ## Feature ownership and scope boundaries
 
-- The Business Catalog and Catalog Rights Management belong to My Space; they are not a separate Studio catalog.
-- My Space Content ID owns media-library registration, fingerprints, matching, processing and reports. Studio owns its recording and AI Music creation workflows and hands media to Content ID through the defined integration.
+- The Business Catalog and Catalog Rights Management belong to My Space; they are not part of AI Music.
+- My Space Content ID owns shared managed-media registration, fingerprints, matching, processing and reports. AI Music owns its creation workflows and recording data, and uses the shared managed-media library through the defined integration.
 - Debt Payoff Planner and Asset Depreciation are not part of the current application scope.
 - Do not reintroduce removed or relocated feature screens under a different module without confirming the intended ownership.
 

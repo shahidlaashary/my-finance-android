@@ -264,7 +264,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       await loadTransactions();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(appText(context, 'Balance adjusted. Adjustment transaction added.', 'بیلنس ایڈجسٹ ہو گیا۔ ایڈجسٹمنٹ کا لین دین شامل کر دیا گیا۔'))),
+        SnackBar(content: Text(appText(context, 'Balance adjusted. Adjustment transaction added.', 'بیلنس ایڈجسٹ ہو گیا۔ ایڈجسٹمنٹ کا لین دین شامل کر دیا گیا۔'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -403,7 +403,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 final delta = double.tryParse(controller.text.trim());
                 if (delta == null || !delta.isFinite || delta == 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text(appText(context, 'Enter a valid non-zero balance change.', 'بیلنس میں صفر سے مختلف درست تبدیلی درج کریں۔'))),
+                    SnackBar(content: Text(appText(context, 'Enter a valid non-zero balance change.', 'بیلنس میں صفر سے مختلف درست تبدیلی درج کریں۔'))),
                   );
                   return;
                 }

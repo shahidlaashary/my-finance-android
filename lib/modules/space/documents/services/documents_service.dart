@@ -5,7 +5,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dart';
 
-/// My Space document ka metadata, dates, reminder aur favorite status represent karta hai.
+/// Workspace document ka metadata, dates, reminder aur favorite status represent karta hai.
 class SpaceDocumentModel {
   final int? id;
   final String title;
@@ -96,9 +96,9 @@ class SpaceDocumentModel {
   );
 }
 
-/// Document metadata is stored in the My Space database (space.db).
+/// Document metadata is stored in the Workspace database (workspace.db).
 /// The module shares MySpaceService's connection and backup/restore lifecycle.
-/// My Space documents ka metadata aur document-related operations manage karta hai.
+/// Workspace documents ka metadata aur document-related operations manage karta hai.
 class DocumentsService {
   DocumentsService._({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider;
@@ -250,7 +250,7 @@ class DocumentsService {
     AppRefreshController.notifyChanged();
   }
 
-  /// Restores a document payload from the app-wide Recycle Bin into space.db.
+  /// Restores a document payload from the app-wide Recycle Bin into workspace.db.
   Future<void> restoreArchivedRecord(Map<String, dynamic> record) async {
     final db = await _db;
     final id = (record['id'] as num?)?.toInt();

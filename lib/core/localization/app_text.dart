@@ -2885,6 +2885,19 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Your Font Library is Empty": "آپ کی فونٹ لائبریری خالی ہے",
     "Import TTF or OTF files to preview and organize your fonts.": "فونٹس کا پیش نظارہ اور انتظام کرنے کے لیے TTF یا OTF فائلیں درآمد کریں۔",
 
+    "Preference saved": "ترجیح محفوظ ہو گئی",
+    "Today": "آج",
+    "General App Preferences": "عمومی ایپ ترجیحات",
+    "Reset Preferences": "ترجیحات ری سیٹ کریں",
+    "Resetting preferences does not delete wallets, transactions, or other financial records.": "ترجیحات ری سیٹ کرنے سے والٹس، لین دین یا دیگر مالی ریکارڈ حذف نہیں ہوتے۔",
+    "Choose base currency": "بنیادی کرنسی منتخب کریں",
+    "Search by currency name or code": "کرنسی کے نام یا کوڈ سے تلاش کریں",
+    "Search currencies...": "کرنسیاں تلاش کریں...",
+    "Choose your main currency": "اپنی بنیادی کرنسی منتخب کریں",
+    "Dashboard totals and consolidated wallet values will be shown in this currency. Existing wallet currencies and records will not be changed.": "ڈیش بورڈ کے مجموعے اور والٹس کی مجموعی مالیت اس کرنسی میں دکھائی جائے گی۔ موجودہ والٹس کی کرنسی اور ریکارڈ تبدیل نہیں ہوں گے۔",
+    "Save Base Currency": "بنیادی کرنسی محفوظ کریں",
+    "Some rates are not available yet. Connect to the internet and reopen the screen.": "کچھ شرحیں ابھی دستیاب نہیں۔ انٹرنیٹ سے منسلک ہو کر اسکرین دوبارہ کھولیں۔",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -3518,6 +3531,11 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Font storage and library information.": "معلومات تخزين الخطوط والمكتبة.",
     "Your Font Library is Empty": "مكتبة الخطوط فارغة",
     "Import TTF or OTF files to preview and organize your fonts.": "استورد ملفات TTF أو OTF لمعاينة الخطوط وتنظيمها.",
+
+    "Preference saved": "تم حفظ التفضيل",
+    "Today": "اليوم",
+    "Resetting preferences does not delete wallets, transactions, or other financial records.": "إعادة ضبط التفضيلات لا تحذف المحافظ أو المعاملات أو السجلات المالية الأخرى.",
+    "Some rates are not available yet. Connect to the internet and reopen the screen.": "بعض الأسعار غير متاحة بعد. اتصل بالإنترنت وأعد فتح الشاشة.",
 
   },
   'hi': {
@@ -4153,6 +4171,11 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Your Font Library is Empty": "आपकी फ़ॉन्ट लाइब्रेरी खाली है",
     "Import TTF or OTF files to preview and organize your fonts.": "फ़ॉन्ट देखने और व्यवस्थित करने के लिए TTF या OTF फ़ाइलें आयात करें।",
 
+    "Preference saved": "प्राथमिकता सहेजी गई",
+    "Today": "आज",
+    "Resetting preferences does not delete wallets, transactions, or other financial records.": "प्राथमिकताएँ रीसेट करने से वॉलेट, लेन-देन या अन्य वित्तीय रिकॉर्ड नहीं हटते।",
+    "Some rates are not available yet. Connect to the internet and reopen the screen.": "कुछ दरें अभी उपलब्ध नहीं हैं। इंटरनेट से जुड़ें और स्क्रीन फिर खोलें।",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -4786,6 +4809,11 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Font storage and library information.": "فونٹ سٹوریج تے لائبریری دی معلومات۔",
     "Your Font Library is Empty": "تہاݙی فونٹ لائبریری خالی اے",
     "Import TTF or OTF files to preview and organize your fonts.": "فونٹ ویکھݨ تے سنبھالݨ کیتے TTF یا OTF فائل درآمد کرو۔",
+
+    "Preference saved": "ترجیح محفوظ تھی گئی",
+    "Today": "اڄ",
+    "Resetting preferences does not delete wallets, transactions, or other financial records.": "ترجیحات ری سیٹ کرݨ نال والٹ، لین دین یا ٻئے مالی ریکارڈ مٹدے نئیں۔",
+    "Some rates are not available yet. Connect to the internet and reopen the screen.": "کجھ شرحاں ہݨے دستیاب نئیں۔ انٹرنیٹ نال جڑو تے سکرین ولدا کھولو۔",
 
   },
   'skr': {
@@ -5421,6 +5449,11 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Your Font Library is Empty": "تہاݙی فونٹ لائبریری خالی اے",
     "Import TTF or OTF files to preview and organize your fonts.": "فونٹ ویکھݨ تے سنبھالݨ کیتے TTF یا OTF فائل درآمد کرو۔",
 
+    "Preference saved": "ترجیح محفوظ تھی گئی",
+    "Today": "اڄ",
+    "Resetting preferences does not delete wallets, transactions, or other financial records.": "ترجیحات ری سیٹ کرݨ نال والٹ، لین دین یا ٻئے مالی ریکارڈ ختم نئیں تھیندے۔",
+    "Some rates are not available yet. Connect to the internet and reopen the screen.": "کجھ شرحاں ہݨے دستیاب کائنی۔ انٹرنیٹ نال جڑو تے سکرین ولدا کھولو۔",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -6054,6 +6087,11 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Font storage and library information.": "فونٽ اسٽوريج ۽ لائبريري جي ڄاڻ.",
     "Your Font Library is Empty": "توهان جي فونٽ لائبريري خالي آهي",
     "Import TTF or OTF files to preview and organize your fonts.": "فونٽ ڏسڻ ۽ منظم ڪرڻ لاءِ TTF يا OTF فائلون درآمد ڪريو.",
+
+    "Preference saved": "ترجيح محفوظ ٿي وئي",
+    "Today": "اڄ",
+    "Resetting preferences does not delete wallets, transactions, or other financial records.": "ترجيحون ري سيٽ ڪرڻ سان والٽ، ڏيتي ليتي يا ٻيا مالي رڪارڊ ختم نٿا ٿين.",
+    "Some rates are not available yet. Connect to the internet and reopen the screen.": "ڪجهه شرحون اڃا موجود ناهن. انٽرنيٽ سان ڳنڍجي اسڪرين ٻيهر کوليو.",
 
   },
   'bal': {
@@ -6720,6 +6758,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Your Font Library is Empty": "تہاݙی فونٹ لائبریری خالی انت",
     "Import TTF or OTF files to preview and organize your fonts.": "فونٹ ویکھگ ءُ سنبھالگ ءَ TTF یا OTF فائل درآمد کن۔",
 
+    "Preference saved": "ترجیح محفوظ بیتگ",
+    "Today": "اڄ",
+    "Reset Preferences": "ترجیحات ری سیٹ کن",
+    "Resetting preferences does not delete wallets, transactions, or other financial records.": "ترجیحات ری سیٹ کنن نال والٹ، لین دین ءُ دیگر مالی ریکارڈ حذف نہ بیتنت۔",
+    "Some rates are not available yet. Connect to the internet and reopen the screen.": "کجھ شرح ہنوز دستیاب نہ انت۔ انٹرنیٹ نال جڑ ءُ سکرین دوبارہ کھول۔",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -7384,6 +7428,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Font storage and library information.": "د لیکبڼو زېرمه او کتابتون معلومات.",
     "Your Font Library is Empty": "ستاسو د لیکبڼو کتابتون تش دی",
     "Import TTF or OTF files to preview and organize your fonts.": "د لیکبڼو د مخکتنې او سمبالولو لپاره TTF یا OTF فایلونه وارد کړئ.",
+
+    "Preference saved": "غوښتنه خوندي شوه",
+    "Today": "نن",
+    "Reset Preferences": "امستنې بیا تنظیمول",
+    "Resetting preferences does not delete wallets, transactions, or other financial records.": "د خوښو بیا تنظیمول بټوې، معاملې یا نور مالي ریکارډونه نه ړنګوي.",
+    "Some rates are not available yet. Connect to the internet and reopen the screen.": "ځینې نرخونه لا نه دي شته. انټرنېټ سره ونښلئ او پرده بیا پرانیزئ.",
 
   },
 };

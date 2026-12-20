@@ -53,8 +53,7 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS artist_roles (
         artist_id TEXT NOT NULL,
         role TEXT NOT NULL CHECK (role IN (
-          'Artist', 'Featured Artist', 'Vocalist', 'Arranger', 'Composer',
-          'Lyricist', 'Musician', 'Music Producer', 'Remixer'
+          'Arranger', 'Composer', 'Lyricist', 'Musician', 'Music Producer', 'Remixer'
         )),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,

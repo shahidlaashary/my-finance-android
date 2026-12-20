@@ -257,7 +257,6 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.72;
     final colors = Theme.of(context).colorScheme;
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
@@ -281,17 +280,14 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
       ),
       content: SizedBox(
         width: 520,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: _loading
-              ? const SizedBox(
-                  height: 120,
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              : SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+        child: _loading
+            ? const SizedBox(
+                height: 100,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                       DecoratedBox(
                         decoration: BoxDecoration(
                           color: colors.surfaceContainerLow,
@@ -299,7 +295,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                           border: Border.all(color: colors.outlineVariant),
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
                           child: _section(
                             title: 'Royalties Received',
                             received: true,
@@ -308,7 +304,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       DecoratedBox(
                         decoration: BoxDecoration(
                           color: colors.surfaceContainerLow,
@@ -327,8 +323,8 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                       ),
                     ],
                   ),
-                ),
-        ),
+                ],
+              ),
       ),
     );
   }

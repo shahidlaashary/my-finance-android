@@ -552,14 +552,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                     value: 'received',
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Received', maxLines: 1, softWrap: false),
+                      child: Text('Royalties Received', maxLines: 1, softWrap: false),
                     ),
                   ),
                   ButtonSegment(
                     value: 'paid',
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Paid', maxLines: 1, softWrap: false),
+                      child: Text('Royalties Paid', maxLines: 1, softWrap: false),
                     ),
                   ),
                 ],

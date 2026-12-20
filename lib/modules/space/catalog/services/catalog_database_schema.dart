@@ -1,11 +1,11 @@
 import 'package:sqflite/sqflite.dart';
 
-/// Catalog-owned tables stored inside My Space's independent space.db.
+/// Catalog-owned tables stored inside Workspace's independent workspace.db.
 class CatalogDatabaseSchema {
   CatalogDatabaseSchema._();
 
   /// Idempotently creates Catalog tables without touching Studio or other
-  /// My Space tables. Media file IDs are external references to Studio's
+  /// Workspace tables. Media file IDs are external references to Studio's
   /// Media Library and intentionally have no cross-database foreign key.
   static Future<void> ensure(Database db) async {
     await db.execute('''

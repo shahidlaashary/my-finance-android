@@ -10,23 +10,13 @@ import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_screen.dart';
 
 /// Main entry point for My Space operational tools.
-class OperationsCenterScreen extends StatefulWidget {
+class OperationsCenterScreen extends StatelessWidget {
   const OperationsCenterScreen({super.key});
-
-  @override
-  State<OperationsCenterScreen> createState() => _OperationsCenterScreenState();
-}
-
-class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(builder: (_) => screen),
     );
   }
-
-  Widget _catalogScreen() => const CatalogScreen();
-
-  Widget _industryPartnersScreen() => const IndustryPartnersScreen();
 
   Widget _entry(
     BuildContext context, {
@@ -92,7 +82,7 @@ class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
               icon: Icons.business_center_rounded,
               title: 'Industry Partners',
               subtitle: 'Manage companies and labels',
-              onTap: () => _open(context, _industryPartnersScreen()),
+              onTap: () => _open(context, const IndustryPartnersScreen()),
             ),
             const SizedBox(height: 9),
             _entry(
@@ -100,7 +90,7 @@ class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
               icon: Icons.library_music_rounded,
               title: 'Catalog',
               subtitle: 'Manage catalog records and related details.',
-              onTap: () => _open(context, _catalogScreen()),
+              onTap: () => _open(context, const CatalogScreen()),
             ),
             const SizedBox(height: 9),
             _entry(

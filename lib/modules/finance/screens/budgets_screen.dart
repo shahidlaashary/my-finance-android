@@ -516,7 +516,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showBudgetDialog(),
         tooltip: appText(context, 'Create Budget', 'بجٹ بنائیں'),
-        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+        mini: true,
         child: const Icon(Icons.add_rounded),
       ),
             body: _loading

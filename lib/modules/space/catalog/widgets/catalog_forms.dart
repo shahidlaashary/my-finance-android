@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
+import '../services/catalog_service.dart';
 
 typedef CatalogFormSave = Future<void> Function(Map<String, Object?> values);
 typedef CatalogArtistCreate = Future<List<Map<String, Object?>>> Function(String name);

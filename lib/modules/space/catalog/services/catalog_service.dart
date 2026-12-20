@@ -4724,15 +4724,6 @@ class CatalogService {
     return DateTime.utc(parsed.year, parsed.month, parsed.day);
   }
 
-}
-).hasMatch(prefix)) {
-          throw FormatException('Enter a valid 6–10 digit GS1 prefix for every UPC profile.');
-        }
-        if (serial < 1 || serial > (pow(10, 11 - prefix.length).toInt() - 1)) {
-          throw const FormatException('A UPC sequence is outside the range allowed by its GS1 prefix.');
-        }
-      } else {
-        if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}
   Future<Map<String, Object>> releaseTrackIsrcSettings() async {
     final db = await _db;
     final rows = await db.query('id_sequences', columns: ['next_value'],

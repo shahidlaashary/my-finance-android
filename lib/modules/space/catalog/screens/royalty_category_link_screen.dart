@@ -256,24 +256,53 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Category Link')),
-    body: _loading
-      ? const Center(child: CircularProgressIndicator())
-      : ListView(padding: const EdgeInsets.all(16), children: [
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _section(title: 'Royalties Received', received: true,
-                  entities: _companies, categories: _income),
-                const Divider(height: 22),
-                _section(title: 'Royalties Paid', received: false,
-                  entities: _recipients, categories: _expense),
-              ]),
-            ),
+  Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Expanded(child: Text('Category Link')),
+          IconButton(
+            tooltip: 'Close',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close_rounded),
           ),
-        ]),
-  );
+        ],
+      ),
+      content: SizedBox(
+        width: 520,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : SingleChildScrollView(
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _section(title: 'Royalties Received', received: true,
+                            entities: _companies, categories: _income),
+                          const Divider(height: 22),
+                          _section(title: 'Royalties Paid', received: false,
+                            entities: _recipients, categories: _expense),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+      ],
+    );
+  }
 }

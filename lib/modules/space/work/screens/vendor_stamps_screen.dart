@@ -113,7 +113,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                   ? _selectedVendorId
                   : null,
               isExpanded: true,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: appText(context, "Vendor", "Vendor"),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -130,13 +130,13 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             DropdownButtonFormField<int?>(
               value: defaultExists ? _selectedDefaultStampId : null,
               isExpanded: true,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: appText(context, "Default Stamp", "Default Stamp"),
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
               items: [
-                const DropdownMenuItem<int?>(
+                DropdownMenuItem<int?>(
                   value: null,
                   child: Text(appText(context, 'No default stamp', 'کوئی ڈیفالٹ اسٹیمپ نہیں')),
                 ),
@@ -257,7 +257,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             children: [
               TextField(
                 controller: name,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: appText(context, "Stamp Name", "Stamp Name"), border: OutlineInputBorder(), isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
@@ -266,7 +266,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               DropdownButtonFormField<int>(
                 value: vendorId,
                 isExpanded: true,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: appText(context, "E-Stamp Vendor", "E-Stamp Vendor"), border: OutlineInputBorder(), isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
@@ -292,7 +292,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 children: [
                   Expanded(child: DropdownButtonFormField<String>(
                     value: type, isExpanded: true,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: appText(context, "Stamp Type", "Stamp Type"), border: OutlineInputBorder(), isDense: true,
                       contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     ),
@@ -302,7 +302,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                   const SizedBox(width: 8),
                   Expanded(child: DropdownButtonFormField<String>(
                     value: shape, isExpanded: true,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: appText(context, "Shape", "Shape"), border: OutlineInputBorder(), isDense: true,
                       contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     ),
@@ -316,7 +316,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 children: [
                   Expanded(child: TextField(
                     controller: topArc, onChanged: (_) => setDialogState(() {}),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: appText(context, "Top Circular Text", "Top Circular Text"), hintText: appText(context, "Company / Vendor", "Company / Vendor"),
                       border: OutlineInputBorder(), isDense: true,
                       contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -325,7 +325,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                   const SizedBox(width: 8),
                   Expanded(child: TextField(
                     controller: bottomArc, onChanged: (_) => setDialogState(() {}),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: appText(context, "Bottom Circular Text", "Bottom Circular Text"), hintText: appText(context, "City / Registration", "City / Registration"),
                       border: OutlineInputBorder(), isDense: true,
                       contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -369,7 +369,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                       TextField(
                         controller: controller, minLines: 1, maxLines: 2,
                         onChanged: (_) => setDialogState(() {}),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: appText(context, "Enter stamp text", "Enter stamp text"),
                           isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                           border: OutlineInputBorder(),
@@ -418,7 +418,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 children: [
                   Expanded(child: DropdownButtonFormField<String>(
                     value: color, isExpanded: true,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: appText(context, "Ink Color", "Ink Color"), border: OutlineInputBorder(), isDense: true,
                       contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                     ),

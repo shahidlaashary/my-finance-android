@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -104,7 +105,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     if (!mounted) return;
     if (fonts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No fonts assigned to the Template Editor category. Add fonts in Font Manager.')),
+        const SnackBar(content: Text(appText(context, "No fonts assigned to the Template Editor category. Add fonts in Font Manager.", "No fonts assigned to the Template Editor category. Add fonts in Font Manager."))),
       );
       return;
     }
@@ -116,7 +117,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const ListTile(title: Text('Font Library', style: TextStyle(fontWeight: FontWeight.bold))),
+            const ListTile(title: Text(appText(context, "Font Library", "Font Library"), style: TextStyle(fontWeight: FontWeight.bold))),
             ...fonts.map((font) => ListTile(
               title: Text(font.name, style: TextStyle(fontFamily: font.family)),
               subtitle: Text(font.path.startsWith('assets/') ? 'Built-in font' : 'Imported font'),
@@ -143,7 +144,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-              child: Text('Insert Field',
+              child: Text(appText(context, "Insert Field", "Insert Field"),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             ),
             ..._fields.map((entry) => ListTile(
@@ -297,7 +298,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             children: [
               const Padding(
                 padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-                child: Text('Clause Library',
+                child: Text(appText(context, "Clause Library", "Clause Library"),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               ...clauses.map((clause) {
@@ -315,7 +316,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 const Divider(height: 24),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
-                  child: Text('My Reusable Clauses',
+                  child: Text(appText(context, "My Reusable Clauses", "My Reusable Clauses"),
                     style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
                 ...savedClauses.map((clause) {
@@ -348,7 +349,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                           final nextTitle = await showDialog<String>(
                             context: sheetContext,
                             builder: (dialogContext) => AlertDialog(
-                              title: const Text('Rename Clause'),
+                              title: Text(appText(context, "Rename Clause", "Rename Clause")),
                               content: TextField(
                                 controller: controller,
                                 autofocus: true,
@@ -360,11 +361,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(dialogContext),
-                                  child: const Text('Cancel'),
+                                  child: Text(appText(context, "Cancel", "Cancel")),
                                 ),
                                 FilledButton(
                                   onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-                                  child: const Text('Save'),
+                                  child: Text(appText(context, "Save", "Save")),
                                 ),
                               ],
                             ),
@@ -388,16 +389,16 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                           final confirm = await showDialog<bool>(
                             context: sheetContext,
                             builder: (dialogContext) => AlertDialog(
-                              title: const Text('Delete Clause?'),
+                              title: Text(appText(context, "Delete Clause?", "Delete Clause?")),
                               content: Text('Delete "$title" from your reusable clauses?'),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(dialogContext, false),
-                                  child: const Text('Cancel'),
+                                  child: Text(appText(context, "Cancel", "Cancel")),
                                 ),
                                 FilledButton(
                                   onPressed: () => Navigator.pop(dialogContext, true),
-                                  child: const Text('Delete'),
+                                  child: Text(appText(context, "Delete", "Delete")),
                                 ),
                               ],
                             ),
@@ -409,8 +410,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                         }
                       },
                       itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'rename', child: Text('Rename')),
-                        PopupMenuItem(value: 'delete', child: Text('Delete')),
+                        PopupMenuItem(value: 'rename', child: Text(appText(context, "Rename", "Rename"))),
+                        PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete", "Delete"))),
                       ],
                     ),
                   );
@@ -472,7 +473,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final body = _selectedClauseText();
     if (body.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select some text in the document first.')),
+        const SnackBar(content: Text(appText(context, "Select some text in the document first.", "Select some text in the document first."))),
       );
       return;
     }
@@ -482,15 +483,15 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Save Reusable Clause'),
+        title: Text(appText(context, "Save Reusable Clause", "Save Reusable Clause")),
         content: TextField(
           controller: nameController,
           autofocus: true,
           decoration: const InputDecoration(labelText: 'Clause name', border: OutlineInputBorder()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, nameController.text.trim()), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Cancel", "Cancel"))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, nameController.text.trim()), child: Text(appText(context, "Save", "Save"))),
         ],
       ),
     );
@@ -502,7 +503,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     await prefs.setStringList('space_agreement_template_clauses_v1', values);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reusable clause saved to Clause Library.')),
+        const SnackBar(content: Text(appText(context, "Reusable clause saved to Clause Library.", "Reusable clause saved to Clause Library."))),
       );
     }
   }
@@ -561,7 +562,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Find & Replace'),
+          title: Text(appText(context, "Find & Replace", "Find & Replace")),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: findController, autofocus: true,
               decoration: const InputDecoration(labelText: 'Find text', isDense: true)),
@@ -571,14 +572,14 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             const SizedBox(height: 8),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Replace all occurrences'),
+              title: Text(appText(context, "Replace all occurrences", "Replace all occurrences")),
               value: replaceAll,
               onChanged: (value) => setDialogState(() => replaceAll = value),
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Replace')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "Cancel"))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, "Replace", "Replace"))),
           ],
         ),
       ),
@@ -682,7 +683,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const ListTile(title: Text('Repeating Section',
+          const ListTile(title: Text(appText(context, "Repeating Section", "Repeating Section"),
             style: TextStyle(fontWeight: FontWeight.w700))),
           ...presets.keys.map((name) => ListTile(
             leading: const Icon(Icons.view_list_outlined),
@@ -728,7 +729,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Conditional Section'),
+          title: Text(appText(context, "Conditional Section", "Conditional Section")),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<String>(
               value: selectedLabel,
@@ -750,8 +751,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Insert')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "Cancel"))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, "Insert", "Insert"))),
           ],
         ),
       ),
@@ -781,16 +782,16 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         var rows = 3;
         var columns = 3;
         return StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Insert Table'),
+          title: Text(appText(context, "Insert Table", "Insert Table")),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             _dimension('Rows', rows, 1, 20, (value) => setDialogState(() => rows = value)),
             _dimension('Columns', columns, 1, 8, (value) => setDialogState(() => columns = value)),
-            const Text('Cells remain editable after insertion. You can add or remove rows and columns later.',
+            Text(appText(context, "Cells remain editable after insertion. You can add or remove rows and columns later.", "Cells remain editable after insertion. You can add or remove rows and columns later."),
               style: TextStyle(fontSize: 12)),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, [rows, columns]), child: const Text('Insert')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Cancel", "Cancel"))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, [rows, columns]), child: Text(appText(context, "Insert", "Insert"))),
           ],
         ));
       },
@@ -830,7 +831,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final versions = AgreementTemplateDocumentService.versionHistory(widget.initialBody);
     if (versions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No saved versions are available yet.')),
+        const SnackBar(content: Text(appText(context, "No saved versions are available yet.", "No saved versions are available yet."))),
       );
       return;
     }
@@ -845,7 +846,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-              child: Text('Version History',
+              child: Text(appText(context, "Version History", "Version History"),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             ),
             ...versions.map((version) {
@@ -856,13 +857,13 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               return ListTile(
                 leading: const Icon(Icons.history),
                 title: Text(label),
-                subtitle: const Text('Restore this saved document version'),
+                subtitle: Text(appText(context, "Restore this saved document version", "Restore this saved document version")),
                 trailing: TextButton(
                   onPressed: () => Navigator.pop(
                     sheetContext,
                     <String, dynamic>{'_compare': version},
                   ),
-                  child: const Text('Compare'),
+                  child: Text(appText(context, "Compare", "Compare")),
                 ),
                 onTap: () => Navigator.pop(sheetContext, version),
               );
@@ -881,7 +882,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Compare Versions'),
+          title: Text(appText(context, "Compare Versions", "Compare Versions")),
           content: SizedBox(
             width: double.maxFinite,
             height: 420,
@@ -889,11 +890,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Saved version', style: TextStyle(fontWeight: FontWeight.w700)),
+                  Text(appText(context, "Saved version", "Saved version"), style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 6),
                   SelectableText(previousText),
                   const Divider(height: 24),
-                  const Text('Current saved version', style: TextStyle(fontWeight: FontWeight.w700)),
+                  Text(appText(context, "Current saved version", "Current saved version"), style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 6),
                   SelectableText(currentText),
                 ],
@@ -901,7 +902,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Close", "Close"))),
           ],
         ),
       );
@@ -911,11 +912,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Restore version?'),
-        content: const Text('The current unsaved editor content will be replaced. Save after restoring to keep this version.'),
+        title: Text(appText(context, "Restore version?", "Restore version?")),
+        content: Text(appText(context, "The current unsaved editor content will be replaced. Save after restoring to keep this version.", "The current unsaved editor content will be replaced. Save after restoring to keep this version.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Restore')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "Cancel"))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, "Restore", "Restore"))),
         ],
       ),
     );
@@ -949,16 +950,16 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       final replace = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Import InPage Document'),
-          content: const Text('Imported text will replace the current editor content. Continue?'),
+          title: Text(appText(context, "Import InPage Document", "Import InPage Document")),
+          content: Text(appText(context, "Imported text will replace the current editor content. Continue?", "Imported text will replace the current editor content. Continue?")),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(appText(context, "Cancel", "Cancel")),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Replace Content'),
+              child: Text(appText(context, "Replace Content", "Replace Content")),
             ),
           ],
         ),
@@ -996,7 +997,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     if (_title.text.trim().isEmpty ||
         AgreementTemplateDocumentService.toPlainText(body).trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Template title and content are required.')),
+        const SnackBar(content: Text(appText(context, "Template title and content are required.", "Template title and content are required."))),
       );
       return;
     }
@@ -1005,11 +1006,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Review template'),
+          title: Text(appText(context, "Review template", "Review template")),
           content: Text(warnings.join('\n\n')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Continue editing')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save anyway')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Continue editing", "Continue editing"))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, "Save anyway", "Save anyway"))),
           ],
         ),
       );
@@ -1036,7 +1037,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: SpaceAppBar(
-        title: const Text('Template Editor'),
+        title: Text(appText(context, "Template Editor", "Template Editor")),
         actions: [
           PopupMenuButton<bool>(
             tooltip: 'Template display mode',
@@ -1045,11 +1046,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             itemBuilder: (_) => [
               PopupMenuItem<bool>(value: false, child: Row(children: [
                 Icon(_rawCodeMode ? Icons.menu : Icons.check, size: 18),
-                const SizedBox(width: 10), const Text('Readability'),
+                const SizedBox(width: 10), Text(appText(context, "Readability", "Readability")),
               ])),
               PopupMenuItem<bool>(value: true, child: Row(children: [
                 Icon(_rawCodeMode ? Icons.check : Icons.menu, size: 18),
-                const SizedBox(width: 10), const Text('Raw Code'),
+                const SizedBox(width: 10), Text(appText(context, "Raw Code", "Raw Code")),
               ])),
             ],
           ),
@@ -1071,7 +1072,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           TextButton.icon(
             onPressed: _save,
             icon: const Icon(Icons.save_outlined, size: 18),
-            label: const Text('Save'),
+            label: Text(appText(context, "Save", "Save")),
           ),
           const SizedBox(width: 4),
         ],
@@ -1424,9 +1425,9 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
                   ),
                 ),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(dialogContext, 'cancel'), child: const Text('Cancel')),
-                  TextButton(onPressed: () => Navigator.pop(dialogContext, 'delete'), child: const Text('Delete')),
-                  FilledButton(onPressed: () => Navigator.pop(dialogContext, 'save'), child: const Text('Save')),
+                  TextButton(onPressed: () => Navigator.pop(dialogContext, 'cancel'), child: Text(appText(context, "Cancel", "Cancel"))),
+                  TextButton(onPressed: () => Navigator.pop(dialogContext, 'delete'), child: Text(appText(context, "Delete", "Delete"))),
+                  FilledButton(onPressed: () => Navigator.pop(dialogContext, 'save'), child: Text(appText(context, "Save", "Save"))),
                 ],
               ),
             );
@@ -1476,12 +1477,12 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
                   ),
                   ListTile(
                     leading: const Icon(Icons.delete_outline),
-                    title: const Text('Remove field'),
+                    title: Text(appText(context, "Remove field", "Remove field")),
                     onTap: () => Navigator.pop(sheetContext, 'remove'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.close),
-                    title: const Text('Keep field'),
+                    title: Text(appText(context, "Keep field", "Keep field")),
                     onTap: () => Navigator.pop(sheetContext, 'keep'),
                   ),
                 ]),
@@ -1597,7 +1598,7 @@ class _AgreementTableEmbed extends StatelessWidget {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Table Properties'),
+          title: Text(appText(context, "Table Properties", "Table Properties")),
           content: SizedBox(
             width: double.maxFinite,
             child: SingleChildScrollView(
@@ -1656,9 +1657,9 @@ class _AgreementTableEmbed extends StatelessWidget {
                   value: nextAlignment,
                   decoration: const InputDecoration(labelText: 'Cell text alignment', isDense: true),
                   items: const [
-                    DropdownMenuItem(value: 'left', child: Text('Left')),
-                    DropdownMenuItem(value: 'center', child: Text('Center')),
-                    DropdownMenuItem(value: 'right', child: Text('Right')),
+                    DropdownMenuItem(value: 'left', child: Text(appText(context, "Left", "Left"))),
+                    DropdownMenuItem(value: 'center', child: Text(appText(context, "Center", "Center"))),
+                    DropdownMenuItem(value: 'right', child: Text(appText(context, "Right", "Right"))),
                   ],
                   onChanged: (value) => setDialogState(() => nextAlignment = value ?? 'left'),
                 ),
@@ -1667,10 +1668,10 @@ class _AgreementTableEmbed extends StatelessWidget {
                   value: nextBorderColor,
                   decoration: const InputDecoration(labelText: 'Border color', isDense: true),
                   items: const [
-                    DropdownMenuItem(value: 'outline', child: Text('Theme outline')),
-                    DropdownMenuItem(value: 'black', child: Text('Black')),
-                    DropdownMenuItem(value: 'blue', child: Text('Blue')),
-                    DropdownMenuItem(value: 'red', child: Text('Red')),
+                    DropdownMenuItem(value: 'outline', child: Text(appText(context, "Theme outline", "Theme outline"))),
+                    DropdownMenuItem(value: 'black', child: Text(appText(context, "Black", "Black"))),
+                    DropdownMenuItem(value: 'blue', child: Text(appText(context, "Blue", "Blue"))),
+                    DropdownMenuItem(value: 'red', child: Text(appText(context, "Red", "Red"))),
                   ],
                   onChanged: (value) => setDialogState(() => nextBorderColor = value ?? 'outline'),
                 ),
@@ -1679,10 +1680,10 @@ class _AgreementTableEmbed extends StatelessWidget {
                   value: nextHeaderColor,
                   decoration: const InputDecoration(labelText: 'Header background', isDense: true),
                   items: const [
-                    DropdownMenuItem(value: 'surface', child: Text('Theme surface')),
-                    DropdownMenuItem(value: 'grey', child: Text('Grey')),
-                    DropdownMenuItem(value: 'blue', child: Text('Light blue')),
-                    DropdownMenuItem(value: 'primary', child: Text('Primary tint')),
+                    DropdownMenuItem(value: 'surface', child: Text(appText(context, "Theme surface", "Theme surface"))),
+                    DropdownMenuItem(value: 'grey', child: Text(appText(context, "Grey", "Grey"))),
+                    DropdownMenuItem(value: 'blue', child: Text(appText(context, "Light blue", "Light blue"))),
+                    DropdownMenuItem(value: 'primary', child: Text(appText(context, "Primary tint", "Primary tint"))),
                   ],
                   onChanged: (value) => setDialogState(() => nextHeaderColor = value ?? 'surface'),
                 ),
@@ -1692,35 +1693,35 @@ class _AgreementTableEmbed extends StatelessWidget {
                     onPressed: cells.length >= 20 ? null : () => setDialogState(() =>
                       cells.add(List.generate(cells.first.length, (_) => TextEditingController()))),
                     icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Add row'),
+                    label: Text(appText(context, "Add row", "Add row")),
                   ),
                   OutlinedButton.icon(
                     onPressed: cells.length <= 1 ? null : () => setDialogState(() {
                       for (final controller in cells.removeLast()) { controller.dispose(); }
                     }),
                     icon: const Icon(Icons.remove, size: 16),
-                    label: const Text('Remove row'),
+                    label: Text(appText(context, "Remove row", "Remove row")),
                   ),
                   OutlinedButton.icon(
                     onPressed: cells.first.length >= 8 ? null : () => setDialogState(() {
                       for (final row in cells) { row.add(TextEditingController()); }
                     }),
                     icon: const Icon(Icons.view_column_outlined, size: 16),
-                    label: const Text('Add column'),
+                    label: Text(appText(context, "Add column", "Add column")),
                   ),
                   OutlinedButton.icon(
                     onPressed: cells.first.length <= 1 ? null : () => setDialogState(() {
                       for (final row in cells) { row.removeLast().dispose(); }
                     }),
                     icon: const Icon(Icons.view_column, size: 16),
-                    label: const Text('Remove column'),
+                    label: Text(appText(context, "Remove column", "Remove column")),
                   ),
                 ]),
               ]),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Cancel", "Cancel"))),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, <String, dynamic>{
                 'rows': cells.map((row) => row.map((controller) => controller.text).toList()).toList(),
@@ -1732,7 +1733,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                 'borderColor': nextBorderColor,
                 'headerColor': nextHeaderColor,
               }),
-              child: const Text('Apply'),
+              child: Text(appText(context, "Apply", "Apply")),
             ),
           ],
         ),
@@ -1794,7 +1795,7 @@ class _AgreementTableEmbed extends StatelessWidget {
           if (!readOnly) TextButton.icon(
             onPressed: () => _edit(context),
             icon: const Icon(Icons.tune, size: 15),
-            label: const Text('Edit'),
+            label: Text(appText(context, "Edit", "Edit")),
           ),
         ]),
         SingleChildScrollView(
@@ -1823,7 +1824,7 @@ class _AgreementTableEmbed extends StatelessWidget {
         if (!readOnly)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('Edit cells, dimensions, padding, alignment, border and header styling.',
+            child: Text(appText(context, "Edit cells, dimensions, padding, alignment, border and header styling.", "Edit cells, dimensions, padding, alignment, border and header styling."),
               style: Theme.of(context).textTheme.bodySmall),
           ),
       ]),

@@ -515,16 +515,18 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
       ),
       Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
-      DropdownButtonFormField<int>(
-        value: _walletId,
-        isExpanded: true,
-        decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
-        items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
-          value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
-        onChanged: _selectWallet,
-        validator: (v) => v == null ? 'Select a payment wallet' : null,
+      _fieldRow(
+        DropdownButtonFormField<int>(
+          value: _walletId,
+          isExpanded: true,
+          decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
+          items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
+            value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
+          onChanged: _selectWallet,
+          validator: (v) => v == null ? 'Select a payment wallet' : null,
+        ),
+        _textField(_reference, 'Payment reference', required: _requirePaymentReference, lines: 1),
       ),
-      _textField(_reference, 'Payment reference', required: _requirePaymentReference, lines: 1),
       _textField(_paidNotes, 'Notes', lines: 2),
     ];
   }

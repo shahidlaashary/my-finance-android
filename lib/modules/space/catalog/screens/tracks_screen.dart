@@ -4,6 +4,12 @@ import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 
 extension TracksRead on CatalogSectionState {
+  Future<void> deleteTrackRecord(Map<String, Object?> track) async {
+    final id = track['id']?.toString() ?? '';
+    if (id.trim().isEmpty) throw ArgumentError('Release Track ID is required.');
+    await service.deleteCatalogRecord('Track', id);
+  }
+
   Future<void> editReleaseTrack(Map<String, Object?> track) async {
     final title = TextEditingController(text: track['title']?.toString() ?? '');
     final isrc = TextEditingController(text: track['isrc']?.toString() ?? '');

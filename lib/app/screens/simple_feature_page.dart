@@ -42,7 +42,7 @@ class SimpleFeaturePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(appText(context, "This section is ready for its feature implementation.", "This section is ready for its feature implementation."),
+              Text(appText(context, "This section is ready for its feature implementation.", "اس حصے کی خصوصیت پر کام جاری ہے۔"),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Theme.of(context).hintColor),
               ),

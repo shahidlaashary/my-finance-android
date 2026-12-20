@@ -537,59 +537,63 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       length: 2,
       initialIndex: _selectedFontTab,
       child: Scaffold(
-      appBar: AppBar(
-        title: const Text('Font Manager',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          if (_selectedIndex == 0 && _selectedFontTab == 1)
-            IconButton(
-              tooltip: 'Import Font',
-              onPressed: _importFont,
-              icon: const Icon(Icons.add_rounded),
-            ),
-        ],
-        bottom: _selectedIndex == 0
-            ? TabBar(
-                onTap: (index) => setState(() => _selectedFontTab = index),
-                tabs: const [
-                  Tab(text: 'Built-in Fonts'),
-                  Tab(text: 'Imported Fonts'),
-                ],
-              )
-            : null,
-      ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          _buildLibrary(),
-          _buildCategories(),
-          _buildSettings(),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-            if (index != 0) _categoryFilter = null;
-          });
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.font_download_outlined),
-            label: 'Library',
+        appBar: AppBar(
+          title: const Text(
+            'Font Manager',
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.category_outlined),
-            label: 'Categories',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            label: 'Settings',
-          ),
-        ],
+          leading: _selectedIndex == 0
+              ? null
+              : IconButton(
+                  tooltip: 'Back to Fonts',
+                  onPressed: () => setState(() => _selectedIndex = 0),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                ),
+          actions: [
+            if (_selectedIndex == 0) ...[
+              IconButton(
+                tooltip: 'Categories',
+                onPressed: () => setState(() {
+                  _selectedIndex = 1;
+                  _categoryFilter = null;
+                }),
+                icon: const Icon(Icons.category_outlined),
+              ),
+              IconButton(
+                tooltip: 'Settings',
+                onPressed: () => setState(() {
+                  _selectedIndex = 2;
+                  _categoryFilter = null;
+                }),
+                icon: const Icon(Icons.settings_outlined),
+              ),
+              if (_selectedFontTab == 1)
+                IconButton(
+                  tooltip: 'Import Font',
+                  onPressed: _importFont,
+                  icon: const Icon(Icons.add_rounded),
+                ),
+            ],
+          ],
+          bottom: _selectedIndex == 0
+              ? TabBar(
+                  onTap: (index) => setState(() => _selectedFontTab = index),
+                  tabs: const [
+                    Tab(text: 'Built-in Fonts'),
+                    Tab(text: 'Imported Fonts'),
+                  ],
+                )
+              : null,
+        ),
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            _buildLibrary(),
+            _buildCategories(),
+            _buildSettings(),
+          ],
+        ),
       ),
-    ),
     );
   }
 

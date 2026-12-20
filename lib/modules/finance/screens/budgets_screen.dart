@@ -217,7 +217,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                 setSheetState(() => pendingAttachments.addAll(validFiles));
                               },
                               icon: const Icon(Icons.add),
-                              label: const Text('Add Attachments'),
+                              label: Text(appText(context, 'Add Attachments', 'منسلک فائلیں شامل کریں')),
                             ),
                             if (pendingAttachments.isNotEmpty) ...[
                               const Divider(height: 20),
@@ -239,7 +239,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             ] else
                               const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 8),
-                                child: Text('No attachments selected yet.'),
+                                child: Text(appText(context, 'No attachments selected yet.', 'ابھی کوئی منسلک فائل منتخب نہیں کی گئی۔')),
                               ),
                           ],
                         ),

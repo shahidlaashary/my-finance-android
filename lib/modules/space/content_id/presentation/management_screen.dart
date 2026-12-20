@@ -377,7 +377,7 @@ class _ManagementScreenState extends State<ManagementScreen>
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 16),
+                  padding: const EdgeInsets.only(left: 8),
                   child: const Text('System'),
                 ),
               ),

@@ -692,6 +692,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showGoalDialog(),
+        tooltip: appText(context, 'New Goal', 'نیا ہدف'),
+        child: const Icon(Icons.add_rounded),
+      ),
             body: _loading
           ? Center(child: CircularProgressIndicator())
           : RefreshIndicator(

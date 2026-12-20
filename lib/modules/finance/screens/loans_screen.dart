@@ -299,7 +299,7 @@ class LoansScreenState extends State<LoansScreen> {
                     ]),
                     if (dueDate != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setSheetState(() => dueDate = null), child: Text(appText(context, 'Clear Due Date', 'مقررہ تاریخ صاف کریں')))),
                     const SizedBox(height: 8),
-                    TextField(controller: notesController, maxLines: 3, decoration: const InputDecoration(labelText: 'Notes')),
+                    TextField(controller: notesController, maxLines: 3, decoration: InputDecoration(labelText: 'Notes')),
                     const SizedBox(height: 10),
                     AttachmentSection(
                       ownerType: AttachmentOwnerTypes.loan,
@@ -424,7 +424,7 @@ class LoansScreenState extends State<LoansScreen> {
                             },
                             itemBuilder: (context) => [
                               if (!loan.isAssetLinked)
-                                const PopupMenuItem(value: 'edit', child: Row(
+                                PopupMenuItem(value: 'edit', child: Row(
                                   children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 10), Text(appText(context, 'Edit', 'ترمیم کریں'))],
                                 )),
                               if (!loan.isAssetLinked)
@@ -753,7 +753,7 @@ class LoansScreenState extends State<LoansScreen> {
                                               }
                                             },
                                             itemBuilder: (context) => [
-                                              const PopupMenuItem(
+                                              PopupMenuItem(
                                                 value: 'edit',
                                                 child: Row(
                                                   children: [
@@ -763,7 +763,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                   ],
                                                 ),
                                               ),
-                                              const PopupMenuItem(
+                                              PopupMenuItem(
                                                 value: 'attachments',
                                                 child: Row(
                                                   children: [
@@ -1255,7 +1255,7 @@ class LoansScreenState extends State<LoansScreen> {
                                             PopupMenuItem(
                                               value: 'edit',
                                               enabled: !loan.isAssetLinked,
-                                              child: const Row(
+                                              child: Row(
                                                 children: [
                                                   Icon(Icons.edit_outlined, size: 18),
                                                   SizedBox(width: 10),

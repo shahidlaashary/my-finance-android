@@ -275,37 +275,6 @@ class _AppLockScreenState extends State<AppLockScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.shield_moon_rounded, size: 34),
-                SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(appText(context, "Protect Your Finance Data", "Protect Your Finance Data"),
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(appText(context, "Use your PIN or your phone’s secure Face / Fingerprint authentication to protect the app.", "Use your PIN or your phone’s secure Face / Fingerprint authentication to protect the app."),
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
           _settingCard(
             context,
             icon: Icons.lock_outline_rounded,

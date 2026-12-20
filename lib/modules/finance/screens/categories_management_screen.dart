@@ -109,7 +109,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            title: Text(editing ? 'Edit Category' : 'Add Category'),
+            title: Text(appText(context, editing ? 'Edit Category' : 'Add Category', editing ? 'زمرے میں ترمیم کریں' : 'زمرہ شامل کریں')),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -128,7 +128,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                     ),
                   ),
                   SizedBox(height: 18),
-                  Text(appText(context, "Choose Icon", "Choose Icon"),
+                  Text(appText(context, "Choose Icon", "آئیکن منتخب کریں"),
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   SizedBox(height: 10),
@@ -185,7 +185,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 style: FilledButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.primary,
                 ),
-                child: Text(editing ? 'Save' : 'Add'),
+                child: Text(appText(context, editing ? 'Save' : 'Add', editing ? 'محفوظ کریں' : 'شامل کریں')),
               ),
             ],
           ),
@@ -203,7 +203,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
     if (duplicate) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(appText(context, "This category already exists.", "This category already exists."))),
+        SnackBar(content: Text(appText(context, "This category already exists.", "یہ زمرہ پہلے سے موجود ہے۔"))),
       );
       return;
     }
@@ -224,7 +224,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(appText(context, 'Delete Category?', 'زمرہ حذف کریں؟')),
-        content: Text('Kya aap "$name" category delete karna chahte hain?'),
+        content: Text(appText(context, 'Delete category confirmation', 'کیا آپ "$name" زمرہ حذف کرنا چاہتے ہیں؟').replaceAll('{name}', name)), 
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -233,7 +233,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-            child: Text(appText(context, "Delete", "Delete")),
+            child: Text(appText(context, "Delete", "حذف کریں")),
           ),
         ],
       ),
@@ -264,7 +264,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Add Category',
+            tooltip: appText(context, 'Add Category', 'زمرہ شامل کریں'),
             onPressed: () => showCategoryDialog(),
             icon: const Icon(Icons.add_rounded, size: 29),
           ),

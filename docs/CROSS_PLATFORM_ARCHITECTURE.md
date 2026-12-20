@@ -82,7 +82,7 @@ records.
 
 When a schema or data-owner change is needed, update the relevant schema,
 models and services together, then add or update focused tests. Keep database
-ownership clear between Finance (`finance.db`), My Space (`space.db`) and
+ownership clear between Finance (`finance.db`), Workspace (`workspace.db`) and
 AI Music (`ai_music.db`).
 
 ## Validation and delivery

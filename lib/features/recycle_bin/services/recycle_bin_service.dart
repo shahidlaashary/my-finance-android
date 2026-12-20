@@ -59,7 +59,7 @@ class RecycleBinService {
     await ensureTable();
     final db = DatabaseManager.instance.database;
 
-    // Space Documents space.db mein rehte hain; sirf app-wide archive envelope
+    // Space Documents workspace.db mein rehte hain; sirf app-wide archive envelope
     // central Recycle Bin database mein store hota hai.
     final archivedRows = await db.query(
       'recycle_bin',

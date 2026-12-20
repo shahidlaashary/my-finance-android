@@ -257,11 +257,20 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.60;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.72;
+    final colors = Theme.of(context).colorScheme;
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+      titlePadding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      contentPadding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
       title: Row(
         children: [
-          const Expanded(child: Text('Category Link')),
+          Expanded(
+            child: Text(
+              'Category Link',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
           IconButton(
             tooltip: 'Close',
             visualDensity: VisualDensity.compact,
@@ -275,22 +284,48 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : Card(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _section(title: 'Royalties Received', received: true,
-                          entities: _companies, categories: _income),
-                        const Divider(height: 22),
-                        _section(title: 'Royalties Paid', received: false,
-                          entities: _recipients, categories: _expense),
-                      ],
-                    ),
+              ? const SizedBox(
+                  height: 120,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: colors.outlineVariant),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                          child: _section(
+                            title: 'Royalties Received',
+                            received: true,
+                            entities: _companies,
+                            categories: _income,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: colors.outlineVariant),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                          child: _section(
+                            title: 'Royalties Paid',
+                            received: false,
+                            entities: _recipients,
+                            categories: _expense,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
         ),

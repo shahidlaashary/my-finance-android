@@ -15,9 +15,9 @@ Internet is optional for downloading model packs, receiving updates and user-ena
 
 ## Existing app work
 
-- AI Music project, voice-consent, generation-job and originality data are stored in Studio's `studio.db` database.
+- AI Music project, voice-consent, generation-job and originality data are stored in AI Music's `ai_music.db` database.
 - Project, voice-consent, generation-job and originality-report records are stored locally.
-- Final audio import already connects to Studio Media Library and the Content ID fingerprint pipeline.
+- Final audio import already connects to the shared managed-media library and the Content ID fingerprint pipeline.
 - First-pass originality checks compare audio fingerprints and exact lyric text. They do not yet assess melody, rhythm, arrangement or semantic lyric similarity.
 - Built-in voice profiles currently provide original style descriptions; they are not trained singer models.
 - Authorized custom voice-reference samples are connected to ACE-Step `referenceAudio` timbre conditioning. This is reference-guided generation, not an exact voice clone; per-speaker LoRA training and RVC-style conversion remain outstanding.
@@ -46,7 +46,7 @@ Reference documentation:
 3. [partial] Use the QVAC registry/cache for first-run model downloads and progress; a dedicated pause/resume/delete/version manager remains outstanding.
 4. [partial] Check Android API 29+, ARM64, 5 GB free storage and minimum available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use, inference steps and a recommended duration; model-specific fit prediction remains outstanding.
 5. [x] Wire ACE-Step Turbo Q4 as the default generation profile and expose optional Turbo Q8 / SFT Q8 variants with conservative device-memory gates.
-6. [x] Save the generated PCM master as a local WAV and connect it to Studio Media Library and Content ID fingerprinting.
+6. [x] Save the generated PCM master as a local WAV and connect it to the shared managed-media library and Content ID fingerprinting.
 7. [partial] Persist generation job state and live progress; queued/running jobs left after process death are marked failed with a retry message when AI Music opens. Automatic continuation of an interrupted inference stream remains outstanding.
 8. [ ] Verify airplane-mode generation, output quality and fingerprinting on supported physical Android phones.
 
@@ -54,7 +54,7 @@ Reference documentation:
 
 The native candidate currently targets physical Android arm64 devices on Android 10 / API 29 or newer. This is not a promise that every phone can run full-song generation. The model set is multi-gigabyte and peak working memory varies by model, song duration and backend. The app now applies a conservative RAM-tier profile, a minimum available-memory guard and a shorter recommended duration on low-memory devices; these heuristics are not a substitute for a model-specific fit assessment or physical-device validation.
 
-Low-memory or older phones should still be able to use project writing, lyric editing, recordings, manual editing, library, fingerprinting and other non-generation Studio workflows. They must not be offered an on-device generation mode that is likely to crash.
+Low-memory or older phones should still be able to use project writing, lyric editing, recordings, manual editing, library, fingerprinting and other non-generation AI Music workflows. They must not be offered an on-device generation mode that is likely to crash.
 
 ## Mobile DAW and Saraiki roadmap
 

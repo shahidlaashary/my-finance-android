@@ -14,21 +14,15 @@ class _CatalogIdentifierControlsScreenState
     extends State<CatalogIdentifierControlsScreen> {
   final _service = CatalogService();
   final _isrcPrefix = TextEditingController();
-  final _isrcNext = TextEditingController();
+  final _isrcNext = TextEditingController(text: '1');
   final _upcPrefix = TextEditingController();
-  final _upcNext = TextEditingController();
-  final _iswcNext = TextEditingController();
+  final _upcNext = TextEditingController(text: '1');
 
   bool _loading = true;
   bool _savingIsrc = false;
   bool _savingUpc = false;
-  bool _savingIswc = false;
-  bool _isrcAuto = true;
-  bool _upcAuto = true;
-  bool _iswcAuto = true;
-  String _isrcMode = 'Custom';
-  String _upcMode = 'Custom';
-  String _iswcMode = 'Custom Sequence';
+  bool _isrcOfficialEnabled = false;
+  bool _upcOfficialEnabled = false;
 
   @override
   void initState() {
@@ -40,19 +34,13 @@ class _CatalogIdentifierControlsScreenState
     try {
       final isrc = await _service.releaseTrackIsrcSettings();
       final upc = await _service.upcGenerationSettings();
-      final iswc = await _service.iswcGenerationSettings();
       if (!mounted) return;
-      _isrcPrefix.text = isrc['prefix'].toString();
-      _isrcNext.text = isrc['nextSerial'].toString();
-      _isrcMode = isrc['mode']?.toString() ?? 'Custom';
-      _isrcAuto = isrc['autoEnabled'] as bool? ?? true;
+      _isrcPrefix.text = isrc['prefix']?.toString() ?? '';
+      _isrcNext.text = isrc['nextSerial']?.toString() ?? '1';
+      _isrcOfficialEnabled = isrc['officialEnabled'] as bool? ?? false;
       _upcPrefix.text = upc['prefix']?.toString() ?? '';
-      _upcNext.text = upc['nextSerial'].toString();
-      _upcMode = upc['mode']?.toString() ?? 'Custom';
-      _upcAuto = upc['autoEnabled'] as bool? ?? true;
-      _iswcNext.text = iswc['nextSerial'].toString();
-      _iswcMode = iswc['mode']?.toString() ?? 'Custom Sequence';
-      _iswcAuto = iswc['autoEnabled'] as bool? ?? true;
+      _upcNext.text = upc['nextSerial']?.toString() ?? '1';
+      _upcOfficialEnabled = upc['officialEnabled'] as bool? ?? false;
       setState(() => _loading = false);
     } catch (error) {
       if (!mounted) return;
@@ -64,12 +52,13 @@ class _CatalogIdentifierControlsScreenState
   }
 
   Future<void> _saveIsrc() async {
-    final prefix = _isrcPrefix.text.trim();
+    final prefix = _isrcPrefix.text.trim().toUpperCase();
     final serial = int.tryParse(_isrcNext.text.trim());
-    if (!RegExp(r'^[A-Za-z]{2}[A-Za-z0-9]{3}$').hasMatch(prefix) ||
-        serial == null || serial < 1 || serial > 99999) {
+    if (_isrcOfficialEnabled &&
+        (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}$').hasMatch(prefix) ||
+            serial == null || serial < 1 || serial > 99999)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid five-character ISRC prefix and sequence from 1 to 99999.')),
+        const SnackBar(content: Text('Enter your assigned five-character ISRC registrant prefix and a sequence from 1 to 99999.')),
       );
       return;
     }
@@ -77,13 +66,12 @@ class _CatalogIdentifierControlsScreenState
     try {
       await _service.saveReleaseTrackIsrcSettings(
         prefix: prefix,
-        nextSerial: serial,
-        mode: _isrcMode,
-        autoEnabled: _isrcAuto,
+        nextSerial: serial ?? 1,
+        officialEnabled: _isrcOfficialEnabled,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ISRC settings saved.')),
+          const SnackBar(content: Text('Official ISRC settings saved.')),
         );
       }
     } catch (error) {
@@ -100,10 +88,11 @@ class _CatalogIdentifierControlsScreenState
   Future<void> _saveUpc() async {
     final prefix = _upcPrefix.text.trim();
     final serial = int.tryParse(_upcNext.text.trim());
-    if (!RegExp(r'^[0-9]{6}$').hasMatch(prefix) ||
-        serial == null || serial < 1 || serial > 99999) {
+    if (_upcOfficialEnabled &&
+        (!RegExp(r'^[0-9]{6}$').hasMatch(prefix) ||
+            serial == null || serial < 1 || serial > 99999)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a six-digit UPC company prefix and sequence from 1 to 99999.')),
+        const SnackBar(content: Text('Enter your assigned six-digit GS1 company prefix and a sequence from 1 to 99999.')),
       );
       return;
     }
@@ -111,13 +100,12 @@ class _CatalogIdentifierControlsScreenState
     try {
       await _service.saveUpcGenerationSettings(
         prefix: prefix,
-        nextSerial: serial,
-        mode: _upcMode,
-        autoEnabled: _upcAuto,
+        nextSerial: serial ?? 1,
+        officialEnabled: _upcOfficialEnabled,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('UPC settings saved.')),
+          const SnackBar(content: Text('Official UPC settings saved.')),
         );
       }
     } catch (error) {
@@ -131,44 +119,12 @@ class _CatalogIdentifierControlsScreenState
     }
   }
 
-  Future<void> _saveIswc() async {
-    final serial = int.tryParse(_iswcNext.text.trim());
-    if (serial == null || serial < 1 || serial > 999999999) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter an ISWC sequence from 1 to 999999999.')),
-      );
-      return;
-    }
-    setState(() => _savingIswc = true);
-    try {
-      await _service.saveIswcGenerationSettings(
-        mode: _iswcMode,
-        autoEnabled: _iswcAuto,
-        nextSerial: serial,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ISWC settings saved.')),
-        );
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save ISWC settings: $error')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _savingIswc = false);
-    }
-  }
-
   @override
   void dispose() {
     _isrcPrefix.dispose();
     _isrcNext.dispose();
     _upcPrefix.dispose();
     _upcNext.dispose();
-    _iswcNext.dispose();
     super.dispose();
   }
 
@@ -192,24 +148,6 @@ class _CatalogIdentifierControlsScreenState
     );
   }
 
-  Widget _modeDropdown({
-    required String value,
-    required List<String> values,
-    required ValueChanged<String?>? onChanged,
-  }) {
-    return DropdownButtonFormField<String>(
-      value: value,
-      decoration: const InputDecoration(
-        labelText: 'Generation mode',
-        border: OutlineInputBorder(),
-      ),
-      items: values
-          .map((item) => DropdownMenuItem(value: item, child: Text(item)))
-          .toList(),
-      onChanged: onChanged,
-    );
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: const SpaceAppBar(title: Text('Identifiers')),
@@ -219,49 +157,40 @@ class _CatalogIdentifierControlsScreenState
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
                   _sectionCard(
-                    title: 'ISRC Generation',
+                    title: 'Official ISRC',
                     children: [
                       SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Automatic ISRC generation'),
-                        subtitle: const Text('Controls the Generate ISRC action for future tracks.'),
-                        value: _isrcAuto,
-                        onChanged: _savingIsrc ? null : (value) => setState(() => _isrcAuto = value),
+                        title: const Text('Enable Official ISRC'),
+                        subtitle: const Text('Automatically assigns ISRCs to tracks when a valid official prefix and sequence are configured.'),
+                        value: _isrcOfficialEnabled,
+                        onChanged: _savingIsrc
+                            ? null
+                            : (value) => setState(() => _isrcOfficialEnabled = value),
                       ),
-                      _modeDropdown(
-                        value: _isrcMode,
-                        values: const ['Custom', 'Official'],
-                        onChanged: _savingIsrc ? null : (value) {
-                          if (value != null) setState(() => _isrcMode = value);
-                        },
-                      ),
-                      const SizedBox(height: 10),
                       TextField(
                         controller: _isrcPrefix,
+                        enabled: _isrcOfficialEnabled,
                         textCapitalization: TextCapitalization.characters,
                         maxLength: 5,
-                        decoration: InputDecoration(
-                          labelText: 'ISRC Prefix',
-                          helperText: _isrcMode == 'Official'
-                              ? 'Enter your assigned country and registrant code (2 + 3 characters). This app does not issue registrant codes.'
-                              : '2 letters + 3 letters or numbers',
-                          border: const OutlineInputBorder(),
+                        decoration: const InputDecoration(
+                          labelText: 'Assigned ISRC Registrant Prefix',
+                          helperText: 'Use only the prefix officially assigned to your organization.',
+                          border: OutlineInputBorder(),
                         ),
                       ),
                       TextField(
                         controller: _isrcNext,
+                        enabled: _isrcOfficialEnabled,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
                           labelText: 'Next ISRC Sequence',
-                          helperText: 'Five-digit sequence used for future ISRCs.',
+                          helperText: 'Five-digit designation sequence for future tracks.',
                           border: OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        'Only future ISRCs use these settings. Existing ISRCs remain unchanged. Official mode requires a registrant prefix assigned by the relevant ISRC agency.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+                      const Text('When disabled or not configured, ISRC remains optional and can be entered manually on the Release form. The app does not issue official registrant prefixes.'),
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
@@ -269,53 +198,47 @@ class _CatalogIdentifierControlsScreenState
                           onPressed: _savingIsrc ? null : _saveIsrc,
                           child: _savingIsrc
                               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Save ISRC Settings'),
+                              : const Text('Save Official ISRC Settings'),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
                   _sectionCard(
-                    title: 'UPC Generation',
+                    title: 'Official UPC',
                     children: [
                       SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Automatic UPC generation'),
-                        subtitle: const Text('Controls the Generate UPC action for future releases.'),
-                        value: _upcAuto,
-                        onChanged: _savingUpc ? null : (value) => setState(() => _upcAuto = value),
+                        title: const Text('Enable Official UPC'),
+                        subtitle: const Text('Automatically assigns a UPC-A to new releases when a valid GS1 prefix and sequence are configured.'),
+                        value: _upcOfficialEnabled,
+                        onChanged: _savingUpc
+                            ? null
+                            : (value) => setState(() => _upcOfficialEnabled = value),
                       ),
-                      _modeDropdown(
-                        value: _upcMode,
-                        values: const ['Custom', 'Official'],
-                        onChanged: _savingUpc ? null : (value) {
-                          if (value != null) setState(() => _upcMode = value);
-                        },
-                      ),
-                      const SizedBox(height: 10),
                       TextField(
                         controller: _upcPrefix,
+                        enabled: _upcOfficialEnabled,
                         keyboardType: TextInputType.number,
                         maxLength: 6,
                         decoration: const InputDecoration(
-                          labelText: 'UPC Company Prefix',
-                          helperText: 'Enter your assigned six-digit GS1 company prefix.',
+                          labelText: 'Assigned GS1 Company Prefix',
+                          helperText: 'Use the company prefix officially assigned by GS1.',
                           border: OutlineInputBorder(),
                         ),
                       ),
                       TextField(
                         controller: _upcNext,
+                        enabled: _upcOfficialEnabled,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                          labelText: 'Next Item Sequence',
+                          labelText: 'Next UPC Item Sequence',
+                          helperText: 'Five-digit item reference; the UPC-A check digit is calculated automatically.',
                           border: OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        'The app generates a UPC-A check digit and reserves each sequence once. Official mode requires a company prefix assigned by GS1; this app does not issue GS1 prefixes. Existing UPCs are not changed.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+                      const Text('When disabled or not configured, UPC remains optional and can be entered manually on the Release form. The app does not issue GS1 company prefixes.'),
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
@@ -323,57 +246,7 @@ class _CatalogIdentifierControlsScreenState
                           onPressed: _savingUpc ? null : _saveUpc,
                           child: _savingUpc
                               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Save UPC Settings'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _sectionCard(
-                    title: 'ISWC Generation',
-                    children: [
-                      _modeDropdown(
-                        value: _iswcMode,
-                        values: const ['Custom Sequence', 'Official (manual assignment)'],
-                        onChanged: _savingIswc ? null : (value) {
-                          if (value != null) {
-                            setState(() {
-                              _iswcMode = value;
-                              if (value == 'Official (manual assignment)') _iswcAuto = false;
-                            });
-                          }
-                        },
-                      ),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Automatic ISWC reference generation'),
-                        subtitle: const Text('Only available for Custom Sequence mode.'),
-                        value: _iswcAuto,
-                        onChanged: _savingIswc || _iswcMode == 'Official (manual assignment)'
-                            ? null : (value) => setState(() => _iswcAuto = value),
-                      ),
-                      TextField(
-                        controller: _iswcNext,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Next ISWC Sequence',
-                          helperText: 'Nine-digit internal reference sequence.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Custom Sequence creates a locally formatted reference, not an officially assigned ISWC. Official ISWC identifiers must be allocated by an authorized ISWC agency and entered manually. Existing identifiers remain unchanged.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _savingIswc ? null : _saveIswc,
-                          child: _savingIswc
-                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Save ISWC Settings'),
+                              : const Text('Save Official UPC Settings'),
                         ),
                       ),
                     ],

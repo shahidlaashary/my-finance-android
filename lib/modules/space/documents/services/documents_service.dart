@@ -116,16 +116,9 @@ class DocumentsService {
 
   Future<Database> get _db async {
     final provider = _databaseProvider;
-    final db = provider == null
-        ? await MySpaceService.instance.database
-        : await provider();
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS document_details (
-        document_id INTEGER PRIMARY KEY,
-        details_json TEXT NOT NULL
-      )
-    ''');
-    return db;
+    return provider == null
+        ? MySpaceService.instance.database
+        : provider();
   }
 
   Future<List<SpaceDocumentModel>> getDocuments({

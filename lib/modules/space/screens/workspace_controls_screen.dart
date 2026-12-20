@@ -15,27 +15,27 @@ class WorkspaceControlsScreen extends StatelessWidget {
   static const _sections = <({String title, String subtitle, IconData icon})>[
     (
       title: 'Catalog',
-      subtitle: 'ISRC prefix and sequence',
+      subtitle: 'ISRC, metadata and catalog automation',
       icon: Icons.library_music_outlined,
     ),
     (
       title: 'Partners',
-      subtitle: 'Open partner records and existing partner tools',
+      subtitle: 'Partner types, duplicate checks and company links',
       icon: Icons.handshake_outlined,
     ),
     (
       title: 'Rights',
-      subtitle: 'Open rights records and existing rights tools',
+      subtitle: 'Ownership limits, territories and license conflicts',
       icon: Icons.gavel_outlined,
     ),
     (
       title: 'Royalties',
-      subtitle: 'Open royalty records and existing calculation tools',
+      subtitle: 'Gross/net calculations, payouts and reporting',
       icon: Icons.payments_outlined,
     ),
     (
       title: 'Work',
-      subtitle: 'Vendor codes and next E-Stamp serial',
+      subtitle: 'Vendor codes, E-Stamp IDs and serial counters',
       icon: Icons.description_outlined,
     ),
   ];

@@ -19,6 +19,7 @@ class FontManagerScreen extends StatefulWidget {
 
 class _FontManagerScreenState extends State<FontManagerScreen> {
   int _selectedIndex = 0;
+  int _selectedFontTab = 0;
   String? _categoryFilter;
   bool _loading = true;
   List<_ManagedFont> _fonts = [];
@@ -532,18 +533,30 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return DefaultTabController(
+      length: 2,
+      initialIndex: _selectedFontTab,
+      child: Scaffold(
       appBar: AppBar(
         title: const Text('Font Manager',
             style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
-          if (_selectedIndex == 0)
+          if (_selectedIndex == 0 && _selectedFontTab == 1)
             IconButton(
               tooltip: 'Import Font',
               onPressed: _importFont,
               icon: const Icon(Icons.add_rounded),
             ),
         ],
+        bottom: _selectedIndex == 0
+            ? TabBar(
+                onTap: (index) => setState(() => _selectedFontTab = index),
+                tabs: const [
+                  Tab(text: 'Built-in Fonts'),
+                  Tab(text: 'Imported Fonts'),
+                ],
+              )
+            : null,
       ),
       body: IndexedStack(
         index: _selectedIndex,
@@ -576,6 +589,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -586,6 +600,10 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
             .where((font) => font.categories.contains(_categoryFilter))
             .toList();
 
+    final builtInFonts = _builtInsForCurrentFilter;
+    final showingBuiltIn = _selectedFontTab == 0;
+    final hasFonts = showingBuiltIn ? builtInFonts.isNotEmpty : visibleFonts.isNotEmpty;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -594,28 +612,18 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
             padding: EdgeInsets.all(32),
             child: Center(child: CircularProgressIndicator()),
           )
-        else if (visibleFonts.isEmpty && _builtInsForCurrentFilter.isEmpty)
+        else if (!hasFonts)
           const _EmptyFontLibrary()
-        else ...[
-          if (_builtInsForCurrentFilter.isNotEmpty) ...[
-            Text('Built-in Fonts', style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 8),
-            ..._builtInsForCurrentFilter.map((font) => Padding(
-              padding: const EdgeInsets.only(bottom: 9),
-              child: _buildBuiltInFontCard(font),
-            )),
-            const SizedBox(height: 8),
-          ],
-          Text(
-            '${visibleFonts.length} imported font${visibleFonts.length == 1 ? '' : 's'}',
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: 8),
+        else if (showingBuiltIn)
+          ...builtInFonts.map((font) => Padding(
+                padding: const EdgeInsets.only(bottom: 9),
+                child: _buildBuiltInFontCard(font),
+              ))
+        else
           ...visibleFonts.map((font) => Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: _buildFontCard(font),
-          )),
-        ],
+                padding: const EdgeInsets.only(bottom: 9),
+                child: _buildFontCard(font),
+              )),
       ],
     );
   }

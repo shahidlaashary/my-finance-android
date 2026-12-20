@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/ai_music/presentation/screens/ai_music_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
@@ -248,7 +249,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         automaticallyImplyLeading: false,
         leading: (_canHandleCatalogBack || _canHandleAiMusicBack)
             ? IconButton(
-                tooltip: 'Back to AI Music home',
+                tooltip: appText(context, 'Back to AI Music home', 'اے آئی میوزک کے ہوم پر واپس جائیں'),
                 icon: const Icon(Icons.arrow_back_rounded),
                 onPressed: _handleBack,
               )
@@ -265,21 +266,21 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         actions: [
           if (_selectedTabIndex == 1)
             PopupMenuButton<int>(
-              tooltip: 'AI Music settings',
+              tooltip: appText(context, 'AI Music settings', 'اے آئی میوزک کی ترتیبات'),
               icon: const Icon(Icons.settings_outlined),
               onSelected: (page) => _aiMusicKey.currentState?.selectSection(page),
               itemBuilder: (_) => const [
-                PopupMenuItem(value: 5, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.record_voice_over_outlined), title: Text('Voices'))),
-                PopupMenuItem(value: 6, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.build_outlined), title: Text('Tools'))),
+                PopupMenuItem(value: 5, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.record_voice_over_outlined), title: Text(appText(context, 'Voices', 'آوازیں')))),
+                PopupMenuItem(value: 6, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.build_outlined), title: Text(appText(context, 'Tools', 'ٹولز')))),
               ],
             ),
           IconButton(
-            tooltip: 'Search My Space',
+            tooltip: appText(context, 'Search My Space', 'میری جگہ میں تلاش کریں'),
             icon: const Icon(Icons.search_rounded),
             onPressed: _openSpaceSearch,
           ),
           IconButton(
-            tooltip: 'Operations Center',
+            tooltip: appText(context, 'Operations Center', 'آپریشنز سینٹر'),
             icon: const Icon(Icons.dashboard_customize_rounded),
             onPressed: () => pushSpacePage(context, const OperationsCenterScreen()),
           ),
@@ -311,7 +312,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                   ),
                 ),
                 PopupMenuButton<String>(
-                    tooltip: 'Add to My Space',
+                    tooltip: appText(context, 'Add to My Space', 'میری جگہ میں شامل کریں'),
                     icon: Container(
                       width: 42,
                       height: 42,
@@ -350,9 +351,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .8)),
                     ),
                     itemBuilder: (_) => [
-                      _addMenuItem('document', Icons.description_outlined, 'Document'),
-                      _addMenuItem('agreement', Icons.handshake_outlined, 'Agreement'),
-                      _addMenuItem('catalog', Icons.library_music_outlined, 'Add Record'),
+                      _addMenuItem('document', Icons.description_outlined, appText(context, 'Document', 'دستاویز')),
+                      _addMenuItem('agreement', Icons.handshake_outlined, appText(context, 'Agreement', 'معاہدہ')),
+                      _addMenuItem('catalog', Icons.library_music_outlined, appText(context, 'Add Record', 'ریکارڈ شامل کریں')),
                     ],
                   ),
                 Expanded(
@@ -452,7 +453,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget _navItem(int index) {
     final selected = _selectedTabIndex == index;
     final icon = _tabIcons[index] ?? Icons.circle_outlined;
-    final label = _tabLabels[index] ?? '';
+    final sourceLabel = _tabLabels[index] ?? '';
+    final label = appText(context, sourceLabel, sourceLabel);
     final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).hintColor;
     return InkWell(
       onTap: () => _selectTab(index),

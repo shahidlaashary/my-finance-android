@@ -4,6 +4,91 @@ import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 
 extension TracksRead on CatalogSectionState {
+  Future<void> editReleaseTrack(Map<String, Object?> track) async {
+    final title = TextEditingController(text: track['title']?.toString() ?? '');
+    final isrc = TextEditingController(text: track['isrc']?.toString() ?? '');
+    final notes = TextEditingController(text: track['notes']?.toString() ?? '');
+    final formKey = GlobalKey<FormState>();
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Edit Track'),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: title,
+                    autofocus: true,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(labelText: 'Track Title'),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Track title is required.'
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: isrc,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(labelText: 'ISRC'),
+                    validator: (value) {
+                      final code = value?.trim() ?? '';
+                      if (code.isNotEmpty &&
+                          !RegExp(r'^[A-Za-z]{2}[A-Za-z0-9]{3}[0-9]{7}$')
+                              .hasMatch(code)) {
+                        return 'Enter a valid 12-character ISRC.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: notes,
+                    minLines: 2,
+                    maxLines: 4,
+                    decoration: const InputDecoration(labelText: 'Notes'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(dialogContext, true);
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+      if (saved != true || !mounted) return;
+      await service.updateReleaseTrack(
+        id: track['id']?.toString() ?? '',
+        title: title.text,
+        isrc: isrc.text,
+        notes: notes.text,
+      );
+      await refreshRecords();
+      if (mounted) showMessage('Track updated in its existing Release.');
+    } catch (error) {
+      if (mounted) showMessage('Could not update track. $error');
+    } finally {
+      title.dispose();
+      isrc.dispose();
+      notes.dispose();
+    }
+  }
+
   Widget tracksPage() => catalogList(
     visibleRows(releaseTracks, 'Tracks'),
     (track) => Card(
@@ -18,6 +103,15 @@ extension TracksRead on CatalogSectionState {
         subtitle: Text(
           '${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}',
         ),
+        trailing: PopupMenuButton<String>(
+          tooltip: 'Track actions',
+          onSelected: (action) {
+            if (action == 'edit') editReleaseTrack(track);
+          },
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'edit', child: Text('Edit')),
+          ],
+        ),
       ),
     ),
     'No tracks yet',
@@ -28,7 +122,7 @@ extension TracksRead on CatalogSectionState {
   );
 }
 
-/// Dedicated read-only list of tracks belonging to catalog releases.
+/// Lists tracks belonging to catalog releases and edits their details in place.
 class TracksScreen extends StatefulWidget implements SpaceSectionHost {
   const TracksScreen({super.key, this.initialAction, this.initialSearchResult});
 

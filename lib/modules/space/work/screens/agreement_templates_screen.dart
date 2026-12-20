@@ -108,7 +108,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
       if (mounted) {
         setState(_refresh);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(appText(context, "Agreement clause deleted.", "Agreement clause deleted."))),
+          SnackBar(content: Text(appText(context, "Agreement clause deleted.", "Agreement clause deleted."))),
         );
       }
     } catch (error) {

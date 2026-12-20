@@ -36,8 +36,7 @@ class WorkspaceAdvancedSettingsService {
     if (!value.isFinite || value < 50 || value > 100) {
       throw ArgumentError('Ownership cap must be between 50% and 100%.');
     }
-    await (await SharedPreferences.getInstance())
-        .setDouble(_rightsOwnershipCapKey, value);
+    await (await SharedPreferences.getInstance()).setDouble(_rightsOwnershipCapKey, value);
   }
 
   Future<bool> get rightsExclusiveConflictCheck async =>
@@ -50,6 +49,12 @@ class WorkspaceAdvancedSettingsService {
   Future<double> get royaltyDefaultCommissionPercent async =>
       (await SharedPreferences.getInstance()).getDouble(_royaltyCommissionKey) ?? 0;
 
+  Future<void> setRoyaltyDefaultCommissionPercent(double value) async {
+    if (!value.isFinite || value < 0 || value > 30) {
+      throw ArgumentError('Default commission must be between 0% and 30%.');
+    }
+    await (await SharedPreferences.getInstance()).setDouble(_royaltyCommissionKey, value);
+  }
 
   Future<bool> get royaltyAutoCommission async =>
       (await SharedPreferences.getInstance()).getBool(_royaltyAutoCommissionKey) ?? true;
@@ -62,7 +67,9 @@ class WorkspaceAdvancedSettingsService {
       (await SharedPreferences.getInstance()).getInt(_royaltyRoundingKey) ?? 2;
 
   Future<void> setRoyaltyRoundingDecimals(int value) async {
-    if (value < 0 || value > 4) throw ArgumentError('Rounding decimals must be between 0 and 4.');
+    if (value < 0 || value > 4) {
+      throw ArgumentError('Rounding decimals must be between 0 and 4.');
+    }
     await (await SharedPreferences.getInstance()).setInt(_royaltyRoundingKey, value);
   }
 
@@ -70,7 +77,9 @@ class WorkspaceAdvancedSettingsService {
       (await SharedPreferences.getInstance()).getDouble(_royaltyMinimumPayoutKey) ?? 0;
 
   Future<void> setRoyaltyMinimumPayout(double value) async {
-    if (!value.isFinite || value < 0) throw ArgumentError('Minimum payout cannot be negative.');
+    if (!value.isFinite || value < 0) {
+      throw ArgumentError('Minimum payout cannot be negative.');
+    }
     await (await SharedPreferences.getInstance()).setDouble(_royaltyMinimumPayoutKey, value);
   }
 
@@ -86,19 +95,13 @@ class WorkspaceAdvancedSettingsService {
 
   Future<void> setRoyaltyReportCurrency(String value) async {
     final currency = value.trim().toUpperCase();
-    if (currency != 'ALL' && !RegExp(r'^[A-Z]{3}
-    if (!value.isFinite || value < 0 || value > 30) {
-      throw ArgumentError('Default commission must be between 0% and 30%.');
-    }
-    await (await SharedPreferences.getInstance())
-        .setDouble(_royaltyCommissionKey, value);
-  }
-}
-).hasMatch(currency)) {
+    if (currency != 'ALL' && !RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
       throw ArgumentError('Enter All or a three-letter currency code.');
     }
     await (await SharedPreferences.getInstance()).setString(
-      _royaltyReportCurrencyKey, currency == 'ALL' ? 'All' : currency);
+      _royaltyReportCurrencyKey,
+      currency == 'ALL' ? 'All' : currency,
+    );
   }
 
   Future<String> get royaltyReportPeriod async =>
@@ -106,15 +109,9 @@ class WorkspaceAdvancedSettingsService {
 
   Future<void> setRoyaltyReportPeriod(String value) async {
     const allowed = ['All time', '30 days', '90 days', '12 months'];
-    if (!allowed.contains(value)) throw ArgumentError('Select a valid royalty report period.');
-    await (await SharedPreferences.getInstance()).setString(_royaltyReportPeriodKey, value);
-  }
-
-  Future<void> setRoyaltyDefaultCommissionPercent(double value) async {
-    if (!value.isFinite || value < 0 || value > 30) {
-      throw ArgumentError('Default commission must be between 0% and 30%.');
+    if (!allowed.contains(value)) {
+      throw ArgumentError('Select a valid royalty report period.');
     }
-    await (await SharedPreferences.getInstance())
-        .setDouble(_royaltyCommissionKey, value);
+    await (await SharedPreferences.getInstance()).setString(_royaltyReportPeriodKey, value);
   }
 }

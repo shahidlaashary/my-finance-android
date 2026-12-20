@@ -168,8 +168,8 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   }
 
   static const catalogTabNames = [
-    'Catalog', 'Artists', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Royalties',
-    'Stores / Platforms',
+    'Catalog', 'Artists', 'Releases', 'Tracks', 'Compositions', 'Contributors',
+    'Royalties', 'Royalty Records', 'Stores / Platforms',
   ];
 
   @override

@@ -119,7 +119,9 @@ class _CatalogIdentifierControlsScreenState
                               maxLength: 5,
                               decoration: const InputDecoration(
                                 labelText: 'ISRC Prefix',
-                                helperText: _mode == 'Official'\n                                    ? 'Enter your assigned ISRC country and registrant code (2 + 3 characters). Official allocation is not performed by this app.'\n                                    : '2 letters + 3 letters or numbers',
+                                helperText: _mode == 'Official'
+                                    ? 'Enter your assigned ISRC country and registrant code (2 + 3 characters). Official allocation is not performed by this app.'
+                                    : '2 letters + 3 letters or numbers',
                                 border: OutlineInputBorder(),
                               ),
                               validator: (value) =>

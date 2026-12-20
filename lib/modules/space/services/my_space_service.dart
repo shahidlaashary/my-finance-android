@@ -508,7 +508,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       final id = (vendor['id'] as num).toInt();
       vendor['barcode_prefix'] = prefs.getString('workspace_estamp_vendor_barcode_prefix_$id') ??
           '${vendor['province_code']}-${vendor['city_code']}';
-      vendor['id_prefix'] = prefs.getString('workspace_estamp_vendor_id_prefix_$id') ?? '';
       return vendor;
     }).toList();
   }
@@ -558,33 +557,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     if (rows.isEmpty) throw StateError('Vendor could not be found.');
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('workspace_estamp_vendor_barcode_prefix_$id', normalized);
-  }
-
-  Future<void> setEStampVendorIdPrefix({
-    required int id,
-    required String prefix,
-  }) async {
-    final normalized = prefix.trim().toUpperCase();
-    if (normalized.isNotEmpty &&
-        !RegExp(r'^[A-F0-9]{4}$').hasMatch(normalized)) {
-      throw const FormatException(
-        'Agreement ID prefix must be exactly 4 hexadecimal characters, or blank for the existing random format.',
-      );
-    }
-    final rows = await (await database).query(
-      'estamp_vendors',
-      columns: ['id'],
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
-    if (rows.isEmpty) throw StateError('Vendor could not be found.');
-    final prefs = await SharedPreferences.getInstance();
-    if (normalized.isEmpty) {
-      await prefs.remove('workspace_estamp_vendor_id_prefix_$id');
-    } else {
-      await prefs.setString('workspace_estamp_vendor_id_prefix_$id', normalized);
-    }
   }
 
   Future<void> setEStampVendorActive({

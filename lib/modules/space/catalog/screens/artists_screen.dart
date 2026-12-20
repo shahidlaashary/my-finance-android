@@ -79,11 +79,6 @@ extension ArtistCrud on CatalogSectionState {
               country: optional(country), spotifyProfile: optional(spotify),
               youtubeChannel: optional(youtube), appleMusicProfile: optional(appleMusic),
               socialMediaLinks: optional(socialLinks), notes: notes);
-            await refreshRecords();
-            final createdArtist = artists.firstWhere((row) =>
-              row['display_name']?.toString().trim() == name.trim());
-            await service.setArtistRoles(createdArtist['id'].toString(),
-              (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
             await service.setArtistRoles(existing['id'].toString(),
               (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
           } else {
@@ -93,6 +88,11 @@ extension ArtistCrud on CatalogSectionState {
               country: optional(country), spotifyProfile: optional(spotify),
               youtubeChannel: optional(youtube), appleMusicProfile: optional(appleMusic),
               socialMediaLinks: optional(socialLinks), notes: notes);
+            await refreshRecords();
+            final createdArtist = artists.firstWhere((row) =>
+              row['display_name']?.toString().trim() == name.trim());
+            await service.setArtistRoles(createdArtist['id'].toString(),
+              (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
           }
           if (data['clearArtistPhoto'] == true && oldPhoto != null && oldPhoto.isNotEmpty) {
             final photoDirectory = p.join((await MySpaceService.instance.filesDirectory).path, 'artist_profiles');

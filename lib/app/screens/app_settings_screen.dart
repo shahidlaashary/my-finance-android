@@ -9,7 +9,6 @@ import 'package:my_finance/features/settings/screens/general_app_preferences_scr
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/features/settings/screens/base_currency_screen.dart';
 import 'package:my_finance/features/settings/screens/language_settings_screen.dart';
-import 'package:my_finance/features/settings/screens/sound_settings_screen.dart';
 import 'package:my_finance/features/settings/screens/font_manager_screen.dart';
 import 'package:my_finance/features/recycle_bin/screens/recycle_bin_screen.dart';
 import 'package:my_finance/features/notifications/screens/reminders_screen.dart';
@@ -101,15 +100,6 @@ class AppSettingsScreen extends StatelessWidget {
             onTap: () => _openScreen(
               context,
               const FontManagerScreen(),
-            ),
-          ),
-          _SettingsInfoTile(
-            icon: Icons.volume_up_rounded,
-            title: 'Sound Settings',
-            subtitle: 'Control app launch music, action effects and individual sound styles',
-            onTap: () => _openScreen(
-              context,
-              const SoundSettingsScreen(),
             ),
           ),
           _SettingsInfoTile(

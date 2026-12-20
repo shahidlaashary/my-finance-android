@@ -77,7 +77,7 @@ const Map<String, List<_DocumentCategoryField>> _documentCategoryFields = {
   ],
 };
 
-/// My Space documents aur un ke metadata aur attachments manage karne ki screen.
+/// Workspace documents aur un ke metadata aur attachments manage karne ki screen.
 class SpaceDocumentsScreen extends StatefulWidget {
   const SpaceDocumentsScreen({super.key});
 

@@ -7,8 +7,12 @@ import 'package:my_finance/modules/space/rights/services/rights_management_servi
 import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+
   late Database database;
   late Database catalogDatabase;
   late CatalogService catalog;

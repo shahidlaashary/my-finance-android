@@ -11,10 +11,6 @@ class WorkspaceControlsScreen extends StatelessWidget {
 
   static const _sections = <({String title, String subtitle, IconData icon})>[
     (
-      title: 'Identifier',
-      subtitle: 'UPC and ISRC profile settings',
-      icon: Icons.library_music_outlined,
-    ),
     (
       title: 'Royalties',
       subtitle: 'Commission, payout rules and reporting defaults',

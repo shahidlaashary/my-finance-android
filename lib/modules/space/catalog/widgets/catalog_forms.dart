@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart';
@@ -38,9 +37,6 @@ class CatalogForms extends StatefulWidget {
     this.onCreateArtist,
     this.onCreateCompany,
     this.onCreatePublisher,
-    this.onGenerateIsrc,
-    this.onGenerateUpc,
-    this.onGenerateIswc,
   });
 
   final String kind;
@@ -61,9 +57,6 @@ class CatalogForms extends StatefulWidget {
   final CatalogArtistCreate? onCreateArtist;
   final CatalogCompanyCreate? onCreateCompany;
   final CatalogPublisherCreate? onCreatePublisher;
-  final Future<String> Function()? onGenerateIsrc;
-  final Future<String> Function()? onGenerateUpc;
-  final Future<String> Function()? onGenerateIswc;
 
   @override
   State<CatalogForms> createState() => _CatalogFormsState();
@@ -123,7 +116,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   final List<String?> _releaseTrackComposerIds = [null];
   final List<String?> _releaseTrackLyricistIds = [null];
   final List<String?> _releaseTrackFeatureArtistIds = [null];
-  final Set<int> _isrcGeneratingTrackIndexes = <int>{};
   final AudioPlayer _releaseTrackPlayer = AudioPlayer();
   StreamSubscription<void>? _releaseTrackPlaybackSubscription;
   int? _playingReleaseTrackIndex;
@@ -740,128 +732,17 @@ class _CatalogFormsState extends State<CatalogForms> {
     );
     searchController.dispose();
   }
-  Future<void> _generateUpc() async {
-    final generate = widget.onGenerateUpc;
-    if (generate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('UPC generator is unavailable.')),
-      );
-      return;
-    }
-    try {
-      final code = (await generate()).trim();
-      if (!RegExp(r'^[0-9]{12}$').hasMatch(code)) {
-        throw StateError('Generated UPC-A must contain 12 digits.');
-      }
-      if (!mounted) return;
-      setState(() => _upc.text = code);
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not generate UPC: $error')),
-        );
-      }
-    }
-  }
-
-  Future<void> _generateReleaseTrackIsrc(int index) async {
-    if (index < 0 || index >= _releaseTrackIsrcs.length || _isrcGeneratingTrackIndexes.contains(index)) return;
-    final generate = widget.onGenerateIsrc;
-    if (generate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ISRC generator is unavailable.')));
-      return;
-    }
-    setState(() => _isrcGeneratingTrackIndexes.add(index));
-    try {
-      final code = (await generate()).trim().toUpperCase();
-      if (code.length != 12 || !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}').hasMatch(code)) {
-        throw StateError('Generated ISRC is not a valid 12-character code.');
-      }
-      if (!mounted || index >= _releaseTrackIsrcs.length) return;
-      setState(() => _releaseTrackIsrcs[index].text = code);
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not generate ISRC: $error')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isrcGeneratingTrackIndexes.remove(index));
-    }
-  }
-
-
-  String _generateInternalIswcReference() {
-    final digits = Random.secure().nextInt(1000000000).toString().padLeft(9, '0');
-    var sum = 0;
-    for (var i = digits.length - 1; i >= 0; i--) {
-      var value = int.parse(digits[i]);
-      if ((digits.length - 1 - i).isEven) {
-        value *= 2;
-        if (value > 9) value -= 9;
-      }
-      sum += value;
-    }
-    final checkDigit = (10 - (sum % 10)) % 10;
-    return 'T-${digits.substring(0, 3)}.${digits.substring(3, 6)}.${digits.substring(6, 9)}-$checkDigit';
-  }
-
-  Future<void> _generateCompositionIswc({bool showMessage = true}) async {
-    final generate = widget.onGenerateIswc;
-    if (generate == null) return;
-    try {
-      final code = (await generate()).trim().toUpperCase();
-      if (!RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]$').hasMatch(code)) {
-        throw StateError('Generated ISWC reference has an invalid format.');
-      }
-      if (!mounted) return;
-      setState(() => _iswc.text = code);
-    } catch (error) {
-      if (mounted && showMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not generate ISWC: $error')),
-        );
-      }
-    }
-  }
-
-  Widget _iswcField() {
-    final code = _iswc.text.trim().toUpperCase();
-    final invalid = _showValidationErrors && code.isNotEmpty &&
-        !RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]$').hasMatch(code);
-    final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderSide: BorderSide(
-      color: invalid ? errorColor : Theme.of(context).colorScheme.outline,
-    ));
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: TextFormField(
-        controller: _iswc,
-        textCapitalization: TextCapitalization.characters,
-        decoration: InputDecoration(
-          labelText: invalid ? 'Invalid format' : 'ISWC',
-          labelStyle: invalid ? TextStyle(color: errorColor) : null,
-          floatingLabelStyle: invalid ? TextStyle(color: errorColor) : null,
-          border: outline,
-          enabledBorder: outline,
-          focusedBorder: OutlineInputBorder(borderSide: BorderSide(
-            color: invalid ? errorColor : Theme.of(context).colorScheme.primary,
-          )),
-          errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: const BoxConstraints.tightFor(height: 52),
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        ),
-        onChanged: (_) { if (_showValidationErrors) setState(() {}); },
-        validator: (value) {
-          final entered = value?.trim().toUpperCase() ?? '';
-          if (entered.isEmpty) return null;
-          return RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]$').hasMatch(entered)
-              ? null : 'Use the format T-XXX.XXX.XXX-X';
-        },
-      ),
-    );
-  }
+  Widget _iswcField() => TextFormField(
+    controller: _iswc,
+    textCapitalization: TextCapitalization.characters,
+    decoration: const InputDecoration(
+      labelText: 'ISWC',
+      border: OutlineInputBorder(),
+      constraints: BoxConstraints.tightFor(height: 52),
+      isDense: true,
+      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    ),
+  );
 
   Widget _publisherField() => Padding(
     padding: EdgeInsets.zero,
@@ -1030,13 +911,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                     constraints: const BoxConstraints.tightFor(height: 52),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    suffixIcon: IconButton(
-                      tooltip: _isrcGeneratingTrackIndexes.contains(i) ? 'Generating ISRC' : 'Generate ISRC',
-                      icon: _isrcGeneratingTrackIndexes.contains(i)
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.auto_awesome),
-                      onPressed: _isrcGeneratingTrackIndexes.contains(i) ? null : () => _generateReleaseTrackIsrc(i),
-                    ),
                   ),
                 ),
               ),
@@ -2303,7 +2177,7 @@ class ReleaseForm extends CatalogForms {
     required CatalogFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,platforms:platforms,
-          audioFiles:audioFiles,onGenerateIsrc:onGenerateIsrc,onGenerateUpc:onGenerateUpc,onSave:onSave);
+          audioFiles:audioFiles,onSave:onSave);
 }
 class CompositionForm extends CatalogForms {
   const CompositionForm({
@@ -2314,7 +2188,6 @@ class CompositionForm extends CatalogForms {
     required List<Map<String, Object?>> publishers,
     required List<Map<String, Object?>> distributors,
     required List<Map<String, Object?>> releases,
-    Future<String> Function()? onGenerateIswc,
     required CatalogFormSave onSave,
   }) : super(
           key: key,
@@ -2325,7 +2198,6 @@ class CompositionForm extends CatalogForms {
           publishers: publishers,
           distributors: distributors,
           releases: releases,
-          onGenerateIswc: onGenerateIswc,
           onSave: onSave,
         );
 }

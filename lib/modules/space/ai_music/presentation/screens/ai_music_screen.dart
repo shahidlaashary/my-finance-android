@@ -802,7 +802,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.fingerprint_rounded)),
           title: Text(appText(context, 'Content ID & originality', 'کانٹینٹ آئی ڈی اور اصلیت')),
-          subtitle: const Text('Import a finished master, create its fingerprint and review reports'),
+          subtitle: Text('Import a finished master, create its fingerprint and review reports'),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => selectSection(4),
         )),
@@ -859,8 +859,8 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               Expanded(child: Text(appText(context, 'Lyrics', 'بول'), style: const TextStyle(fontWeight: FontWeight.w900))),
               SegmentedButton<bool>(
                 showSelectedIcon: false,
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                segments: const [
+                style: ButtonStyle(visualDensity: VisualDensity.compact),
+                segments: [
                   ButtonSegment(value: true, label: Text(appText(context, 'AI', 'اے آئی'))),
                   ButtonSegment(value: false, label: Text(appText(context, 'My lyrics', 'میرے بول'))),
                 ],
@@ -960,7 +960,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               onChanged: (value) => setState(() => _voiceId = value ?? ''),
             ),
             const SizedBox(height: 10),
-            _select('Vocal range', _gender, const ['any', 'male', 'female', 'duet'], (v) => setState(() => _gender = v ?? _gender)),
+            _select('Vocal range', _gender, ['any', 'male', 'female', 'duet'], (v) => setState(() => _gender = v ?? _gender)),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _instrumental,
@@ -1204,7 +1204,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         const SizedBox(height: 12),
         Text(report['scopeNote']?.toString() ?? 'No analysis scope details are available.', style: const TextStyle(fontSize: 12)),
       ])),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Close'))],
     ));
   }
 

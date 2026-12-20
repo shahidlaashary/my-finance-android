@@ -262,26 +262,33 @@ extension RoyaltiesRead on CatalogSectionState {
                   isExpanded: true,
                   decoration: InputDecoration(
                     labelText: label,
+                    labelStyle: Theme.of(context).textTheme.labelSmall,
                     border: const OutlineInputBorder(),
+                    constraints: const BoxConstraints.tightFor(height: 54),
                     isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
                   ),
-                  items: options.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  style: Theme.of(context).textTheme.bodySmall,
+                  items: options.map((v) => DropdownMenuItem(
+                    value: v,
+                    child: Text(v, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  )).toList(),
                   onChanged: onChanged,
                 );
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: reportFilter('Record type', royaltyReportType,
-                    const ['All', 'Received', 'Paid'],
-                    (v) => setState(() => royaltyReportType = v ?? 'All'))),
-                const SizedBox(width: 8),
-                Expanded(child: reportFilter('Currency', royaltyReportCurrency,
-                    ['All', ...currencies],
-                    (v) => setState(() => royaltyReportCurrency = v ?? 'All'))),
-              ]),
-              const SizedBox(height: 8),
-              reportFilter('Period', royaltyReportPeriod,
-                  const ['All time', '30 days', '90 days', '12 months', 'Custom'],
-                  (v) async {
+              Row(
+                children: [
+                  Expanded(child: reportFilter('Record type', royaltyReportType,
+                      const ['All', 'Received', 'Paid'],
+                      (v) => setState(() => royaltyReportType = v ?? 'All'))),
+                  const SizedBox(width: 6),
+                  Expanded(child: reportFilter('Currency', royaltyReportCurrency,
+                      ['All', ...currencies],
+                      (v) => setState(() => royaltyReportCurrency = v ?? 'All'))),
+                  const SizedBox(width: 6),
+                  Expanded(child: reportFilter('Period', royaltyReportPeriod,
+                      const ['All time', '30 days', '90 days', '12 months', 'Custom'],
+                      (v) async {
                     if (v == null) return;
                     if (v == 'Custom') {
                       final now = DateTime.now();
@@ -306,7 +313,7 @@ extension RoyaltiesRead on CatalogSectionState {
                     } else {
                       setState(() => royaltyReportPeriod = v);
                     }
-                  }),
+                  })),
               const SizedBox(height: 18),
               Text('Totals by currency', style: Theme.of(context).textTheme.titleMedium),
               if (reportTotals.isEmpty)

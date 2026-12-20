@@ -17,6 +17,7 @@ class _CatalogIdentifierControlsScreenState
   final _nextSerialController = TextEditingController();
   final _upcPrefixController = TextEditingController();
   final _upcNextSerialController = TextEditingController();
+  final _iswcNextSerialController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _loading = true;
   bool _saving = false;
@@ -24,6 +25,8 @@ class _CatalogIdentifierControlsScreenState
   String _mode = 'Custom';
   bool _upcAutoEnabled = true;
   String _upcMode = 'Custom';
+  bool _iswcAutoEnabled = true;
+  String _iswcMode = 'Custom Sequence';
 
   @override
   void initState() {
@@ -35,6 +38,7 @@ class _CatalogIdentifierControlsScreenState
     try {
       final settings = await _service.releaseTrackIsrcSettings();
       final upcSettings = await _service.upcGenerationSettings();
+      final iswcSettings = await _service.iswcGenerationSettings();
       if (!mounted) return;
       _prefixController.text = settings['prefix'].toString();
       _nextSerialController.text = settings['nextSerial'].toString();
@@ -44,6 +48,9 @@ class _CatalogIdentifierControlsScreenState
       _upcNextSerialController.text = upcSettings['nextSerial'].toString();
       _upcMode = upcSettings['mode']?.toString() ?? 'Custom';
       _upcAutoEnabled = upcSettings['autoEnabled'] as bool? ?? true;
+      _iswcMode = iswcSettings['mode']?.toString() ?? 'Custom Sequence';
+      _iswcAutoEnabled = iswcSettings['autoEnabled'] as bool? ?? true;
+      _iswcNextSerialController.text = iswcSettings['nextSerial'].toString();
       setState(() => _loading = false);
     } catch (error) {
       if (!mounted) return;
@@ -101,12 +108,30 @@ class _CatalogIdentifierControlsScreenState
     }
   }
 
+  Future<void> _saveIswc() async {
+    final serial = int.tryParse(_iswcNextSerialController.text.trim());
+    if (serial == null || serial < 1 || serial > 999999999) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid ISWC sequence from 1 to 999999999.')));
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await _service.saveIswcGenerationSettings(mode: _iswcMode, autoEnabled: _iswcAutoEnabled, nextSerial: serial);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ISWC settings saved.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save ISWC settings: $error')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   void dispose() {
     _prefixController.dispose();
     _nextSerialController.dispose();
     _upcPrefixController.dispose();
     _upcNextSerialController.dispose();
+    _iswcNextSerialController.dispose();
     super.dispose();
   }
 
@@ -267,6 +292,61 @@ class _CatalogIdentifierControlsScreenState
                             child: FilledButton(
                               onPressed: _saving ? null : _saveUpc,
                               child: const Text('Save UPC Settings'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('ISWC Generation', style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<String>(
+                            value: _iswcMode,
+                            decoration: const InputDecoration(labelText: 'Generation mode', border: OutlineInputBorder()),
+                            items: const [
+                              DropdownMenuItem(value: 'Custom Sequence', child: Text('Custom Sequence')),
+                              DropdownMenuItem(value: 'Official (manual assignment)', child: Text('Official (manual assignment)')),
+                            ],
+                            onChanged: _saving ? null : (value) => setState(() {
+                              if (value != null) {
+                                _iswcMode = value;
+                                if (value == 'Official (manual assignment)') _iswcAutoEnabled = false;
+                              }
+                            }),
+                          ),
+                          SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Automatic ISWC reference generation'),
+                            subtitle: const Text('Only available for Custom Sequence mode.'),
+                            value: _iswcAutoEnabled,
+                            onChanged: _saving || _iswcMode == 'Official (manual assignment)'
+                                ? null : (value) => setState(() => _iswcAutoEnabled = value),
+                          ),
+                          TextFormField(
+                            controller: _iswcNextSerialController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(labelText: 'Next ISWC Sequence', helperText: 'Nine-digit internal reference sequence.', border: OutlineInputBorder()),
+                            validator: (value) {
+                              final number = int.tryParse(value?.trim() ?? '');
+                              return number != null && number >= 1 && number <= 999999999
+                                  ? null : 'Enter a number from 1 to 999999999';
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          Text('Custom Sequence creates a locally formatted reference, not an officially assigned ISWC. Official ISWC identifiers must be allocated by an authorized ISWC agency and entered manually. Existing identifiers remain unchanged.', style: Theme.of(context).textTheme.bodySmall),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed: _saving ? null : _saveIswc,
+                              child: const Text('Save ISWC Settings'),
                             ),
                           ),
                         ],

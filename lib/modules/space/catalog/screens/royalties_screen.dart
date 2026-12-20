@@ -123,10 +123,17 @@ extension RoyaltyEditActions on CatalogSectionState {
 extension RoyaltiesRead on CatalogSectionState {
   Widget royaltiesPage() {
     final received = royalties.where((r) => r['record_type'] == 'received').toList();
-    final totals = <String, double>{};
+    final receivedTotals = <String, double>{};
     for (final row in received) {
       final currency = (row['currency_code'] ?? '').toString().toUpperCase();
-      totals[currency] = (totals[currency] ?? 0) + ((row['net_amount'] as num?)?.toDouble() ?? 0);
+      receivedTotals[currency] = (receivedTotals[currency] ?? 0) +
+          ((row['net_amount'] as num?)?.toDouble() ?? 0);
+    }
+    final paidOutTotals = <String, double>{};
+    for (final row in royaltyPayments) {
+      final currency = (row['currency_code'] ?? '').toString().toUpperCase();
+      paidOutTotals[currency] = (paidOutTotals[currency] ?? 0) +
+          ((row['amount'] as num?)?.toDouble() ?? 0);
     }
     Widget royaltyRecordTile(Map<String, Object?> row) {
       final title = ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString();
@@ -165,45 +172,59 @@ extension RoyaltiesRead on CatalogSectionState {
     return ListView(padding: const EdgeInsets.all(16), children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final cardWidth = (constraints.maxWidth - 10) / 2;
-              final currencyEntries = totals.entries.toList();
-              return Column(children: [
-                SizedBox(
-                  width: constraints.maxWidth,
-                  child: _royaltyMetric(
-                    context,
-                    'Paid out',
-                    royaltyPayments.fold<double>(
-                      0,
-                      (sum, row) => sum + ((row['amount'] as num?)?.toDouble() ?? 0),
-                    ).toStringAsFixed(2),
-                    Icons.check_circle_outline_rounded,
-                  ),
-                ),
-                if (totals.isNotEmpty) const SizedBox(height: 8),
-                for (var i = 0; i < currencyEntries.length; i += 2) ...[
-                  const SizedBox(height: 8),
-                  Row(
+              final receivedEntries = receivedTotals.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
+              final paidEntries = paidOutTotals.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
+              Widget summaryColumn(String label, IconData icon, List<MapEntry<String, double>> entries) {
+                return Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width: cardWidth,
-                        child: _royaltyMetric(context, currencyEntries[i].key,
-                          currencyEntries[i].value.toStringAsFixed(2),
-                          Icons.account_balance_wallet_outlined),
+                      Row(
+                        children: [
+                          Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
+                          const SizedBox(width: 6),
+                          Expanded(child: Text(label, style: Theme.of(context).textTheme.titleSmall)),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        width: cardWidth,
-                        child: i + 1 < currencyEntries.length
-                          ? _royaltyMetric(context, currencyEntries[i + 1].key,
-                              currencyEntries[i + 1].value.toStringAsFixed(2),
-                              Icons.account_balance_wallet_outlined)
-                          : const SizedBox.shrink(),
-                      ),
+                      const SizedBox(height: 10),
+                      if (entries.isEmpty)
+                        Text('—', style: Theme.of(context).textTheme.bodyMedium)
+                      else
+                        ...entries.map((entry) => Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(entry.key.isEmpty ? '—' : entry.key,
+                                style: Theme.of(context).textTheme.labelSmall),
+                              Text(entry.value.toStringAsFixed(2),
+                                maxLines: 1, overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleMedium),
+                            ],
+                          ),
+                        )),
                     ],
                   ),
-                ],
-              ]);
+                );
+              }
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      summaryColumn('Received', Icons.call_received_rounded, receivedEntries),
+                      Container(
+                        width: 1,
+                        height: 76,
+                        margin: const EdgeInsets.symmetric(horizontal: 12),
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                      summaryColumn('Paid out', Icons.check_circle_outline_rounded, paidEntries),
+                    ],
+                  ),
+                ),
+              );
             },
           ),
           const SizedBox(height: 18),

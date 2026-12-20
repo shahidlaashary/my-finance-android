@@ -331,7 +331,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
           onChanged:(v){if(v!=null)setD(()=>memberId=v);}),
         TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText: 'Amount (${committeeData['currency'] ?? 'PKR'})')),
         DropdownButtonFormField<String>(value:paymentMethod,decoration:InputDecoration(labelText: appText(context, "Payment method", "Payment method")),
-          items:const [
+          items:[
             DropdownMenuItem(value:'Without Wallet',child:Text(appText(context, "Record Without Wallet", "Record Without Wallet"))),
             DropdownMenuItem(value:'Existing Wallet',child:Text(appText(context, "Use Existing Wallet", "Use Existing Wallet"))),
           ],
@@ -374,16 +374,16 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
               FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(appText(context, "Delete", "Delete")))]));
           if(confirmed==true){try{await CommitteeService.deleteCommittee(id);if(mounted)Navigator.pop(context);}catch(e){_msg('Could not delete committee: $e');}}
         }
-      },itemBuilder:(_)=>[const PopupMenuItem(value:'delete',child:Text(appText(context, "Move to Recycle Bin", "Move to Recycle Bin")))]),
+      },itemBuilder:(_)=>[PopupMenuItem(value:'delete',child:Text(appText(context, "Move to Recycle Bin", "Move to Recycle Bin")))]),
     ],bottom:TabBar(controller:tabs,isScrollable:true,tabs:const[
       Tab(text:'Overview'),Tab(text:'Members'),Tab(text:'Schedule'),Tab(text:'History'),
     ])),
     floatingActionButton:PopupMenuButton<String>(icon:const Icon(Icons.add_circle,size:52),tooltip: appText(context, "Add committee entry", "Add committee entry"),
       onSelected:(v){if(v=='member')_addMember();if(v=='installment')_record('Installment');if(v=='payout')_record('Payout');},
       itemBuilder:(_)=>[
-        if(entries.isEmpty) const PopupMenuItem(value:'member',child:Text(appText(context, "Add member", "Add member"))),
-        const PopupMenuItem(value:'installment',child:Text(appText(context, "Record installment", "Record installment"))),
-        const PopupMenuItem(value:'payout',child:Text(appText(context, "Record payout", "Record payout"))),
+        if(entries.isEmpty) PopupMenuItem(value:'member',child:Text(appText(context, "Add member", "Add member"))),
+        PopupMenuItem(value:'installment',child:Text(appText(context, "Record installment", "Record installment"))),
+        PopupMenuItem(value:'payout',child:Text(appText(context, "Record payout", "Record payout"))),
       ]),
     body:loading?Center(child:CircularProgressIndicator()):TabBarView(controller:tabs,children:[
       _overview(c),_members(),_schedule(c),_history(),

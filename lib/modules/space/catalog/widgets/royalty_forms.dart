@@ -364,7 +364,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               DropdownButtonFormField<int>(
                 value: _walletId,
                 isExpanded: true,
-                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
+                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null, height: 56),
                 items: widget.wallets.map((w) => DropdownMenuItem<int>(
                   value: (w['id'] as num).toInt(),
                   child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),

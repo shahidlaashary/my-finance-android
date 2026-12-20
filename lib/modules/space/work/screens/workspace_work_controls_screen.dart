@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
@@ -16,8 +15,6 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
   final Map<int, TextEditingController> _barcodePrefixControllers = {};
   final Set<int> _savingIds = {};
   bool _loading = true;
-  bool _barcodeEnabled = true;
-  bool _qrEnabled = true;
 
   @override
   void initState() {
@@ -37,9 +34,6 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final barcodeEnabled = prefs.getBool('workspace_work_barcode_enabled') ?? true;
-    final qrEnabled = prefs.getBool('workspace_work_qr_enabled') ?? true;
     final rows = await MySpaceService.instance.getEStampVendorCities();
     if (!mounted) return;
     for (final row in rows) {
@@ -56,24 +50,7 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
     }
     setState(() {
       _vendors = rows;
-      _barcodeEnabled = barcodeEnabled;
-      _qrEnabled = qrEnabled;
       _loading = false;
-    });
-  }
-
-  Future<void> _saveDisplayControls({bool? barcode, bool? qr}) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (barcode != null) {
-      await prefs.setBool('workspace_work_barcode_enabled', barcode);
-    }
-    if (qr != null) {
-      await prefs.setBool('workspace_work_qr_enabled', qr);
-    }
-    if (!mounted) return;
-    setState(() {
-      if (barcode != null) _barcodeEnabled = barcode;
-      if (qr != null) _qrEnabled = qr;
     });
   }
 
@@ -215,30 +192,6 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                      child: Column(
-                        children: [
-                          SwitchListTile.adaptive(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Barcode Generation'),
-                            subtitle: const Text('Show the existing E-Stamp barcode in future previews and PDFs.'),
-                            value: _barcodeEnabled,
-                            onChanged: (value) => _saveDisplayControls(barcode: value),
-                          ),
-                          SwitchListTile.adaptive(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('QR Code Generation'),
-                            subtitle: const Text('Show the existing E-Stamp QR code in future previews and PDFs.'),
-                            value: _qrEnabled,
-                            onChanged: (value) => _saveDisplayControls(qr: value),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 10),
                   for (final vendor in _vendors) ...[
                     _vendorCard(vendor),

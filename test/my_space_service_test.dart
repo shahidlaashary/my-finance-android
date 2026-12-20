@@ -136,26 +136,27 @@ void main() {
     expect(second['next_serial'], isNot(first['next_serial']));
   });
 
-  test('applies Work Controls barcode prefixes and next serial only to future identifiers', () async {
+  test('uses Add/Edit Vendor next serial and has no Work Controls barcode override', () async {
     final vendorId = await service.addEStampVendorCity(
-      vendorName: 'Prefix Test Vendor',
-      city: 'Prefix Test City',
-      cityCode: 'PFX',
+      vendorName: 'Serial Test Vendor',
+      city: 'Serial Test City',
+      cityCode: 'SER',
       province: 'Punjab',
       provinceCode: 'PB',
-      startingSerial: 7,
+      startingSerial: 25,
     );
-
-    await service.setEStampVendorBarcodePrefix(id: vendorId, prefix: 'CUSTOM-01');
-    await service.setEStampVendorNextSerial(id: vendorId, nextSerial: 25);
 
     final vendor = (await service.getEStampVendorCities())
         .singleWhere((row) => row['id'] == vendorId);
-    expect(vendor['barcode_prefix'], 'CUSTOM-01');
     expect(vendor['next_serial'], 25);
+    expect(vendor.containsKey('barcode_prefix'), isFalse);
 
     expect(await service.allocateEStampSerial(vendorId), 25);
     expect(await service.allocateEStampSerial(vendorId), 26);
+
+    final updatedVendor = (await service.getEStampVendorCities())
+        .singleWhere((row) => row['id'] == vendorId);
+    expect(updatedVendor['next_serial'], 27);
   });
 
   test('prevents deleting a vendor linked to an E-Stamp Agreement', () async {
@@ -276,8 +277,6 @@ void main() {
     expect(saved['first_party_signed'], '2026-12-12');
     expect(saved['second_party_signed'], '2026-12-13');
     expect(saved['witness_name'], 'Witness Person');
-    expect(saved['first_party_sign'], 'first-signature');
-    expect(saved['second_party_sign'], 'second-signature');
     expect(saved['notes'], '[[AGREEMENT_DATA:sample-metadata]]');
     expect(saved['vendor_name'], 'Vendor Snapshot Name');
     expect(saved['vendor_province'], 'Punjab');

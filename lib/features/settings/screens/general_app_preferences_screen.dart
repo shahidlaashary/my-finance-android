@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
@@ -148,7 +149,7 @@ class _GeneralAppPreferencesScreenState extends State<GeneralAppPreferencesScree
           DropdownButton<String>(
             value: _defaultDate,
             underline: const SizedBox.shrink(),
-            items: const [DropdownMenuItem(value: 'Today', child: Text('Today'))],
+            items: const [DropdownMenuItem(value: 'Today', child: Text(appText(context, 'Today', 'آج')))],
             onChanged: (value) {
               if (value != null) {
                 setState(() => _defaultDate = value);

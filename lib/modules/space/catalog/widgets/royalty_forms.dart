@@ -192,7 +192,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     }
   }
 
-  Widget _dateField(TextEditingController controller, String label, {bool required = true, double height = 52}) {
+  Widget _dateField(TextEditingController controller, String label, {bool required = true, double height = 48}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
@@ -212,7 +212,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             constraints: BoxConstraints.tightFor(height: height),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            suffixIcon: const Icon(Icons.calendar_today_outlined)),
+            suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
+            suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20)),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
       );
@@ -248,9 +249,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
           )),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
+          constraints: const BoxConstraints.tightFor(height: 48),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40, height: 48)),
           suffixIcon: suffixIcon,
           suffixIconConstraints: suffixIconConstraints,
           helperText: helperText,
@@ -267,7 +269,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     );
   }
 
-  InputDecoration _validationDropdownDecoration(String label, {required bool hasError, double height = 52}) {
+  InputDecoration _validationDropdownDecoration(String label, {required bool hasError, double height = 48}) {
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = OutlineInputBorder(borderSide: BorderSide(
       color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
@@ -289,7 +291,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   Widget _fieldRow(Widget first, Widget second) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Expanded(child: first),
       const SizedBox(width: 10),
@@ -336,7 +338,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('From • Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty), height: 56),
+        decoration: _validationDropdownDecoration('From • Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty), height: 48),
         items: sources.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {
@@ -356,7 +358,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       ),
       _fieldRow(
-        _dateField(_periodStart, 'Period start', height: 44),
+        _dateField(_periodStart, 'Period start', height: 48),
         _dateField(_periodEnd, 'Period end', height: 44),
       ),
       _fieldRow(
@@ -378,7 +380,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_gross.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid deduction' : null; }),
       ),
       Container(
-        height: 52,
+        height: 48,
         padding: EdgeInsets.zero,
         decoration: BoxDecoration(
           border: Border.all(color: Theme.of(context).colorScheme.outline),

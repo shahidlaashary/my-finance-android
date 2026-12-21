@@ -604,7 +604,20 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       : _recipientType == 'label' ? widget.labels : _rightsHolders;
 
   @override
-  Widget build(BuildContext context) => Form(
+  Widget build(BuildContext context) {
+    final appTheme = Theme.of(context);
+    final colors = appTheme.colorScheme;
+    final royaltyInputTheme = appTheme.inputDecorationTheme.copyWith(
+      border: _fieldBorder(colors.outline),
+      enabledBorder: _fieldBorder(colors.outline),
+      focusedBorder: _fieldBorder(colors.primary),
+      disabledBorder: _fieldBorder(colors.outline),
+      errorBorder: _fieldBorder(colors.error),
+      focusedErrorBorder: _fieldBorder(colors.error),
+    );
+    return Theme(
+      data: appTheme.copyWith(inputDecorationTheme: royaltyInputTheme),
+      child: Form(
     key: _formKey,
     child: Column(children: [
       Expanded(child: ListView(
@@ -673,5 +686,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         )),
       ),
     ]),
-  );
+      ),
+    );
+  }
 }

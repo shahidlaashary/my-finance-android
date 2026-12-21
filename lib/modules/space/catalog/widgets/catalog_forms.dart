@@ -388,7 +388,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget _releaseTitleField() {
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.all(Radius.circular(4)),
       borderSide: BorderSide(
         color: _releaseTitleRequiredError ? errorColor : Theme.of(context).colorScheme.outline,
       ),
@@ -409,7 +409,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           border: outline,
           enabledBorder: outline,
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.all(Radius.circular(4)),
             borderSide: BorderSide(
               color: _releaseTitleRequiredError
                   ? errorColor
@@ -433,7 +433,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       {bool required = false}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
+    final outline = OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
     return Padding(
     padding: EdgeInsets.zero,
     child: TextFormField(
@@ -446,7 +446,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         errorStyle: const TextStyle(height: 0, fontSize: 0),
         border: outline, enabledBorder: outline,
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         hintText: 'MM/DD/YYYY',
         constraints: const BoxConstraints.tightFor(height: 48),
         isDense: true,
@@ -472,9 +472,9 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelText: _showValidationErrors && required && c.text.trim().isEmpty ? 'Required' : label,
           labelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
           floatingLabelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
           constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
           isDense: true,
@@ -505,7 +505,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       ValueChanged<T?> onChanged, {bool required = false}) {
     final hasError = _showValidationErrors && required && value == null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(
+    final outline = OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(
       color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
     ));
     return Padding(
@@ -517,7 +517,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelStyle: hasError ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
           border: outline, enabledBorder: outline,
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(
             color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
           )),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
@@ -678,7 +678,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     return Padding(
       padding: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.all(Radius.circular(4)),
         onTap: () => _openCreditPicker(role),
         child: InputDecorator(
           isEmpty: selectedNames.isEmpty,
@@ -713,7 +713,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           final filtered = roleContributors.where((row) => (row['display_name']?.toString() ?? '').toLowerCase().contains(query.toLowerCase())).toList(growable: false);
           return SizedBox(height: MediaQuery.of(sheetContext).size.height * .68, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text('Select ${_creditRoleLabel(role)}', style: Theme.of(sheetContext).textTheme.titleMedium)),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextField(controller: searchController, onChanged: (value) => setSheetState(() => query = value.trim()), decoration: const InputDecoration(hintText: 'Search contributors', prefixIcon: Icon(Icons.search), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextField(controller: searchController, onChanged: (value) => setSheetState(() => query = value.trim()), decoration: const InputDecoration(hintText: 'Search contributors', prefixIcon: Icon(Icons.search), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))), isDense: true))),
             Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 4), child: Align(alignment: Alignment.centerLeft, child: TextButton.icon(
               onPressed: widget.onCreateContributor == null ? null : () async {
                 setState(() { _compositionCredits[role]!..clear()..addAll(selectedIds); });
@@ -739,7 +739,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     textCapitalization: TextCapitalization.characters,
     decoration: const InputDecoration(
       labelText: 'ISWC',
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
       constraints: BoxConstraints.tightFor(height: 48),
       isDense: true,
       contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -754,7 +754,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Publisher / Publishing Company',
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
         constraints: BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -948,7 +948,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           ] else
             InputDecorator(
               decoration: const InputDecoration(
-                labelText: 'Track Artist', border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+                labelText: 'Track Artist', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                 constraints: BoxConstraints.tightFor(height: 48), isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
@@ -1069,15 +1069,15 @@ class _CatalogFormsState extends State<CatalogForms> {
               floatingLabelStyle: _showValidationErrors && _compositionType == 'medley' &&
                   _medleyCompositions[i]['title']!.text.trim().isEmpty
                   ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color:
+              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color:
                 _showValidationErrors && _compositionType == 'medley' &&
                 _medleyCompositions[i]['title']!.text.trim().isEmpty
                   ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color:
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color:
                 _showValidationErrors && _compositionType == 'medley' &&
                 _medleyCompositions[i]['title']!.text.trim().isEmpty
                   ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color:
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color:
                 _showValidationErrors && _compositionType == 'medley' &&
                 _medleyCompositions[i]['title']!.text.trim().isEmpty
                   ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
@@ -1095,7 +1095,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             controller: _medleyCompositions[i]['composer'],
             decoration: const InputDecoration(
               labelText: 'Composer',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
               constraints: BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1521,7 +1521,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                   child: InputDecorator(
                     decoration: const InputDecoration(
                       labelText: 'Company',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                       constraints: BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1592,13 +1592,13 @@ class _CatalogFormsState extends State<CatalogForms> {
         .toList(growable: false);
 
     return InkWell(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.all(Radius.circular(4)),
       onTap: widget.territories.isEmpty ? null : _selectPlatformTerritories,
       child: InputDecorator(
         decoration: const InputDecoration(
           labelText: 'Territories',
           helperText: 'Select regions or individual countries.',
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
           constraints: const BoxConstraints.tightFor(height: 48),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1847,7 +1847,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: Theme.of(context).colorScheme.outline),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.all(Radius.circular(4)),
       ),
       child: ExpansionTile(
         key: const PageStorageKey<String>('release-store-platform-picker'),
@@ -1933,7 +1933,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                             isExpanded: true,
                             decoration: const InputDecoration(
                               labelText: 'Distribution Territory',
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                               isDense: true,
                               contentPadding: EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
@@ -1959,7 +1959,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                           if (scope != 'worldwide') ...[
                             const SizedBox(height: 8),
                             InkWell(
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.all(Radius.circular(4)),
                               onTap: widget.territories.isEmpty
                                   ? null
                                   : () => _selectPlatformTerritories(

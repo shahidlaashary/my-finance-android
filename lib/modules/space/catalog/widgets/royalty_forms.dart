@@ -192,10 +192,15 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     }
   }
 
+  OutlineInputBorder _fieldBorder(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(4),
+    borderSide: BorderSide(color: color),
+  );
+
   Widget _dateField(TextEditingController controller, String label, {bool required = true, double height = 48}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
+    final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return Padding(
         padding: EdgeInsets.zero,
         child: TextFormField(
@@ -207,7 +212,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
             border: outline, enabledBorder: outline,
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
+            focusedBorder: _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
+            disabledBorder: outline,
+            errorBorder: _fieldBorder(errorColor),
+            focusedErrorBorder: _fieldBorder(errorColor),
             errorStyle: const TextStyle(height: 0, fontSize: 0),
             constraints: BoxConstraints.tightFor(height: height),
         isDense: true,
@@ -230,9 +238,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(
-      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
-    ));
+    final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return Padding(
       padding: EdgeInsets.zero,
       child: TextFormField(
@@ -245,9 +251,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
           border: outline,
           enabledBorder: outline,
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(
-            color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
-          )),
+          focusedBorder: _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
+          disabledBorder: outline,
+          errorBorder: _fieldBorder(errorColor),
+          focusedErrorBorder: _fieldBorder(errorColor),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
           constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
           isDense: true,
@@ -270,18 +277,17 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   InputDecoration _validationDropdownDecoration(String label, {required bool hasError, double height = 48}) {
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(
-      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
-    ));
+    final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return InputDecoration(
       labelText: hasError ? 'Required' : label,
       labelStyle: hasError ? TextStyle(color: errorColor) : null,
       floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
       border: outline,
       enabledBorder: outline,
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(
-        color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
-      )),
+      focusedBorder: _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
+      disabledBorder: outline,
+      errorBorder: _fieldBorder(errorColor),
+      focusedErrorBorder: _fieldBorder(errorColor),
       errorStyle: const TextStyle(height: 0, fontSize: 0),
       constraints: BoxConstraints.tightFor(height: height),
       isDense: true,

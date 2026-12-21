@@ -337,7 +337,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('From • Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty), height: 48),
+        decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty), height: 48),
         items: sources.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {

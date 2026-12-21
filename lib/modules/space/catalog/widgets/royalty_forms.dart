@@ -360,7 +360,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _dateField(_periodEnd, 'Period end', height: 44),
       ),
       _fieldRow(
-        _dateField(_receivedDate, 'Receiving date'),
+        _dateField(_receivedDate, 'Receiving date', height: 44),
               DropdownButtonFormField<int>(
                 value: _walletId,
                 isExpanded: true,

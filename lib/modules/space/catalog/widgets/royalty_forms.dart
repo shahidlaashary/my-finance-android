@@ -201,7 +201,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
-    return Padding(
+    return SizedBox(
+      height: height,
+      child: Padding(
         padding: EdgeInsets.zero,
         child: TextFormField(
           controller: controller,
@@ -224,7 +226,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20)),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
-      );
+      ),
+    );
   }
 
   Widget _textField(TextEditingController controller, String label, {
@@ -298,9 +301,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _fieldRow(Widget first, Widget second) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Expanded(child: first),
+      Expanded(child: SizedBox(height: 48, child: first)),
       const SizedBox(width: 10),
-      Expanded(child: second),
+      Expanded(child: SizedBox(height: 48, child: second)),
     ],
   );
 
@@ -496,7 +499,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           child: Text(_assetName!, maxLines: 1, overflow: TextOverflow.ellipsis),
         )
       else
-        DropdownButtonFormField<String>(
+        SizedBox(
+          height: 48,
+          child: DropdownButtonFormField<String>(
           value: _assetSelection,
           isExpanded: true,
           decoration: _validationDropdownDecoration('Release / Track', hasError: _showValidationErrors && _assetSelection == null),
@@ -518,13 +523,17 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             }
           }),
           validator: (v) => v == null ? 'Select a release or track' : null,
+          ),
         ),
       _dateField(_paymentDate, 'Payment date'),
       _fieldRow(
         _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
         _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
       ),
-      Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: BoxConstraints.tightFor(height: 48)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
+      SizedBox(
+        height: 48,
+        child: Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: InputDecoration(labelText: 'Net Paid', border: _fieldBorder(Theme.of(context).colorScheme.outline), enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary), disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), errorBorder: _fieldBorder(Theme.of(context).colorScheme.error), focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
+      ),
       _fieldRow(
         DropdownButtonFormField<int>(
           value: _walletId,

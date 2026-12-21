@@ -385,6 +385,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           border: Border.all(color: Theme.of(context).colorScheme.outline),
           borderRadius: BorderRadius.circular(13),
         ),
+        child: ClipRRect(
+        borderRadius: BorderRadius.circular(13),
         child: Row(
           children: [
             Expanded(

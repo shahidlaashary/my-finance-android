@@ -249,7 +249,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
           )),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: const BoxConstraints.tightFor(height: 48),
+          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           suffixIcon: suffixIcon,

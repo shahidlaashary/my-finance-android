@@ -222,7 +222,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             constraints: BoxConstraints.tightFor(height: height),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
+            // Keep the calendar affordance compact so the floating label
+            // does not force the date field taller than other 48px fields.
+            suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 24),
             suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20)),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),

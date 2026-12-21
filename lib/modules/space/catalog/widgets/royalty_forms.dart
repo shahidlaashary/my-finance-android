@@ -192,7 +192,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     }
   }
 
-  Widget _dateField(TextEditingController controller, String label, {bool required = true}) {
+  Widget _dateField(TextEditingController controller, String label, {bool required = true, double height = 52}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
@@ -209,7 +209,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             border: outline, enabledBorder: outline,
             focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
             errorStyle: const TextStyle(height: 0, fontSize: 0),
-            constraints: const BoxConstraints.tightFor(height: 52),
+            constraints: BoxConstraints.tightFor(height: height),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             suffixIcon: const Icon(Icons.calendar_today_outlined)),
@@ -356,8 +356,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       ),
       _fieldRow(
-        _dateField(_periodStart, 'Period start'),
-        _dateField(_periodEnd, 'Period end'),
+        _dateField(_periodStart, 'Period start', height: 44),
+        _dateField(_periodEnd, 'Period end', height: 44),
       ),
       _fieldRow(
         _dateField(_receivedDate, 'Receiving date'),

@@ -389,70 +389,63 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
         _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_gross.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid deduction' : null; }),
       ),
-      Container(
-        height: 48,
-        padding: EdgeInsets.zero,
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _reference,
-                decoration: const InputDecoration(
-                  labelText: 'Reference',
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  errorStyle: TextStyle(height: 0, fontSize: 0),
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      InputDecorator(
+        decoration: _validationDropdownDecoration('Reference', height: 48),
+        child: SizedBox(
+          height: 24,
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _reference,
+                  maxLines: 1,
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: _statementPath == null
-                  ? Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        onPressed: _pickStatement,
-                        icon: const Icon(Icons.attach_file, size: 16),
-                        label: const Text('Attach PDF', maxLines: 1, softWrap: false),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          minimumSize: const Size(0, 28),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
+              if (_statementPath == null)
+                TextButton.icon(
+                  onPressed: _pickStatement,
+                  icon: const Icon(Icons.attach_file, size: 16),
+                  label: const Text('Attach PDF', maxLines: 1, softWrap: false),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    minimumSize: const Size(0, 28),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                )
+              else
+                Flexible(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _statementPath!.split(RegExp(r'[/\\\\]')).last,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: false,
                         ),
                       ),
-                    )
-                  : Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _statementPath!.split(RegExp(r'[/\\\\]')).last,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            softWrap: false,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => setState(() => _statementPath = null),
-                          icon: const Icon(Icons.close, size: 16),
-                          tooltip: 'Remove attached PDF',
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 24, height: 24),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ],
-                    ),
-            ),
-          ],
-        ),
+                      IconButton(
+                        onPressed: () => setState(() => _statementPath = null),
+                        icon: const Icon(Icons.close, size: 16),
+                        tooltip: 'Remove attached PDF',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
       _textField(_receivedNotes, 'Notes', lines: 2),

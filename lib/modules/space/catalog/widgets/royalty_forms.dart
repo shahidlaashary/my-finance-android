@@ -252,9 +252,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           constraints: const BoxConstraints.tightFor(height: 48),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40, height: 48)),
           suffixIcon: suffixIcon,
-          suffixIconConstraints: suffixIconConstraints,
+          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40, height: 48)),
           helperText: helperText,
         ),
         onChanged: (_) {
@@ -351,7 +350,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _labelName,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Label (optional)', hasError: false, height: 56),
+        decoration: _validationDropdownDecoration('Label (optional)', hasError: false, height: 48),
         items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
@@ -359,14 +358,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       _fieldRow(
         _dateField(_periodStart, 'Period start', height: 48),
-        _dateField(_periodEnd, 'Period end', height: 44),
+        _dateField(_periodEnd, 'Period end', height: 48),
       ),
       _fieldRow(
-        _dateField(_receivedDate, 'Receiving date', height: 44),
+        _dateField(_receivedDate, 'Receiving date', height: 48),
               DropdownButtonFormField<int>(
                 value: _walletId,
                 isExpanded: true,
-                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null, height: 56),
+                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null, height: 48),
                 items: widget.wallets.map((w) => DropdownMenuItem<int>(
                   value: (w['id'] as num).toInt(),
                   child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
@@ -456,7 +455,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Paid To', hasError: false, height: 56),
+        decoration: _validationDropdownDecoration('Paid To', hasError: false, height: 48),
         items: const [
           DropdownMenuItem(value: 'artist', child: Text('Artist')),
           DropdownMenuItem(value: 'label', child: Text('Label')),
@@ -469,7 +468,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         isExpanded: true,
         decoration: _validationDropdownDecoration(
           _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
-          hasError: _showValidationErrors && _recipientId == null, height: 56),
+          hasError: _showValidationErrors && _recipientId == null, height: 48),
         items: recipientRows.map((row) => DropdownMenuItem<String>(
           value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
@@ -481,7 +480,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           decoration: const InputDecoration(
             labelText: 'Release / Track',
             border: OutlineInputBorder(),
-            constraints: BoxConstraints.tightFor(height: 52),
+            constraints: BoxConstraints.tightFor(height: 48),
             isDense: true,
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           ),
@@ -516,12 +515,12 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
         _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
       ),
-      Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
+      Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: BoxConstraints.tightFor(height: 48)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
       _fieldRow(
         DropdownButtonFormField<int>(
           value: _walletId,
           isExpanded: true,
-          decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null, height: 56),
+          decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null, height: 48),
           items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
             value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
           onChanged: _selectWallet,

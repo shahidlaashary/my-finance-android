@@ -388,6 +388,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget _releaseTitleField() {
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(4),
       borderSide: BorderSide(
         color: _releaseTitleRequiredError ? errorColor : Theme.of(context).colorScheme.outline,
       ),
@@ -408,6 +409,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           border: outline,
           enabledBorder: outline,
           focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(4),
             borderSide: BorderSide(
               color: _releaseTitleRequiredError
                   ? errorColor
@@ -449,11 +451,8 @@ class _CatalogFormsState extends State<CatalogForms> {
         constraints: const BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        suffixIcon: IconButton(
-          tooltip: 'Choose date',
-          onPressed: () => _pickDate(controller),
-          icon: const Icon(Icons.calendar_today_outlined),
-        ),
+        suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
+        suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
       ),
       validator: (value) =>
           required && (value == null || value.trim().isEmpty) ? 'Required' : null,
@@ -845,6 +844,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                     constraints: const BoxConstraints.tightFor(height: 48),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1586,9 +1586,11 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelText: 'Territories',
           helperText: 'Select regions or individual countries.',
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-          constraints: BoxConstraints(minHeight: 48),
-          contentPadding: EdgeInsets.fromLTRB(12, 10, 12, 10),
-          suffixIcon: Icon(Icons.arrow_drop_down),
+          constraints: const BoxConstraints.tightFor(height: 48),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          suffixIcon: const Icon(Icons.arrow_drop_down),
+          suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
         ),
         child: widget.territories.isEmpty
             ? const Text('No territories added yet.')
@@ -1963,9 +1965,9 @@ class _CatalogFormsState extends State<CatalogForms> {
                                       : 'Choose one or more countries.',
                                   border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                                   isDense: true,
-                                  contentPadding: const EdgeInsets.fromLTRB(
-                                    12, 10, 12, 10),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                   suffixIcon: const Icon(Icons.arrow_drop_down),
+                                  suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
                                 ),
                                 child: Text(
                                   widget.territories.isEmpty

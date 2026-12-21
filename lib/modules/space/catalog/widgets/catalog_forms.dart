@@ -1124,35 +1124,48 @@ class _CatalogFormsState extends State<CatalogForms> {
   ];
 
 
-  Widget _artistRoleSelector() => Column(
-    children: [
-      const Text('Roles'),
-      const SizedBox(height: 8),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: SegmentedButton<String>(
-          multiSelectionEnabled: true,
-          emptySelectionAllowed: true,
-          segments: CatalogService.contributorRoleOptions.map((role) =>
-            ButtonSegment<String>(value: role, label: Text(role, maxLines: 1, softWrap: false))
-          ).toList(growable: false),
-          selected: _artistRoles,
-          onSelectionChanged: (selection) => setState(() {
-            _artistRoles
-              ..clear()
-              ..addAll(selection);
-          }),
+  Widget _artistRoleSelector() => Padding(
+    padding: EdgeInsets.zero,
+    child: SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<String>(
+        showSelectedIcon: false,
+        multiSelectionEnabled: true,
+        emptySelectionAllowed: true,
+        style: ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          ),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
         ),
+        segments: CatalogService.contributorRoleOptions.map((role) =>
+          ButtonSegment<String>(
+            value: role,
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(role, maxLines: 1, softWrap: false),
+            ),
+          ),
+        ).toList(growable: false),
+        selected: _artistRoles,
+        onSelectionChanged: (selection) => setState(() {
+          _artistRoles
+            ..clear()
+            ..addAll(selection);
+        }),
       ),
-    ],
+    ),
   );
 
   List<Widget> _fields() {
     switch (widget.kind) {
       case 'Artist':
         return [
-          _artistHeaderFields(),
           _artistRoleSelector(),
+          _artistHeaderFields(),
           _artistField(_phone, 'Phone Number', keyboard: TextInputType.phone),
           _artistField(_email, 'Email', keyboard: TextInputType.emailAddress),
           _artistField(_address, 'Address'),

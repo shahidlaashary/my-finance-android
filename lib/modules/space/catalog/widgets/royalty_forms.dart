@@ -392,7 +392,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                 controller: _reference,
                 decoration: const InputDecoration(
                   labelText: 'Reference',
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   hintText: 'Enter reference',
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,

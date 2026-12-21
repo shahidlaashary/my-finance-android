@@ -195,7 +195,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _dateField(TextEditingController controller, String label, {bool required = true, double height = 48}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
+    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
     return Padding(
         padding: EdgeInsets.zero,
         child: TextFormField(
@@ -207,7 +207,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
             border: outline, enabledBorder: outline,
-            focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
             errorStyle: const TextStyle(height: 0, fontSize: 0),
             constraints: BoxConstraints.tightFor(height: height),
         isDense: true,
@@ -230,7 +230,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderSide: BorderSide(
+    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide(
       color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
     ));
     return Padding(
@@ -245,7 +245,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
           border: outline,
           enabledBorder: outline,
-          focusedBorder: OutlineInputBorder(borderSide: BorderSide(
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide(
             color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
           )),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
@@ -270,7 +270,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   InputDecoration _validationDropdownDecoration(String label, {required bool hasError, double height = 48}) {
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderSide: BorderSide(
+    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide(
       color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
     ));
     return InputDecoration(
@@ -279,7 +279,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
       border: outline,
       enabledBorder: outline,
-      focusedBorder: OutlineInputBorder(borderSide: BorderSide(
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide(
         color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
       )),
       errorStyle: const TextStyle(height: 0, fontSize: 0),
@@ -383,7 +383,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         padding: EdgeInsets.zero,
         decoration: BoxDecoration(
           border: Border.all(color: Theme.of(context).colorScheme.outline),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(13),
         ),
         child: Row(
           children: [
@@ -479,7 +479,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         InputDecorator(
           decoration: const InputDecoration(
             labelText: 'Release / Track',
-            border: OutlineInputBorder(),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), ),
             constraints: BoxConstraints.tightFor(height: 48),
             isDense: true,
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -515,7 +515,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
         _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
       ),
-      Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: BoxConstraints.tightFor(height: 48)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
+      Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), ), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: BoxConstraints.tightFor(height: 48)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
       _fieldRow(
         DropdownButtonFormField<int>(
           value: _walletId,

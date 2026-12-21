@@ -414,7 +414,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                   : Theme.of(context).colorScheme.primary,
             ),
           ),
-          constraints: const BoxConstraints.tightFor(height: 52),
+          constraints: const BoxConstraints.tightFor(height: 48),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
@@ -446,7 +446,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         border: outline, enabledBorder: outline,
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         hintText: 'MM/DD/YYYY',
-        constraints: const BoxConstraints.tightFor(height: 52),
+        constraints: const BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         suffixIcon: IconButton(
@@ -477,7 +477,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
+          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
@@ -522,7 +522,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
           )),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: const BoxConstraints.tightFor(height: 52),
+          constraints: const BoxConstraints.tightFor(height: 48),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
@@ -687,7 +687,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             labelText: _creditRoleLabel(role),
             hintText: 'Select Contributor',
             border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
-            constraints: const BoxConstraints.tightFor(height: 52),
+            constraints: const BoxConstraints.tightFor(height: 48),
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             suffixIcon: const Icon(Icons.arrow_drop_down),
@@ -741,7 +741,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     decoration: const InputDecoration(
       labelText: 'ISWC',
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-      constraints: BoxConstraints.tightFor(height: 52),
+      constraints: BoxConstraints.tightFor(height: 48),
       isDense: true,
       contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     ),
@@ -756,7 +756,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       decoration: const InputDecoration(
         labelText: 'Publisher / Publishing Company',
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-        constraints: BoxConstraints.tightFor(height: 52),
+        constraints: BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
@@ -842,7 +842,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                   decoration: InputDecoration(
                     labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
                     border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
-                    constraints: const BoxConstraints.tightFor(height: 52),
+                    constraints: const BoxConstraints.tightFor(height: 48),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     suffixIcon: Row(
@@ -911,7 +911,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                   decoration: InputDecoration(
                     labelText: 'ISRC',
                     border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
-                    constraints: const BoxConstraints.tightFor(height: 52),
+                    constraints: const BoxConstraints.tightFor(height: 48),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
@@ -949,7 +949,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             InputDecorator(
               decoration: const InputDecoration(
                 labelText: 'Track Artist', border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-                constraints: BoxConstraints.tightFor(height: 52), isDense: true,
+                constraints: BoxConstraints.tightFor(height: 48), isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               child: Text(_artistName(_releaseMainArtistId)),
@@ -1082,7 +1082,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 _medleyCompositions[i]['title']!.text.trim().isEmpty
                   ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
               errorStyle: const TextStyle(height: 0, fontSize: 0),
-              constraints: const BoxConstraints.tightFor(height: 52),
+              constraints: const BoxConstraints.tightFor(height: 48),
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
@@ -1096,7 +1096,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             decoration: const InputDecoration(
               labelText: 'Composer',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-              constraints: BoxConstraints.tightFor(height: 52),
+              constraints: BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
@@ -1294,7 +1294,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           LayoutBuilder(
             builder: (context, constraints) {
               final artworkSize = (constraints.maxWidth - 10) * 0.4;
-              final fieldHeight = (artworkSize - 16) / 3;
+              const fieldHeight = 48.0;
               final inputPadding = const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 8,
@@ -1509,7 +1509,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                     decoration: const InputDecoration(
                       labelText: 'Company',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-                      constraints: BoxConstraints.tightFor(height: 52),
+                      constraints: BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
@@ -1586,7 +1586,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelText: 'Territories',
           helperText: 'Select regions or individual countries.',
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-          constraints: BoxConstraints(minHeight: 52),
+          constraints: BoxConstraints(minHeight: 48),
           contentPadding: EdgeInsets.fromLTRB(12, 10, 12, 10),
           suffixIcon: Icon(Icons.arrow_drop_down),
         ),

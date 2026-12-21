@@ -390,7 +390,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_gross.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid deduction' : null; }),
       ),
       InputDecorator(
-        decoration: _validationDropdownDecoration('Reference', height: 48),
+        decoration: _validationDropdownDecoration('Reference', hasError: false, height: 48),
         child: SizedBox(
           height: 24,
           child: Row(

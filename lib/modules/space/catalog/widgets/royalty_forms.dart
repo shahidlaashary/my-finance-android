@@ -290,7 +290,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   Widget _fieldRow(Widget first, Widget second) => Row(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Expanded(child: first),
       const SizedBox(width: 10),

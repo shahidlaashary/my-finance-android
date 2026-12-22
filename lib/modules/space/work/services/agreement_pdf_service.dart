@@ -1510,15 +1510,10 @@ class AgreementPdfService {
     );
     final stampId = v('id', data['id']?.toString() ?? 'PB-DGK-B428A25B637F5254');
     final vendorInfo = v('vendor', _value(data, 'vendor'));
-    final vendorBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-[0-9]+)')
-        .firstMatch(vendorInfo)?.group(1) ?? '';
     final metaBarcodeValue = meta['barcode_value']?.toString().trim() ?? '';
     final dataBarcodeValue = _value(data, 'barcode_value');
-    final stampBarcodeValue = metaBarcodeValue.isNotEmpty
-        ? metaBarcodeValue
-        : dataBarcodeValue.isNotEmpty
-            ? dataBarcodeValue
-            : vendorBarcode;
+    final stampBarcodeValue =
+        metaBarcodeValue.isNotEmpty ? metaBarcodeValue : dataBarcodeValue;
     final savedAgent = _value(data, 'agent', v('agent', 'Self'));
     final signatoryValue = savedAgent == 'Authorized Representative'
         ? 'Signatory'

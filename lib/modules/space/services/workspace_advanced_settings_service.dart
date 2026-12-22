@@ -34,7 +34,7 @@ class WorkspaceAdvancedSettingsService {
       (await SharedPreferences.getInstance()).getDouble(_royaltyDeductionKey) ?? 0;
 
   Future<void> setRoyaltyDefaultDeductionPercent(double value) async {
-    if (!value.isFinite || value < 0 || value > 100) {
+    if (!value.isFinite || value < 0 || value > 99) {
       throw ArgumentError('Default deduction must be between 0% and 100%.');
     }
     await (await SharedPreferences.getInstance()).setDouble(_royaltyDeductionKey, value);

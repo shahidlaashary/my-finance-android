@@ -823,13 +823,26 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
   bool _saving = false;
   bool _autoCommission = true;
   double _defaultCommission = 0;
+  bool _autoDeduction = true;
+  double _defaultDeduction = 0;
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
     try {
-      final values = await Future.wait<Object>([_settings.royaltyAutoCommission, _settings.royaltyDefaultCommissionPercent]);
+      final values = await Future.wait<Object>([
+        _settings.royaltyAutoCommission,
+        _settings.royaltyDefaultCommissionPercent,
+        _settings.royaltyAutoDeduction,
+        _settings.royaltyDefaultDeductionPercent,
+      ]);
       if (!mounted) return;
-      setState(() { _autoCommission = values[0] as bool; _defaultCommission = values[1] as double; _loading = false; });
+      setState(() {
+        _autoCommission = values[0] as bool;
+        _defaultCommission = values[1] as double;
+        _autoDeduction = values[2] as bool;
+        _defaultDeduction = values[3] as double;
+        _loading = false;
+      });
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -841,7 +854,9 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
     try {
       await _settings.setRoyaltyAutoCommission(_autoCommission);
       await _settings.setRoyaltyDefaultCommissionPercent(_defaultCommission);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Commission settings saved.')));
+      await _settings.setRoyaltyAutoDeduction(_autoDeduction);
+      await _settings.setRoyaltyDefaultDeductionPercent(_defaultDeduction);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Royalty settings saved.')));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save commission settings: $error')));
     } finally { if (mounted) setState(() => _saving = false); }
@@ -850,6 +865,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
   Widget build(BuildContext context) {
     final commission = _defaultCommission.toStringAsFixed(1);
     final share = (100 - _defaultCommission).toStringAsFixed(1);
+    final deduction = _defaultDeduction.toStringAsFixed(1);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -900,6 +916,45 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                     divisions: 50,
                     label: '$commission%',
                     onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value),
+                  ),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: const Text('Auto Commission'),
+                    value: _autoCommission,
+                    onChanged: _saving ? null : (value) => setState(() => _autoCommission = value),
+                  ),
+                  const Divider(height: 12),
+                  Row(
+                    children: [
+                      const Icon(Icons.remove_circle_outline_rounded, size: 21),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('Default deduction', style: Theme.of(context).textTheme.labelLarge),
+                            Text('$deduction%', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: _defaultDeduction,
+                    min: 0,
+                    max: 100,
+                    divisions: 100,
+                    label: '$deduction%',
+                    onChanged: _saving ? null : (value) => setState(() => _defaultDeduction = value),
+                  ),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: const Text('Auto Deduction'),
+                    value: _autoDeduction,
+                    onChanged: _saving ? null : (value) => setState(() => _autoDeduction = value),
                   ),
                   Align(
                     alignment: Alignment.centerRight,

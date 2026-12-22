@@ -220,7 +220,7 @@ class MySpaceService {
         await db.insert('estamp_vendors', {
           'province': item[0], 'province_code': item[1], 'city': item[2],
           'city_code': item[3], 'vendor_name': item[4], 'next_serial': item[5],
-          'court_office_shop': 'District Courts',
+          'court_office_shop': item[2] == 'Multan' ? 'Gulshan Housing Scheme Shalimar' : 'District Courts',
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }

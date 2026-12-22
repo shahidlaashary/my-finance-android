@@ -958,7 +958,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 flex: 2,
                 child: TextFormField(
@@ -1013,7 +1013,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           Row(children: [
             Expanded(child: _releaseContributorDropdown('composer', _releaseTrackComposerIds[i],
               (value) => setState(() => _releaseTrackComposerIds[i] = value))),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             Expanded(child: _releaseContributorDropdown('lyricist', _releaseTrackLyricistIds[i],
               (value) => setState(() => _releaseTrackLyricistIds[i] = value))),
           ]),
@@ -2186,8 +2186,26 @@ class _CatalogFormsState extends State<CatalogForms> {
     }
   }
 
+  OutlineInputBorder _catalogFieldBorder(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(_catalogFormFieldRadius),
+    borderSide: BorderSide(color: color),
+  );
+
   @override
-  Widget build(BuildContext context) => Form(
+  Widget build(BuildContext context) {
+    final appTheme = Theme.of(context);
+    final colors = appTheme.colorScheme;
+    final catalogInputTheme = appTheme.inputDecorationTheme.copyWith(
+      border: _catalogFieldBorder(colors.outline),
+      enabledBorder: _catalogFieldBorder(colors.outline),
+      focusedBorder: _catalogFieldBorder(colors.primary),
+      disabledBorder: _catalogFieldBorder(colors.outline),
+      errorBorder: _catalogFieldBorder(colors.error),
+      focusedErrorBorder: _catalogFieldBorder(colors.error),
+    );
+    return Theme(
+      data: appTheme.copyWith(inputDecorationTheme: catalogInputTheme),
+      child: Form(
     key: _formKey,
     child: Column(children: [
       Expanded(child: widget.kind == 'Artist'
@@ -2201,7 +2219,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
               children: _fields().map((field) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: _catalogFormFieldVerticalGap),
                 child: field,
               )).toList(),
             )),

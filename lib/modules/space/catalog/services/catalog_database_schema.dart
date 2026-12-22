@@ -41,7 +41,7 @@ class CatalogDatabaseSchema {
         contributor_id TEXT NOT NULL,
         role TEXT NOT NULL CHECK (role IN (
           'Arranger', 'Composer', 'Lyricist',
-          'Musician', 'Music Producer', 'Remixer'
+          'Musician', 'Music Producer'
         )),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
@@ -53,7 +53,7 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS artist_roles (
         artist_id TEXT NOT NULL,
         role TEXT NOT NULL CHECK (role IN (
-          'Arranger', 'Composer', 'Lyricist', 'Musician', 'Music Producer', 'Remixer'
+          'Arranger', 'Composer', 'Lyricist', 'Musician', 'Music Producer'
         )),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,

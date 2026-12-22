@@ -910,8 +910,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                         if (_releaseTrackMediaIds[i] != null)
                           IconButton(
                             tooltip: _playingReleaseTrackIndex == i ? 'Pause track audio' : 'Play track audio',
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () => _toggleReleaseTrackPlayback(i),
+                                        onPressed: () => _toggleReleaseTrackPlayback(i),
                             icon: Icon(_playingReleaseTrackIndex == i
                                 ? Icons.pause_circle_outline_rounded
                                 : Icons.play_circle_outline_rounded),

@@ -121,7 +121,7 @@ class CatalogReportsService {
              r.artwork_path, a.display_name AS artist_name,
              COUNT(t.id) AS track_count
       FROM releases r
-      LEFT JOIN artists a ON a.id = r.main_artist_id
+      LEFT JOIN creators a ON a.id = r.main_artist_id
       LEFT JOIN release_tracks t ON t.release_id = r.id
       GROUP BY r.id
       ORDER BY r.created_at DESC

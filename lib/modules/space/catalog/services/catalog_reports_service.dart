@@ -4,11 +4,10 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 class CatalogReportSummary {
   const CatalogReportSummary({
     required this.generatedAt,
-    required this.artists,
+    required this.creators,
     required this.releases,
     required this.tracks,
     required this.compositions,
-    required this.contributors,
     required this.platforms,
     required this.activePlatforms,
     required this.missingUpc,
@@ -23,11 +22,10 @@ class CatalogReportSummary {
   });
 
   final DateTime generatedAt;
-  final int artists;
+  final int creators;
   final int releases;
   final int tracks;
   final int compositions;
-  final int contributors;
   final int platforms;
   final int activePlatforms;
   final int missingUpc;
@@ -57,7 +55,6 @@ class CatalogReportsService {
         'releases',
         'release_tracks',
         'compositions',
-        'creators',
         'catalog_platforms',
         'royalty_received',
         'royalty_payments',
@@ -74,7 +71,6 @@ class CatalogReportsService {
       count('releases'),
       count('release_tracks'),
       count('compositions'),
-      count('creators'),
       count('catalog_platforms'),
       count('royalty_received'),
       count('royalty_payments'),
@@ -133,15 +129,14 @@ class CatalogReportsService {
 
     return CatalogReportSummary(
       generatedAt: DateTime.now(),
-      artists: counts[0],
+      creators: counts[0],
       releases: counts[1],
       tracks: counts[2],
       compositions: counts[3],
-      contributors: counts[4],
-      platforms: counts[5],
+      platforms: counts[4],
       activePlatforms: value(activeRows.first, 'c'),
-      receivedRoyaltyCount: counts[6],
-      paidRoyaltyCount: counts[7],
+      receivedRoyaltyCount: counts[5],
+      paidRoyaltyCount: counts[6],
       missingUpc: value(quality.first, 'missing_upc'),
       missingArtwork: value(quality.first, 'missing_artwork'),
       missingIsrc: value(trackHealth.first, 'missing_isrc'),

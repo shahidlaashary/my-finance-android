@@ -421,7 +421,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     ];
     return [
       _fieldRow(
-        DropdownButtonFormField<String>("
+        DropdownButtonFormField<String>(
           value: _partnerSelection,
           isExpanded: true,
           decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),

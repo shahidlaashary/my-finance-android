@@ -692,8 +692,8 @@ class _CatalogFormsState extends State<CatalogForms> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(_catalogFormFieldRadius),
             child: SizedBox(
-              width: _catalogFormFieldHeight * 2 + _catalogFormFieldVerticalGap,
-              height: _catalogFormFieldHeight * 2 + _catalogFormFieldVerticalGap,
+              width: _catalogFormFieldHeight * 2,
+              height: _catalogFormFieldHeight * 2,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -714,6 +714,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             ),
           ),
         ),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(
             children: [

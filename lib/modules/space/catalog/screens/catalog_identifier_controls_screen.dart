@@ -157,7 +157,6 @@ class _CatalogIdentifierControlsScreenState
                           ),
                           Switch.adaptive(
                             value: profiles[i]['enabled'] == true,
-                            visualDensity: VisualDensity.compact,
                             materialTapTargetSize:
                                 MaterialTapTargetSize.shrinkWrap,
                             onChanged: (value) =>

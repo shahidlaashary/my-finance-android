@@ -216,7 +216,7 @@ extension ArtistsRead on CatalogSectionState {
       Expanded(child: catalogList(
         rows, (creator) => artistListTile(creator),
         'No $creatorRoleTab creators yet',
-        'Add a creator and assign the $creatorRoleTab role.',
+        'Add a profile to get started.',
         Icons.people_outline, tabName: 'Artists', listLayout: true,
       )),
     ]);

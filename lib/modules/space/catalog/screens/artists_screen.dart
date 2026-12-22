@@ -112,7 +112,7 @@ extension ArtistCrud on CatalogSectionState {
           }
   }
   Future<void> deleteArtistRecord(Map<String, Object?> row) async {
-    await service.deleteCatalogRecord('Artist', row['id'].toString());
+    await service.deleteCatalogRecord('Creator', row['id'].toString());
   }
 }
 
@@ -171,7 +171,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
             title: Text(artist['display_name'].toString(), style: Theme.of(sheet).textTheme.titleLarge),
             trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {
               Navigator.pop(sheet);
-              editNamedRecord('Artist', artist);
+              editNamedRecord('Creator', artist);
             }),
           ),
           const Divider(height: 1),

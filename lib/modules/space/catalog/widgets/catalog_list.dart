@@ -378,7 +378,6 @@ extension CatalogSharedLists on CatalogSectionState {
       final addKind = switch (tabName) {
         'Creators' => 'Creator',
         'Artists' => 'Creator',
-        'Contributors' => 'Contributor',
         'Labels' => 'Label',
         'Companies' => 'Company',
         'Publishers' => 'Publisher',

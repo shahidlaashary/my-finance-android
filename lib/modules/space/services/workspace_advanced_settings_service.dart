@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class WorkspaceAdvancedSettingsService {
   static const _royaltyCommissionKey = 'workspace_royalty_default_commission_percent';
   static const _royaltyAutoCommissionKey = 'workspace_royalty_auto_commission';
+  static const _royaltyDeductionKey = 'workspace_royalty_default_deduction_percent';
+  static const _royaltyAutoDeductionKey = 'workspace_royalty_auto_deduction';
   static const _royaltyRoundingKey = 'workspace_royalty_rounding_decimals';
   static const _royaltyMinimumPayoutKey = 'workspace_royalty_minimum_payout';
   static const _royaltyRequireReferenceKey = 'workspace_royalty_require_payment_reference';
@@ -26,6 +28,23 @@ class WorkspaceAdvancedSettingsService {
 
   Future<void> setRoyaltyAutoCommission(bool value) async {
     await (await SharedPreferences.getInstance()).setBool(_royaltyAutoCommissionKey, value);
+  }
+
+  Future<double> get royaltyDefaultDeductionPercent async =>
+      (await SharedPreferences.getInstance()).getDouble(_royaltyDeductionKey) ?? 0;
+
+  Future<void> setRoyaltyDefaultDeductionPercent(double value) async {
+    if (!value.isFinite || value < 0 || value > 100) {
+      throw ArgumentError('Default deduction must be between 0% and 100%.');
+    }
+    await (await SharedPreferences.getInstance()).setDouble(_royaltyDeductionKey, value);
+  }
+
+  Future<bool> get royaltyAutoDeduction async =>
+      (await SharedPreferences.getInstance()).getBool(_royaltyAutoDeductionKey) ?? true;
+
+  Future<void> setRoyaltyAutoDeduction(bool value) async {
+    await (await SharedPreferences.getInstance()).setBool(_royaltyAutoDeductionKey, value);
   }
 
   Future<int> get royaltyRoundingDecimals async =>

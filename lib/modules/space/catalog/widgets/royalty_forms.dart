@@ -611,8 +611,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               'publisher': _partnerType == 'publisher' ? _partnerName : null,
               'type': _partnerType,
               'label_name': _selectedCompanyLabelName,
-              'period_start': _periodStartValue,
-              'period_end': _periodEndValue,
               'received_date': _storedDate(_receivedDate.text), 'gross_amount': gross,
               'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),
               'wallet_id': _walletId, 'statement_path': _statementPath,

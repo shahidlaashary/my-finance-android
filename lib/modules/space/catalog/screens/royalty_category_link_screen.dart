@@ -180,9 +180,10 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
         isDense: true,
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        constraints: const BoxConstraints.tightFor(height: 44),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
@@ -233,7 +234,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
           OutlinedButton(
             onPressed: !_saving ? () => _change(received) : null,
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 36),
+              minimumSize: const Size(0, 32),
               padding: const EdgeInsets.symmetric(horizontal: 13),
               visualDensity: VisualDensity.compact,
             ),
@@ -271,15 +272,15 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
         Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 30,
+              height: 30,
               decoration: BoxDecoration(
                 color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 received ? Icons.call_received_rounded : Icons.call_made_rounded,
-                size: 19,
+                size: 17,
                 color: colors.onPrimaryContainer,
               ),
             ),
@@ -327,7 +328,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
               ),
           ],
         ),
-        const SizedBox(height: 13),
+        const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -340,7 +341,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                 else { _recipient = v; _expenseCategory = v == null ? null : _paidLinks[v]?.toString(); }
               }),
             ),
-            const SizedBox(width: 9),
+            const SizedBox(width: 6),
             _selector(
               label: received ? 'Income Category' : 'Expense Category',
               value: received ? _incomeCategory : _expenseCategory,
@@ -351,7 +352,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 4),
         if (linkedCategory != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 3),
@@ -373,27 +374,27 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      titlePadding: const EdgeInsets.fromLTRB(20, 17, 12, 5),
-      contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 17),
+      titlePadding: const EdgeInsets.fromLTRB(16, 12, 8, 2),
+      contentPadding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
       title: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(Icons.link_rounded, color: colors.onPrimaryContainer, size: 22),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 9),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('Category Link', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(
                   'Manage royalty category connections',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
@@ -422,11 +423,11 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(17),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.8)),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 7),
+                      padding: const EdgeInsets.fromLTRB(10, 9, 10, 5),
                       child: _section(
                         title: 'Royalties Received',
                         received: true,
@@ -435,7 +436,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 11),
+                  const SizedBox(height: 7),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerLow,

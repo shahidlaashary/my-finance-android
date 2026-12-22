@@ -33,8 +33,6 @@ extension ArtistCrud on CatalogSectionState {
     'city': existing?['city'],
     'spotifyProfile': existing?['spotify_profile'],
     'youtubeChannel': existing?['youtube_channel'],
-    'appleMusicProfile': existing?['apple_music_profile'],
-    'socialMediaLinks': existing?['social_media_links'],
     'phone': existing?['phone'],
     'email': existing?['email'],
     'address': existing?['address'],
@@ -69,16 +67,13 @@ extension ArtistCrud on CatalogSectionState {
           final country = (data['country'] as String? ?? '').trim();
           final spotify = (data['spotifyProfile'] as String? ?? '').trim();
           final youtube = (data['youtubeChannel'] as String? ?? '').trim();
-          final appleMusic = (data['appleMusicProfile'] as String? ?? '').trim();
-          final socialLinks = (data['socialMediaLinks'] as String? ?? '').trim();
           final optional = (String value) => value.isEmpty ? null : value;
           if (editing) {
             await service.updateArtist(existing['id'].toString(), name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
               email: optional(email), address: optional(address), city: optional(city),
               country: optional(country), spotifyProfile: optional(spotify),
-              youtubeChannel: optional(youtube), appleMusicProfile: optional(appleMusic),
-              socialMediaLinks: optional(socialLinks), notes: notes);
+              youtubeChannel: optional(youtube), notes: notes);
             await service.setArtistRoles(existing['id'].toString(),
               (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
           } else {
@@ -86,8 +81,7 @@ extension ArtistCrud on CatalogSectionState {
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
               email: optional(email), address: optional(address), city: optional(city),
               country: optional(country), spotifyProfile: optional(spotify),
-              youtubeChannel: optional(youtube), appleMusicProfile: optional(appleMusic),
-              socialMediaLinks: optional(socialLinks), notes: notes);
+              youtubeChannel: optional(youtube), notes: notes);
             await refreshRecords();
             final createdArtist = artists.firstWhere((row) =>
               row['display_name']?.toString().trim() == name.trim());

@@ -15,7 +15,7 @@ class SpaceImportExportService {
   static const version = 1;
 
   static const categories = <String, List<String>>{
-    'Creators': ['artists'],
+    'Creators': ['creators'],
     'Labels': ['labels'],
     'Companies': ['companies'],
     'Publishers': ['publishers'],
@@ -27,7 +27,6 @@ class SpaceImportExportService {
     ],
     'Tracks': ['release_tracks'],
     'Compositions': ['compositions', 'composition_publishers', 'composition_credits'],
-    'Contributors': ['catalog_contributors', 'contributor_roles'],
     'Territories': ['catalog_territories'],
     'Royalties': [
       'royalty_records', 'royalty_received', 'royalty_payments',
@@ -60,11 +59,11 @@ class SpaceImportExportService {
   // Import order follows the Catalog schema's parent-to-child relationships.
   static const _tableOrder = <String>[
     'id_sequences', 'catalog_seed_state',
-    'artists', 'catalog_contributors', 'catalog_territories',
+    'creators', 'catalog_territories',
     'companies', 'distributors', 'publishers', 'labels',
     'catalog_platforms', 'distribution_connections',
     'releases', 'release_tracks', 'compositions',
-    'contributor_roles', 'catalog_platform_territories',
+    'catalog_platform_territories',
     'release_platforms', 'release_platform_distribution',
     'release_platform_distribution_territories',
     'composition_publishers', 'composition_credits',

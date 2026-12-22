@@ -996,6 +996,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               ),
             ],
           ),
+          const SizedBox(height: _catalogFormFieldVerticalGap),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1011,6 +1012,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               ),
             ],
           ),
+          const SizedBox(height: _catalogFormFieldVerticalGap),
           if (_releaseType == 'compilation') ...[
             _dropdown<String>('Track Artist', _releaseTrackArtistModes[i], const [
               DropdownMenuItem(value: 'release', child: Text('Release Artist')),
@@ -1038,6 +1040,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             Expanded(child: _releaseContributorDropdown('lyricist', _releaseTrackLyricistIds[i],
               (value) => setState(() => _releaseTrackLyricistIds[i] = value))),
           ]),
+          const SizedBox(height: _catalogFormFieldVerticalGap),
           _releaseArtistDropdown('Feature Artist', _releaseTrackFeatureArtistIds[i],
             (value) => setState(() => _releaseTrackFeatureArtistIds[i] = value)),
           if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
@@ -1463,7 +1466,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: _catalogFormFieldVerticalGap),
                           SizedBox(
                             height: fieldHeight,
                             child: DropdownButtonFormField<String?>(
@@ -1498,7 +1501,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: _catalogFormFieldVerticalGap),
                           SizedBox(
                             height: fieldHeight,
                             child: TextFormField(
@@ -1952,8 +1955,8 @@ class _CatalogFormsState extends State<CatalogForms> {
             const Divider(height: 1),
             LayoutBuilder(
               builder: (context, constraints) => Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: _catalogFormFieldVerticalGap,
+                runSpacing: _catalogFormFieldVerticalGap,
                 children: available.map((platform) {
               final id = platform['id'].toString();
               final selected = _selectedPlatformIds.contains(id);
@@ -2028,7 +2031,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                             }),
                           ),
                           if (scope != 'worldwide') ...[
-                            const SizedBox(height: 8),
+                            const SizedBox(height: _catalogFormFieldVerticalGap),
                             InkWell(
                               borderRadius: BorderRadius.all(Radius.circular(4)),
                               onTap: widget.territories.isEmpty

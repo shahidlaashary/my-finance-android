@@ -299,9 +299,39 @@ extension RoyaltiesRead on CatalogSectionState {
       ));
     }
 
-    return ListView(
-        padding: EdgeInsets.fromLTRB(16, recordsOnly ? 20 : 16, 16, 16),
-        children: [
+    final recordsSelector = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<String>(
+          showSelectedIcon: false,
+          style: ButtonStyle(
+            visualDensity: VisualDensity.compact,
+            padding: const WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+            ),
+            textStyle: const WidgetStatePropertyAll(
+              TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
+          segments: const [
+            ButtonSegment(value: 'received', label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Royalties Received', maxLines: 1, softWrap: false),
+            )),
+            ButtonSegment(value: 'paid', label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Royalties Paid', maxLines: 1, softWrap: false),
+            )),
+          ],
+          selected: {royaltyRecordsTab},
+          onSelectionChanged: (selection) =>
+              updateView(() => royaltyRecordsTab = selection.first),
+        ),
+      ),
+    );
+
+    final recordsChildren = <Widget>[
           if (recordsOnly && searchOpen) ...[
             TextField(
               controller: searchController,
@@ -600,28 +630,6 @@ extension RoyaltiesRead on CatalogSectionState {
                 ),
             ]);
           }),
-          if (recordsOnly) const SizedBox(height: 12),
-          if (recordsOnly) Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                ('received', 'Royalties Received'),
-                ('paid', 'Royalties Paid'),
-              ].map((tab) {
-                final selected = royaltyRecordsTab == tab.$1;
-                return ChoiceChip(
-                  label: Text(tab.$2),
-                  selected: selected,
-                  onSelected: (_) => updateView(() => royaltyRecordsTab = tab.$1),
-                  showCheckmark: false,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  visualDensity: VisualDensity.compact,
-                );
-              }).toList(),
-            ),
-          ),
           if (recordsOnly) const SizedBox(height: 8),
           if (recordsOnly && royaltyRecordsTab == 'received') ...[
             if (visibleReceived.isEmpty)
@@ -694,7 +702,26 @@ extension RoyaltiesRead on CatalogSectionState {
                 );
               }),
           ],
-        ]);
+        ];
+
+    if (recordsOnly) {
+      return Column(
+        children: [
+          recordsSelector,
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              children: recordsChildren,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      children: recordsChildren,
+    );
   }
 
   Widget _royaltyMetric(BuildContext context, String label, String value, IconData icon) =>

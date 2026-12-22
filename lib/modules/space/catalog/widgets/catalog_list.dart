@@ -108,7 +108,7 @@ extension CatalogSharedLists on CatalogSectionState {
       }
       if (query.isEmpty) return true;
       final fields = switch (tab) {
-        'Creators' => [row['display_name'], row['legal_name']],
+        'Creators' || 'Artists' => [row['display_name'], row['legal_name'], row['role']],
         'Stores / Platforms' => [row['name'], row['platform_type'], row['website']],
         'Labels' => [row['name']],
         'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
@@ -377,6 +377,7 @@ extension CatalogSharedLists on CatalogSectionState {
 
       final addKind = switch (tabName) {
         'Creators' => 'Creator',
+        'Artists' => 'Creator',
         'Contributors' => 'Contributor',
         'Labels' => 'Label',
         'Companies' => 'Company',

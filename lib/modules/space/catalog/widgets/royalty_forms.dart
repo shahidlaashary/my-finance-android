@@ -12,6 +12,10 @@ const double _royaltyFieldHeight = 48;
 const double _royaltyFieldVerticalGap = 8;
 const double _royaltyFieldHorizontalGap = 10;
 const double _royaltyFieldRadius = 4;
+const EdgeInsets _royaltyFieldContentPadding = EdgeInsets.symmetric(
+  horizontal: 12,
+  vertical: 8,
+);
 
 class RoyaltyForms extends StatefulWidget {
   const RoyaltyForms({
@@ -232,7 +236,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             errorStyle: const TextStyle(height: 0, fontSize: 0),
             constraints: BoxConstraints.tightFor(height: height),
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        contentPadding: _royaltyFieldContentPadding,
             // Keep the calendar affordance compact so the floating label
             // does not force the date field taller than other 48px fields.
             suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 24),
@@ -274,7 +278,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           errorStyle: const TextStyle(height: 0, fontSize: 0),
           constraints: lines == 1 ? const BoxConstraints.tightFor(height: _royaltyFieldHeight) : null,
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          contentPadding: _royaltyFieldContentPadding,
           suffixIcon: suffixIcon,
           suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40, height: _royaltyFieldHeight)),
           helperText: helperText,
@@ -307,7 +311,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       errorStyle: const TextStyle(height: 0, fontSize: 0),
       constraints: BoxConstraints.tightFor(height: height),
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      contentPadding: _royaltyFieldContentPadding,
     );
   }
 
@@ -504,7 +508,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(_royaltyFieldRadius))),
             constraints: BoxConstraints.tightFor(height: _royaltyFieldHeight),
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            contentPadding: _royaltyFieldContentPadding,
           ),
           child: Text(_assetName!, maxLines: 1, overflow: TextOverflow.ellipsis),
         )
@@ -542,7 +546,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       SizedBox(
         height: _royaltyFieldHeight,
-        child: Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: InputDecoration(labelText: 'Net Paid', border: _fieldBorder(Theme.of(context).colorScheme.outline), enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary), disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), errorBorder: _fieldBorder(Theme.of(context).colorScheme.error), focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
+        child: Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: InputDecoration(labelText: 'Net Paid', border: _fieldBorder(Theme.of(context).colorScheme.outline), enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary), disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), errorBorder: _fieldBorder(Theme.of(context).colorScheme.error), focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error), isDense: true, contentPadding: _royaltyFieldContentPadding, constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
       ),
       _fieldRow(
         DropdownButtonFormField<int>(

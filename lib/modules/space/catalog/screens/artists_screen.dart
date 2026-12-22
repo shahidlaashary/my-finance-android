@@ -115,12 +115,12 @@ Future<void> showArtist(Map<String,Object?> artist) async {
     final db = await MySpaceService.instance.database;
     final linkedAgreements = artistId.isEmpty
         ? <Map<String, Object?>>[]
-        : await db.query(
-            'work_agreements',
-            where: 'artist_id = ?',
-            whereArgs: [artistId],
-            orderBy: 'updated_at DESC, id DESC',
-          );
+        : await db.rawQuery('''
+            SELECT wa.* FROM work_agreements wa
+            INNER JOIN releases r ON r.id = wa.release_id
+            WHERE r.main_artist_id = ?
+            ORDER BY wa.updated_at DESC, wa.id DESC
+          ''', [artistId]);
     final details = <(String, String)>[
       ('Role', 'role'),
       ('Legal / Stage Name', 'legal_name'),

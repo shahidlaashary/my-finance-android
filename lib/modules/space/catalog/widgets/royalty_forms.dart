@@ -54,6 +54,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   final _receivedDate = TextEditingController(text: _today());
   final _gross = TextEditingController();
   final _deductions = TextEditingController(text: '0');
+  final _netReceived = TextEditingController(text: '0.00');
   final _currency = TextEditingController(text: 'USD');
   final _reference = TextEditingController();
   final _referenceFocusNode = FocusNode();
@@ -133,6 +134,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _receivedDate.text = _displayDate(v['received_date']);
     _gross.text = v['gross_amount']?.toString() ?? '';
     _deductions.text = v['deductions']?.toString() ?? '0';
+    _updateNetReceived();
     _currency.text = v['currency_code']?.toString() ?? 'USD';
     _walletId = (v['wallet_id'] as num?)?.toInt();
     _statementPath = v['statement_path']?.toString();
@@ -200,7 +202,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   @override
   void dispose() {
     for (final c in [_receivedDate, _gross, _deductions,
-      _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _ourCommission, _paidNotes]) {
+      _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _ourCommission, _paidNotes, _netReceived]) {
       c.dispose();
     }
     _referenceFocusNode.dispose();
@@ -257,8 +259,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     );
   }
 
+  void _updateNetReceived() {
+    final gross = double.tryParse(_gross.text.trim()) ?? 0;
+    final deductions = double.tryParse(_deductions.text.trim()) ?? 0;
+    _netReceived.text = (gross - deductions).toStringAsFixed(2);
+  }
+
   Widget _textField(TextEditingController controller, String label, {
-    bool required = false, TextInputType? keyboard, int lines = 1,
+    bool required = false, bool readOnly = false, TextInputType? keyboard, int lines = 1,
     Widget? suffixIcon, BoxConstraints? suffixIconConstraints, String? helperText,
     String? Function(String?)? validator,
   }) {
@@ -273,6 +281,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       padding: EdgeInsets.zero,
       child: TextFormField(
         controller: controller,
+        readOnly: readOnly,
         keyboardType: keyboard,
         maxLines: lines,
         decoration: InputDecoration(
@@ -298,7 +307,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             _applyDefaultCommission();
           }
           if (controller == _ourCommission) _commissionWasEdited = true;
-          if (_showValidationErrors || controller == _paymentAmount || controller == _ourCommission) setState(() {});
+          if (controller == _gross || controller == _deductions) _updateNetReceived();
+          if (_showValidationErrors || controller == _paymentAmount || controller == _ourCommission || controller == _gross || controller == _deductions) setState(() {});
         },
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),
@@ -430,17 +440,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_gross.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid deduction' : null; }),
       ),
       _fieldRow(
-        Builder(builder: (context) {
-          final gross = double.tryParse(_gross.text.trim()) ?? 0;
-          final deductions = double.tryParse(_deductions.text.trim()) ?? 0;
-          return InputDecorator(
-            decoration: _validationDropdownDecoration('Net Received', hasError: false),
-            child: Text(
-              (gross - deductions).toStringAsFixed(2),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          );
-        }),
+        _textField(_netReceived, 'Net Received', readOnly: true),
         _textField(_reference, 'Reference', lines: 1),
       ),
 

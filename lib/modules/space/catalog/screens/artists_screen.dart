@@ -203,14 +203,22 @@ extension ArtistsRead on CatalogSectionState {
         .toList();
     const roles = ['Artist', 'Arranger', 'Composer', 'Lyricist', 'Producer'];
     return Column(children: [
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-        child: SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: roles.map((role) => ButtonSegment<String>(value: role, label: Text(role))).toList(),
-          selected: {creatorRoleTab},
-          onSelectionChanged: (selected) => updateView(() => creatorRoleTab = selected.first),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: roles.map((role) {
+            final selected = creatorRoleTab == role;
+            return ChoiceChip(
+              label: Text(role),
+              selected: selected,
+              onSelected: (_) => updateView(() => creatorRoleTab = role),
+              showCheckmark: false,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            );
+          }).toList(),
         ),
       ),
       Expanded(child: catalogList(

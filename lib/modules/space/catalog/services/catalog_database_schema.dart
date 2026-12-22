@@ -279,7 +279,6 @@ class CatalogDatabaseSchema {
         recipient_type TEXT NOT NULL CHECK (recipient_type IN ('artist', 'label', 'rights_holder')),
         recipient_id TEXT NOT NULL,
         recipient_name TEXT NOT NULL,
-        asset_name TEXT NOT NULL,
         wallet_name TEXT NOT NULL,
         currency_code TEXT NOT NULL,
         created_at TEXT NOT NULL

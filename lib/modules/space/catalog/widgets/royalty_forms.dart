@@ -170,7 +170,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _roundingDecimals = preferences.getInt('workspace_royalty_rounding_decimals') ?? 2;
     _minimumPayout = preferences.getDouble('workspace_royalty_minimum_payout') ?? 0;
     _autoCommissionEnabled = preferences.getBool('workspace_royalty_auto_commission') ?? true;
-    _defaultDeductionPercent = preferences.getDouble('workspace_royalty_default_deduction_percent') ?? 50;
+    _defaultDeductionPercent = (preferences.getDouble('workspace_royalty_default_deduction_percent') ?? 0).clamp(0, 50).toDouble();
     _autoDeductionEnabled = preferences.getBool('workspace_royalty_auto_deduction') ?? true;
     _requirePaymentReference = preferences.getBool('workspace_royalty_require_payment_reference') ?? false;
     if (!widget.isEditing && _type == 'paid' && !_commissionWasEdited && _autoCommissionEnabled) {

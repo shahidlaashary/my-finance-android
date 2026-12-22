@@ -1680,16 +1680,15 @@ class AgreementPdfService {
                     .map((entry) => fieldRow(entry.value, entry.key)),
                 ],
               )),
-              if (qrCodeEnabled) ...[
+              if (qrCodeEnabled || vendorStamp != null) ...[
                 pw.SizedBox(width: 12),
                 pw.SizedBox(
                   width: qrSize + 50 + qrHorizontalOffset,
-                  height: qrSize,
-                  child: pw.Stack(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.center,
                     children: [
-                      pw.Align(
-                        alignment: pw.Alignment.topCenter,
-                        child: pw.SizedBox(
+                      if (qrCodeEnabled)
+                        pw.SizedBox(
                           width: qrSize,
                           height: qrSize,
                           child: pw.BarcodeWidget(
@@ -1698,27 +1697,21 @@ class AgreementPdfService {
                             width: qrSize,
                             height: qrSize,
                           ),
-                        ),
-                      ),
-                      if (vendorStamp != null)
-                        pw.Positioned(
-                          left: vendorStampHorizontalOffset,
-                          top: qrSize + 22 + vendorStampVerticalOffset,
+                        )
+                      else
+                        pw.SizedBox(height: qrSize),
+                      if (vendorStamp != null) ...[
+                        pw.SizedBox(height: 22 + vendorStampVerticalOffset),
+                        pw.Transform.translate(
+                          offset: PdfPoint(vendorStampHorizontalOffset, 0),
                           child: vendorStamp,
                         ),
+                      ],
                     ],
                   ),
                 ),
-                  ],
+              ],
                 ]),
-                if (!qrCodeEnabled && vendorStamp != null)
-                  pw.Positioned(
-                    left: pageFormat.width - _pageMargins(data).left -
-                        _pageMargins(data).right - qrSize - 50 +
-                        vendorStampHorizontalOffset,
-                    top: qrSize + 22 + vendorStampVerticalOffset,
-                    child: vendorStamp,
-                  ),
               ],
             ),
             if (qrCodeEnabled && qrVerificationTextEnabled)

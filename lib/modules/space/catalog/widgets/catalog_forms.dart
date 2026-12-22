@@ -76,8 +76,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   final _city = TextEditingController();
   final _spotifyProfile = TextEditingController();
   final _youtubeChannel = TextEditingController();
-  final _appleMusicProfile = TextEditingController();
-  final _socialMediaLinks = TextEditingController();
   String? _artistPhotoPath;
   bool _clearArtistPhoto = false;
   final _portalUrl = TextEditingController();
@@ -170,8 +168,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     _city.text = v['city']?.toString() ?? '';
     _spotifyProfile.text = v['spotifyProfile']?.toString() ?? '';
     _youtubeChannel.text = v['youtubeChannel']?.toString() ?? '';
-    _appleMusicProfile.text = v['appleMusicProfile']?.toString() ?? '';
-    _socialMediaLinks.text = v['socialMediaLinks']?.toString() ?? '';
     final initialArtistRoles = v['artistRoles'];
     if (initialArtistRoles is Iterable) {
       _artistRoles.addAll(initialArtistRoles.map((role) => role.toString())
@@ -330,7 +326,7 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   @override
   void dispose() {
-    for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_appleMusicProfile,_socialMediaLinks,_portalUrl,_date,_upc,_isrc,
+    for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_portalUrl,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
       _currency,_paidAt,_reference,_iswc,_publisher,_originalWorkTitle,_originalComposer,_adaptationDetails,_arrangementDetails,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) {
       c.dispose();
@@ -1172,8 +1168,6 @@ class _CatalogFormsState extends State<CatalogForms> {
           _artistField(_country, 'Country'),
           _artistField(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _artistField(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
-          _artistField(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
-          _artistField(_socialMediaLinks, 'Social Media Links', capitalization: TextCapitalization.none),
           _artistField(_notes, 'Notes / Biography', lines: 2),
         ];
       case 'Label':
@@ -1990,8 +1984,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     'artistPhotoPath': _artistPhotoPath, 'clearArtistPhoto': _clearArtistPhoto,
     'artistRoles': _artistRoles.toList(),
     'city': _city.text.trim(), 'spotifyProfile': _spotifyProfile.text.trim(),
-    'youtubeChannel': _youtubeChannel.text.trim(), 'appleMusicProfile': _appleMusicProfile.text.trim(),
-    'socialMediaLinks': _socialMediaLinks.text.trim(),
+    'youtubeChannel': _youtubeChannel.text.trim(),
     'website': _website.text.trim(),
     'contactPerson': _contactPerson.text.trim(), 'email': _email.text.trim(),
     'phone': _phone.text.trim(), 'address': _address.text.trim(),
@@ -2062,7 +2055,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       await widget.onSave(_values());
       if (!mounted) return;
       _formKey.currentState!.reset();
-      for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_appleMusicProfile,_socialMediaLinks,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
+      for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
         _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
       _deductions.text = '0';
       for (final controller in _releaseTrackTitles) { controller.clear(); }

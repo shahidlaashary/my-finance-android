@@ -544,8 +544,8 @@ Future<void> openPlusSheet({int initialIndex = 2}) async {
       title: 'Add to Catalog',
       initialIndex: initialIndex,
       actions: actions.entries.map((entry) => CatalogPlusAction(
-        label: entry.key,
-        title: 'Add ${entry.key}',
+        label: entry.key == 'Artist' ? 'Creator' : entry.key,
+        title: 'Add ${entry.key == 'Artist' ? 'Creator' : entry.key}',
         icon: entry.value,
         formBuilder: (formContext) {
           final save = (Map<String, Object?> values) async {

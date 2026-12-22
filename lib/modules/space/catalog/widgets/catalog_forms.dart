@@ -2232,7 +2232,9 @@ class _CatalogFormsState extends State<CatalogForms> {
           label: Text(_saving ? 'Saving…' : widget.isEditing ? 'Save changes' : 'Save ${widget.kind}'),
         ))),
     ]),
-  );
+      ),
+    );
+  }
 }
 
 

@@ -197,7 +197,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
 
 
 extension ArtistsRead on CatalogSectionState {
-  Widget artistsPage() => catalogList(visibleRows(artists, 'Artists'), (artist) => artistListTile(artist), 'No creators yet', 'Add creators once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
+  Widget artistsPage() => catalogList(visibleRows(artists, 'Creators'), (artist) => artistListTile(artist), 'No creators yet', 'Add creators once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
 }
 
 /// Dedicated entry page for Artists records.

@@ -635,52 +635,40 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
         _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_gross.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid deduction' : null; }),
       ),
-      SizedBox(
-        height: _royaltyFieldHeight,
-        child: TextFormField(
-          controller: _reference,
-          focusNode: _referenceFocusNode,
-          onChanged: (_) => setState(() {}),
-          maxLines: 1,
-          decoration: _validationDropdownDecoration('Reference', hasError: false).copyWith(
-            suffixIconConstraints: const BoxConstraints(maxWidth: 156, minHeight: 24),
-            suffixIcon: _statementPath == null
-                ? TextButton.icon(
-                    onPressed: _pickStatement,
-                    icon: const Icon(Icons.attach_file, size: 16),
-                    label: const Text('Attach PDF', maxLines: 1, softWrap: false),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      minimumSize: const Size(0, 28),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
+      _textField(_reference, 'Reference', lines: 1),
+      _textField(
+        _receivedNotes,
+        'Notes',
+        lines: 2,
+        suffixIcon: _statementPath == null
+            ? IconButton(
+                onPressed: _pickStatement,
+                icon: const Icon(Icons.attach_file),
+                tooltip: 'Attach PDF',
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      _statementPath!.split(RegExp(r'[/\\\\]')).last,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
                     ),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          _statementPath!.split(RegExp(r'[/\\\\]')).last,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          softWrap: false,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => setState(() => _statementPath = null),
-                        icon: const Icon(Icons.close, size: 16),
-                        tooltip: 'Remove attached PDF',
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(width: 24, height: 24),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ],
                   ),
-          ),
-        ),
+                  IconButton(
+                    onPressed: () => setState(() => _statementPath = null),
+                    icon: const Icon(Icons.close, size: 16),
+                    tooltip: 'Remove attached PDF',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+        suffixIconConstraints: const BoxConstraints(maxWidth: 156, minHeight: 32),
       ),
-      _textField(_receivedNotes, 'Notes', lines: 2),
     ];
   }
 

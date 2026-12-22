@@ -133,7 +133,7 @@ void main() {
     final second = vendors.singleWhere((row) => row['id'] == secondVendorId);
     expect(first['city_code'], 'TST');
     expect(second['city_code'], 'TST');
-    expect(second['next_serial'], isNot(first['next_serial']));
+    expect(second['next_serial'], first['next_serial']);
   });
 
   test('uses Add/Edit Vendor next serial and has no Work Controls barcode override', () async {
@@ -146,17 +146,35 @@ void main() {
       startingSerial: 25,
     );
 
-    final vendor = (await service.getEStampVendorCities())
+    final secondVendorId = await service.addEStampVendorCity(
+      vendorName: 'Second Serial Test Vendor',
+      city: 'Serial Test City',
+      cityCode: 'SER',
+      province: 'Punjab',
+      provinceCode: 'PB',
+    );
+
+    final vendorsBeforeAllocation = await service.getEStampVendorCities();
+    final vendor = vendorsBeforeAllocation
         .singleWhere((row) => row['id'] == vendorId);
+    final secondVendor = vendorsBeforeAllocation
+        .singleWhere((row) => row['id'] == secondVendorId);
     expect(vendor['next_serial'], 25);
+    expect(secondVendor['next_serial'], 25);
     expect(vendor.containsKey('barcode_prefix'), isFalse);
 
     expect(await service.allocateEStampSerial(vendorId), 25);
-    expect(await service.allocateEStampSerial(vendorId), 26);
+    expect(await service.allocateEStampSerial(secondVendorId), 26);
+    expect(await service.allocateEStampSerial(vendorId), 27);
+    expect(await service.allocateEStampSerial(secondVendorId), 28);
 
-    final updatedVendor = (await service.getEStampVendorCities())
+    final vendorsAfterAllocation = await service.getEStampVendorCities();
+    final updatedVendor = vendorsAfterAllocation
         .singleWhere((row) => row['id'] == vendorId);
-    expect(updatedVendor['next_serial'], 27);
+    final updatedSecondVendor = vendorsAfterAllocation
+        .singleWhere((row) => row['id'] == secondVendorId);
+    expect(updatedVendor['next_serial'], 29);
+    expect(updatedSecondVendor['next_serial'], 29);
   });
 
   test('prevents deleting a vendor linked to an E-Stamp Agreement', () async {

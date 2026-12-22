@@ -192,7 +192,8 @@ class _CatalogIdentifierControlsScreenState
                             _updateProfile(kind, i, 'prefix', value),
                         decoration: InputDecoration(
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          constraints: const BoxConstraints.tightFor(height: 48),
                           labelText: isUpc
                               ? 'GS1 Company Prefix'
                               : 'ISRC Registrant Prefix',
@@ -214,7 +215,8 @@ class _CatalogIdentifierControlsScreenState
                             _updateProfile(kind, i, 'nextSerial', value),
                         decoration: InputDecoration(
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          constraints: const BoxConstraints.tightFor(height: 48),
                           labelText: isUpc ? 'Next UPC Sequence' : 'Next ISRC Sequence',
                           border: const OutlineInputBorder(),
                         ),

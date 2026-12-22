@@ -67,6 +67,16 @@ void main() {
       'language',
     ]));
 
+    final vendorColumns = await db.rawQuery('PRAGMA table_info(estamp_vendors)');
+    expect(
+      vendorColumns.map((column) => column['name']),
+      containsAll(['vendor_code', 'serial']),
+    );
+    expect(
+      vendorColumns.map((column) => column['name']),
+      isNot(contains('next_serial')),
+    );
+
     final templateColumns = await db.rawQuery('PRAGMA table_info(agreement_templates)');
     expect(
       templateColumns.map((column) => column['name']),
@@ -77,6 +87,7 @@ void main() {
       'work_agreements',
       'agreement_templates',
       'estamp_vendors',
+      'estamp_vendor_code_sequence',
       'estamp_inactive_vendors',
       'documents',
       'artists',
@@ -133,10 +144,13 @@ void main() {
     final second = vendors.singleWhere((row) => row['id'] == secondVendorId);
     expect(first['city_code'], 'TST');
     expect(second['city_code'], 'TST');
-    expect(second['next_serial'], first['next_serial']);
+    expect(first['serial'], 1000);
+    expect(second['serial'], 1000);
+    expect(first['vendor_code'], '30');
+    expect(second['vendor_code'], '31');
   });
 
-  test('uses Add/Edit Vendor next serial and has no Work Controls barcode override', () async {
+  test('uses independent vendor serials and stable vendor barcode codes', () async {
     final vendorId = await service.addEStampVendorCity(
       vendorName: 'Serial Test Vendor',
       city: 'Serial Test City',
@@ -159,22 +173,23 @@ void main() {
         .singleWhere((row) => row['id'] == vendorId);
     final secondVendor = vendorsBeforeAllocation
         .singleWhere((row) => row['id'] == secondVendorId);
-    expect(vendor['next_serial'], 25);
-    expect(secondVendor['next_serial'], 25);
-    expect(vendor.containsKey('barcode_prefix'), isFalse);
+    expect(vendor['serial'], 25);
+    expect(secondVendor['serial'], 1000);
+    expect(vendor['vendor_code'], '30');
+    expect(secondVendor['vendor_code'], '31');
 
     expect(await service.allocateEStampSerial(vendorId), 25);
-    expect(await service.allocateEStampSerial(secondVendorId), 26);
-    expect(await service.allocateEStampSerial(vendorId), 27);
-    expect(await service.allocateEStampSerial(secondVendorId), 28);
+    expect(await service.allocateEStampSerial(secondVendorId), 1000);
+    expect(await service.allocateEStampSerial(vendorId), 26);
+    expect(await service.allocateEStampSerial(secondVendorId), 1001);
 
     final vendorsAfterAllocation = await service.getEStampVendorCities();
     final updatedVendor = vendorsAfterAllocation
         .singleWhere((row) => row['id'] == vendorId);
     final updatedSecondVendor = vendorsAfterAllocation
         .singleWhere((row) => row['id'] == secondVendorId);
-    expect(updatedVendor['next_serial'], 29);
-    expect(updatedSecondVendor['next_serial'], 29);
+    expect(updatedVendor['serial'], 27);
+    expect(updatedSecondVendor['serial'], 1002);
   });
 
   test('prevents deleting a vendor linked to an E-Stamp Agreement', () async {
@@ -186,7 +201,9 @@ void main() {
       provinceCode: 'PB',
     );
     final stampId = 'PB-PRT-0123456789ABCDEF';
-    final barcode = 'PB-PRT-1001';
+    final vendor = (await service.getEStampVendorCities())
+        .singleWhere((row) => row['id'] == vendorId);
+    final barcode = '${vendor['vendor_code']}-PB-PRT-1001';
     final metadata = base64Encode(utf8.encode(jsonEncode({
       'id': stampId,
       'barcode_value': barcode,

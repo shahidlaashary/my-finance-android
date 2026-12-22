@@ -151,179 +151,44 @@ class CatalogService {
     return rows.first;
   }
 
-  Future<List<Map<String,Object?>>> artists() async =>
-      (await _db).rawQuery('''
-        SELECT a.*,
-          (
-            SELECT GROUP_CONCAT(role, ', ')
-            FROM (
-              SELECT role FROM artist_roles
-              WHERE artist_id = a.id
-              ORDER BY role COLLATE NOCASE
-            )
-          ) AS artist_roles
-        FROM artists a
-        ORDER BY a.display_name COLLATE NOCASE
-      ''');
+  Future<List<Map<String,Object?>>> artists() async => (await _db).rawQuery("SELECT c.*, c.role AS artist_roles, c.role AS creator_role FROM creators c ORDER BY c.display_name COLLATE NOCASE");
   Future<int> _nextCatalogNumber(Transaction txn, String entityType) async {
-    final rows = await txn.query(
-      'id_sequences',
-      columns: ['next_value'],
-      where: 'entity_type = ?',
-      whereArgs: [entityType],
-      limit: 1,
-    );
-    if (rows.isEmpty) {
-      await txn.insert('id_sequences', {
-        'entity_type': entityType,
-        'next_value': 2,
-        'updated_at': _now(),
-      });
-      return 1;
-    }
+    final rows = await txn.query('id_sequences', columns: ['next_value'], where: 'entity_type = ?', whereArgs: [entityType], limit: 1);
+    if (rows.isEmpty) { await txn.insert('id_sequences', {'entity_type': entityType, 'next_value': 2, 'updated_at': _now()}); return 1; }
     final value = (rows.first['next_value'] as num).toInt();
-    await txn.update(
-      'id_sequences',
-      {'next_value': value + 1, 'updated_at': _now()},
-      where: 'entity_type = ?',
-      whereArgs: [entityType],
-    );
+    await txn.update('id_sequences', {'next_value': value + 1, 'updated_at': _now()}, where: 'entity_type = ?', whereArgs: [entityType]);
     return value;
   }
-
-  Future<void> createArtist(String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes, String? roleDetailsJson}) async {
-    final name = displayName.trim();
-    if (name.isEmpty) throw ArgumentError('Artist name is required.');
+  static const List<String> creatorRoleOptions = ['Artist', 'Arranger', 'Composer', 'Lyricist', 'Producer'];
+  static const List<String> contributorRoleOptions = ['Arranger', 'Composer', 'Lyricist', 'Producer'];
+  String _normalizeCreatorRole(String? value) {
+    final role = (value ?? 'Artist').trim() == 'Music Producer' ? 'Producer' : (value ?? 'Artist').trim();
+    if (!creatorRoleOptions.contains(role)) throw ArgumentError('Select a valid Creator role.');
+    return role;
+  }
+  Future<void> createArtist(String displayName, {String role = 'Artist', String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes, String? roleDetailsJson}) async {
+    final name = displayName.trim(); if (name.isEmpty) throw ArgumentError('Creator name is required.');
     final now = _now();
-    await (await _db).insert('artists', {
-      'id': _id('artists'), 'display_name': name, 'legal_name': legalName,
-      'photo_path': photoPath, 'phone': phone, 'email': email, 'address': address,
-      'city': city, 'country': country, 'spotify_profile': spotifyProfile,
-      'youtube_channel': youtubeChannel, 'apple_music_profile': appleMusicProfile,
-      'social_media_links': socialMediaLinks, 'notes': notes,
-      'role_details_json': roleDetailsJson ?? '{}',
-      'created_at': now, 'updated_at': now,
-    });
+    await (await _db).insert('creators', {'id': _id('creators'), 'display_name': name, 'role': _normalizeCreatorRole(role), 'legal_name': legalName, 'photo_path': photoPath, 'phone': phone, 'email': email, 'address': address, 'city': city, 'country': country, 'spotify_profile': spotifyProfile, 'youtube_channel': youtubeChannel, 'apple_music_profile': appleMusicProfile, 'social_media_links': socialMediaLinks, 'notes': notes, 'role_details_json': roleDetailsJson ?? '{}', 'created_at': now, 'updated_at': now});
   }
-
-  static const List<String> contributorRoleOptions = [
-    'Arranger', 'Composer', 'Lyricist', 'Music Producer',
-  ];
-
-  Future<List<Map<String, Object?>>> contributors() async =>
-      (await _db).rawQuery('''
-        SELECT c.id, c.display_name, c.legal_name, c.email, c.phone, c.notes,
-          (
-            SELECT GROUP_CONCAT(role, ', ')
-            FROM (
-              SELECT role FROM contributor_roles
-              WHERE contributor_id = c.id
-              ORDER BY role COLLATE NOCASE
-            )
-          ) AS contributor_roles
-        FROM catalog_contributors c
-        ORDER BY c.display_name COLLATE NOCASE
-      ''');
-
-  Future<void> saveContributor({
-    String? id,
-    required String displayName,
-    String? legalName,
-    String? email,
-    String? phone,
-    String? notes,
-  }) async {
-    final name = displayName.trim();
-    if (name.isEmpty) throw ArgumentError('Contributor name is required.');
-    final db = await _db;
-    final now = _now();
-    final values = <String, Object?>{
-      'display_name': name,
-      'legal_name': _nullableText(legalName),
-      'email': _nullableText(email),
-      'phone': _nullableText(phone),
-      'notes': _nullableText(notes),
-      'updated_at': now,
-    };
-    if (id == null) {
-      await db.insert('catalog_contributors', {
-        'id': _id('contributor'),
-        ...values,
-        'created_at': now,
-      });
-    } else {
-      final updated = await db.update('catalog_contributors', values,
-          where: 'id = ?', whereArgs: [id]);
-      if (updated == 0) throw ArgumentError('Contributor does not exist.');
-    }
+  Future<List<Map<String, Object?>>> contributors() async => (await _db).rawQuery("SELECT c.*, c.role AS contributor_roles, c.role AS creator_role FROM creators c WHERE c.role IN ('Arranger','Composer','Lyricist','Producer') ORDER BY c.display_name COLLATE NOCASE");
+  Future<void> saveContributor({String? id, required String displayName, String role = 'Composer', String? legalName, String? email, String? phone, String? notes}) async {
+    final name = displayName.trim(); if (name.isEmpty) throw ArgumentError('Creator name is required.');
+    final db = await _db; final now = _now();
+    final values = <String,Object?>{'display_name':name,'role':_normalizeCreatorRole(role),'legal_name':_nullableText(legalName),'email':_nullableText(email),'phone':_nullableText(phone),'notes':_nullableText(notes),'updated_at':now};
+    if(id==null){await db.insert('creators',{'id':_id('creators'),...values,'role_details_json':'{}','created_at':now});}
+    else {final changed=await db.update('creators',values,where:'id = ?',whereArgs:[id]);if(changed==0)throw ArgumentError('Creator does not exist.');}
   }
-
-  String? _nullableText(String? value) {
-    final text = value?.trim();
-    return text == null || text.isEmpty ? null : text;
+  String? _nullableText(String? value) { final text=value?.trim(); return text==null||text.isEmpty?null:text; }
+  Future<void> setContributorRoles(String creatorId,List<String> roles) async {
+    if(creatorId.trim().isEmpty||roles.length!=1)throw ArgumentError('Select exactly one Creator role.');
+    await (await _db).update('creators',{'role':_normalizeCreatorRole(roles.single),'updated_at':_now()},where:'id = ?',whereArgs:[creatorId]);
   }
-
-  Future<void> setContributorRoles(String contributorId, List<String> roles) async {
-    if (contributorId.trim().isEmpty) throw ArgumentError('Contributor is required.');
-    final selected = roles.map((role) => role.trim())
-        .where(contributorRoleOptions.contains).toSet();
-    final db = await _db;
-    final now = _now();
-    await db.transaction((txn) async {
-      final contributor = await txn.query('catalog_contributors',
-          columns: ['id'], where: 'id = ?', whereArgs: [contributorId], limit: 1);
-      if (contributor.isEmpty) throw ArgumentError('Selected Contributor does not exist.');
-      await txn.delete('contributor_roles',
-          where: 'contributor_id = ?', whereArgs: [contributorId]);
-      for (final role in selected) {
-        await txn.insert('contributor_roles', {
-          'contributor_id': contributorId,
-          'role': role,
-          'created_at': now,
-          'updated_at': now,
-        });
-      }
-    });
-  }
-
-  Future<void> setArtistRoles(String artistId, List<String> roles) async {
-    if (artistId.trim().isEmpty) throw ArgumentError('Artist is required.');
-    final selected = roles.map((role) => role.trim())
-        .where(contributorRoleOptions.contains).toSet();
-    final db = await _db;
-    final now = _now();
-    await db.transaction((txn) async {
-      final artist = await txn.query('artists',
-          columns: ['id'], where: 'id = ?', whereArgs: [artistId], limit: 1);
-      if (artist.isEmpty) throw ArgumentError('Selected Artist does not exist.');
-      await txn.delete('artist_roles', where: 'artist_id = ?', whereArgs: [artistId]);
-      for (final role in selected) {
-        await txn.insert('artist_roles', {
-          'artist_id': artistId,
-          'role': role,
-          'created_at': now,
-          'updated_at': now,
-        });
-      }
-    });
-  }
-
-  Future<void> deleteContributor(String contributorId) async {
-    await (await _db).delete('catalog_contributors',
-        where: 'id = ?', whereArgs: [contributorId]);
-  }
-
-  Future<void> updateArtist(String id, String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes, String? roleDetailsJson}) async {
-    final name = displayName.trim();
-    if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Artist ID and name are required.');
-    await (await _db).update('artists', {
-      'display_name': name, 'legal_name': legalName?.trim(), 'photo_path': photoPath,
-      'phone': phone?.trim(), 'email': email?.trim(), 'address': address?.trim(),
-      'city': city?.trim(), 'country': country?.trim(),
-      'spotify_profile': spotifyProfile?.trim(), 'youtube_channel': youtubeChannel?.trim(),
-      'apple_music_profile': appleMusicProfile?.trim(), 'social_media_links': socialMediaLinks?.trim(),
-      'notes': notes?.trim(), 'role_details_json': roleDetailsJson ?? '{}', 'updated_at': _now(),
-    }, where: 'id = ?', whereArgs: [id]);
+  Future<void> setArtistRoles(String creatorId,List<String> roles) async => setContributorRoles(creatorId,roles);
+  Future<void> deleteContributor(String creatorId) async { await (await _db).delete('creators',where:'id = ?',whereArgs:[creatorId]); }
+  Future<void> updateArtist(String id,String displayName,{String role='Artist',String? legalName,String? photoPath,String? phone,String? email,String? address,String? city,String? country,String? spotifyProfile,String? youtubeChannel,String? appleMusicProfile,String? socialMediaLinks,String? notes,String? roleDetailsJson}) async {
+    final name=displayName.trim();if(id.trim().isEmpty||name.isEmpty)throw ArgumentError('Creator ID and name are required.');
+    await (await _db).update('creators',{'display_name':name,'role':_normalizeCreatorRole(role),'legal_name':legalName?.trim(),'photo_path':photoPath,'phone':phone?.trim(),'email':email?.trim(),'address':address?.trim(),'city':city?.trim(),'country':country?.trim(),'spotify_profile':spotifyProfile?.trim(),'youtube_channel':youtubeChannel?.trim(),'apple_music_profile':appleMusicProfile?.trim(),'social_media_links':socialMediaLinks?.trim(),'notes':notes?.trim(),'role_details_json':roleDetailsJson??'{}','updated_at':_now()},where:'id = ?',whereArgs:[id]);
   }
 
   Future<void> _ensureDefaultPlatforms() async {
@@ -1206,7 +1071,7 @@ class CatalogService {
     await db.transaction((txn) async {
       switch (kind) {
         case 'Artist':
-          await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
+          await txn.delete('creators', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Release':
           await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
@@ -1238,7 +1103,7 @@ class CatalogService {
         final marks = List.filled(ids.length, '?').join(',');
         switch (entry.key) {
           case 'Artist':
-            await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
+            await txn.delete('creators', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Release':
             await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
@@ -1260,7 +1125,7 @@ class CatalogService {
   Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
     if (ids.isEmpty) return;
     final table = switch (kind) {
-      'Artist' => 'artists',
+      'Artist' => 'creators',
       'Label' => 'labels',
       'Company' => 'companies',
       'Distributor' => 'distributors',
@@ -1277,7 +1142,7 @@ class CatalogService {
   Future<List<Map<String, Object?>>> recentCatalogActivity({int limit = 12}) async =>
       (await _db).rawQuery('''
         SELECT * FROM (
-          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM artists
+          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM creators
           UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
           UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
           UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors

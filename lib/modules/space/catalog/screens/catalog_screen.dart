@@ -564,7 +564,7 @@ Future<void> openPlusSheet({int initialIndex = 2}) async {
               companies: companies, distributors: distributors, releases: releases,
 onSave: save),
             'Royalty' => RoyaltyForms(artists: artists, labels: labels, publishers: publishers,
-              distributors: distributors, releases: releases, releaseTracks: releaseTracks,
+              distributors: distributors,
               wallets: wallets,
               onSave: save),
             _ => throw StateError('Unsupported catalog form.'),

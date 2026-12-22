@@ -24,7 +24,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
 
   static const _categoryGroups = <String, List<String>>{
     'Catalog': [
-      'Artists',
+      'Creators',
       'Releases',
       'Tracks',
       'Compositions',

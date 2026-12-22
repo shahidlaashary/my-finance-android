@@ -54,8 +54,6 @@ class RoyaltyService {
     required String sourceName,
     required String sourceType,
     String? labelName,
-    required String periodStart,
-    required String periodEnd,
     required String receivedDate,
     required double grossAmount,
     required double deductions,
@@ -72,12 +70,8 @@ class RoyaltyService {
     if (!grossAmount.isFinite || !deductions.isFinite || grossAmount <= 0 || deductions < 0 || deductions >= grossAmount) {
       throw ArgumentError('Enter valid amounts. Deductions must be less than gross amount.');
     }
-    final start = DateTime.tryParse(periodStart);
-    final end = DateTime.tryParse(periodEnd);
     final received = DateTime.tryParse(receivedDate);
-    if (start == null || end == null || received == null || end.isBefore(start)) {
-      throw ArgumentError('Enter a valid royalty period and received date.');
-    }
+    if (received == null) throw ArgumentError('Enter a valid received date.');
     await _validateWallet(walletId, currency);
     final db = await _db;
     final id = _id('royalty_received');
@@ -90,7 +84,7 @@ class RoyaltyService {
         'publisher': sourceType == 'publisher' ? source : null,
         'type': sourceType,
         'label_name': labelName?.trim().isEmpty == true ? null : labelName?.trim(),
-        'period_start': periodStart, 'period_end': periodEnd, 'received_date': receivedDate,
+        'received_date': receivedDate,
         'gross_amount': grossAmount, 'deductions': deductions, 'net_amount': net,
         'currency_code': currency, 'wallet_id': walletId, 'statement_path': statement,
         'transaction_id': null, 'reference': reference?.trim(), 'notes': notes?.trim(),
@@ -282,8 +276,8 @@ class RoyaltyService {
         !deductions.isFinite || deductions < 0 || deductions >= grossAmount) {
       throw ArgumentError('Enter valid distributor / publisher royalty details.');
     }
-    final start = DateTime.tryParse(periodStart), end = DateTime.tryParse(periodEnd), date = DateTime.tryParse(receivedDate);
-    if (start == null || end == null || date == null || end.isBefore(start)) throw ArgumentError('Enter a valid royalty period and received date.');
+    final date = DateTime.tryParse(receivedDate);
+    if (date == null) throw ArgumentError('Enter a valid received date.');
     await _validateWallet(walletId, currency);
     final oldStatement = old['statement_path']?.toString();
     final newStatement = statementPath == oldStatement ? oldStatement : await _copyStatement(statementPath);

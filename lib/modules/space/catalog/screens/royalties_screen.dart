@@ -832,7 +832,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
         _autoCommission = values[0] as bool;
         _defaultCommission = values[1] as double;
         _autoDeduction = values[2] as bool;
-        _defaultDeduction = values[3] as double;
+        _defaultDeduction = (values[3] as double).clamp(0, 50).toDouble();
         _loading = false;
       });
     } catch (error) {
@@ -940,8 +940,8 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                   Slider(
                     value: _defaultDeduction,
                     min: 0,
-                    max: 99,
-                    divisions: 99,
+                    max: 50,
+                    divisions: 50,
                     label: '$deduction%',
                     onChanged: _saving ? null : (value) => setState(() => _defaultDeduction = value),
                   ),

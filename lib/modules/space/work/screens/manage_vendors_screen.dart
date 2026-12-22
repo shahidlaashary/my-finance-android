@@ -73,12 +73,9 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
       buildProvinceField: (province, onChanged) =>
           CompactDropdownButtonFormField<String>(
         value: province,
-        decoration: InputDecoration(
-          labelText: appText(context, "Province / Territory", "Province / Territory"),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-          isDense: true,
-          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          constraints: BoxConstraints.tightFor(height: 48),
+        decoration: eStampVendorInputDecoration(
+          context,
+          appText(context, "Province / Territory", "Province / Territory"),
         ),
         items: _provinceCodes.keys
             .map((value) => DropdownMenuItem(value: value, child: Text(value)))

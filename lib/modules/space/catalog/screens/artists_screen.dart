@@ -198,7 +198,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
 
 extension ArtistsRead on CatalogSectionState {
   Widget artistsPage() {
-    final rows = visibleRows(artists, 'Creators')
+    final rows = visibleRows(artists, 'Artists')
         .where((row) => row['role']?.toString() == creatorRoleTab)
         .toList();
     const roles = ['Artist', 'Arranger', 'Composer', 'Lyricist', 'Producer'];
@@ -217,7 +217,7 @@ extension ArtistsRead on CatalogSectionState {
         rows, (creator) => artistListTile(creator),
         'No $creatorRoleTab creators yet',
         'Add a creator and assign the $creatorRoleTab role.',
-        Icons.people_outline, tabName: 'Creators', listLayout: true,
+        Icons.people_outline, tabName: 'Artists', listLayout: true,
       )),
     ]);
   }

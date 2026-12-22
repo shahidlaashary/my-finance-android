@@ -40,13 +40,10 @@ extension ArtistCrud on CatalogSectionState {
     'legal': existing?['legal_name'],
     'notes': existing?['notes'],
     'artistPhotoPath': existing?['photo_path'],
-    'city': existing?['city'],
     'spotifyProfile': existing?['spotify_profile'],
     'youtubeChannel': existing?['youtube_channel'],
     'phone': existing?['phone'],
     'email': existing?['email'],
-    'address': existing?['address'],
-    'country': existing?['country'],
     'artistRoles': existing?['role']?.toString().split(',').map((role) => role.trim()).toList() ?? const <String>[],
     'artistRoleDetails': _decodeArtistRoleDetails(existing?['role_details_json']),
   };
@@ -73,9 +70,6 @@ extension ArtistCrud on CatalogSectionState {
           final legal = (data['legal'] as String? ?? '').trim();
           final phone = (data['phone'] as String? ?? '').trim();
           final email = (data['email'] as String? ?? '').trim();
-          final address = (data['address'] as String? ?? '').trim();
-          final city = (data['city'] as String? ?? '').trim();
-          final country = (data['country'] as String? ?? '').trim();
           final spotify = (data['spotifyProfile'] as String? ?? '').trim();
           final youtube = (data['youtubeChannel'] as String? ?? '').trim();
           final roleDetails = data['artistRoleDetails'] is Map
@@ -86,16 +80,12 @@ extension ArtistCrud on CatalogSectionState {
           if (editing) {
             await service.updateArtist(existing['id'].toString(), name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
-              email: optional(email), address: optional(address), city: optional(city),
-              country: optional(country), spotifyProfile: optional(spotify),
               youtubeChannel: optional(youtube), notes: notes, roleDetailsJson: roleDetailsJson);
             await service.setArtistRoles(existing['id'].toString(),
               (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
           } else {
             await service.createArtist(name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
-              email: optional(email), address: optional(address), city: optional(city),
-              country: optional(country), spotifyProfile: optional(spotify),
               youtubeChannel: optional(youtube), notes: notes, roleDetailsJson: roleDetailsJson);
             await refreshRecords();
             final createdArtist = artists.firstWhere((row) =>
@@ -124,9 +114,6 @@ Future<void> showArtist(Map<String,Object?> artist) async {
       ('Legal / Stage Name', 'legal_name'),
       ('Phone Number', 'phone'),
       ('Email', 'email'),
-      ('Address', 'address'),
-      ('City', 'city'),
-      ('Country', 'country'),
       ('Spotify Profile', 'spotify_profile'),
       ('YouTube Channel', 'youtube_channel'),
       ('Notes / Biography', 'notes'),

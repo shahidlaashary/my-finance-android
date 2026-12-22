@@ -108,7 +108,7 @@ class MySpaceService {
           title TEXT NOT NULL,
           category TEXT NOT NULL DEFAULT '',
           party_one TEXT NOT NULL DEFAULT '',
-          artist_id TEXT REFERENCES creators(id) ON DELETE SET NULL,
+          release_id TEXT REFERENCES releases(id) ON DELETE SET NULL,
           cnic TEXT NOT NULL DEFAULT '',
           party_two TEXT NOT NULL DEFAULT '',
           status TEXT NOT NULL DEFAULT '',
@@ -152,7 +152,7 @@ class MySpaceService {
         )
       ''');
 
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_work_agreements_artist_id ON work_agreements(artist_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_work_agreements_release_id ON work_agreements(release_id)');
     await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS agreement_templates (
@@ -313,7 +313,12 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<List<Map<String, Object?>>> getAgreements() async {
     final db = await database;
-    final rows = (await db.query('work_agreements', orderBy: 'updated_at DESC'))
+    final rows = (await db.rawQuery('''
+      SELECT wa.*, r.title AS release_title
+      FROM work_agreements wa
+      LEFT JOIN releases r ON r.id = wa.release_id
+      ORDER BY wa.updated_at DESC
+    '''))
         .map((row) => Map<String, Object?>.from(row))
         .toList();
     final now = DateTime.now();
@@ -351,8 +356,8 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       'title': (record['title'] ?? '').toString().trim(),
       'category': (record['category'] ?? '').toString().trim(),
       'party_one': (record['party_one'] ?? '').toString().trim(),
-      'artist_id': record['artist_id']?.toString().trim().isNotEmpty == true
-          ? record['artist_id'].toString().trim()
+      'release_id': record['release_id']?.toString().trim().isNotEmpty == true
+          ? record['release_id'].toString().trim()
           : null,
       'cnic': (record['cnic'] ?? '').toString().trim(),
       'party_two': (record['party_two'] ?? '').toString().trim(),
@@ -397,18 +402,13 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     if ((values['title'] as String).isEmpty) {
       throw const FormatException('Title is required.');
     }
-    final artistId = values['artist_id']?.toString();
-    if (artistId != null) {
-      final artist = await db.query(
-        'creators',
-        columns: ['id'],
-        where: "id = ? AND role = 'Artist'",
-        whereArgs: [artistId],
-        limit: 1,
+    final releaseId = values['release_id']?.toString();
+    if (releaseId != null) {
+      final release = await db.query(
+        'releases', columns: ['id'], where: 'id = ?',
+        whereArgs: [releaseId], limit: 1,
       );
-      if (artist.isEmpty) {
-        throw ArgumentError('The selected Artist does not exist or is no longer an Artist.');
-      }
+      if (release.isEmpty) throw ArgumentError('The selected Release does not exist.');
     }
     final id = record['id'] as int?;
     if (id == null) {

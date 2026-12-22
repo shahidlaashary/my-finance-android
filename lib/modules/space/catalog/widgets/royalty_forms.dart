@@ -413,20 +413,22 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ...widget.publishers.map((r) => {'name': r['name'].toString(), 'type': 'publisher'}),
     ];
     return [
-      DropdownButtonFormField<String>(
-        value: _partnerSelection,
-        isExpanded: true,
-        decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),
-        items: sources.map((r) => DropdownMenuItem<String>(
-          value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
-        onChanged: (value) => setState(() {
-          _partnerSelection = value;
-          final parts = (value ?? '').split('|');
-          if (parts.length == 2) { _partnerType = parts[0]; _partnerName = parts[1]; }
-        }),
-        validator: (v) => v == null || v.isEmpty ? 'Select a distributor or publisher' : null,
-      ),
       _fieldRow(
+        DropdownButtonFormField<String>(
+          value: _partnerSelection,
+          isExpanded: true,
+          decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),
+          items: sources.map((r) => DropdownMenuItem<String>(
+            value: '${r['type']}|${r['name']}',
+            child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})", maxLines: 1, overflow: TextOverflow.ellipsis),
+          )).toList(),
+          onChanged: (value) => setState(() {
+            _partnerSelection = value;
+            final parts = (value ?? '').split('|');
+            if (parts.length == 2) { _partnerType = parts[0]; _partnerName = parts[1]; }
+          }),
+          validator: (v) => v == null || v.isEmpty ? 'Select a distributor or publisher' : null,
+        ),
         DropdownButtonFormField<String>(
           value: _companyLabelSelection,
           isExpanded: true,
@@ -443,14 +445,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           ],
           onChanged: (value) => setState(() => _companyLabelSelection = value),
         ),
-        DropdownButtonFormField<String>(
-          value: _selectedMonth,
-          isExpanded: true,
-          decoration: _validationDropdownDecoration('Month', hasError: _showValidationErrors && _selectedMonth == null),
-          items: _monthItems,
-          onChanged: (value) => setState(() => _selectedMonth = value),
-          validator: (value) => value == null || value.isEmpty ? 'Select a month' : null,
-        ),
+      ),
+      DropdownButtonFormField<String>(
+        value: _selectedMonth,
+        isExpanded: true,
+        decoration: _validationDropdownDecoration('Month', hasError: _showValidationErrors && _selectedMonth == null),
+        items: _monthItems,
+        onChanged: (value) => setState(() => _selectedMonth = value),
+        validator: (value) => value == null || value.isEmpty ? 'Select a month' : null,
       ),
       _fieldRow(
         _dateField(_receivedDate, 'Receiving date'),

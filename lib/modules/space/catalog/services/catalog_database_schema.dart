@@ -216,8 +216,6 @@ class CatalogDatabaseSchema {
         publisher TEXT,
         type TEXT NOT NULL CHECK (type IN ('distributor', 'publisher')),
         label_name TEXT,
-        period_start TEXT NOT NULL,
-        period_end TEXT NOT NULL,
         received_date TEXT NOT NULL,
         gross_amount REAL NOT NULL CHECK (gross_amount > 0),
         deductions REAL NOT NULL DEFAULT 0 CHECK (deductions >= 0),

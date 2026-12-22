@@ -1429,10 +1429,8 @@ class _CatalogFormsState extends State<CatalogForms> {
                 children: [
                   Expanded(
                     flex: 3,
-                    child: SizedBox(
-                      height: artworkSize,
-                      child: Column(
-                        children: [
+                    child: Column(
+                      children: [
                           SizedBox(
                             height: fieldHeight,
                             child: DropdownButtonFormField<String?>(
@@ -1518,7 +1516,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                             ),
                           ),
                         ],
-                      ),
                     ),
                   ),
                   const SizedBox(width: 10),

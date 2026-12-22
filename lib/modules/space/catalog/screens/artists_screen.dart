@@ -120,7 +120,7 @@ extension ArtistCrud on CatalogSectionState {
 extension ArtistDetails on CatalogSectionState {
 Future<void> showArtist(Map<String,Object?> artist) async {
     final details = <(String, String)>[
-      ('Roles', 'artist_roles'),
+      ('Role', 'role'),
       ('Legal / Stage Name', 'legal_name'),
       ('Phone Number', 'phone'),
       ('Email', 'email'),

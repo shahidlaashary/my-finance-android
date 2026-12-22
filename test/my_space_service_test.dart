@@ -98,6 +98,10 @@ void main() {
       'royalty_records',
     ]));
     expect(tables, isNot(contains('space_estamp_inactive_vendors')));
+    expect(tables, isNot(contains('artists')));
+    expect(tables, isNot(contains('artist_roles')));
+    expect(tables, isNot(contains('catalog_contributors')));
+    expect(tables, isNot(contains('contributor_roles')));
     expect(tables, isNot(contains('space_estamp_identifiers')));
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'activity_logs', 'metadata']));
   });

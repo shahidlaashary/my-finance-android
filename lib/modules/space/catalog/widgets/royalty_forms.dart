@@ -7,6 +7,12 @@ import 'package:my_finance/modules/space/rights/services/rights_management_servi
 
 typedef RoyaltyFormSave = Future<void> Function(Map<String, Object?> values);
 
+// Shared layout controls for both royalty forms. Keep Notes content-driven.
+const double _royaltyFieldHeight = 48;
+const double _royaltyFieldVerticalGap = 8;
+const double _royaltyFieldHorizontalGap = 10;
+const double _royaltyFieldRadius = 4;
+
 class RoyaltyForms extends StatefulWidget {
   const RoyaltyForms({
     super.key,
@@ -198,11 +204,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   OutlineInputBorder _fieldBorder(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(4),
+    borderRadius: BorderRadius.circular(_royaltyFieldRadius),
     borderSide: BorderSide(color: color),
   );
 
-  Widget _dateField(TextEditingController controller, String label, {bool required = true, double height = 48}) {
+  Widget _dateField(TextEditingController controller, String label, {bool required = true, double height = _royaltyFieldHeight}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
@@ -266,11 +272,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           errorBorder: _fieldBorder(errorColor),
           focusedErrorBorder: _fieldBorder(errorColor),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
+          constraints: lines == 1 ? const BoxConstraints.tightFor(height: _royaltyFieldHeight) : null,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           suffixIcon: suffixIcon,
-          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40, height: 48)),
+          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40, height: _royaltyFieldHeight)),
           helperText: helperText,
         ),
         onChanged: (_) {
@@ -285,7 +291,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     );
   }
 
-  InputDecoration _validationDropdownDecoration(String label, {required bool hasError, double height = 48}) {
+  InputDecoration _validationDropdownDecoration(String label, {required bool hasError, double height = _royaltyFieldHeight}) {
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return InputDecoration(
@@ -308,9 +314,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _fieldRow(Widget first, Widget second) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Expanded(child: SizedBox(height: 48, child: first)),
-      const SizedBox(width: 10),
-      Expanded(child: SizedBox(height: 48, child: second)),
+      Expanded(child: SizedBox(height: _royaltyFieldHeight, child: first)),
+      const SizedBox(width: _royaltyFieldHorizontalGap),
+      Expanded(child: SizedBox(height: _royaltyFieldHeight, child: second)),
     ],
   );
 
@@ -353,7 +359,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty), height: 48),
+        decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty), height: _royaltyFieldHeight),
         items: sources.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {
@@ -366,22 +372,22 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _labelName,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Label (optional)', hasError: false, height: 48),
+        decoration: _validationDropdownDecoration('Label (optional)', hasError: false, height: _royaltyFieldHeight),
         items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
       ),
       ),
       _fieldRow(
-        _dateField(_periodStart, 'Period start', height: 48),
-        _dateField(_periodEnd, 'Period end', height: 48),
+        _dateField(_periodStart, 'Period start', height: _royaltyFieldHeight),
+        _dateField(_periodEnd, 'Period end', height: _royaltyFieldHeight),
       ),
       _fieldRow(
-        _dateField(_receivedDate, 'Receiving date', height: 48),
+        _dateField(_receivedDate, 'Receiving date', height: _royaltyFieldHeight),
               DropdownButtonFormField<int>(
                 value: _walletId,
                 isExpanded: true,
-                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null, height: 48),
+                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null, height: _royaltyFieldHeight),
                 items: widget.wallets.map((w) => DropdownMenuItem<int>(
                   value: (w['id'] as num).toInt(),
                   child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
@@ -397,7 +403,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       InputDecorator(
         isEmpty: _reference.text.isEmpty,
         isFocused: _referenceFocusNode.hasFocus,
-        decoration: _validationDropdownDecoration('Reference', hasError: false, height: 48),
+        decoration: _validationDropdownDecoration('Reference', hasError: false, height: _royaltyFieldHeight),
         child: SizedBox(
           height: 24,
           child: Row(
@@ -471,7 +477,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Paid To', hasError: false, height: 48),
+        decoration: _validationDropdownDecoration('Paid To', hasError: false, height: _royaltyFieldHeight),
         items: const [
           DropdownMenuItem(value: 'artist', child: Text('Artist')),
           DropdownMenuItem(value: 'label', child: Text('Label')),
@@ -484,7 +490,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         isExpanded: true,
         decoration: _validationDropdownDecoration(
           _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
-          hasError: _showValidationErrors && _recipientId == null, height: 48),
+          hasError: _showValidationErrors && _recipientId == null, height: _royaltyFieldHeight),
         items: recipientRows.map((row) => DropdownMenuItem<String>(
           value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
@@ -495,8 +501,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         InputDecorator(
           decoration: const InputDecoration(
             labelText: 'Release / Track',
-            border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
-            constraints: BoxConstraints.tightFor(height: 48),
+            border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(_royaltyFieldRadius))),
+            constraints: BoxConstraints.tightFor(height: _royaltyFieldHeight),
             isDense: true,
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           ),
@@ -504,7 +510,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         )
       else
         SizedBox(
-          height: 48,
+          height: _royaltyFieldHeight,
           child: DropdownButtonFormField<String>(
           value: _assetSelection,
           isExpanded: true,
@@ -535,14 +541,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
       ),
       SizedBox(
-        height: 48,
-        child: Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: InputDecoration(labelText: 'Net Paid', border: _fieldBorder(Theme.of(context).colorScheme.outline), enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary), disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), errorBorder: _fieldBorder(Theme.of(context).colorScheme.error), focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
+        height: _royaltyFieldHeight,
+        child: Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: InputDecoration(labelText: 'Net Paid', border: _fieldBorder(Theme.of(context).colorScheme.outline), enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary), disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), errorBorder: _fieldBorder(Theme.of(context).colorScheme.error), focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
       ),
       _fieldRow(
         DropdownButtonFormField<int>(
           value: _walletId,
           isExpanded: true,
-          decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null, height: 48),
+          decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null, height: _royaltyFieldHeight),
           items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
             value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
           onChanged: _selectWallet,
@@ -674,7 +680,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             ),
           ...(_type == 'received' ? _receivedFields() : _paidFields()),
           ].asMap().entries.map((entry) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: _royaltyFieldVerticalGap),
                 child: entry.value,
               )),
         ],

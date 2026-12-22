@@ -57,7 +57,7 @@ Future<bool?> showEStampVendorEditor({
                           controller: vendorController,
                           decoration: const InputDecoration(
                             labelText: 'Vendor Name',
-                            border: OutlineInputBorder(),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 12,
@@ -71,7 +71,7 @@ Future<bool?> showEStampVendorEditor({
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       SizedBox(
                         width: 132,
                         child: TextFormField(
@@ -79,7 +79,7 @@ Future<bool?> showEStampVendorEditor({
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
                             labelText: 'Serial',
-                            border: OutlineInputBorder(),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 8,
@@ -97,7 +97,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -110,7 +110,7 @@ Future<bool?> showEStampVendorEditor({
                           ),
                           decoration: const InputDecoration(
                             labelText: 'City',
-                            border: OutlineInputBorder(),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 12,
@@ -124,7 +124,7 @@ Future<bool?> showEStampVendorEditor({
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       SizedBox(
                         width: 88,
                         child: TextFormField(
@@ -132,7 +132,7 @@ Future<bool?> showEStampVendorEditor({
                           textCapitalization: TextCapitalization.characters,
                           decoration: const InputDecoration(
                             labelText: 'City Code',
-                            border: OutlineInputBorder(),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 8,
@@ -148,12 +148,12 @@ Future<bool?> showEStampVendorEditor({
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   TextFormField(
                     controller: CourtOfficeShopController,
                     decoration: const InputDecoration(
                       labelText: 'Court / Office / Shop',
-                      border: OutlineInputBorder(),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                       isDense: true,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 12,
@@ -165,11 +165,14 @@ Future<bool?> showEStampVendorEditor({
                         ? 'Court / Office text is required'
                         : null,
                   ),
-                  const SizedBox(height: 12),
-                  buildProvinceField(
-                    provinceCodes.containsKey(province) ? province : 'Punjab',
-                    (value) => setDialogState(
-                      () => province = value ?? 'Punjab',
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 48,
+                    child: buildProvinceField(
+                      provinceCodes.containsKey(province) ? province : 'Punjab',
+                      (value) => setDialogState(
+                        () => province = value ?? 'Punjab',
+                      ),
                     ),
                   ),
                 ],

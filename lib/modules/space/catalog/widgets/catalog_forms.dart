@@ -1142,9 +1142,10 @@ class _CatalogFormsState extends State<CatalogForms> {
         segments: <String>['Artist', ...CatalogService.contributorRoleOptions.where((role) => role != 'Remixer')].map((role) =>
           ButtonSegment<String>(
             value: role,
-            label: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(role == 'Music Producer' ? 'Producer' : role, maxLines: 1, softWrap: false),
+            label: Text(
+              role == 'Music Producer' ? 'Producer' : role,
+              maxLines: 1,
+              softWrap: false,
             ),
           ),
         ).toList(growable: false),

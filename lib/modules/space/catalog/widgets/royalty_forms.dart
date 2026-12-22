@@ -611,7 +611,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               borderRadius: BorderRadius.circular(_royaltyFieldRadius),
               child: InputDecorator(
                 decoration: _validationDropdownDecoration('Month', hasError: hasError).copyWith(
-                  suffixIcon: const Icon(Icons.arrow_drop_down),
+                  suffixIcon: const Icon(Icons.arrow_drop_down, size: 24),
                 ),
                 child: Text(
                   _selectedMonthLabel,

@@ -1249,6 +1249,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           _artistHeaderFields(),
           _artistField(_phone, 'Phone Number', keyboard: TextInputType.phone),
           _artistField(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _artistField(_address, 'Address', lines: 2),
           if (_artistRoles.contains('Artist')) ...[
             _artistField(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
             _artistField(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),

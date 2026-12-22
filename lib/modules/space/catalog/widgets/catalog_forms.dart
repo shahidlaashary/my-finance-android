@@ -1261,8 +1261,17 @@ class _CatalogFormsState extends State<CatalogForms> {
         return [
           _artistRoleSelector(),
           _artistHeaderFields(),
-          _artistField(_phone, 'Phone Number', keyboard: TextInputType.phone),
-          _artistField(_email, 'Email', keyboard: TextInputType.emailAddress),
+          Row(
+            children: [
+              Expanded(
+                child: _artistField(_phone, 'Phone Number', keyboard: TextInputType.phone),
+              ),
+              const SizedBox(width: _catalogFormFieldVerticalGap),
+              Expanded(
+                child: _artistField(_email, 'Email', keyboard: TextInputType.emailAddress),
+              ),
+            ],
+          ),
           _artistField(_address, 'Address', lines: 2),
           if (_artistRoles.contains('Artist')) ...[
             _artistField(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),

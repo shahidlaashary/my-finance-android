@@ -673,9 +673,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   late String _status;
   bool _saving = false;
   bool _previewing = false;
-  String? _selectedArtistId;
-  String _selectedArtistName = '';
-  bool _applyingArtistSelection = false;
+  String? _selectedReleaseId;
+  bool _applyingReleaseSelection = false;
+  late final TextEditingController _releaseTitle;
   bool _stageTwo = false;
   int? _recordId;
   int? _selectedTemplateId;
@@ -754,12 +754,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     });
     final r = widget.record ?? {};
     _recordId = (r['id'] as num?)?.toInt();
-    _selectedArtistId = r['artist_id']?.toString().trim().isNotEmpty == true
-        ? r['artist_id'].toString().trim()
+    _selectedReleaseId = r['release_id']?.toString().trim().isNotEmpty == true
+        ? r['release_id'].toString().trim()
         : null;
-    _selectedArtistName = _selectedArtistId == null
-        ? ''
-        : (r['party_one']?.toString().trim() ?? '');
     _selectedTemplateId = (r['template_id'] as num?)?.toInt();
     _stageTwo = (r['agreement_stage'] as num?)?.toInt() == 2;
     _title = TextEditingController(text: r['title']?.toString() ?? '');
@@ -769,6 +766,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final savedLanguage = r['language']?.toString() ?? 'English';
     _language = _agreementLanguages.contains(savedLanguage) ? savedLanguage : 'English';
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
+    _releaseTitle = TextEditingController(text: r['release_title']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
     _end = TextEditingController(text: r['end_date']?.toString() ?? '');
     _description = TextEditingController(text: r['description']?.toString() ?? '');
@@ -851,8 +849,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _lastSyncedStampApplicant = _stampApplicant.text.trim();
     _stampApplicant.addListener(_syncApplicantToTrackArtists);
     if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
-    _stampApplicant.addListener(_clearArtistLinkWhenNameChanges);
-    _partyOne.addListener(_clearArtistLinkWhenNameChanges);
     _stampFather = TextEditingController(text: stampMeta['s/o']?.toString() ?? agreementMeta['s/o']?.toString() ?? '');
     final savedStampAgent = stampMeta['agent']?.toString() ?? agreementMeta['agent']?.toString() ?? 'Self';
     final normalizedStampAgent = savedStampAgent == 'Authorized Representative'
@@ -1307,13 +1303,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _clausesToolbarScrollController.dispose();
     _stampAmount.removeListener(_syncStampAmountWords);
     _stampApplicant.removeListener(_syncApplicantToTrackArtists);
-    _stampApplicant.removeListener(_clearArtistLinkWhenNameChanges);
-    _partyOne.removeListener(_clearArtistLinkWhenNameChanges);
     for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }
     for (final controller in _customFieldControllers.values) { controller.dispose(); }
     _clausesEditor.dispose();
     _clausesFocus.dispose();
-    for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
+    for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes, _releaseTitle,
       _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _firstPartySignedController, _secondPartySignedController, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampCnic, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
@@ -1685,117 +1679,97 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     for (final photo in photos) { await _addAttachment(photo.path, photo.name); }
   }
 
-  Future<void> _selectAgreementArtist() async {
-    final artists = (await CatalogService().artists())
-        .where((artist) => artist['role']?.toString() == 'Artist')
-        .toList();
+  Future<void> _selectAgreementRelease() async {
+    final db = await MySpaceService.instance.database;
+    final releases = await db.rawQuery('''
+      SELECT r.id, r.title, c.display_name AS artist_name
+      FROM releases r
+      INNER JOIN creators c ON c.id = r.main_artist_id
+      ORDER BY r.title COLLATE NOCASE
+    ''');
     if (!mounted) return;
     final searchController = TextEditingController();
-    final selected = await showModalBottomSheet<Map<String, Object?>>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          final query = searchController.text.trim().toLowerCase();
-          final filtered = artists.where((artist) =>
-            (artist['display_name']?.toString() ?? '').toLowerCase().contains(query)
-          ).toList();
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              16, 12, 16, MediaQuery.viewInsetsOf(context).bottom + 16,
-            ),
-            child: SizedBox(
-              height: MediaQuery.sizeOf(context).height * .65,
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Select Artist',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Close',
-                        onPressed: () => Navigator.pop(sheetContext),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
-                  ),
+    try {
+      final selected = await showModalBottomSheet<Map<String, Object?>>(
+        context: context, isScrollControlled: true, useSafeArea: true,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (sheetContext) => StatefulBuilder(
+          builder: (context, setSheetState) {
+            final query = searchController.text.trim().toLowerCase();
+            final filtered = releases.where((release) =>
+              (release['title']?.toString() ?? '').toLowerCase().contains(query) ||
+              (release['artist_name']?.toString() ?? '').toLowerCase().contains(query)
+            ).toList();
+            return Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16,
+                MediaQuery.viewInsetsOf(context).bottom + 16),
+              child: SizedBox(
+                height: MediaQuery.sizeOf(context).height * .65,
+                child: Column(children: [
+                  Row(children: [
+                    Expanded(child: Text('Select Release',
+                      style: Theme.of(context).textTheme.titleMedium)),
+                    IconButton(tooltip: 'Close',
+                      onPressed: () => Navigator.pop(sheetContext),
+                      icon: const Icon(Icons.close)),
+                  ]),
                   TextField(
                     controller: searchController,
                     onChanged: (_) => setSheetState(() {}),
                     decoration: InputDecoration(
-                      hintText: 'Search artist...',
+                      hintText: 'Search release or artist...',
                       prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                       isDense: true,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Expanded(
-                    child: filtered.isEmpty
-                        ? const Center(child: Text('No artists found'))
-                        : ListView.separated(
-                            itemCount: filtered.length,
-                            separatorBuilder: (_, __) => const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final artist = filtered[index];
-                              final id = artist['id']?.toString() ?? '';
-                              return ListTile(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                                title: Text(
-                                  artist['display_name']?.toString() ?? '',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: id == _selectedArtistId
-                                    ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
-                                    : const Icon(Icons.chevron_right),
-                                onTap: () => Navigator.pop(
-                                  sheetContext,
-                                  Map<String, Object?>.from(artist),
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
+                  Expanded(child: filtered.isEmpty
+                    ? const Center(child: Text('No releases found'))
+                    : ListView.separated(
+                        itemCount: filtered.length,
+                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final release = filtered[index];
+                          final id = release['id']?.toString() ?? '';
+                          return ListTile(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                            title: Text(release['title']?.toString() ?? '',
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                            subtitle: Text(release['artist_name']?.toString() ?? '',
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                            trailing: id == _selectedReleaseId
+                              ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
+                              : const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.pop(
+                              sheetContext, Map<String, Object?>.from(release)),
+                          );
+                        },
+                      )),
+                ]),
               ),
-            ),
-          );
-        },
-      ),
-    );
-    searchController.dispose();
-    if (selected == null || !mounted) return;
-    final artistId = selected['id']?.toString().trim() ?? '';
-    final artistName = selected['display_name']?.toString().trim() ?? '';
-    if (artistId.isEmpty || artistName.isEmpty) return;
-    _applyingArtistSelection = true;
-    _stampApplicant.text = artistName;
-    _partyOne.text = artistName;
-    _selectedArtistId = artistId;
-    _selectedArtistName = artistName;
-    _applyingArtistSelection = false;
-    setState(() {});
-  }
-
-  void _clearArtistLinkWhenNameChanges() {
-    if (_applyingArtistSelection || _selectedArtistId == null) return;
-    final activeName = (_stageTwo ? _partyOne.text : _stampApplicant.text).trim();
-    if (activeName == _selectedArtistName) return;
-    _selectedArtistId = null;
-    _selectedArtistName = '';
-    if (mounted) setState(() {});
+            );
+          },
+        ),
+      );
+      if (selected == null || !mounted) return;
+      final releaseId = selected['id']?.toString().trim() ?? '';
+      final releaseTitle = selected['title']?.toString().trim() ?? '';
+      final artistName = selected['artist_name']?.toString().trim() ?? '';
+      if (releaseId.isEmpty || releaseTitle.isEmpty || artistName.isEmpty) return;
+      _applyingReleaseSelection = true;
+      _selectedReleaseId = releaseId;
+      _releaseTitle.text = releaseTitle;
+      _stampApplicant.text = artistName;
+      _partyOne.text = artistName;
+      _applyingReleaseSelection = false;
+      setState(() {});
+    } finally {
+      searchController.dispose();
+    }
   }
 
   Widget _field(
@@ -1803,17 +1777,20 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     String label, {
     int lines = 1,
     bool required = false,
-    bool artistSearch = false,
+    bool releaseSearch = false,
   }) =>
     Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
       controller: controller, maxLines: lines,
-      onChanged: (_) { if (mounted) setState(() {}); },
+      onChanged: (_) {
+        if (releaseSearch && !_applyingReleaseSelection) _selectedReleaseId = null;
+        if (mounted) setState(() {});
+      },
       decoration: InputDecoration(
         labelText: label, border: const OutlineInputBorder(), isDense: true,
-        suffixIcon: artistSearch
+        suffixIcon: releaseSearch
             ? IconButton(
-                tooltip: 'Select Artist',
-                onPressed: _saving ? null : _selectAgreementArtist,
+                tooltip: 'Select Release',
+                onPressed: _saving ? null : _selectAgreementRelease,
                 icon: const Icon(Icons.search),
               )
             : label == 'Notes' ? PopupMenuButton<String>(
@@ -2443,7 +2420,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         // Keep the shared Stage 1 Applicant / First Party value in the canonical
         // party_one column from the first save; Stage 2 may then edit it.
         'party_one': _stageTwo ? _partyOne.text : _stampApplicant.text,
-        'artist_id': _selectedArtistId,
+        'release_id': _selectedReleaseId,
         'cnic': _stampCnic.text.trim(),
         'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text,
@@ -2913,7 +2890,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ))),
             ]),
           ),
-          _field(_stampApplicant, 'Applicant', required: true, artistSearch: true),
+          _field(_releaseTitle, 'Release', releaseSearch: true),
+          _field(_stampApplicant, 'Applicant', required: true),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: InputDecoration(labelText: appText(context, "CNIC / ID Number", "CNIC / ID Number"), hintText: appText(context, "12345-1234567-1", "12345-1234567-1"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true))),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
@@ -3021,7 +2999,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               children: [
                 Expanded(
                   flex: 3,
-                  child: _field(_stampApplicant, 'First Party', required: true, artistSearch: true),
+                  child: _field(_releaseTitle, 'Release', releaseSearch: true),
+                  _field(_stampApplicant, 'First Party', required: true),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -3057,7 +3036,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyOne, 'First Party', required: _isEStampFormat, artistSearch: true),
+              _field(_releaseTitle, 'Release', releaseSearch: true),
+              _field(_partyOne, 'First Party', required: _isEStampFormat),
               if (_stageTwo) ...[
                 CompactDropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,

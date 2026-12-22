@@ -1700,13 +1700,6 @@ class AgreementPdfService {
                         )
                       else
                         pw.SizedBox(height: qrSize),
-                      if (vendorStamp != null) ...[
-                        pw.SizedBox(height: 22 + vendorStampVerticalOffset),
-                        pw.Transform.translate(
-                          offset: PdfPoint(vendorStampHorizontalOffset, 0),
-                          child: vendorStamp,
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -1738,6 +1731,22 @@ class AgreementPdfService {
               ),
             if (!(qrCodeEnabled && qrVerificationTextEnabled))
               pw.SizedBox(height: 8),
+            if (vendorStamp != null) ...[
+              pw.SizedBox(height: 22 + vendorStampVerticalOffset),
+              pw.Align(
+                alignment: pw.Alignment.centerRight,
+                child: pw.SizedBox(
+                  width: qrSize + 50 + qrHorizontalOffset,
+                  child: pw.Align(
+                    alignment: pw.Alignment.center,
+                    child: pw.Transform.translate(
+                      offset: PdfPoint(vendorStampHorizontalOffset, 0),
+                      child: vendorStamp,
+                    ),
+                  ),
+                ),
+              ),
+            ],
             ...fields.skip(3).toList().asMap().entries
               .map((entry) => fieldRow(entry.value, entry.key + 3)),
             if (declarationEnabled) ...[

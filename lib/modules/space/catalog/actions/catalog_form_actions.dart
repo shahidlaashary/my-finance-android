@@ -123,32 +123,6 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   publishers: publishers, distributors: distributors, releases: releases,
                   platforms: platforms, territories: territories, audioFiles: audioFiles,
                   initialValues: initialValues, isEditing: editing,
-                  onCreateContributor: (role) async {
-                    final nameController = TextEditingController();
-                    final selectedRole = role.toLowerCase() == 'composer' ? 'Composer' : 'Lyricist';
-                    final confirmed = await showDialog<bool>(
-                      context: sheet,
-                      builder: (dialogContext) => AlertDialog(
-                        title: const Text('Add Creator'),
-                        content: TextField(
-                          controller: nameController,
-                          autofocus: true,
-                          textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(labelText: 'Creator Name'),
-                        ),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-                          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
-                        ],
-                      ),
-                    );
-                    final creatorName = nameController.text.trim();
-                    nameController.dispose();
-                    if (confirmed != true || creatorName.isEmpty) return contributors;
-                    await service.saveContributor(displayName: creatorName, role: selectedRole);
-                    await refreshRecords();
-                    return contributors;
-                  },
                   onCreateArtist: (name) async {
                     await service.createArtist(name);
                     final updated = await service.artists();

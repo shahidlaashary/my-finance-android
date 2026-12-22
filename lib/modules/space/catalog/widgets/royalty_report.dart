@@ -147,7 +147,6 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                     subtitle: Text([
                       partnerType,
                       row['label_name']?.toString(),
-                      '${row['period_start'] ?? ''} – ${row['period_end'] ?? ''}',
                     ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ')),
                     trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end,
                       children: [

@@ -539,16 +539,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           validator: (v) => v == null ? 'Select a release or track' : null,
           ),
         ),
-      _dateField(_paymentDate, 'Payment date'),
       _fieldRow(
-        _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
-        _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
-      ),
-      SizedBox(
-        height: _royaltyFieldHeight,
-        child: Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: InputDecoration(labelText: 'Net Paid', border: _fieldBorder(Theme.of(context).colorScheme.outline), enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary), disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline), errorBorder: _fieldBorder(Theme.of(context).colorScheme.error), focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error), isDense: true, contentPadding: _royaltyFieldContentPadding, constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight)), child: Text((gross - commission).toStringAsFixed(_roundingDecimals), style: Theme.of(context).textTheme.titleMedium)); }),
-      ),
-      _fieldRow(
+        _dateField(_paymentDate, 'Payment date'),
         DropdownButtonFormField<int>(
           value: _walletId,
           isExpanded: true,
@@ -558,6 +550,34 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           onChanged: _selectWallet,
           validator: (v) => v == null ? 'Select a payment wallet' : null,
         ),
+      ),
+      _fieldRow(
+        _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
+        _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
+      ),
+      _fieldRow(
+        Builder(builder: (context) {
+          final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0;
+          final commission = double.tryParse(_ourCommission.text.trim()) ?? 0;
+          return InputDecorator(
+            decoration: InputDecoration(
+              labelText: 'Net Paid',
+              border: _fieldBorder(Theme.of(context).colorScheme.outline),
+              enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline),
+              focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary),
+              disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline),
+              errorBorder: _fieldBorder(Theme.of(context).colorScheme.error),
+              focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error),
+              isDense: true,
+              contentPadding: _royaltyFieldContentPadding,
+              constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
+            ),
+            child: Text(
+              (gross - commission).toStringAsFixed(_roundingDecimals),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          );
+        }),
         _textField(_reference, 'Payment reference', required: _requirePaymentReference, lines: 1),
       ),
       _textField(_paidNotes, 'Notes', lines: 2),

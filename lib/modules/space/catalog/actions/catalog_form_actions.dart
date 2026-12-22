@@ -88,7 +88,7 @@ Future<void> saveEntry(String kind, Map<String, Object?> data, {Map<String, Obje
     if (mounted) showMessage('$kind ${existing == null ? 'added' : 'updated'} successfully.');
   }
 
-Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEntry = false}) async {
+Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEntry = false, Map<String, Object?>? initialValuesOverride}) async {
     if (kind == 'Royalty') {
       await openRoyaltyForm(existing: existing);
       return;
@@ -96,7 +96,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
     final editing = existing != null;
     final formKind = kind;
     final displayKind = kind == 'Artist' ? 'Creator' : kind;
-    final initialValues = await formInitialValues(formKind, existing);
+    final initialValues = <String, Object?>{...await formInitialValues(formKind, existing), ...?initialValuesOverride};
     final territories = formKind == 'Release'
         ? await RightsManagementService().territories()
         : <Map<String, Object?>>[];

@@ -159,7 +159,7 @@ class RoyaltyService {
       note: 'Royalty paid to $recipient (${type.replaceAll('_', ' ')})', date: paymentDate,
     );
     final id = _id('royalty_payment');
-    final generatedReceiptNumber = 'SL' + Random.secure().nextInt(100000000).toString().padLeft(8, '0');
+    final generatedReceiptNumber = 'SL-' + Random.secure().nextInt(100000000).toString().padLeft(8, '0');
     final suppliedReference = reference?.trim() ?? '';
     final receiptNumber = suppliedReference.startsWith('SL-') ? suppliedReference : generatedReceiptNumber;
     try {

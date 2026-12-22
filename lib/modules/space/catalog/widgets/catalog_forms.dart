@@ -11,6 +11,15 @@ import 'package:my_finance/modules/space/content_id/infrastructure/storage/stora
 import '../services/catalog_service.dart';
 
 typedef CatalogFormSave = Future<void> Function(Map<String, Object?> values);
+
+// Match the shared Royalty form field geometry and vertical rhythm.
+const double _catalogFormFieldHeight = 48;
+const double _catalogFormFieldVerticalGap = 10;
+const double _catalogFormFieldRadius = 4;
+const EdgeInsets _catalogFormFieldContentPadding = EdgeInsets.symmetric(
+  horizontal: 12,
+  vertical: 8,
+);
 typedef CatalogArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
 typedef CatalogContributorCreate = Future<List<Map<String, Object?>>> Function(String role);
 typedef CatalogCompanyCreate = Future<List<Map<String, Object?>>> Function(String name);
@@ -485,14 +494,43 @@ class _CatalogFormsState extends State<CatalogForms> {
     TextInputType? keyboard,
     TextCapitalization capitalization = TextCapitalization.sentences,
     String? Function(String?)? validator,
-  }) => TextFormField(
-    controller: controller,
-    maxLines: lines,
-    keyboardType: keyboard,
-    textCapitalization: capitalization,
-    decoration: InputDecoration(labelText: label),
-    validator: validator,
-  );
+  }) {
+    final validationMessage = _showValidationErrors ? validator?.call(controller.text) : null;
+    final hasError = validationMessage != null;
+    final colors = Theme.of(context).colorScheme;
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(_catalogFormFieldRadius),
+      borderSide: BorderSide(color: color),
+    );
+    final outline = border(hasError ? colors.error : colors.outline);
+    return TextFormField(
+      controller: controller,
+      maxLines: lines,
+      keyboardType: keyboard,
+      textCapitalization: capitalization,
+      decoration: InputDecoration(
+        labelText: hasError ? (controller.text.trim().isEmpty ? 'Required' : 'Invalid') : label,
+        labelStyle: hasError ? TextStyle(color: colors.error) : null,
+        floatingLabelStyle: hasError ? TextStyle(color: colors.error) : null,
+        border: outline,
+        enabledBorder: outline,
+        focusedBorder: border(hasError ? colors.error : colors.primary),
+        disabledBorder: outline,
+        errorBorder: border(colors.error),
+        focusedErrorBorder: border(colors.error),
+        errorStyle: const TextStyle(height: 0, fontSize: 0),
+        constraints: lines == 1
+            ? const BoxConstraints.tightFor(height: _catalogFormFieldHeight)
+            : null,
+        isDense: true,
+        contentPadding: _catalogFormFieldContentPadding,
+      ),
+      onChanged: (_) {
+        if (_showValidationErrors) setState(() {});
+      },
+      validator: validator,
+    );
+  }
 
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items,
@@ -647,7 +685,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 validator: (value) =>
                     value == null || value.trim().isEmpty ? 'Required' : null,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: _catalogFormFieldVerticalGap),
               _artistField(_legal, 'Legal / Stage Name'),
             ],
           ),
@@ -2094,11 +2132,12 @@ class _CatalogFormsState extends State<CatalogForms> {
     key: _formKey,
     child: Column(children: [
       Expanded(child: widget.kind == 'Artist'
-          ? ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _fields().length,
-              separatorBuilder: (context, index) => const SizedBox(height: 8),
-              itemBuilder: (context, index) => _fields()[index],
+          ? ListView(
+              padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+              children: _fields().map((field) => Padding(
+                padding: const EdgeInsets.only(bottom: _catalogFormFieldVerticalGap),
+                child: field,
+              )).toList(),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),

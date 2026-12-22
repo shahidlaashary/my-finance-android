@@ -506,7 +506,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           decoration: const InputDecoration(
             labelText: 'Release / Track',
             border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(_royaltyFieldRadius))),
-            constraints: BoxConstraints.tightFor(height: _royaltyFieldHeight),
+            constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
             isDense: true,
             contentPadding: _royaltyFieldContentPadding,
           ),

@@ -1705,6 +1705,23 @@ class AgreementPdfService {
                 ),
               ],
                 ]),
+                if (vendorStamp != null)
+                  pw.Positioned(
+                    right: 0,
+                    top: qrSize + (qrCodeEnabled && qrVerificationTextEnabled
+                        ? fieldFontSize + 25
+                        : 22) + vendorStampVerticalOffset,
+                    child: pw.SizedBox(
+                      width: qrSize + 50 + qrHorizontalOffset,
+                      child: pw.Align(
+                        alignment: pw.Alignment.center,
+                        child: pw.Transform.translate(
+                          offset: PdfPoint(vendorStampHorizontalOffset, 0),
+                          child: vendorStamp,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
             if (qrCodeEnabled && qrVerificationTextEnabled)
@@ -1731,22 +1748,6 @@ class AgreementPdfService {
               ),
             if (!(qrCodeEnabled && qrVerificationTextEnabled))
               pw.SizedBox(height: 8),
-            if (vendorStamp != null) ...[
-              pw.SizedBox(height: 22 + vendorStampVerticalOffset),
-              pw.Align(
-                alignment: pw.Alignment.centerRight,
-                child: pw.SizedBox(
-                  width: qrSize + 50 + qrHorizontalOffset,
-                  child: pw.Align(
-                    alignment: pw.Alignment.center,
-                    child: pw.Transform.translate(
-                      offset: PdfPoint(vendorStampHorizontalOffset, 0),
-                      child: vendorStamp,
-                    ),
-                  ),
-                ),
-              ),
-            ],
             ...fields.skip(3).toList().asMap().entries
               .map((entry) => fieldRow(entry.value, entry.key + 3)),
             if (declarationEnabled) ...[

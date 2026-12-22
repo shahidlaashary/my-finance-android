@@ -1306,7 +1306,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
 
   String _stampVendorInformation(Map<String, Object?> row, int serial) =>
-      '${row['vendor_name']} | ${row['barcode_prefix'] ?? '${row['province_code']}-${row['city_code']}'}-$serial | ${row['court_office_shop'] ?? 'District Courts'}, ${row['city']}';
+      '${row['vendor_name']} | ${'${row['province_code']}-${row['city_code']}'}-$serial | ${row['court_office_shop'] ?? 'District Courts'}, ${row['city']}';
 
   void _refreshStampVendorOptions() {
     _stampVendorOptions = MySpaceService.instance.getEStampVendorCities().then((allRows) {
@@ -1344,7 +1344,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       selected ??= rows.first;
       _stampVendorCityId = selected['id'] as int;
       _stampVendor.text = _stampVendorInformation(
-        selected, _stampSerial ?? selected['next_serial'] as int);
+        selected, _stampSerial ?? selected['serial'] as int);
       _syncStampIdPrefix(selected);
       setState(() {});
       _loadVendorStampOptions();
@@ -2237,7 +2237,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _stampSerial ??= await MySpaceService.instance.allocateEStampSerial(cityVendorId);
           _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
           _stampBarcodeValue =
-              '${selectedVendor['barcode_prefix'] ?? '${selectedVendor['province_code']}-${selectedVendor['city_code']}'}-$_stampSerial';
+              '${selectedVendor['vendor_code']}-${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
           _syncStampIdPrefix(selectedVendor);
         }
       }
@@ -2348,7 +2348,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             _stampSerial = await MySpaceService.instance.allocateEStampSerial(_stampVendorCityId!);
             _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
             _stampBarcodeValue =
-                '${selectedVendor['barcode_prefix'] ?? '${selectedVendor['province_code']}-${selectedVendor['city_code']}'}-$_stampSerial';
+                '${selectedVendor['vendor_code']}-${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
           } else {
             _stampId = _newStampId(selectedVendor);
           }
@@ -2444,7 +2444,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _stampSerial = await MySpaceService.instance.allocateEStampSerial(cityVendorId);
         _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
         _stampBarcodeValue =
-            '${selectedVendor['barcode_prefix'] ?? '${selectedVendor['province_code']}-${selectedVendor['city_code']}'}-$_stampSerial';
+            '${selectedVendor['vendor_code']}-${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
         _syncStampIdPrefix(selectedVendor);
       }
       var previewNotes = _notes.text.trim();
@@ -2821,7 +2821,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           setState(() {
                             _stampVendorCityId = id;
                             _stampSerial = null;
-                            _stampVendor.text = _stampVendorInformation(selected, selected['next_serial'] as int);
+                            _stampVendor.text = _stampVendorInformation(selected, selected['serial'] as int);
                             _syncStampIdPrefix(selected);
                             _selectedVendorStampId = null;
                             _vendorStampSnapshot = null;

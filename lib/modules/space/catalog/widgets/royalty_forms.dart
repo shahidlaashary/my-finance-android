@@ -224,13 +224,140 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   Future<void> _pickMonth() async {
     final current = DateTime.tryParse('${_selectedMonth ?? ''}-01') ?? DateTime.now();
-    final picked = await showDatePicker(
+    var displayedYear = current.year;
+    var selectedMonth = current.month;
+
+    final picked = await showDialog<DateTime>(
       context: context,
-      initialDate: current,
-      firstDate: DateTime(1990),
-      lastDate: DateTime(2100),
-      helpText: 'Select a date in the required month',
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, updateDialog) {
+          final colors = Theme.of(context).colorScheme;
+          final textTheme = Theme.of(context).textTheme;
+          final monthNames = const [
+            'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+          ];
+          return Dialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+            shape: Theme.of(context).dialogTheme.shape ??
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+            clipBehavior: Clip.antiAlias,
+            child: SizedBox(
+              width: 328,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    color: colors.primary,
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('SELECT MONTH',
+                          style: textTheme.labelMedium?.copyWith(
+                            color: colors.onPrimary.withValues(alpha: 0.78),
+                            letterSpacing: 1.1,
+                          )),
+                        const SizedBox(height: 7),
+                        Text('${monthNames[selectedMonth - 1]} $displayedYear',
+                          style: textTheme.headlineSmall?.copyWith(
+                            color: colors.onPrimary,
+                            fontWeight: FontWeight.w500,
+                          )),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          onPressed: displayedYear > 1990
+                              ? () => updateDialog(() => displayedYear--)
+                              : null,
+                          icon: const Icon(Icons.chevron_left),
+                        ),
+                        Expanded(
+                          child: Center(
+                            child: Text('$displayedYear',
+                              style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          onPressed: displayedYear < 2100
+                              ? () => updateDialog(() => displayedYear++)
+                              : null,
+                          icon: const Icon(Icons.chevron_right),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                    child: GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 12,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 4,
+                        crossAxisSpacing: 4,
+                        childAspectRatio: 2.15,
+                      ),
+                      itemBuilder: (context, index) {
+                        final month = index + 1;
+                        final isSelected = month == selectedMonth;
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(24),
+                          onTap: () => updateDialog(() => selectedMonth = month),
+                          child: Center(
+                            child: Container(
+                              constraints: const BoxConstraints(minWidth: 68, minHeight: 36),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: isSelected ? colors.primary : null,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: Text(monthNames[index],
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: isSelected ? colors.onPrimary : colors.onSurface,
+                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                                )),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          child: const Text('CANCEL'),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext)
+                              .pop(DateTime(displayedYear, selectedMonth)),
+                          child: const Text('OK'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
+
     if (picked != null && mounted) {
       setState(() {
         _selectedMonth = '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}';

@@ -416,8 +416,6 @@ void main() {
       grossAmount: 1250,
       deductions: 150,
       currencyCode: 'usd',
-      periodStart: '2026-01-01',
-      periodEnd: '2026-01-31',
       status: 'pending',
       reference: 'STATEMENT-001',
     );

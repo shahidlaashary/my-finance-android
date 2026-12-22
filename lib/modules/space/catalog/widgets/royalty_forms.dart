@@ -466,4 +466,254 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_netReceived, 'Net Received', readOnly: true),
         _textField(_reference, 'Reference', lines: 1),
       ),
+      _textField(
+        _receivedNotes,
+        'Notes',
+        lines: 2,
+        suffixIcon: _statementPath == null
+            ? IconButton(
+                onPressed: _pickStatement,
+                icon: const Icon(Icons.attach_file),
+                tooltip: 'Attach PDF',
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      _statementPath!.split(RegExp(r'[/\\\\]')).last,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => setState(() => _statementPath = null),
+                    icon: const Icon(Icons.close, size: 16),
+                    tooltip: 'Remove attached PDF',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+        suffixIconConstraints: const BoxConstraints(maxWidth: 156, minHeight: 32),
+      ),
+    ];
+  }
 
+  List<Widget> _paidFields() {
+    final recipientRows = _recipientType == 'artist'
+        ? widget.artists
+        : _recipientType == 'label' ? widget.labels : _rightsHolders;
+    final nameKey = _recipientType == 'artist' ? 'display_name' : 'name';
+    return [
+      _fieldRow(
+      DropdownButtonFormField<String>(
+        value: _recipientType,
+        isExpanded: true,
+        decoration: _validationDropdownDecoration('Paid To', hasError: false),
+        items: const [
+          DropdownMenuItem(value: 'artist', child: Text('Artist')),
+          DropdownMenuItem(value: 'label', child: Text('Label')),
+          DropdownMenuItem(value: 'rights_holder', child: Text('Rights Holder')),
+        ],
+        onChanged: (v) => setState(() { _recipientType = v ?? 'rights_holder'; _recipientId = null; }),
+      ),
+      DropdownButtonFormField<String>(
+        value: _recipientId,
+        isExpanded: true,
+        decoration: _validationDropdownDecoration(
+          _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
+          hasError: _showValidationErrors && _recipientId == null),
+        items: recipientRows.map((row) => DropdownMenuItem<String>(
+          value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
+        onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
+        validator: (v) => v == null ? 'Select a recipient' : null,
+      ),
+      ),
+      _fieldRow(
+        _dateField(_paymentDate, 'Payment date'),
+        DropdownButtonFormField<int>(
+          value: _walletId,
+          isExpanded: true,
+          decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
+          items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
+            value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
+          onChanged: _selectWallet,
+          validator: (v) => v == null ? 'Select a payment wallet' : null,
+        ),
+      ),
+      _fieldRow(
+        _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
+        _textField(_CommissionFee, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
+      ),
+      _fieldRow(
+        Builder(builder: (context) {
+          final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0;
+          final commission = double.tryParse(_CommissionFee.text.trim()) ?? 0;
+          return InputDecorator(
+            decoration: InputDecoration(
+              labelText: 'Net Paid',
+              border: _fieldBorder(Theme.of(context).colorScheme.outline),
+              enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline),
+              focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary),
+              disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline),
+              errorBorder: _fieldBorder(Theme.of(context).colorScheme.error),
+              focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error),
+              isDense: true,
+              contentPadding: _royaltyFieldContentPadding,
+              constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
+            ),
+            child: Text(
+              (gross - commission).toStringAsFixed(_roundingDecimals),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          );
+        }),
+        _textField(_reference, 'Payment reference', required: _requirePaymentReference, lines: 1),
+      ),
+      _textField(_paidNotes, 'Notes', lines: 2),
+    ];
+  }
+
+  Future<void> _submit() async {
+    setState(() => _showValidationErrors = true);
+    if (!_formKey.currentState!.validate()) return;
+    final gross = double.tryParse(_gross.text.trim());
+    final deductions = double.tryParse(_deductions.text.trim());
+    final amount = double.tryParse(_paymentAmount.text.trim());
+    final commission = double.tryParse(_CommissionFee.text.trim());
+    if (_type == 'received') {
+      if (gross == null || deductions == null || gross <= 0 || deductions < 0 || deductions >= gross || _walletId == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross, deduction and wallet details.')));
+        return;
+      }
+    } else if (amount == null || !amount.isFinite || amount <= 0 || commission == null || !commission.isFinite || commission < 0 || commission >= amount || _walletId == null || _recipientId == null || (_requirePaymentReference && _reference.text.trim().isEmpty) || (_minimumPayout > 0 && amount - commission < _minimumPayout)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid payment details.')));
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final values = _type == 'received'
+          ? <String, Object?>{
+              'record_type': 'received',
+              'distributor': _partnerType == 'distributor' ? _partnerName : null,
+              'publisher': _partnerType == 'publisher' ? _partnerName : null,
+              'type': _partnerType,
+              'label_name': _selectedCompanyLabelName,
+              'received_date': _storedDate(_receivedDate.text), 'gross_amount': gross,
+              'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),
+              'wallet_id': _walletId, 'statement_path': _statementPath,
+              'reference': _reference.text.trim(), 'notes': _receivedNotes.text.trim(),
+            }
+          : <String, Object?>{
+              'record_type': 'paid', 'recipient_type': _recipientType,
+              'recipient_id': _recipientId,
+              'recipient_name': _lookupName(recipientRowsForType, _recipientId,
+                  _recipientType == 'artist' ? 'display_name' : 'name'),
+              'gross_amount': amount, 'commission_amount': commission, 'amount': amount! - commission!,
+              'payment_date': _storedDate(_paymentDate.text),
+              'currency_code': _currency.text.trim().toUpperCase(),
+              'wallet_id': _walletId, 'reference': _reference.text.trim(),
+              'notes': _paidNotes.text.trim(),
+            };
+      await widget.onSave(values);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save royalty: $error')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  List<Map<String, Object?>> get recipientRowsForType => _recipientType == 'artist'
+      ? widget.artists
+      : _recipientType == 'label' ? widget.labels : _rightsHolders;
+
+  @override
+  Widget build(BuildContext context) {
+    final appTheme = Theme.of(context);
+    final colors = appTheme.colorScheme;
+    final royaltyInputTheme = appTheme.inputDecorationTheme.copyWith(
+      border: _fieldBorder(colors.outline),
+      enabledBorder: _fieldBorder(colors.outline),
+      focusedBorder: _fieldBorder(colors.primary),
+      disabledBorder: _fieldBorder(colors.outline),
+      errorBorder: _fieldBorder(colors.error),
+      focusedErrorBorder: _fieldBorder(colors.error),
+    );
+    return Theme(
+      data: appTheme.copyWith(inputDecorationTheme: royaltyInputTheme),
+      child: Form(
+    key: _formKey,
+    child: Column(children: [
+      Expanded(child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+        children: [
+          ...<Widget>[
+          SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  ),
+                  textStyle: const WidgetStatePropertyAll(
+                    TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                segments: const [
+                  ButtonSegment(
+                    value: 'received',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Royalties Received', maxLines: 1, softWrap: false),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: 'paid',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Royalties Paid', maxLines: 1, softWrap: false),
+                    ),
+                  ),
+                ],
+                selected: {_type},
+                onSelectionChanged: widget.isEditing ? null : (value) {
+                  setState(() {
+                    _type = value.first;
+                    if (_type == 'paid' && _walletCurrencies.isNotEmpty &&
+                        !_walletCurrencies.contains(_currency.text.toUpperCase())) {
+                      _currency.text = _walletCurrencies.first;
+                    }
+                  });
+                  if (value.first == 'paid' && !_commissionWasEdited) {
+                    _loadDefaultCommission();
+                  }
+                },
+              ),
+            ),
+          ...(_type == 'received' ? _receivedFields() : _paidFields()),
+          ].asMap().entries.map((entry) => Padding(
+                padding: const EdgeInsets.only(bottom: _royaltyFieldVerticalGap),
+                child: entry.value,
+              )),
+        ],
+      )),
+      const Divider(height: 1),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+        child: SizedBox(width: double.infinity, child: FilledButton.icon(
+          onPressed: _saving ? null : _submit,
+          icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.save_outlined),
+          label: Text(_saving ? 'Saving…' : widget.isEditing ? 'Save changes' : 'Save royalty'),
+        )),
+      ),
+    ]),
+      ),
+    );
+  }
+}

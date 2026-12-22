@@ -128,7 +128,7 @@ extension RoyaltyFormActions on CatalogSectionState {
                     titleStyle: Theme.of(sheet).textTheme.titleLarge,
                   ),
                   Expanded(child: RoyaltyForms(
-                    artists: artists, labels: labels, publishers: publishers,
+                    artists: artists, labels: labels, companies: companies, publishers: publishers,
                     distributors: distributors,
                     wallets: wallets,
                     initialValues: existing ?? const {}, isEditing: editing,

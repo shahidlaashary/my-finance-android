@@ -15,6 +15,7 @@ typedef CatalogFormSave = Future<void> Function(Map<String, Object?> values);
 // Match the shared Royalty form field geometry and vertical rhythm.
 const double _catalogFormFieldHeight = 48;
 const double _catalogFormFieldVerticalGap = 10;
+const double _catalogFormFieldHorizontalGap = 10;
 const double _catalogFormFieldRadius = 4;
 const EdgeInsets _catalogFormFieldContentPadding = EdgeInsets.symmetric(
   horizontal: 12,
@@ -1160,7 +1161,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             validator: (value) => _compositionType == 'medley' && (value == null || value.trim().isEmpty)
                 ? 'Required' : null,
           )),
-          const SizedBox(width: 8),
+          const SizedBox(width: _catalogFormFieldHorizontalGap),
           Expanded(flex: 4, child: TextFormField(
             controller: _medleyCompositions[i]['composer'],
             decoration: const InputDecoration(

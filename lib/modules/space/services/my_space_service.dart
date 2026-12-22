@@ -175,7 +175,8 @@ class MySpaceService {
         city_code TEXT NOT NULL,
         province TEXT NOT NULL,
         province_code TEXT NOT NULL,
-        next_serial INTEGER NOT NULL,
+        vendor_code TEXT NOT NULL UNIQUE COLLATE BINARY,
+        serial INTEGER NOT NULL,
         court_office_shop TEXT NOT NULL DEFAULT '',
         UNIQUE (province COLLATE NOCASE, city COLLATE NOCASE, vendor_name COLLATE NOCASE)
       )
@@ -216,10 +217,20 @@ class MySpaceService {
       await db.rawQuery('SELECT COUNT(*) FROM estamp_vendors')) ?? 0;
     if (vendorCityCount == 0) {
       const defaults = [["Punjab","PB","Dera Ghazi Khan","DGK","Ahmad Ali",1000],["Punjab","PB","Lahore","LHR","Muhammad Usman",1000],["Punjab","PB","Multan","MUL","Muhammad Naeem Raza",1000],["Punjab","PB","Faisalabad","FSD","Muhammad Ahmed",1000],["Punjab","PB","Rawalpindi","RWP","Usman Tariq",1000],["Punjab","PB","Bahawalpur","BWP","Bilal Hussain",1000],["Punjab","PB","Gujranwala","GRW","Imran Abbas",1000],["Punjab","PB","Sialkot","SKT","Ahsan Raza",1000],["Punjab","PB","Sargodha","SGD","Salman Malik",1000],["Sindh","SD","Karachi","KHI","Hamza Iqbal",1000],["Sindh","SD","Hyderabad","HYD","Shahid Mehmood",1000],["Sindh","SD","Sukkur","SKR","Faisal Ahmed",1000],["Sindh","SD","Larkana","LRK","Naveed Akhtar",1000],["Sindh","SD","Mirpur Khas","MPK","Zeeshan Ali",1000],["Khyber Pakhtunkhwa","KPK","Peshawar","PEW","Fahad Ali",1000],["Khyber Pakhtunkhwa","KPK","Mardan","MRD","Kashif Hussain",1000],["Khyber Pakhtunkhwa","KPK","Abbottabad","ATD","Tariq Mehmood",1000],["Khyber Pakhtunkhwa","KPK","Swat","SWT","Asad Khan",1000],["Khyber Pakhtunkhwa","KPK","Kohat","KHT","Rizwan Ali",1000],["Balochistan","BL","Quetta","QTA","Noman Shah",1000],["Balochistan","BL","Gwadar","GWD","Arslan Ahmed",1000],["Balochistan","BL","Khuzdar","KZD","Junaid Iqbal",1000],["Balochistan","BL","Turbat","TBT","Sajid Hussain",1000],["Islamabad Capital Territory","ICT","Islamabad","ISB","Muneeb Ahmed",1000],["Gilgit-Baltistan","GB","Gilgit","GLT","Irfan Ali",1000],["Gilgit-Baltistan","GB","Skardu","SKD","Danish Khan",1000],["Azad Jammu & Kashmir","AJK","Muzaffarabad","MZD","Shahbaz Ahmed",1000],["Azad Jammu & Kashmir","AJK","Mirpur","MPR","Rashid Mehmood",1000],["Azad Jammu & Kashmir","AJK","Kotli","KTL","Adeel Hussain",1000]];
+      final alphabeticalDefaults = [...defaults]
+        ..sort((a, b) => a[4].toString().toLowerCase()
+            .compareTo(b[4].toString().toLowerCase()));
+      final vendorCodes = <String, String>{
+        for (var index = 0; index < alphabeticalDefaults.length; index++)
+          alphabeticalDefaults[index][4].toString():
+              (index + 1).toString().padLeft(2, '0'),
+      };
       for (final item in defaults) {
         await db.insert('estamp_vendors', {
           'province': item[0], 'province_code': item[1], 'city': item[2],
-          'city_code': item[3], 'vendor_name': item[4], 'next_serial': item[5],
+          'city_code': item[3], 'vendor_name': item[4],
+          'vendor_code': vendorCodes[item[4].toString()],
+          'serial': item[5],
           'court_office_shop': item[2] == 'Multan' ? 'Gulshan Housing Scheme Shalimar' : 'District Courts',
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
@@ -493,7 +504,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final rows = await (await database).rawQuery('''
       SELECT vendors.id, vendors.vendor_name, vendors.city,
         vendors.city_code, vendors.province, vendors.province_code,
-        vendors.court_office_shop, vendors.next_serial,
+        vendors.court_office_shop, vendors.vendor_code, vendors.serial,
         CASE WHEN inactive.vendor_id IS NULL THEN 1 ELSE 0 END AS is_active
       FROM estamp_vendors AS vendors
       LEFT JOIN estamp_inactive_vendors AS inactive
@@ -584,23 +595,20 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         throw const FormatException('This vendor already exists in this city.');
       }
 
-      final citySerialRows = await txn.rawQuery(
-        '''
-        SELECT MAX(next_serial) AS next_serial
-        FROM estamp_vendors
-        WHERE province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE
-        ''',
-        [cleanProvince, cleanCity],
+      final codeRows = await txn.rawQuery(
+        'SELECT MAX(CAST(vendor_code AS INTEGER)) AS maximum FROM estamp_vendors',
       );
-      final cityNextSerial = citySerialRows.first['next_serial'] as int?;
+      final nextVendorCode =
+          ((codeRows.first['maximum'] as int?) ?? 0) + 1;
       return txn.insert('estamp_vendors', {
         'vendor_name': cleanVendor,
         'city': cleanCity,
         'city_code': sharedCityCode,
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
+        'vendor_code': nextVendorCode.toString().padLeft(2, '0'),
         'court_office_shop': CourtOfficeShop.trim(),
-        'next_serial': cityNextSerial ?? startingSerial ?? 1000,
+        'serial': startingSerial ?? 1000,
       });
     });
   }
@@ -613,13 +621,13 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String province,
     required String provinceCode,
     String CourtOfficeShop = 'District Courts',
-    int? nextSerial,
+    int? serial,
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
     final cleanVendor = vendorName.trim();
-    if (nextSerial != null && nextSerial < 1) {
-      throw const FormatException('Next serial must be greater than zero.');
+    if (serial != null && serial < 1) {
+      throw const FormatException('Serial must be greater than zero.');
     }
     if (cleanCity.isEmpty || cleanVendor.isEmpty) {
       throw const FormatException('City and vendor name are required.');
@@ -628,7 +636,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     await db.transaction((txn) async {
       final currentVendorRows = await txn.query(
         'estamp_vendors',
-        columns: ['province', 'city', 'next_serial'],
+        columns: ['province', 'city', 'serial'],
         where: 'id = ?',
         whereArgs: [id],
         limit: 1,
@@ -636,8 +644,8 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       if (currentVendorRows.isEmpty) {
         throw StateError('Selected city/vendor could not be found.');
       }
-      final currentVendorNextSerial =
-          currentVendorRows.first['next_serial'] as int;
+      final currentVendorSerial =
+          currentVendorRows.first['serial'] as int;
       final remainsInSameCity =
           currentVendorRows.first['province'].toString().toLowerCase() ==
               cleanProvince.toLowerCase() &&
@@ -692,25 +700,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         throw const FormatException('This vendor already exists in this city.');
       }
 
-      final targetCitySerialRows = await txn.rawQuery(
-        '''
-        SELECT MAX(next_serial) AS next_serial
-        FROM estamp_vendors
-        WHERE province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE
-          AND id != ?
-        ''',
-        [cleanProvince, cleanCity, id],
-      );
-      final targetCityNextSerial =
-          targetCitySerialRows.first['next_serial'] as int?;
-      final sharedNextSerial = nextSerial ??
-          (targetCityNextSerial == null
-              ? (remainsInSameCity ? currentVendorNextSerial : 1000)
-              : (remainsInSameCity &&
-                      currentVendorNextSerial > targetCityNextSerial
-                  ? currentVendorNextSerial
-                  : targetCityNextSerial));
-
       await txn.update('estamp_vendors', {
         'vendor_name': cleanVendor,
         'city': cleanCity,
@@ -718,15 +707,8 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
         'court_office_shop': CourtOfficeShop.trim(),
-        'next_serial': sharedNextSerial,
+        'serial': serial ?? currentVendorSerial,
       }, where: 'id = ?', whereArgs: [id]);
-
-      await txn.update(
-        'estamp_vendors',
-        {'next_serial': sharedNextSerial},
-        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
-        whereArgs: [cleanProvince, cleanCity],
-      );
     });
   }
 
@@ -760,38 +742,29 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     });
   }
 
-  Future<int> allocateEStampSerial(int cityVendorId) async {
+  Future<int> allocateEStampSerial(int vendorId) async {
     final db = await database;
     return db.transaction((txn) async {
       final rows = await txn.query(
         'estamp_vendors',
-        columns: ['province', 'city', 'province_code', 'city_code'],
+        columns: ['vendor_code', 'province_code', 'city_code', 'serial'],
         where: 'id = ?',
-        whereArgs: [cityVendorId],
+        whereArgs: [vendorId],
         limit: 1,
       );
       if (rows.isEmpty) {
-        throw StateError('Selected city/vendor could not be found.');
+        throw StateError('Selected vendor could not be found.');
       }
 
-      final province = rows.first['province'].toString();
-      final city = rows.first['city'].toString();
+      final vendorCode = rows.first['vendor_code'].toString();
       final provinceCode = rows.first['province_code'].toString();
       final cityCode = rows.first['city_code'].toString();
-      final cityVendors = await txn.query(
-        'estamp_vendors',
-        columns: ['id', 'next_serial'],
-        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
-        whereArgs: [province, city],
-      );
-      var serial = cityVendors
-          .map((vendor) => vendor['next_serial'] as int)
-          .reduce((current, value) => current > value ? current : value);
+      var serial = rows.first['serial'] as int;
 
-      // All vendors in a city share one sequence. The unique barcode check
-      // remains as a safeguard against identifiers already issued.
+      // Vendor Code makes each vendor's sequence independent. Keep the
+      // issued-barcode check as protection if a serial is manually reset.
       while (true) {
-        final barcodeValue = '$provinceCode-$cityCode-$serial';
+        final barcodeValue = '$vendorCode-$provinceCode-$cityCode-$serial';
         final existing = await txn.query(
           'estamp_identifiers',
           columns: ['agreement_id'],
@@ -805,9 +778,9 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
       await txn.update(
         'estamp_vendors',
-        {'next_serial': serial + 1},
-        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
-        whereArgs: [province, city],
+        {'serial': serial + 1},
+        where: 'id = ?',
+        whereArgs: [vendorId],
       );
       return serial;
     });

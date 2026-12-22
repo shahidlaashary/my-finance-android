@@ -396,8 +396,10 @@ extension CatalogSharedLists on CatalogSectionState {
               emptyTitle,
               emptyText,
               icon,
-              addLabel: 'Add $addKind',
-              onAdd: () => openEmptyEntry(addKind),
+              addLabel: tabName == 'Artists' ? 'Add $creatorRoleTab' : 'Add $addKind',
+              onAdd: () => tabName == 'Artists'
+                  ? openForm('Artist', emptyEntry: true, initialValuesOverride: {'artistRoles': [creatorRoleTab]})
+                  : openEmptyEntry(addKind),
             ),
           ),
         ],

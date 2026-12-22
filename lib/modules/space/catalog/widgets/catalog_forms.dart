@@ -616,7 +616,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       role == 'composer' ? 'Composer' : 'Lyricist',
       validValue,
       [
-        const DropdownMenuItem<String?>(value: null, child: Text('Select Creator')),
+        const DropdownMenuItem<String?>(value: null, child: Text('Select')),
         ...contributors.map((contributor) => DropdownMenuItem<String?>(
           value: contributor['id']?.toString(),
           child: Text(
@@ -739,9 +739,15 @@ class _CatalogFormsState extends State<CatalogForms> {
   String _creditRoleLabel(String role) => role == 'composer' ? 'Composer' : 'Lyricist';
 
   List<Map<String, Object?>> _contributorsForRole(String role) {
-    final roleLabel = _creditRoleLabel(role).toLowerCase();
+    final roleLabel = _creditRoleLabel(role).trim().toLowerCase();
     return _availableContributors.where((contributor) {
-      final roles = (contributor['role']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase());
+      final storedRole = contributor['creator_role'] ?? contributor['role'];
+      final roles = storedRole is Iterable
+          ? storedRole.map((value) => value.toString().trim().toLowerCase())
+          : storedRole?.toString().split(',').map(
+                (value) => value.trim().toLowerCase(),
+              ) ??
+              const <String>[];
       return roles.contains(roleLabel);
     }).toList(growable: false);
   }

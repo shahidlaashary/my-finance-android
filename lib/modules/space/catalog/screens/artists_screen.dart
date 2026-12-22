@@ -171,7 +171,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
             title: Text(artist['display_name'].toString(), style: Theme.of(sheet).textTheme.titleLarge),
             trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {
               Navigator.pop(sheet);
-              editNamedRecord('Creator', artist);
+              editNamedRecord('Artist', artist);
             }),
           ),
           const Divider(height: 1),

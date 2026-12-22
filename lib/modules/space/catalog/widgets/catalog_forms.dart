@@ -2039,7 +2039,10 @@ class _CatalogFormsState extends State<CatalogForms> {
                                         _releasePlatformTerritoryIds[id] = result;
                                       }),
                                     ),
-                              child: InputDecorator(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  InputDecorator(
                                 decoration: InputDecoration(
                                   labelText: scopeLabel,
                                                                     border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
@@ -2058,6 +2061,17 @@ class _CatalogFormsState extends State<CatalogForms> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 12, top: 4),
+                                    child: Text(
+                                      scope == 'regions'
+                                          ? 'Choose one or more regions.'
+                                          : 'Choose one or more countries.',
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],

@@ -6,7 +6,6 @@ import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
@@ -199,7 +198,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     'publishers' => PublishersScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
     'distributors' => DistributorsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
     'compositions' => CompositionsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'contributors' => ContributorsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
     'releases' => ReleasesScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
     'tracks' => TracksScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
     'stores_platforms' => StoresPlatformsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),

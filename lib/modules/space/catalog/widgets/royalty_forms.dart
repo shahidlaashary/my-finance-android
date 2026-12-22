@@ -24,8 +24,6 @@ class RoyaltyForms extends StatefulWidget {
     required this.labels,
     required this.publishers,
     required this.distributors,
-    required this.releases,
-    required this.releaseTracks,
     required this.wallets,
     required this.onSave,
     this.initialValues = const {},
@@ -36,8 +34,6 @@ class RoyaltyForms extends StatefulWidget {
   final List<Map<String, Object?>> labels;
   final List<Map<String, Object?>> publishers;
   final List<Map<String, Object?>> distributors;
-  final List<Map<String, Object?>> releases;
-  final List<Map<String, Object?>> releaseTracks;
   final List<Map<String, dynamic>> wallets;
   final RoyaltyFormSave onSave;
   final Map<String, Object?> initialValues;
@@ -80,10 +76,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   String? _statementPath;
   String _recipientType = 'rights_holder';
   String? _recipientId;
-  String? _assetType;
-  String? _assetId;
-  String? _assetSelection;
-  String? _assetName;
   bool _saving = false;
   bool _showValidationErrors = false;
   bool _commissionWasEdited = false;
@@ -126,10 +118,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _receivedNotes.text = v['notes']?.toString() ?? '';
     _recipientType = v['recipient_type']?.toString() ?? 'rights_holder';
     _recipientId = v['recipient_id']?.toString();
-    _assetType = v['asset_type']?.toString() ?? 'release';
-    _assetId = v['asset_id']?.toString();
-    if (_assetId != null) _assetSelection = '$_assetType|$_assetId';
-    _assetName = v['asset_name']?.toString();
     _paymentDate.text = v['payment_date']?.toString() ?? _today();
     _paymentAmount.text = v['gross_amount']?.toString() ?? v['amount']?.toString() ?? '';
     _ourCommission.text = v['commission_amount']?.toString() ?? '0';
@@ -501,44 +489,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         validator: (v) => v == null ? 'Select a recipient' : null,
       ),
       ),
-      if (widget.isEditing && (_assetName ?? '').isNotEmpty)
-        InputDecorator(
-          decoration: const InputDecoration(
-            labelText: 'Release / Track',
-            border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(_royaltyFieldRadius))),
-            constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
-            isDense: true,
-            contentPadding: _royaltyFieldContentPadding,
-          ),
-          child: Text(_assetName!, maxLines: 1, overflow: TextOverflow.ellipsis),
-        )
-      else
-        SizedBox(
-          height: _royaltyFieldHeight,
-          child: DropdownButtonFormField<String>(
-          value: _assetSelection,
-          isExpanded: true,
-          decoration: _validationDropdownDecoration('Release / Track', hasError: _showValidationErrors && _assetSelection == null),
-          items: [
-            ...widget.releases.map((row) => DropdownMenuItem<String>(value: 'release|${row['id']}', child: Text('Release • ${row['title']}', overflow: TextOverflow.ellipsis))),
-            ...widget.releaseTracks.map((track) => DropdownMenuItem<String>(value: 'release_track|${track['id']}', child: Text('Track • ${track['title']} (${track['release_title'] ?? 'Release'})', overflow: TextOverflow.ellipsis))),
-          ],
-          onChanged: (value) => setState(() {
-            _assetSelection = value;
-            final parts = (value ?? '').split('|');
-            if (parts.length == 2) {
-              _assetType = parts[0];
-              _assetId = parts[1];
-              final release = widget.releases.where((row) => row['id']?.toString() == _assetId).toList();
-              final track = widget.releaseTracks.where((row) => row['id']?.toString() == _assetId).toList();
-              _assetName = track.isNotEmpty
-                  ? '${track.first['release_title']} • ${track.first['title']}'
-                  : release.isNotEmpty ? release.first['title']?.toString() : null;
-            }
-          }),
-          validator: (v) => v == null ? 'Select a release or track' : null,
-          ),
-        ),
       _fieldRow(
         _dateField(_paymentDate, 'Payment date'),
         DropdownButtonFormField<int>(
@@ -596,7 +546,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross, deduction and wallet details.')));
         return;
       }
-    } else if (amount == null || !amount.isFinite || amount <= 0 || commission == null || !commission.isFinite || commission < 0 || commission >= amount || _walletId == null || _recipientId == null || _assetName == null || (_requirePaymentReference && _reference.text.trim().isEmpty) || (_minimumPayout > 0 && amount - commission < _minimumPayout)) {
+    } else if (amount == null || !amount.isFinite || amount <= 0 || commission == null || !commission.isFinite || commission < 0 || commission >= amount || _walletId == null || _recipientId == null || (_requirePaymentReference && _reference.text.trim().isEmpty) || (_minimumPayout > 0 && amount - commission < _minimumPayout)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid payment details.')));
       return;
     }
@@ -619,7 +569,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               'recipient_id': _recipientId,
               'recipient_name': _lookupName(recipientRowsForType, _recipientId,
                   _recipientType == 'artist' ? 'display_name' : 'name'),
-              'asset_name': _assetName ?? '', 'gross_amount': amount, 'commission_amount': commission, 'amount': amount! - commission!,
+              'gross_amount': amount, 'commission_amount': commission, 'amount': amount! - commission!,
               'payment_date': _paymentDate.text.trim(),
               'currency_code': _currency.text.trim().toUpperCase(),
               'wallet_id': _walletId, 'reference': _reference.text.trim(),

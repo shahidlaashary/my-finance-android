@@ -200,7 +200,7 @@ class CatalogDatabaseSchema {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS royalty_records (
         id TEXT PRIMARY KEY, asset_type TEXT NOT NULL, asset_id TEXT NOT NULL,
-        payee_name TEXT NOT NULL, period_start TEXT, period_end TEXT,
+        payee_name TEXT NOT NULL,
         gross_amount REAL NOT NULL CHECK (gross_amount >= 0),
         deductions REAL NOT NULL DEFAULT 0 CHECK (deductions >= 0),
         net_amount REAL NOT NULL CHECK (net_amount >= 0), currency_code TEXT NOT NULL,
@@ -351,7 +351,7 @@ class CatalogDatabaseSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_compositions_title ON compositions(title COLLATE NOCASE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_composition_credits_creator ON composition_credits(contributor_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_asset ON royalty_records(asset_type, asset_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_status ON royalty_records(status, period_end DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_status ON royalty_records(status, created_at DESC)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS distribution_connections (
         id TEXT PRIMARY KEY,

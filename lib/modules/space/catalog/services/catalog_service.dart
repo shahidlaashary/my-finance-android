@@ -1070,7 +1070,7 @@ class CatalogService {
     final db = await _db;
     await db.transaction((txn) async {
       switch (kind) {
-        case 'Artist':
+        case 'Creator':
           await txn.delete('creators', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Release':
@@ -1102,7 +1102,7 @@ class CatalogService {
         if (ids.isEmpty) continue;
         final marks = List.filled(ids.length, '?').join(',');
         switch (entry.key) {
-          case 'Artist':
+          case 'Creator':
             await txn.delete('creators', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Release':
@@ -1125,7 +1125,7 @@ class CatalogService {
   Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
     if (ids.isEmpty) return;
     final table = switch (kind) {
-      'Artist' => 'creators',
+      'Creator' => 'creators',
       'Label' => 'labels',
       'Company' => 'companies',
       'Distributor' => 'distributors',
@@ -1142,7 +1142,7 @@ class CatalogService {
   Future<List<Map<String, Object?>>> recentCatalogActivity({int limit = 12}) async =>
       (await _db).rawQuery('''
         SELECT * FROM (
-          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM creators
+          SELECT 'Creator' AS kind, id, display_name AS title, created_at, updated_at FROM creators
           UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
           UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
           UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors

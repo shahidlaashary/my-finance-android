@@ -16,6 +16,7 @@ typedef CatalogFormSave = Future<void> Function(Map<String, Object?> values);
 const double _catalogFormFieldHeight = 48;
 const double _catalogFormFieldVerticalGap = 10;
 const double _catalogFormFieldHorizontalGap = 10;
+const double _catalogFormFieldHorizontalGap = 10;
 const double _catalogFormFieldRadius = 4;
 const EdgeInsets _catalogFormFieldContentPadding = EdgeInsets.symmetric(
   horizontal: 12,
@@ -2002,9 +2003,9 @@ class _CatalogFormsState extends State<CatalogForms> {
                             decoration: const InputDecoration(
                               labelText: 'Distribution Territory',
                               border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
+                              constraints: BoxConstraints.tightFor(height: _catalogFormFieldHeight),
                               isDense: true,
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              contentPadding: _catalogFormFieldContentPadding,
                             ),
                             items: const [
                               DropdownMenuItem(
@@ -2041,12 +2042,10 @@ class _CatalogFormsState extends State<CatalogForms> {
                               child: InputDecorator(
                                 decoration: InputDecoration(
                                   labelText: scopeLabel,
-                                  helperText: scope == 'regions'
-                                      ? 'Choose one or more regions.'
-                                      : 'Choose one or more countries.',
-                                  border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
+                                                                    border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
+                                  constraints: const BoxConstraints.tightFor(height: _catalogFormFieldHeight),
                                   isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  contentPadding: _catalogFormFieldContentPadding,
                                   suffixIcon: const Icon(Icons.arrow_drop_down),
                                   suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
                                 ),

@@ -41,6 +41,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
   String? _incomeCategory;
   String? _recipient;
   String? _expenseCategory;
+  bool _receivedTab = true;
 
   String _name(Map<String, Object?> row) =>
       (row['name'] ?? row['company_name'] ?? row['title'] ?? '').toString();
@@ -368,35 +369,76 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
     );
   }
 
+  Widget _modeTab({required bool received, required String title, required IconData icon}) {
+    final selected = _receivedTab == received;
+    final colors = Theme.of(context).colorScheme;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: _saving ? null : () => setState(() => _receivedTab = received),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
+          decoration: BoxDecoration(
+            color: selected ? colors.primaryContainer : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? colors.primary.withValues(alpha: 0.35) : colors.outlineVariant,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 17, color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      titlePadding: const EdgeInsets.fromLTRB(16, 12, 8, 2),
-      contentPadding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      titlePadding: const EdgeInsets.fromLTRB(18, 16, 10, 8),
+      contentPadding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
       title: Row(
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(Icons.link_rounded, color: colors.onPrimaryContainer, size: 22),
+            child: Icon(Icons.link_rounded, color: colors.onPrimaryContainer, size: 21),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('Category Link', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 1),
                 Text(
-                  'Manage royalty category connections',
+                  'Connect royalty records with finance categories',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                 ),
               ],
@@ -414,44 +456,26 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
         width: 520,
         child: _loading
             ? const SizedBox(
-                height: 104,
+                height: 120,
                 child: Center(child: CircularProgressIndicator()),
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.8)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 9, 10, 5),
-                      child: _section(
-                        title: 'Royalties Received',
-                        received: true,
-                        entities: _companies,
-                        categories: _income,
-                      ),
-                    ),
+                  Row(
+                    children: [
+                      _modeTab(received: true, title: 'Royalties Received', icon: Icons.south_west_rounded),
+                      const SizedBox(width: 8),
+                      _modeTab(received: false, title: 'Royalties Paid', icon: Icons.north_east_rounded),
+                    ],
                   ),
-                  const SizedBox(height: 7),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(17),
-                      border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.8)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 7),
-                      child: _section(
-                        title: 'Royalties Paid',
-                        received: false,
-                        entities: _recipients,
-                        categories: _expense,
-                      ),
-                    ),
+                  const SizedBox(height: 18),
+                  _section(
+                    title: _receivedTab ? 'Income Category' : 'Expense Category',
+                    received: _receivedTab,
+                    entities: _receivedTab ? _companies : _recipients,
+                    categories: _receivedTab ? _income : _expense,
                   ),
                 ],
               ),

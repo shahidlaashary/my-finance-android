@@ -121,7 +121,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               _sectionTitle(context, 'Catalog overview'),
-              _metric(context, 'Artists', data.artists, Icons.people_outline_rounded),
+              _metric(context, 'Creators', data.artists, Icons.people_outline_rounded),
               const SizedBox(height: 7),
               _metric(context, 'Releases', data.releases, Icons.album_outlined),
               const SizedBox(height: 7),

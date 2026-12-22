@@ -845,8 +845,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   );
 
   List<Widget> _compositionCreditFields() => [
-    const Padding(padding: EdgeInsets.only(top: 0, bottom: 0), child: Text('Composition credits',
-      style: TextStyle(fontWeight: FontWeight.w600))),
     _creditField('composer'),
     _creditField('lyricist'),
   ];

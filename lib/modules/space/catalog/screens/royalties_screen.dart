@@ -601,33 +601,25 @@ extension RoyaltiesRead on CatalogSectionState {
             ]);
           }),
           if (recordsOnly) const SizedBox(height: 12),
-          if (recordsOnly) Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45),
-              ),
-            ),
-            child: Row(
+          if (recordsOnly) Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
               children: [
-                Expanded(
-                  child: _RoyaltyRecordTab(
-                    selected: royaltyRecordsTab == 'received',
-                    label: 'Royalties Received',
-                    onTap: () => setState(() => royaltyRecordsTab = 'received'),
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: _RoyaltyRecordTab(
-                    selected: royaltyRecordsTab == 'paid',
-                    label: 'Royalties Paid',
-                    onTap: () => setState(() => royaltyRecordsTab = 'paid'),
-                  ),
-                ),
-              ],
+                ('received', 'Royalties Received'),
+                ('paid', 'Royalties Paid'),
+              ].map((tab) {
+                final selected = royaltyRecordsTab == tab.$1;
+                return ChoiceChip(
+                  label: Text(tab.$2),
+                  selected: selected,
+                  onSelected: (_) => updateView(() => royaltyRecordsTab = tab.$1),
+                  showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                );
+              }).toList(),
             ),
           ),
           if (recordsOnly) const SizedBox(height: 8),

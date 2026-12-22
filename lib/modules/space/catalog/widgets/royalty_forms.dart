@@ -420,16 +420,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ...widget.publishers.map((r) => {'name': r['name'].toString(), 'type': 'publisher'}),
     ];
     return [
-      DropdownButtonFormField<String>(
-        value: _availableMonths.contains(_selectedMonth) ? _selectedMonth : _monthLabel(DateTime.now()),
-        isExpanded: true,
-        decoration: _validationDropdownDecoration('Month', hasError: _showValidationErrors && _selectedMonth.trim().isEmpty),
-        items: _availableMonths.map((month) => DropdownMenuItem<String>(
-          value: month, child: Text(month),
-        )).toList(),
-        onChanged: (value) => setState(() => _selectedMonth = value ?? _monthLabel(DateTime.now())),
-        validator: (value) => value == null || value.isEmpty ? 'Select a month' : null,
-      ),
       _fieldRow(
         DropdownButtonFormField<String>("
           value: _partnerSelection,

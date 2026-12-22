@@ -22,6 +22,7 @@ class RoyaltyForms extends StatefulWidget {
     super.key,
     required this.artists,
     required this.labels,
+    required this.companies,
     required this.publishers,
     required this.distributors,
     required this.wallets,
@@ -32,6 +33,7 @@ class RoyaltyForms extends StatefulWidget {
 
   final List<Map<String, Object?>> artists;
   final List<Map<String, Object?>> labels;
+  final List<Map<String, Object?>> companies;
   final List<Map<String, Object?>> publishers;
   final List<Map<String, Object?>> distributors;
   final List<Map<String, dynamic>> wallets;
@@ -85,6 +87,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   String _partnerType = 'distributor';
   String? _partnerName;
   String? _partnerSelection;
+  String? _companyLabelSelection;
   int? _walletId;
   String? _statementPath;
   String _recipientType = 'rights_holder';
@@ -110,6 +113,16 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final savedPartnerType = v['type']?.toString();
     _partnerType = savedPartnerType == 'publisher' ? 'publisher' : 'distributor';
     _partnerName = (savedPartnerType == 'publisher' ? v['publisher'] : v['distributor'])?.toString();
+    final savedCompanyLabel = v['label_name']?.toString();
+    if (savedCompanyLabel != null && savedCompanyLabel.isNotEmpty) {
+      final companyMatch = widget.companies.where((row) => row['name']?.toString() == savedCompanyLabel);
+      final labelMatch = widget.labels.where((row) => row['name']?.toString() == savedCompanyLabel);
+      if (companyMatch.isNotEmpty) {
+        _companyLabelSelection = 'company|${companyMatch.first['id']}';
+      } else if (labelMatch.isNotEmpty) {
+        _companyLabelSelection = 'label|${labelMatch.first['id']}';
+      }
+    }
     if (_partnerName != null && _partnerName!.isNotEmpty) {
       final available = _partnerType == 'publisher' ? widget.publishers : widget.distributors;
       if (available.any((row) => row['name']?.toString() == _partnerName)) {
@@ -385,6 +398,15 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     return '';
   }
 
+  String? get _selectedCompanyLabelName {
+    final selection = _companyLabelSelection;
+    if (selection == null) return null;
+    final parts = selection.split('|');
+    if (parts.length != 2) return null;
+    final rows = parts[0] == 'company' ? widget.companies : widget.labels;
+    return _lookupName(rows, parts[1], 'name');
+  }
+
   List<Widget> _receivedFields() {
     final sources = [
       ...widget.distributors.map((r) => {'name': r['name'].toString(), 'type': 'distributor'}),
@@ -404,13 +426,31 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         }),
         validator: (v) => v == null || v.isEmpty ? 'Select a distributor or publisher' : null,
       ),
-      DropdownButtonFormField<String>(
-        value: _selectedMonth,
-        isExpanded: true,
-        decoration: _validationDropdownDecoration('Month', hasError: _showValidationErrors && _selectedMonth == null),
-        items: _monthItems,
-        onChanged: (value) => setState(() => _selectedMonth = value),
-        validator: (value) => value == null || value.isEmpty ? 'Select a month' : null,
+      _fieldRow(
+        DropdownButtonFormField<String>(
+          value: _companyLabelSelection,
+          isExpanded: true,
+          decoration: _validationDropdownDecoration('Company / Label', hasError: false),
+          items: [
+            ...widget.companies.map((row) => DropdownMenuItem<String>(
+              value: 'company|${row['id']}',
+              child: Text('${row['name']} (Company)', maxLines: 1, overflow: TextOverflow.ellipsis),
+            )),
+            ...widget.labels.map((row) => DropdownMenuItem<String>(
+              value: 'label|${row['id']}',
+              child: Text('${row['name']} (Label)', maxLines: 1, overflow: TextOverflow.ellipsis),
+            )),
+          ],
+          onChanged: (value) => setState(() => _companyLabelSelection = value),
+        ),
+        DropdownButtonFormField<String>(
+          value: _selectedMonth,
+          isExpanded: true,
+          decoration: _validationDropdownDecoration('Month', hasError: _showValidationErrors && _selectedMonth == null),
+          items: _monthItems,
+          onChanged: (value) => setState(() => _selectedMonth = value),
+          validator: (value) => value == null || value.isEmpty ? 'Select a month' : null,
+        ),
       ),
       _fieldRow(
         _dateField(_receivedDate, 'Receiving date'),
@@ -578,6 +618,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               'distributor': _partnerType == 'distributor' ? _partnerName : null,
               'publisher': _partnerType == 'publisher' ? _partnerName : null,
               'type': _partnerType,
+              'label_name': _selectedCompanyLabelName,
               'period_start': _periodStartValue, 'period_end': _periodEndValue,
               'received_date': _storedDate(_receivedDate.text), 'gross_amount': gross,
               'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),

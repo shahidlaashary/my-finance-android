@@ -88,7 +88,6 @@ extension CatalogSharedLists on CatalogSectionState {
   );
 
   List<String> tabFilterOptions(String tab) => switch (tab) {
-    'Releases' => ['All', 'Single', 'EP', 'Album', 'Compilation'],
     'Royalties' => ['All', 'Received', 'Paid'],
     _ => [],
   };
@@ -102,6 +101,8 @@ extension CatalogSharedLists on CatalogSectionState {
       if (filterMode != 'All') {
         if (tab == 'Releases' &&
             row['release_type']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
+        if (tab == 'Compositions' &&
+            row['composition_type']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
         if (tab == 'Royalties' && filterMode == 'Received' && row['record_type'] != 'received') return false;
         if (tab == 'Royalties' && filterMode == 'Paid' && row['record_type'] != 'paid') return false;
       }
@@ -301,6 +302,7 @@ extension CatalogSharedLists on CatalogSectionState {
     IconData icon, {
     required String tabName,
     bool listLayout = false,
+    double listTopPadding = 10,
   }) {
     final controls = openTabSearches.contains(tabName)
         ? tabSearchControls(tabName)
@@ -414,7 +416,7 @@ extension CatalogSharedLists on CatalogSectionState {
             child: listLayout
                 ? ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
+                    padding: EdgeInsets.fromLTRB(12, listTopPadding, 12, 20),
                     itemCount: rows.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 6),
                     itemBuilder: (context, index) => itemBuilder(rows[index]),

@@ -83,19 +83,19 @@ Future<bool?> showEStampVendorEditor({
                         child: TextFormField(
                           controller: vendorController,
                           decoration: eStampVendorInputDecoration(dialogContext, 'Vendor Name'),
-validator: (value) =>
+                          validator: (value) =>
                               value == null || value.trim().isEmpty
                                   ? 'Vendor name is required'
                                   : null,
                         ),
                       ),
                       const SizedBox(width: _vendorFieldGap),
-                      SizedBox(
+                      Expanded(
                         child: TextFormField(
                           controller: serialController,
                           keyboardType: TextInputType.number,
                           decoration: eStampVendorInputDecoration(dialogContext, 'Serial'),
-validator: (value) {
+                          validator: (value) {
                             final serial = int.tryParse(value?.trim() ?? '');
                             return serial == null || serial < 1
                                 ? 'Enter a serial greater than zero'
@@ -117,19 +117,19 @@ validator: (value) {
                                 cityCodeFor(cityController.text),
                           ),
                           decoration: eStampVendorInputDecoration(dialogContext, 'City'),
-validator: (value) =>
+                          validator: (value) =>
                               value == null || value.trim().isEmpty
                                   ? 'City is required'
                                   : null,
                         ),
                       ),
                       const SizedBox(width: _vendorFieldGap),
-                      SizedBox(
+                      Expanded(
                         child: TextFormField(
                           controller: cityCodeController,
                           textCapitalization: TextCapitalization.characters,
                           decoration: eStampVendorInputDecoration(dialogContext, 'City Code'),
-validator: (value) =>
+                          validator: (value) =>
                               value == null || value.trim().isEmpty
                                   ? 'City code is required'
                                   : null,
@@ -141,7 +141,7 @@ validator: (value) =>
                   TextFormField(
                     controller: CourtOfficeShopController,
                     decoration: eStampVendorInputDecoration(dialogContext, 'Court / Office / Shop'),
-validator: (value) => value == null || value.trim().isEmpty
+                          validator: (value) => value == null || value.trim().isEmpty
                         ? 'Court / Office text is required'
                         : null,
                   ),

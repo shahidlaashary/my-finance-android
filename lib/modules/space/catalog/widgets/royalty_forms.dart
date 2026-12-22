@@ -222,17 +222,29 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     }
   }
 
-  List<DropdownMenuItem<String>> get _monthItems {
-    final now = DateTime.now();
-    final firstMonth = DateTime(now.year - 10, 1);
-    final lastMonth = DateTime(now.year + 5, 12);
-    final items = <DropdownMenuItem<String>>[];
-    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    for (var date = firstMonth; !date.isAfter(lastMonth); date = DateTime(date.year, date.month + 1)) {
-      final key = '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}';
-      items.add(DropdownMenuItem<String>(value: key, child: Text('${names[date.month - 1]} ${date.year}')));
+  Future<void> _pickMonth() async {
+    final current = DateTime.tryParse('${_selectedMonth ?? ''}-01') ?? DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(1990),
+      lastDate: DateTime(2100),
+      helpText: 'Select a date in the required month',
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedMonth = '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}';
+      });
     }
-    return items;
+  }
+
+  String get _selectedMonthLabel {
+    final value = _selectedMonth;
+    if (value == null) return '';
+    final date = DateTime.tryParse('$value-01');
+    if (date == null) return '';
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${names[date.month - 1]} ${date.year}';
   }
 
   String? get _periodStartValue {
@@ -460,13 +472,30 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           validator: (v) => v == null ? 'Select a receiving wallet' : null,
         ),
       ),
-      DropdownButtonFormField<String>(
-        value: _selectedMonth,
-        isExpanded: true,
-        decoration: _validationDropdownDecoration('Month', hasError: _showValidationErrors && _selectedMonth == null),
-        items: _monthItems,
-        onChanged: (value) => setState(() => _selectedMonth = value),
-        validator: (value) => value == null || value.isEmpty ? 'Select a month' : null,
+      FormField<String>(
+        initialValue: _selectedMonth,
+        validator: (value) => _selectedMonth == null ? 'Select a month' : null,
+        builder: (field) {
+          final hasError = _showValidationErrors && field.hasError;
+          return SizedBox(
+            height: _royaltyFieldHeight,
+            child: InkWell(
+              onTap: _pickMonth,
+              borderRadius: BorderRadius.circular(_royaltyFieldRadius),
+              child: InputDecorator(
+                decoration: _validationDropdownDecoration('Month', hasError: hasError).copyWith(
+                  suffixIcon: const Icon(Icons.arrow_drop_down),
+                ),
+                child: Text(
+                  _selectedMonthLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+          );
+        },
       ),
       _fieldRow(
         _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),

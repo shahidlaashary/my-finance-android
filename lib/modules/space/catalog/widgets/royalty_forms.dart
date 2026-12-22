@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +69,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}-${date.year.toString().padLeft(4, '0')}';
 
   static String _today() => _formatDate(DateTime.now());
+
+  static String _newPaymentReference() {
+    final now = DateTime.now();
+    final date = (now.year % 100).toString().padLeft(2, '0') + now.month.toString().padLeft(2, '0') + now.day.toString().padLeft(2, '0');
+    final suffix = Random.secure().nextInt(100000).toString().padLeft(5, '0');
+    return 'SL-' + date + '-' + suffix;
+  }
 
   static String _displayDate(Object? value) {
     final raw = value?.toString().trim() ?? '';
@@ -143,6 +151,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _walletId = (v['wallet_id'] as num?)?.toInt();
     _statementPath = v['statement_path']?.toString();
     _reference.text = v['reference']?.toString() ?? '';
+    if (!widget.isEditing && _type == 'paid' && _reference.text.trim().isEmpty) {
+      _reference.text = _newPaymentReference();
+    }
     _receivedNotes.text = v['notes']?.toString() ?? '';
     _recipientType = v['recipient_type']?.toString() ?? 'rights_holder';
     _recipientId = v['recipient_id']?.toString();

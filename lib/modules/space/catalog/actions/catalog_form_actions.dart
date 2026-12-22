@@ -170,7 +170,7 @@ Future<void> openEmptyEntry(String kind) async {
       await openRoyaltyForm();
       return;
     }
-    await openForm(kind, emptyEntry: true);
+    await openForm(kind == 'Creator' ? 'Artist' : kind, emptyEntry: true);
   }
 
 }

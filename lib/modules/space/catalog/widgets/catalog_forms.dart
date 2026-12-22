@@ -273,8 +273,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     _mediaFileId = v['mediaFileId']?.toString();
     _labelId = v['labelId']?.toString();
     _companyId = v['companyId']?.toString();
-    final selectedLabel = widget.labels.where((label) => label['id']?.toString() == _labelId).toList();
-    if (selectedLabel.isNotEmpty) _companyId = selectedLabel.first['company_id']?.toString();
     _distributorId = v['distributorId']?.toString();
     final selectedPlatforms = v['platformIds'];
     if (selectedPlatforms is Iterable) {
@@ -1496,51 +1494,13 @@ class _CatalogFormsState extends State<CatalogForms> {
           _platformSelectionField(),
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
-          Padding(
-            padding: EdgeInsets.zero,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: _dropdown<String?>('Label (optional)', _labelId, [
-                    const DropdownMenuItem<String?>(value: null, child: Text('No label')),
-                    ...widget.labels.map((r) => DropdownMenuItem<String?>(
-                      value: r['id'].toString(),
-                      child: Text(r['name'].toString(), overflow: TextOverflow.ellipsis),
-                    )),
-                  ], (v) => setState(() {
-                    _labelId = v;
-                    final selected = widget.labels.where((label) => label['id']?.toString() == v).toList();
-                    _companyId = selected.isEmpty ? null : selected.first['company_id']?.toString();
-                  })),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 1,
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Company',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
-                      constraints: BoxConstraints.tightFor(height: 48),
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    ),
-                    child: Text(
-                      () {
-                        final matches = widget.companies.where(
-                          (company) => company['id']?.toString() == _companyId,
-                        ).toList();
-                        return matches.isEmpty ? '—' : matches.first['name'].toString();
-                      }(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _dropdown<String?>('Label (optional)', _labelId, [
+            const DropdownMenuItem<String?>(value: null, child: Text('No label')),
+            ...widget.labels.map((r) => DropdownMenuItem<String?>(
+              value: r['id'].toString(),
+              child: Text(r['name'].toString(), overflow: TextOverflow.ellipsis),
+            )),
+          ], (v) => setState(() => _labelId = v)),
           _field(_notes, 'Notes', lines: 2),
         ];
       case 'Composition': {

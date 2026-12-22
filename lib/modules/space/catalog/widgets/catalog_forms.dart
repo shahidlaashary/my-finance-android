@@ -85,6 +85,12 @@ class _CatalogFormsState extends State<CatalogForms> {
   final _city = TextEditingController();
   final _spotifyProfile = TextEditingController();
   final _youtubeChannel = TextEditingController();
+  final _artistInstruments = TextEditingController();
+  final _artistGenres = TextEditingController();
+  final _artistWritingLanguage = TextEditingController();
+  final _artistWritingStyle = TextEditingController();
+  final _artistDaw = TextEditingController();
+  final _artistStudioName = TextEditingController();
   String? _artistPhotoPath;
   bool _clearArtistPhoto = false;
   final _portalUrl = TextEditingController();
@@ -177,6 +183,15 @@ class _CatalogFormsState extends State<CatalogForms> {
     _city.text = v['city']?.toString() ?? '';
     _spotifyProfile.text = v['spotifyProfile']?.toString() ?? '';
     _youtubeChannel.text = v['youtubeChannel']?.toString() ?? '';
+    final roleDetails = v['artistRoleDetails'];
+    if (roleDetails is Map) {
+      _artistInstruments.text = roleDetails['instruments']?.toString() ?? '';
+      _artistGenres.text = roleDetails['genres']?.toString() ?? '';
+      _artistWritingLanguage.text = roleDetails['writingLanguage']?.toString() ?? '';
+      _artistWritingStyle.text = roleDetails['writingStyle']?.toString() ?? '';
+      _artistDaw.text = roleDetails['daw']?.toString() ?? '';
+      _artistStudioName.text = roleDetails['studioName']?.toString() ?? '';
+    }
     final initialArtistRoles = v['artistRoles'];
     if (initialArtistRoles is Iterable) {
       _artistRoles.addAll(initialArtistRoles.map((role) => role.toString())
@@ -341,7 +356,7 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   @override
   void dispose() {
-    for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_portalUrl,_date,_upc,_isrc,
+    for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_artistInstruments,_artistGenres,_artistWritingLanguage,_artistWritingStyle,_artistDaw,_artistStudioName,_portalUrl,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
       _currency,_paidAt,_reference,_iswc,_publisher,_originalWorkTitle,_originalComposer,_adaptationDetails,_arrangementDetails,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) {
       c.dispose();
@@ -1199,6 +1214,32 @@ class _CatalogFormsState extends State<CatalogForms> {
     ),
   );
 
+  List<Widget> _artistRoleSpecificFields() {
+    final role = _artistRoles.isEmpty ? 'Artist' : _artistRoles.first;
+    switch (role) {
+      case 'Arranger':
+      case 'Composer':
+        return [
+          _artistField(_artistInstruments, 'Instruments'),
+          _artistField(_artistGenres, 'Music Genres'),
+        ];
+      case 'Lyricist':
+        return [
+          _artistField(_artistWritingLanguage, 'Writing Language'),
+          _artistField(_artistGenres, 'Lyrics Genres'),
+          _artistField(_artistWritingStyle, 'Writing Style'),
+        ];
+      case 'Music Producer':
+        return [
+          _artistField(_artistGenres, 'Music Genres'),
+          _artistField(_artistDaw, 'DAW / Production Software'),
+          _artistField(_artistStudioName, 'Studio Name'),
+        ];
+      default:
+        return const [];
+    }
+  }
+
   List<Widget> _fields() {
     switch (widget.kind) {
       case 'Artist':
@@ -1212,6 +1253,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           _artistField(_country, 'Country'),
           _artistField(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _artistField(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          ..._artistRoleSpecificFields(),
           _artistField(_notes, 'Notes / Biography', lines: 2),
         ];
       case 'Label':
@@ -2027,6 +2069,14 @@ class _CatalogFormsState extends State<CatalogForms> {
     }, 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
     'artistPhotoPath': _artistPhotoPath, 'clearArtistPhoto': _clearArtistPhoto,
     'artistRoles': _artistRoles.toList(),
+    'artistRoleDetails': {
+      'instruments': _artistInstruments.text.trim(),
+      'genres': _artistGenres.text.trim(),
+      'writingLanguage': _artistWritingLanguage.text.trim(),
+      'writingStyle': _artistWritingStyle.text.trim(),
+      'daw': _artistDaw.text.trim(),
+      'studioName': _artistStudioName.text.trim(),
+    },
     'city': _city.text.trim(), 'spotifyProfile': _spotifyProfile.text.trim(),
     'youtubeChannel': _youtubeChannel.text.trim(),
     'website': _website.text.trim(),

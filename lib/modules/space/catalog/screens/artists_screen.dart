@@ -69,6 +69,7 @@ extension ArtistCrud on CatalogSectionState {
           }
           final legal = (data['legal'] as String? ?? '').trim();
           final phone = (data['phone'] as String? ?? '').trim();
+          final address = (data['address'] as String? ?? '').trim();
           final email = (data['email'] as String? ?? '').trim();
           final spotify = (data['spotifyProfile'] as String? ?? '').trim();
           final youtube = (data['youtubeChannel'] as String? ?? '').trim();
@@ -80,13 +81,13 @@ extension ArtistCrud on CatalogSectionState {
           if (editing) {
             await service.updateArtist(existing['id'].toString(), name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
-              youtubeChannel: optional(youtube), notes: notes, roleDetailsJson: roleDetailsJson);
+              address: optional(address), youtubeChannel: optional(youtube), notes: notes, roleDetailsJson: roleDetailsJson);
             await service.setArtistRoles(existing['id'].toString(),
               (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
           } else {
             await service.createArtist(name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
-              youtubeChannel: optional(youtube), notes: notes, roleDetailsJson: roleDetailsJson);
+              address: optional(address), youtubeChannel: optional(youtube), notes: notes, roleDetailsJson: roleDetailsJson);
             await refreshRecords();
             final createdArtist = artists.firstWhere((row) =>
               row['display_name']?.toString().trim() == name.trim());
@@ -113,6 +114,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
       ('Role', 'role'),
       ('Legal / Stage Name', 'legal_name'),
       ('Phone Number', 'phone'),
+      ('Address', 'address'),
       ('Email', 'email'),
       ('Spotify Profile', 'spotify_profile'),
       ('YouTube Channel', 'youtube_channel'),

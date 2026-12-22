@@ -159,7 +159,11 @@ class RoyaltyService {
       note: 'Royalty paid to $recipient (${type.replaceAll('_', ' ')})', date: paymentDate,
     );
     final id = _id('royalty_payment');
-    final receiptNumber = 'RCP-${DateTime.now().microsecondsSinceEpoch}';
+    final now = DateTime.now();
+    final dateCode = (now.year % 100).toString().padLeft(2, '0') + now.month.toString().padLeft(2, '0') + now.day.toString().padLeft(2, '0');
+    final generatedReceiptNumber = 'SL-' + dateCode + '-' + Random.secure().nextInt(100000).toString().padLeft(5, '0');
+    final suppliedReference = reference?.trim() ?? '';
+    final receiptNumber = suppliedReference.startsWith('SL-') ? suppliedReference : generatedReceiptNumber;
     try {
       await (await _db).insert('royalty_payments', {
         'id': id, 'amount': netPaid, 'gross_amount': roundedGross, 'commission_amount': roundedCommission, 'payment_date': paymentDate,

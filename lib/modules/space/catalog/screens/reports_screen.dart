@@ -129,8 +129,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
               const SizedBox(height: 7),
               _metric(context, 'Compositions', data.compositions, Icons.library_music_outlined),
               const SizedBox(height: 7),
-              _metric(context, 'Contributors', data.contributors, Icons.groups_outlined),
-              const SizedBox(height: 7),
               _metric(context, 'Stores / Platforms', data.platforms, Icons.public_outlined),
               const SizedBox(height: 7),
               _metric(context, 'Active platforms', data.activePlatforms, Icons.check_circle_outline_rounded),

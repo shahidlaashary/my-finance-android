@@ -15,7 +15,7 @@ class SpaceImportExportService {
   static const version = 1;
 
   static const categories = <String, List<String>>{
-    'Artists': ['artists'],
+    'Creators: ['artists'],
     'Labels': ['labels'],
     'Companies': ['companies'],
     'Publishers': ['publishers'],
@@ -48,9 +48,9 @@ class SpaceImportExportService {
   // to preserve foreign-key relationships in the exported backup.
   static const _dependencies = <String, List<String>>{
     'Labels': ['Companies'],
-    'Releases': ['Artists', 'Labels', 'Companies', 'Distributors', 'Stores / Platforms', 'Territories', 'Distribution Setup'],
-    'Tracks': ['Releases', 'Artists'],
-    'Compositions': ['Artists', 'Publishers'],
+    'Releases': ['Creators, 'Labels', 'Companies', 'Distributors', 'Stores / Platforms', 'Territories', 'Distribution Setup'],
+    'Tracks': ['Releases', 'Creators],
+    'Compositions': ['Creators, 'Publishers'],
     'Stores / Platforms': ['Territories'],
     'Ownerships': ['Rights Holders'],
     'Royalties': ['Rights Holders'],

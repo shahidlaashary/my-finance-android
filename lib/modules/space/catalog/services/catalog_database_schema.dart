@@ -16,52 +16,19 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS artists (
+      CREATE TABLE IF NOT EXISTS creators (
         id TEXT PRIMARY KEY, display_name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         legal_name TEXT, photo_path TEXT, phone TEXT, email TEXT, address TEXT,
         city TEXT, country TEXT, spotify_profile TEXT, youtube_channel TEXT,
         apple_music_profile TEXT, social_media_links TEXT, notes TEXT,
+        role TEXT NOT NULL CHECK (role IN ('Artist', 'Arranger', 'Composer', 'Lyricist', 'Producer')),
         role_details_json TEXT NOT NULL DEFAULT '{}',
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS catalog_contributors (
-        id TEXT PRIMARY KEY,
-        display_name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        legal_name TEXT,
-        email TEXT,
-        phone TEXT,
-        notes TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS contributor_roles (
-        contributor_id TEXT NOT NULL,
-        role TEXT NOT NULL CHECK (role IN (
-          'Arranger', 'Composer', 'Lyricist',
-          'Music Producer'
-        )),
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        PRIMARY KEY (contributor_id, role),
-        FOREIGN KEY (contributor_id) REFERENCES catalog_contributors(id) ON DELETE CASCADE
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS artist_roles (
-        artist_id TEXT NOT NULL,
-        role TEXT NOT NULL CHECK (role IN (
-          'Arranger', 'Composer', 'Lyricist', 'Music Producer'
-        )),
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        PRIMARY KEY (artist_id, role),
-        FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE CASCADE
-      )
-    ''');
+
+
+
     await db.execute('''
       CREATE TABLE IF NOT EXISTS catalog_territories (
         id TEXT PRIMARY KEY,
@@ -107,7 +74,7 @@ class CatalogDatabaseSchema {
         title TEXT NOT NULL, release_type TEXT NOT NULL, release_date TEXT,
         label_id TEXT, company_id TEXT, distributor_id TEXT, upc TEXT UNIQUE, upc_source TEXT,
         artwork_path TEXT, main_artist_id TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-        FOREIGN KEY (main_artist_id) REFERENCES artists(id) ON DELETE SET NULL,
+        FOREIGN KEY (main_artist_id) REFERENCES creators(id) ON DELETE SET NULL,
         FOREIGN KEY (label_id) REFERENCES labels(id) ON DELETE SET NULL,
         FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL,
         FOREIGN KEY (distributor_id) REFERENCES distributors(id) ON DELETE SET NULL
@@ -196,10 +163,10 @@ class CatalogDatabaseSchema {
         artist_source TEXT NOT NULL DEFAULT 'release' CHECK (artist_source IN ('release', 'other')),
         artist_id TEXT, composer_contributor_id TEXT, lyricist_contributor_id TEXT, feature_artist_id TEXT,
         notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-        FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE SET NULL,
-        FOREIGN KEY (composer_contributor_id) REFERENCES catalog_contributors(id) ON DELETE SET NULL,
-        FOREIGN KEY (lyricist_contributor_id) REFERENCES catalog_contributors(id) ON DELETE SET NULL,
-        FOREIGN KEY (feature_artist_id) REFERENCES artists(id) ON DELETE SET NULL,
+        FOREIGN KEY (artist_id) REFERENCES creators(id) ON DELETE SET NULL,
+        FOREIGN KEY (composer_contributor_id) REFERENCES creators(id) ON DELETE SET NULL,
+        FOREIGN KEY (lyricist_contributor_id) REFERENCES creators(id) ON DELETE SET NULL,
+        FOREIGN KEY (feature_artist_id) REFERENCES creators(id) ON DELETE SET NULL,
         FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE
       )
     ''');
@@ -227,7 +194,7 @@ class CatalogDatabaseSchema {
         position INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (composition_id, contributor_id, credit_role),
         FOREIGN KEY (composition_id) REFERENCES compositions(id) ON DELETE CASCADE,
-        FOREIGN KEY (contributor_id) REFERENCES catalog_contributors(id) ON DELETE CASCADE
+        FOREIGN KEY (contributor_id) REFERENCES creators(id) ON DELETE CASCADE
       )
     ''');
     await db.execute('''
@@ -384,7 +351,7 @@ class CatalogDatabaseSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_number ON releases(release_number)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_tracks_release ON release_tracks(release_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_compositions_title ON compositions(title COLLATE NOCASE)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_composition_credits_contributor ON composition_credits(contributor_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_composition_credits_creator ON composition_credits(contributor_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_asset ON royalty_records(asset_type, asset_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_status ON royalty_records(status, period_end DESC)');
     await db.execute('''

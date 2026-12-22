@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -25,17 +24,17 @@ import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 
-extension ArtistCrud on CatalogSectionState {
-  Map<String, Object?> _decodeArtistRoleDetails(Object? raw) {
-    if (raw == null || raw.toString().trim().isEmpty) return <String, Object?>{};
-    try {
-      final decoded = jsonDecode(raw.toString());
-      return decoded is Map ? Map<String, Object?>.from(decoded) : <String, Object?>{};
-    } catch (_) {
-      return <String, Object?>{};
-    }
+Map<String, Object?> _decodeArtistRoleDetails(Object? raw) {
+  if (raw == null || raw.toString().trim().isEmpty) return <String, Object?>{};
+  try {
+    final decoded = jsonDecode(raw.toString());
+    return decoded is Map ? Map<String, Object?>.from(decoded) : <String, Object?>{};
+  } catch (_) {
+    return <String, Object?>{};
   }
+}
 
+extension ArtistCrud on CatalogSectionState {
   Map<String, Object?> artistFormValues(Map<String, Object?>? existing) => {
     'name': existing?['display_name'] ?? existing?['name'],
     'legal': existing?['legal_name'],
@@ -130,10 +129,9 @@ Future<void> showArtist(Map<String,Object?> artist) async {
       ('Country', 'country'),
       ('Spotify Profile', 'spotify_profile'),
       ('YouTube Channel', 'youtube_channel'),
-      ('Social Media Links', 'social_media_links'),
       ('Notes / Biography', 'notes'),
     ].where((field) => (artist[field.$2]?.toString().trim() ?? '').isNotEmpty)
-      .toList(growable: false);
+      .toList(growable: true);
     final roleDetails = _decodeArtistRoleDetails(artist['role_details_json']);
     final role = artist['artist_roles']?.toString().split(',').map((value) => value.trim()).firstWhere(
       (value) => value.isNotEmpty, orElse: () => 'Artist') ?? 'Artist';

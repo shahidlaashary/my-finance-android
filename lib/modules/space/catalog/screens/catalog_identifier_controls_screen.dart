@@ -130,6 +130,19 @@ class _CatalogIdentifierControlsScreenState
               if (i > 0) const Divider(height: 16),
               Row(
                 children: [
+                  if (i == 0)
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: profiles.length >= 10
+                          ? 'Maximum 10 profiles'
+                          : isUpc
+                              ? 'Add UPC Profile'
+                              : 'Add ISRC Profile',
+                      onPressed: profiles.length >= 10
+                          ? null
+                          : () => _addProfile(kind),
+                      icon: const Icon(Icons.add),
+                    ),
                   Expanded(
                     child: SwitchListTile.adaptive(
                       dense: true,
@@ -201,19 +214,16 @@ class _CatalogIdentifierControlsScreenState
                 ],
               ),
             ],
-            if (profiles.isNotEmpty) const SizedBox(height: 4),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: profiles.length >= 10 ? null : () => _addProfile(kind),
-                icon: const Icon(Icons.add),
-                label: Text(profiles.length >= 10
-                    ? 'Maximum 10 profiles'
-                    : isUpc
-                        ? 'Add UPC Profile'
-                        : 'Add ISRC Profile'),
+            if (profiles.isEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: isUpc ? 'Add UPC Profile' : 'Add ISRC Profile',
+                  onPressed: () => _addProfile(kind),
+                  icon: const Icon(Icons.add),
+                ),
               ),
-            ),
             const SizedBox(height: 4),
             SizedBox(
               width: double.infinity,

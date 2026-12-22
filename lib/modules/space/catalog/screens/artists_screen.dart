@@ -44,6 +44,7 @@ extension ArtistCrud on CatalogSectionState {
     'youtubeChannel': existing?['youtube_channel'],
     'phone': existing?['phone'],
     'email': existing?['email'],
+    'address': existing?['address'],
     'artistRoles': existing?['role']?.toString().split(',').map((role) => role.trim()).toList() ?? const <String>[],
     'artistRoleDetails': _decodeArtistRoleDetails(existing?['role_details_json']),
   };

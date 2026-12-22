@@ -503,7 +503,9 @@ class _CatalogFormsState extends State<CatalogForms> {
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
+          constraints: lines == 1
+              ? const BoxConstraints.tightFor(height: _catalogFormFieldHeight)
+              : const BoxConstraints(minHeight: _catalogFormFieldHeight),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
@@ -2217,6 +2219,9 @@ class _CatalogFormsState extends State<CatalogForms> {
     final appTheme = Theme.of(context);
     final colors = appTheme.colorScheme;
     final catalogInputTheme = appTheme.inputDecorationTheme.copyWith(
+      constraints: widget.kind == 'Release' || widget.kind == 'Composition'
+          ? const BoxConstraints.tightFor(height: _catalogFormFieldHeight)
+          : appTheme.inputDecorationTheme.constraints,
       border: _catalogFieldBorder(colors.outline),
       enabledBorder: _catalogFieldBorder(colors.outline),
       focusedBorder: _catalogFieldBorder(colors.primary),

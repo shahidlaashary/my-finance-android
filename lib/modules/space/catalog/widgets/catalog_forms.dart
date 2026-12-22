@@ -782,7 +782,6 @@ class _CatalogFormsState extends State<CatalogForms> {
         return StatefulBuilder(builder: (sheetContext, setSheetState) {
           final filtered = roleContributors.where((row) => (row['display_name']?.toString() ?? '').toLowerCase().contains(query.toLowerCase())).toList(growable: false);
           return SizedBox(height: MediaQuery.of(sheetContext).size.height * .68, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text('Select ${_creditRoleLabel(role)}', style: Theme.of(sheetContext).textTheme.titleMedium)),
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextField(controller: searchController, onChanged: (value) => setSheetState(() => query = value.trim()), decoration: const InputDecoration(hintText: 'Search contributors', prefixIcon: Icon(Icons.search), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))), isDense: true))),
             Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 4), child: Align(alignment: Alignment.centerLeft, child: TextButton.icon(
               onPressed: widget.onCreateContributor == null ? null : () async {

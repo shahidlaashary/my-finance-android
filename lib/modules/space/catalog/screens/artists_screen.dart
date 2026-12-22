@@ -177,10 +177,10 @@ Future<void> showArtist(Map<String,Object?> artist) async {
           const Divider(height: 1),
           Expanded(child: ListView(children: [
             if (details.isEmpty)
-              const Padding(padding: EdgeInsets.all(18), child: Text('No additional artist details'))
+              const Padding(padding: EdgeInsets.all(18), child: Text('No additional creator details'))
             else ...[
               const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
-                child: Text('Artist Details', style: TextStyle(fontWeight: FontWeight.w700))),
+                child: Text('Creator Details', style: TextStyle(fontWeight: FontWeight.w700))),
               ...details.map((field) => ListTile(
                 dense: true, title: Text(field.$1),
                 subtitle: Text(roleDetailLabels.containsKey(field.$2)
@@ -197,7 +197,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
 
 
 extension ArtistsRead on CatalogSectionState {
-  Widget artistsPage() => catalogList(visibleRows(artists, 'Artists'), (artist) => artistListTile(artist), 'No artists yet', 'Add artists once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
+  Widget artistsPage() => catalogList(visibleRows(artists, 'Artists'), (artist) => artistListTile(artist), 'No creators yet', 'Add creators once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
 }
 
 /// Dedicated entry page for Artists records.

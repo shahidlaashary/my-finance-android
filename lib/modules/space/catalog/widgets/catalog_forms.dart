@@ -721,7 +721,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   List<Map<String, Object?>> _contributorsForRole(String role) {
     final roleLabel = _creditRoleLabel(role).toLowerCase();
     return _availableContributors.where((contributor) {
-      final roles = (contributor['contributor_roles']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase());
+      final roles = (contributor['role']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase());
       return roles.contains(roleLabel);
     }).toList(growable: false);
   }
@@ -775,7 +775,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 final updated = await widget.onCreateContributor!(role);
                 if (!mounted) return;
                 final roleLabel = _creditRoleLabel(role).toLowerCase();
-                final created = updated.where((row) => (row['contributor_roles']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase()).contains(roleLabel)).toList();
+                final created = updated.where((row) => (row['role']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase()).contains(roleLabel)).toList();
                 setState(() { _availableContributors = List<Map<String, Object?>>.of(updated); if (created.isNotEmpty) _compositionCredits[role]!.add(created.last['id'].toString()); });
               }, icon: const Icon(Icons.add, size: 18), label: const Text('Create Creator')))),
             const Divider(height: 1),

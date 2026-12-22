@@ -144,8 +144,8 @@ void main() {
     final second = vendors.singleWhere((row) => row['id'] == secondVendorId);
     expect(first['city_code'], 'TST');
     expect(second['city_code'], 'TST');
-    expect(first['serial'], 1000);
-    expect(second['serial'], 1000);
+    expect(first['serial'], 500);
+    expect(second['serial'], 500);
     expect(first['vendor_code'], '30');
     expect(second['vendor_code'], '31');
   });
@@ -174,14 +174,14 @@ void main() {
     final secondVendor = vendorsBeforeAllocation
         .singleWhere((row) => row['id'] == secondVendorId);
     expect(vendor['serial'], 25);
-    expect(secondVendor['serial'], 1000);
+    expect(secondVendor['serial'], 500);
     expect(vendor['vendor_code'], '30');
     expect(secondVendor['vendor_code'], '31');
 
     expect(await service.allocateEStampSerial(vendorId), 25);
-    expect(await service.allocateEStampSerial(secondVendorId), 1000);
+    expect(await service.allocateEStampSerial(secondVendorId), 500);
     expect(await service.allocateEStampSerial(vendorId), 26);
-    expect(await service.allocateEStampSerial(secondVendorId), 1001);
+    expect(await service.allocateEStampSerial(secondVendorId), 501);
 
     final vendorsAfterAllocation = await service.getEStampVendorCities();
     final updatedVendor = vendorsAfterAllocation
@@ -189,7 +189,7 @@ void main() {
     final updatedSecondVendor = vendorsAfterAllocation
         .singleWhere((row) => row['id'] == secondVendorId);
     expect(updatedVendor['serial'], 27);
-    expect(updatedSecondVendor['serial'], 1002);
+    expect(updatedSecondVendor['serial'], 502);
   });
 
   test('prevents deleting a vendor linked to an E-Stamp Agreement', () async {

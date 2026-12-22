@@ -53,7 +53,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   bool _rightsLoading = true;
 
   final _receivedDate = TextEditingController(text: _today());
-  String _selectedMonth = _monthLabel(DateTime.now());
   final _gross = TextEditingController();
   final _deductions = TextEditingController(text: '0');
   final _netReceived = TextEditingController(text: '0.00');
@@ -70,34 +69,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}-${date.year.toString().padLeft(4, '0')}';
 
   static String _today() => _formatDate(DateTime.now());
-
-  static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  static String _monthLabel(DateTime date) =>
-      '${_monthNames[date.month - 1]} ${date.year}';
-
-  List<String> get _availableMonths {
-    final currentYear = DateTime.now().year;
-    return [
-      for (var year = currentYear - 5; year <= currentYear + 1; year++)
-        for (final month in _monthNames) '$month $year',
-    ];
-  }
-
-  DateTime get _selectedMonthStart {
-    final parts = _selectedMonth.split(' ');
-    final month = _monthNames.indexOf(parts.first) + 1;
-    final year = int.tryParse(parts.last) ?? DateTime.now().year;
-    return DateTime(year, month, 1);
-  }
-
-  String get _periodStartValue => _formatDate(_selectedMonthStart);
-  String get _periodEndValue => _formatDate(
-    DateTime(_selectedMonthStart.year, _selectedMonthStart.month + 1, 0),
-  );
 
   static String _newPaymentReference() {
     final digits = Random.secure().nextInt(100000000).toString().padLeft(8, '0');
@@ -169,8 +140,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _partnerName = null;
       }
     }
-    final savedPeriodStart = DateTime.tryParse(v['period_start']?.toString() ?? '');
-    _selectedMonth = _monthLabel(savedPeriodStart ?? DateTime.now());
     _receivedDate.text = _displayDate(v['received_date']);
     _gross.text = v['gross_amount']?.toString() ?? '';
     _deductions.text = v['deductions']?.toString() ?? '0';

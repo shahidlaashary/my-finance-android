@@ -317,7 +317,7 @@ extension RoyaltiesRead on CatalogSectionState {
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () {
                           searchController.clear();
-                          updateView(() => tabSearchQueries.remove('Royalties'));
+                          updateView(() => tabSearchQueries.remove('Royalty Records'));
                         },
                       ),
                 border: const OutlineInputBorder(),

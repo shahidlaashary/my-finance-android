@@ -179,6 +179,30 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     super.dispose();
   }
 
+  Future<void> openRoyaltyRecordsRoot() async {
+    if (!mounted) return;
+    updateView(() => activeTabName = 'Royalty Records');
+    await Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'catalog:Royalty Records'),
+        builder: (_) => Scaffold(
+          appBar: SpaceAppBar(
+            title: const Text('Royalty Records'),
+            actions: [
+              IconButton(
+                tooltip: searchOpen ? 'Close search' : 'Search Royalty Records',
+                icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
+                onPressed: toggleSearch,
+              ),
+            ],
+          ),
+          body: buildCatalogPage('Royalty Records'),
+        ),
+      ),
+    );
+    if (mounted) updateView(() => activeTabName = 'Royalties');
+  }
+
   void showCatalogPage(String page, {bool addToHistory = true}) {
     if (!catalogTabNames.contains(page)) return;
     if (addToHistory && page == activeTabName) return;
@@ -375,7 +399,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                     IconButton(
                       tooltip: 'Royalty records',
                       icon: const Icon(Icons.receipt_long_outlined),
-                      onPressed: () => showCatalogPage('Royalty Records'),
+                      onPressed: openRoyaltyRecordsRoot,
                     ),
                     IconButton(
                       tooltip: 'Category Link',
@@ -495,7 +519,7 @@ class CatalogRecordsScreen extends StatelessWidget {
 
   static const pageNames = <String>{
     'Artists', 'Stores / Platforms', 'Releases', 'Tracks',
-    'Contributors', 'Compositions', 'Royalties',
+    'Contributors', 'Compositions', 'Royalties', 'Royalty Records',
   };
 
   @override

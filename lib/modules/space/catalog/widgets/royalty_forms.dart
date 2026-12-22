@@ -571,7 +571,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             ),
           );
         }),
-        _textField(_reference, 'Payment reference', required: _requirePaymentReference, lines: 1),
+        _textField(_reference, 'Reference', required: _requirePaymentReference, lines: 1),
       ),
       _textField(_paidNotes, 'Notes', lines: 2),
     ];

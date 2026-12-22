@@ -69,7 +69,7 @@ class _CatalogPlusSheetState extends State<_CatalogPlusSheet> {
         ),
         const SizedBox(height: 8),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -98,7 +98,7 @@ class _CatalogPlusSheetState extends State<_CatalogPlusSheet> {
     return Padding(
       padding: const EdgeInsets.only(right: 4),
       child: SizedBox(
-        width: ((MediaQuery.sizeOf(context).width - 36 - (widget.actions.length * 4)) / widget.actions.length).clamp(52.0, 120.0),
+        width: ((MediaQuery.sizeOf(context).width - 32 - (widget.actions.length * 4)) / widget.actions.length).clamp(52.0, 120.0),
         child: InkWell(
           onTap: () {
             setState(() => _selectedIndex = index);

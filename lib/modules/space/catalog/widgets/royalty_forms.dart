@@ -49,6 +49,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   final _deductions = TextEditingController(text: '0');
   final _currency = TextEditingController(text: 'USD');
   final _reference = TextEditingController();
+  final _referenceFocusNode = FocusNode();
   final _receivedNotes = TextEditingController();
   final _paymentDate = TextEditingController(text: _today());
   final _paymentAmount = TextEditingController();
@@ -85,6 +86,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   @override
   void initState() {
     super.initState();
+    _referenceFocusNode.addListener(() {
+      if (mounted) setState(() {});
+    });
     _loadRightsData();
     final v = widget.initialValues;
     _type = v['record_type']?.toString() ?? 'received';
@@ -179,6 +183,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _ourCommission, _paidNotes]) {
       c.dispose();
     }
+    _referenceFocusNode.dispose();
     super.dispose();
   }
 
@@ -390,6 +395,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_gross.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid deduction' : null; }),
       ),
       InputDecorator(
+        isEmpty: _reference.text.isEmpty,
+        isFocused: _referenceFocusNode.hasFocus,
         decoration: _validationDropdownDecoration('Reference', hasError: false, height: 48),
         child: SizedBox(
           height: 24,
@@ -398,6 +405,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               Expanded(
                 child: TextField(
                   controller: _reference,
+                  focusNode: _referenceFocusNode,
+                  onChanged: (_) => setState(() {}),
                   maxLines: 1,
                   decoration: const InputDecoration(
                     border: InputBorder.none,

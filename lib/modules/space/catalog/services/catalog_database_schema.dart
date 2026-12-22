@@ -41,7 +41,7 @@ class CatalogDatabaseSchema {
         contributor_id TEXT NOT NULL,
         role TEXT NOT NULL CHECK (role IN (
           'Arranger', 'Composer', 'Lyricist',
-          'Musician', 'Music Producer'
+          'Music Producer'
         )),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,

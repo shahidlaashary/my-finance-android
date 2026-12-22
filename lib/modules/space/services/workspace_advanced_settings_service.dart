@@ -31,7 +31,7 @@ class WorkspaceAdvancedSettingsService {
   }
 
   Future<double> get royaltyDefaultDeductionPercent async =>
-      (await SharedPreferences.getInstance()).getDouble(_royaltyDeductionKey) ?? 0;
+      (await SharedPreferences.getInstance()).getDouble(_royaltyDeductionKey) ?? 50;
 
   Future<void> setRoyaltyDefaultDeductionPercent(double value) async {
     if (!value.isFinite || value < 0 || value > 99) {

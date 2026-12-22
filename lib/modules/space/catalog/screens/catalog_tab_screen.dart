@@ -40,8 +40,8 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
         if (terms.every(searchable.contains)) results.add({'kind': kind, 'title': title(row), 'subtitle': subtitle(row), 'row': row});
       }
     }
-    addRows(values[0] as List<Map<String, Object?>>, 'Artist', (r) => r['display_name']?.toString() ?? '',
-      (r) => [r['display_name']?.toString(), r['legal_name']?.toString(), r['notes']?.toString()], (r) => r['legal_name']?.toString() ?? 'Artist');
+    addRows(values[0] as List<Map<String, Object?>>, 'Creator', (r) => r['display_name']?.toString() ?? '',
+      (r) => [r['display_name']?.toString(), r['legal_name']?.toString(), r['notes']?.toString()], (r) => r['legal_name']?.toString() ?? 'Creator');
     addRows(values[1] as List<Map<String, Object?>>, 'Label', (r) => r['name']?.toString() ?? '',
       (r) => [r['name']?.toString(), r['notes']?.toString()], (_) => 'Record label');
     addRows(values[2] as List<Map<String, Object?>>, 'Company', (r) => r['name']?.toString() ?? '',
@@ -102,7 +102,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final pages = <({String title, String key, int count, IconData icon})>[
-      (title: 'Artists', key: 'artists', count: _artists, icon: Icons.person_outline),
+      (title: 'Creators', key: 'artists', count: _artists, icon: Icons.person_outline),
       (title: 'Releases', key: 'releases', count: _releases, icon: Icons.album_outlined),
       (title: 'Compositions', key: 'compositions', count: _compositionsCount, icon: Icons.library_music_outlined),
       (title: 'Royalties', key: 'royalties', count: _royaltiesCount, icon: Icons.payments_outlined),
@@ -177,7 +177,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
                 final timestamp = item['updated_at'] ?? item['created_at'];
                 return Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(children: [
                   CircleAvatar(radius: 17, child: Icon(switch (kind) {
-                    'Artist' => Icons.person_outline, 'Release' => Icons.album_outlined,
+                    'Creator' => Icons.person_outline, 'Release' => Icons.album_outlined,
                     'Composition' => Icons.library_music_outlined, _ => Icons.business_outlined,
                   }, size: 18)),
                   const SizedBox(width: 10),

@@ -979,20 +979,29 @@ class _CatalogFormsState extends State<CatalogForms> {
             ],
           ),
           const SizedBox(height: _catalogFormFieldVerticalGap),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'AI Content',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          InputDecorator(
+            decoration: const InputDecoration(
+              labelText: 'AI Content',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(4)),
               ),
-              Switch(
+              constraints: BoxConstraints.tightFor(
+                height: _catalogFormFieldHeight,
+              ),
+              isDense: true,
+              contentPadding: _catalogFormFieldContentPadding,
+            ),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Switch(
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
                 value: _releaseTrackAiGenerated[i] == 'Yes',
                 onChanged: (value) => setState(
                   () => _releaseTrackAiGenerated[i] = value ? 'Yes' : 'No',
                 ),
               ),
-            ],
+            ),
           ),
           const SizedBox(height: _catalogFormFieldVerticalGap),
           if (_releaseType == 'compilation') ...[
@@ -1403,8 +1412,9 @@ class _CatalogFormsState extends State<CatalogForms> {
           _releaseTitleField(),
           LayoutBuilder(
             builder: (context, constraints) {
-              final artworkSize = (constraints.maxWidth - 10) * 0.4;
               const fieldHeight = 48.0;
+              const artworkSize =
+                  fieldHeight * 3 + _catalogFormFieldVerticalGap * 2;
               final inputPadding = const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 8,

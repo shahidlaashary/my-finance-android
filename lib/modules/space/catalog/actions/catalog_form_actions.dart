@@ -99,6 +99,9 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
     final territories = formKind == 'Release'
         ? await RightsManagementService().territories()
         : <Map<String, Object?>>[];
+    final formContributors = formKind == 'Release'
+        ? await service.contributors()
+        : contributors;
     await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
@@ -116,7 +119,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   titleStyle: Theme.of(sheet).textTheme.titleLarge,
                 ),
                 Expanded(child: CatalogForms(
-                  kind: formKind, artists: artists, contributors: contributors, labels: labels, companies: companies,
+                  kind: formKind, artists: artists, contributors: formContributors, labels: labels, companies: companies,
                   publishers: publishers, distributors: distributors, releases: releases,
                   platforms: platforms, territories: territories, audioFiles: audioFiles,
                   initialValues: initialValues, isEditing: editing,

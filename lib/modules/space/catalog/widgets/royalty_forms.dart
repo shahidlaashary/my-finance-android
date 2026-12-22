@@ -61,7 +61,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   final _receivedNotes = TextEditingController();
   final _paymentDate = TextEditingController(text: _today());
   final _paymentAmount = TextEditingController();
-  final _commissionFee = TextEditingController(text: '0');
+  final _CommissionFee = TextEditingController(text: '0');
   final _paidNotes = TextEditingController();
 
   static String _formatDate(DateTime date) =>
@@ -144,7 +144,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _recipientId = v['recipient_id']?.toString();
     _paymentDate.text = _displayDate(v['payment_date']);
     _paymentAmount.text = v['gross_amount']?.toString() ?? v['amount']?.toString() ?? '';
-    _commissionFee.text = v['commission_amount']?.toString() ?? '0';
+    _CommissionFee.text = v['commission_amount']?.toString() ?? '0';
     _commissionWasEdited = widget.isEditing || v['commission_amount'] != null;
     _loadDefaultCommission();
     _paidNotes.text = v['notes']?.toString() ?? '';
@@ -176,10 +176,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   void _applyDefaultCommission() {
     final gross = double.tryParse(_paymentAmount.text.trim());
     if (gross == null || !gross.isFinite || gross <= 0) {
-      _commissionFee.text = '0';
+      _CommissionFee.text = '0';
       return;
     }
-    _commissionFee.text = (gross * _defaultCommissionPercent / 100).toStringAsFixed(_roundingDecimals);
+    _CommissionFee.text = (gross * _defaultCommissionPercent / 100).toStringAsFixed(_roundingDecimals);
   }
 
   Future<void> _loadRightsData() async {
@@ -202,7 +202,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   @override
   void dispose() {
     for (final c in [_receivedDate, _gross, _deductions,
-      _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _commissionFee, _paidNotes, _netReceived]) {
+      _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _CommissionFee, _paidNotes, _netReceived]) {
       c.dispose();
     }
     _referenceFocusNode.dispose();
@@ -306,9 +306,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           if (controller == _paymentAmount && !_commissionWasEdited && !widget.isEditing && _autoCommissionEnabled) {
             _applyDefaultCommission();
           }
-          if (controller == _commissionFee) _commissionWasEdited = true;
+          if (controller == _CommissionFee) _commissionWasEdited = true;
           if (controller == _gross || controller == _deductions) _updateNetReceived();
-          if (_showValidationErrors || controller == _paymentAmount || controller == _commissionFee || controller == _gross || controller == _deductions) setState(() {});
+          if (_showValidationErrors || controller == _paymentAmount || controller == _CommissionFee || controller == _gross || controller == _deductions) setState(() {});
         },
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),

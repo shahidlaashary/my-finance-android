@@ -691,6 +691,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
+        iconSize: _royaltyDropdownIconSize,
         decoration: _validationDropdownDecoration('Paid To', hasError: false),
         items: const [
           DropdownMenuItem(value: 'artist', child: Text('Artist')),
@@ -702,6 +703,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientId,
         isExpanded: true,
+        iconSize: _royaltyDropdownIconSize,
         decoration: _validationDropdownDecoration(
           _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
           hasError: _showValidationErrors && _recipientId == null),
@@ -716,6 +718,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         DropdownButtonFormField<int>(
           value: _walletId,
           isExpanded: true,
+          iconSize: _royaltyDropdownIconSize,
           decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
           items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
             value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),

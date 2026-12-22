@@ -1008,7 +1008,7 @@ class CatalogService {
     final now = _now();
     await (await _db).insert('royalty_records', {
       'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
-      'gross_amount': grossAmount, 'deductions': deductions,
+      'payee_name': payee, 'gross_amount': grossAmount, 'deductions': deductions,
       'net_amount': grossAmount - deductions, 'currency_code': currency,
       'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
       'reference': reference?.trim(), 'notes': notes?.trim(),

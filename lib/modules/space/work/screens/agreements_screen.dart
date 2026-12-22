@@ -675,7 +675,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _previewing = false;
   String? _selectedReleaseId;
   bool _applyingReleaseSelection = false;
-  late final TextEditingController _releaseTitle;
   bool _stageTwo = false;
   int? _recordId;
   int? _selectedTemplateId;
@@ -766,7 +765,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final savedLanguage = r['language']?.toString() ?? 'English';
     _language = _agreementLanguages.contains(savedLanguage) ? savedLanguage : 'English';
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
-    _releaseTitle = TextEditingController(text: r['release_title']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
     _end = TextEditingController(text: r['end_date']?.toString() ?? '');
     _description = TextEditingController(text: r['description']?.toString() ?? '');
@@ -1307,7 +1305,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     for (final controller in _customFieldControllers.values) { controller.dispose(); }
     _clausesEditor.dispose();
     _clausesFocus.dispose();
-    for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes, _releaseTitle,
+    for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _firstPartySignedController, _secondPartySignedController, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampCnic, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
@@ -1679,7 +1677,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     for (final photo in photos) { await _addAttachment(photo.path, photo.name); }
   }
 
-  Future<void> _selectAgreementRelease() async {
+  Future<void> _selectAgreementRelease(TextEditingController target) async {
     final db = await MySpaceService.instance.database;
     final releases = await db.rawQuery('''
       SELECT r.id, r.title, c.display_name AS artist_name
@@ -1762,9 +1760,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (releaseId.isEmpty || releaseTitle.isEmpty || artistName.isEmpty) return;
       _applyingReleaseSelection = true;
       _selectedReleaseId = releaseId;
-      _releaseTitle.text = releaseTitle;
-      _stampApplicant.text = artistName;
-      _partyOne.text = artistName;
+      target.text = artistName;
       _applyingReleaseSelection = false;
       setState(() {});
     } finally {
@@ -1790,7 +1786,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         suffixIcon: releaseSearch
             ? IconButton(
                 tooltip: 'Select Release',
-                onPressed: _saving ? null : _selectAgreementRelease,
+                onPressed: _saving ? null : () => _selectAgreementRelease(controller),
                 icon: const Icon(Icons.search),
               )
             : label == 'Notes' ? PopupMenuButton<String>(
@@ -2890,8 +2886,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ))),
             ]),
           ),
-          _field(_releaseTitle, 'Release', releaseSearch: true),
-          _field(_stampApplicant, 'Applicant', required: true),
+          _field(_stampApplicant, 'Applicant', required: true, releaseSearch: true),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: InputDecoration(labelText: appText(context, "CNIC / ID Number", "CNIC / ID Number"), hintText: appText(context, "12345-1234567-1", "12345-1234567-1"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true))),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
@@ -2992,7 +2987,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
         ]) else if (!_stageTwo)
           GeneralAgreementForm(children: [
-          _field(_releaseTitle, 'Release', releaseSearch: true),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
@@ -3000,7 +2994,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               children: [
                 Expanded(
                   flex: 3,
-                  child: _field(_stampApplicant, 'First Party', required: true),
+                  child: _field(_stampApplicant, 'First Party', required: true, releaseSearch: true),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -3036,8 +3030,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_releaseTitle, 'Release', releaseSearch: true),
-              _field(_partyOne, 'First Party', required: _isEStampFormat),
+              _field(_partyOne, 'First Party', required: _isEStampFormat, releaseSearch: true),
               if (_stageTwo) ...[
                 CompactDropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,

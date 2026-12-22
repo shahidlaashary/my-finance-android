@@ -207,6 +207,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         ..clear()
         ..add(selectedRole);
     }
+    if (_artistRoles.isEmpty) _artistRoles.add('Artist');
     _artistPhotoPath = v['artistPhotoPath']?.toString();
     _portalUrl.text = v['portalUrl']?.toString() ?? '';
     _date.text = v['date'] == null ? '' : (_parseDateValue(v['date'].toString()) == null ? '' : _displayDate(_parseDateValue(v['date'].toString())!));

@@ -977,7 +977,7 @@ class CatalogService {
       ''',[releaseId]);
 
   Future<List<Map<String,Object?>>> royalties() async =>
-      (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
+      (await _db).query('royalty_records', orderBy: 'created_at DESC');
 
   Future<void> createRoyalty({
     required String assetType,
@@ -986,8 +986,6 @@ class CatalogService {
     required double grossAmount,
     double deductions = 0,
     required String currencyCode,
-    String? periodStart,
-    String? periodEnd,
     String status = 'pending',
     String? paidAt,
     String? reference,
@@ -1005,15 +1003,11 @@ class CatalogService {
       throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
     }
     if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
-    final start = _ownershipDate(periodStart, 'royalty period start');
-    final end = _ownershipDate(periodEnd, 'royalty period end');
-    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
     final paidDate = _ownershipDate(paidAt, 'paid date');
     if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
     final now = _now();
     await (await _db).insert('royalty_records', {
       'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
-      'payee_name': payee, 'period_start': periodStart, 'period_end': periodEnd,
       'gross_amount': grossAmount, 'deductions': deductions,
       'net_amount': grossAmount - deductions, 'currency_code': currency,
       'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
@@ -1030,8 +1024,6 @@ class CatalogService {
     required double grossAmount,
     double deductions = 0,
     required String currencyCode,
-    String? periodStart,
-    String? periodEnd,
     String status = 'pending',
     String? paidAt,
     String? reference,
@@ -1049,15 +1041,10 @@ class CatalogService {
       throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
     }
     if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
-    final start = _ownershipDate(periodStart, 'royalty period start');
-    final end = _ownershipDate(periodEnd, 'royalty period end');
-    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
     final paidDate = _ownershipDate(paidAt, 'paid date');
     if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
     await (await _db).update('royalty_records', {
       'asset_type': asset, 'asset_id': assetKey, 'payee_name': payee,
-      'period_start': start?.toIso8601String().split('T').first,
-      'period_end': end?.toIso8601String().split('T').first,
       'gross_amount': grossAmount, 'deductions': deductions,
       'net_amount': grossAmount - deductions, 'currency_code': currency,
       'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,

@@ -151,7 +151,7 @@ class CatalogService {
     return rows.first;
   }
 
-  Future<List<Map<String,Object?>>> artists() async => (await _db).rawQuery("SELECT c.*, c.role AS artist_roles, c.role AS creator_role FROM creators c ORDER BY c.display_name COLLATE NOCASE");
+  Future<List<Map<String,Object?>>> artists() async => (await _db).rawQuery("SELECT c.*, c.role AS creator_role FROM creators c ORDER BY c.display_name COLLATE NOCASE");
   Future<int> _nextCatalogNumber(Transaction txn, String entityType) async {
     final rows = await txn.query('id_sequences', columns: ['next_value'], where: 'entity_type = ?', whereArgs: [entityType], limit: 1);
     if (rows.isEmpty) { await txn.insert('id_sequences', {'entity_type': entityType, 'next_value': 2, 'updated_at': _now()}); return 1; }
@@ -171,7 +171,7 @@ class CatalogService {
     final now = _now();
     await (await _db).insert('creators', {'id': _id('creators'), 'display_name': name, 'role': _normalizeCreatorRole(role), 'legal_name': legalName, 'photo_path': photoPath, 'phone': phone, 'email': email, 'address': address, 'city': city, 'country': country, 'spotify_profile': spotifyProfile, 'youtube_channel': youtubeChannel, 'apple_music_profile': appleMusicProfile, 'social_media_links': socialMediaLinks, 'notes': notes, 'role_details_json': roleDetailsJson ?? '{}', 'created_at': now, 'updated_at': now});
   }
-  Future<List<Map<String, Object?>>> contributors() async => (await _db).rawQuery("SELECT c.*, c.role AS contributor_roles, c.role AS creator_role FROM creators c WHERE c.role IN ('Arranger','Composer','Lyricist','Producer') ORDER BY c.display_name COLLATE NOCASE");
+  Future<List<Map<String, Object?>>> contributors() async => (await _db).rawQuery("SELECT c.*, c.role AS creator_role FROM creators c WHERE c.role IN ('Arranger','Composer','Lyricist','Producer') ORDER BY c.display_name COLLATE NOCASE");
   Future<void> saveContributor({String? id, required String displayName, String role = 'Composer', String? legalName, String? email, String? phone, String? notes}) async {
     final name = displayName.trim(); if (name.isEmpty) throw ArgumentError('Creator name is required.');
     final db = await _db; final now = _now();

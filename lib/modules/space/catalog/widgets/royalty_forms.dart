@@ -95,10 +95,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   bool _saving = false;
   bool _showValidationErrors = false;
   bool _commissionWasEdited = false;
+  bool _deductionWasEdited = false;
   double _defaultCommissionPercent = 0;
+  double _defaultDeductionPercent = 0;
   int _roundingDecimals = 2;
   double _minimumPayout = 0;
   bool _autoCommissionEnabled = true;
+  bool _autoDeductionEnabled = true;
   bool _requirePaymentReference = false;
 
   @override
@@ -134,6 +137,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _receivedDate.text = _displayDate(v['received_date']);
     _gross.text = v['gross_amount']?.toString() ?? '';
     _deductions.text = v['deductions']?.toString() ?? '0';
+    _deductionWasEdited = widget.isEditing || v['deductions'] != null;
     _updateNetReceived();
     _currency.text = v['currency_code']?.toString() ?? 'USD';
     _walletId = (v['wallet_id'] as num?)?.toInt();
@@ -166,11 +170,16 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _roundingDecimals = preferences.getInt('workspace_royalty_rounding_decimals') ?? 2;
     _minimumPayout = preferences.getDouble('workspace_royalty_minimum_payout') ?? 0;
     _autoCommissionEnabled = preferences.getBool('workspace_royalty_auto_commission') ?? true;
+    _defaultDeductionPercent = preferences.getDouble('workspace_royalty_default_deduction_percent') ?? 0;
+    _autoDeductionEnabled = preferences.getBool('workspace_royalty_auto_deduction') ?? true;
     _requirePaymentReference = preferences.getBool('workspace_royalty_require_payment_reference') ?? false;
     if (!widget.isEditing && _type == 'paid' && !_commissionWasEdited && _autoCommissionEnabled) {
       _applyDefaultCommission();
-      setState(() {});
     }
+    if (!widget.isEditing && _type == 'received' && !_deductionWasEdited && _autoDeductionEnabled) {
+      _applyDefaultDeduction();
+    }
+    setState(() {});
   }
 
   void _applyDefaultCommission() {
@@ -180,6 +189,16 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       return;
     }
     _CommissionFee.text = (gross * _defaultCommissionPercent / 100).toStringAsFixed(_roundingDecimals);
+  }
+
+  void _applyDefaultDeduction() {
+    final gross = double.tryParse(_gross.text.trim());
+    if (gross == null || !gross.isFinite || gross <= 0) {
+      _deductions.text = '0';
+    } else {
+      _deductions.text = (gross * _defaultDeductionPercent / 100).toStringAsFixed(_roundingDecimals);
+    }
+    _updateNetReceived();
   }
 
   Future<void> _loadRightsData() async {
@@ -307,6 +326,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             _applyDefaultCommission();
           }
           if (controller == _CommissionFee) _commissionWasEdited = true;
+          if (controller == _gross && !_deductionWasEdited && !widget.isEditing && _autoDeductionEnabled) {
+            _applyDefaultDeduction();
+          }
+          if (controller == _deductions) _deductionWasEdited = true;
           if (controller == _gross || controller == _deductions) _updateNetReceived();
           if (_showValidationErrors || controller == _paymentAmount || controller == _CommissionFee || controller == _gross || controller == _deductions) setState(() {});
         },

@@ -2174,7 +2174,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       await widget.onSave(_values());
       if (!mounted) return;
       _formKey.currentState!.reset();
-      for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
+      for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_artistInstruments,_artistGenres,_artistWritingLanguage,_artistWritingStyle,_artistDaw,_artistStudioName,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_originalWorkTitle,_originalComposer,_adaptationDetails,_arrangementDetails,_createCompanyController,_createPublisherController]) { c.clear(); }
       _deductions.text = '0';
       for (final controller in _releaseTrackTitles) { controller.clear(); }
       for (final controller in _releaseTrackIsrcs) { controller.clear(); }

@@ -81,12 +81,12 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final raw = value?.toString().trim() ?? '';
     final date = DateTime.tryParse(raw);
     if (date != null) return _formatDate(date);
-    final match = RegExp(r'^(\d{2})-(\d{2})-(\d{4}).firstMatch(raw);
+    final match = RegExp(r'^(\d{2})-(\d{2})-(\d{4})$').firstMatch(raw);
     return match == null ? _today() : raw;
   }
 
   static String _storedDate(String value) {
-    final match = RegExp(r'^(\\d{2})-(\\d{2})-(\\d{4})$').firstMatch(value.trim());
+    final match = RegExp(r'^(\d{2})-(\d{2})-(\d{4})$').firstMatch(value.trim());
     if (match == null) return value.trim();
     return '${match.group(3)}-${match.group(2)}-${match.group(1)}';
   }
@@ -741,7 +741,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   static String _storedDate(String value) {
-    final match = RegExp(r'^(\\d{2})-(\\d{2})-(\\d{4})$').firstMatch(value.trim());
+    final match = RegExp(r'^(\d{2})-(\d{2})-(\d{4})$').firstMatch(value.trim());
     if (match == null) return value.trim();
     return '${match.group(3)}-${match.group(2)}-${match.group(1)}';
   }

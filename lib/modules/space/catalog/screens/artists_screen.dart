@@ -195,20 +195,30 @@ extension ArtistsRead on CatalogSectionState {
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: roles.map((role) {
-            final selected = creatorRoleTab == role;
-            return ChoiceChip(
-              label: Text(role),
-              selected: selected,
-              onSelected: (_) => updateView(() => creatorRoleTab = role),
-              showCheckmark: false,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        child: SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            style: ButtonStyle(
               visualDensity: VisualDensity.compact,
-            );
-          }).toList(),
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+              ),
+              textStyle: const WidgetStatePropertyAll(
+                TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+            segments: roles.map((role) => ButtonSegment<String>(
+              value: role,
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(role, maxLines: 1, softWrap: false),
+              ),
+            )).toList(),
+            selected: {creatorRoleTab},
+            onSelectionChanged: (selection) =>
+                updateView(() => creatorRoleTab = selection.first),
+          ),
         ),
       ),
       Expanded(child: catalogList(

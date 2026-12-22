@@ -114,7 +114,7 @@ extension CatalogSharedLists on CatalogSectionState {
         'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
         'Tracks' => [row['title'], row['isrc'], row['release_title']],
         'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
-        'Royalties' => [row['distributor'], row['publisher'], row['recipient_name'], row['rights_holder_name'], row['asset_name'], row['currency_code'], row['status'], row['reference'], row['receipt_number']],
+        'Royalties' => [row['distributor'], row['publisher'], row['recipient_name'], row['rights_holder_name'], row['currency_code'], row['status'], row['reference'], row['receipt_number']],
         _ => [row['title'], row['isrc'], row['release_titles']],
       };
       return fields.any((value) => value?.toString().toLowerCase().contains(query) ?? false);

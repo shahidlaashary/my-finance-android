@@ -1660,8 +1660,10 @@ class AgreementPdfService {
                 style: pw.TextStyle(fontSize: _headingFontSize(data) + 3, fontWeight: pw.FontWeight.bold,
                   decoration: pw.TextDecoration.underline))),
             pw.SizedBox(height: 12),
-            pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.Expanded(child: pw.Column(
+            pw.Stack(
+              children: [
+                pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                  pw.Expanded(child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   if (barcodeEnabled && stampBarcodeValue.isNotEmpty) ...[
@@ -1682,7 +1684,7 @@ class AgreementPdfService {
                 pw.SizedBox(width: 12),
                 pw.SizedBox(
                   width: qrSize + 50 + qrHorizontalOffset,
-                  height: qrSize + (vendorStamp != null ? 330 : 0),
+                  height: qrSize,
                   child: pw.Stack(
                     children: [
                       pw.Align(
@@ -1707,29 +1709,18 @@ class AgreementPdfService {
                     ],
                   ),
                 ),
-              ],
-            ]),
-            if (!qrCodeEnabled && vendorStamp != null)
-              pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Expanded(child: pw.SizedBox()),
-                  pw.SizedBox(width: 12),
-                  pw.SizedBox(
-                    width: qrSize + 50,
-                    child: pw.Align(
-                      alignment: pw.Alignment.topCenter,
-                      child: pw.Padding(
-                        padding: pw.EdgeInsets.only(
-                          left: vendorStampHorizontalOffset,
-                          top: vendorStampVerticalOffset,
-                        ),
-                        child: vendorStamp,
-                      ),
-                    ),
+                  ],
+                ]),
+                if (!qrCodeEnabled && vendorStamp != null)
+                  pw.Positioned(
+                    left: pageFormat.width - _pageMargins(data).left -
+                        _pageMargins(data).right - qrSize - 50 +
+                        vendorStampHorizontalOffset,
+                    top: qrSize + 22 + vendorStampVerticalOffset,
+                    child: vendorStamp,
                   ),
-                ],
-              ),
+              ],
+            ),
             if (qrCodeEnabled && qrVerificationTextEnabled)
               pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,

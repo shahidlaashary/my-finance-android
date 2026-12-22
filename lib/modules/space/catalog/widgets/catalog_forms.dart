@@ -689,15 +689,29 @@ class _CatalogFormsState extends State<CatalogForms> {
       children: [
         GestureDetector(
           onTap: _pickArtistPhoto,
-          child: CircleAvatar(
-            backgroundImage: _artistPhotoPath == null
-                ? null
-                : FileImage(File(_artistPhotoPath!)),
-            onBackgroundImageError:
-                _artistPhotoPath == null ? null : (_, __) {},
-            child: _artistPhotoPath == null
-                ? const Icon(Icons.person_add_alt_1_outlined)
-                : null,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_catalogFormFieldRadius),
+            child: SizedBox(
+              width: _catalogFormFieldHeight * 2 + _catalogFormFieldVerticalGap,
+              height: _catalogFormFieldHeight * 2 + _catalogFormFieldVerticalGap,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  image: _artistPhotoPath == null
+                      ? null
+                      : DecorationImage(
+                          image: FileImage(File(_artistPhotoPath!)),
+                          fit: BoxFit.cover,
+                          onError: (_, __) {},
+                        ),
+                ),
+                child: _artistPhotoPath == null
+                    ? const Center(
+                        child: Icon(Icons.add_a_photo_outlined, size: 28),
+                      )
+                    : null,
+              ),
+            ),
           ),
         ),
         Expanded(

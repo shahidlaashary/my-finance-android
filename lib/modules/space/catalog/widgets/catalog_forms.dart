@@ -186,6 +186,12 @@ class _CatalogFormsState extends State<CatalogForms> {
           .split(',').map((role) => role.trim())
           .where(CatalogService.contributorRoleOptions.contains));
     }
+    if (_artistRoles.length > 1) {
+      final selectedRole = _artistRoles.first;
+      _artistRoles
+        ..clear()
+        ..add(selectedRole);
+    }
     _artistPhotoPath = v['artistPhotoPath']?.toString();
     _portalUrl.text = v['portalUrl']?.toString() ?? '';
     _date.text = v['date'] == null ? '' : (_parseDateValue(v['date'].toString()) == null ? '' : _displayDate(_parseDateValue(v['date'].toString())!));
@@ -1162,8 +1168,8 @@ class _CatalogFormsState extends State<CatalogForms> {
       width: double.infinity,
       child: SegmentedButton<String>(
         showSelectedIcon: false,
-        multiSelectionEnabled: true,
-        emptySelectionAllowed: true,
+        multiSelectionEnabled: false,
+        emptySelectionAllowed: false,
         style: ButtonStyle(
           visualDensity: VisualDensity.compact,
           padding: const WidgetStatePropertyAll(

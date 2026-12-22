@@ -97,8 +97,7 @@ extension RoyaltyCrud on CatalogSectionState {
     } else {
       await royaltyService.createReceived(
         sourceName: args['sourceName'] as String, sourceType: args['sourceType'] as String,
-        labelName: args['labelName'] as String?, periodStart: args['periodStart'] as String,
-        periodEnd: args['periodEnd'] as String, receivedDate: args['receivedDate'] as String,
+        labelName: args['labelName'] as String?, receivedDate: args['receivedDate'] as String,
         grossAmount: args['grossAmount'] as double, deductions: args['deductions'] as double,
         currencyCode: args['currencyCode'] as String, walletId: args['walletId'] as int,
         statementPath: args['statementPath'] as String?, reference: args['reference'] as String?,

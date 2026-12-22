@@ -626,6 +626,24 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     }
     final db = await database;
     await db.transaction((txn) async {
+      final currentVendorRows = await txn.query(
+        'estamp_vendors',
+        columns: ['province', 'city', 'next_serial'],
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (currentVendorRows.isEmpty) {
+        throw StateError('Selected city/vendor could not be found.');
+      }
+      final currentVendorNextSerial =
+          currentVendorRows.first['next_serial'] as int;
+      final remainsInSameCity =
+          currentVendorRows.first['province'].toString().toLowerCase() ==
+              cleanProvince.toLowerCase() &&
+          currentVendorRows.first['city'].toString().toLowerCase() ==
+              cleanCity.toLowerCase();
+
       final existingCity = await txn.query(
         'estamp_vendors',
         where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND id != ?',
@@ -685,8 +703,13 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       );
       final targetCityNextSerial =
           targetCitySerialRows.first['next_serial'] as int?;
-      final sharedNextSerial =
-          nextSerial ?? targetCityNextSerial ?? 1000;
+      final sharedNextSerial = nextSerial ??
+          (targetCityNextSerial == null
+              ? (remainsInSameCity ? currentVendorNextSerial : 1000)
+              : (remainsInSameCity &&
+                      currentVendorNextSerial > targetCityNextSerial
+                  ? currentVendorNextSerial
+                  : targetCityNextSerial));
 
       await txn.update('estamp_vendors', {
         'vendor_name': cleanVendor,

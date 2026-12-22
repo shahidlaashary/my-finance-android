@@ -225,7 +225,7 @@ extension ArtistsRead on CatalogSectionState {
         rows, (creator) => artistListTile(creator),
         'No $creatorRoleTab yet',
         'Add $creatorRoleTab to get started.',
-        Icons.people_outline, tabName: 'Artists', listLayout: true,
+        Icons.people_outline, tabName: 'Artists', listLayout: true, listTopPadding: 4,
       )),
     ]);
   }

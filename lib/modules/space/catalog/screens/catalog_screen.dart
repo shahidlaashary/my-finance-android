@@ -366,7 +366,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
               )
             : null,
         automaticallyImplyLeading: false,
-        title: Text(activeTabName),
+        title: Text(activeTabName == 'Artists' ? 'Creators' : activeTabName),
         actions: [
           if (activeTabName != 'Royalties' || activeTabName == 'Royalty Records')
             IconButton(
@@ -377,7 +377,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
           ...(activeTabName == 'Artists'
                 ? [
                     IconButton(
-                      tooltip: 'Add Artist',
+                      tooltip: 'Add Creator',
                       icon: const Icon(Icons.add),
                       onPressed: () => openEmptyEntry('Artist'),
                     ),
@@ -693,7 +693,7 @@ class CatalogScreen extends StatelessWidget {
   };
 
   static const _entries = <({String title, String subtitle, String pageKey, IconData icon})>[
-    (title: 'Artists', subtitle: 'Manage existing artist profiles', pageKey: 'artists', icon: Icons.person_outline_rounded),
+    (title: 'Creators', subtitle: 'Manage creator profiles', pageKey: 'artists', icon: Icons.person_outline_rounded),
     (title: 'Compositions', subtitle: 'Manage compositions and credits', pageKey: 'compositions', icon: Icons.library_music_outlined),
     (title: 'Contributors', subtitle: 'Manage contributor profiles and credits', pageKey: 'contributors', icon: Icons.groups_outlined),
     (title: 'Releases', subtitle: 'Manage releases and their details', pageKey: 'releases', icon: Icons.album_outlined),

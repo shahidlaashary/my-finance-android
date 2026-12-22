@@ -1144,7 +1144,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             value: role,
             label: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(role, maxLines: 1, softWrap: false),
+              child: Text(role == 'Music Producer' ? 'Producer' : role, maxLines: 1, softWrap: false),
             ),
           ),
         ).toList(growable: false),

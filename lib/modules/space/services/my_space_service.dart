@@ -584,10 +584,15 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         throw const FormatException('This vendor already exists in this city.');
       }
 
-      final maxRows = await txn.rawQuery(
-        'SELECT MAX(next_serial) AS maximum FROM estamp_vendors',
+      final citySerialRows = await txn.rawQuery(
+        '''
+        SELECT MAX(next_serial) AS next_serial
+        FROM estamp_vendors
+        WHERE province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE
+        ''',
+        [cleanProvince, cleanCity],
       );
-      final maximum = (maxRows.first['maximum'] as int?) ?? 1;
+      final cityNextSerial = citySerialRows.first['next_serial'] as int?;
       return txn.insert('estamp_vendors', {
         'vendor_name': cleanVendor,
         'city': cleanCity,
@@ -595,7 +600,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
         'court_office_shop': CourtOfficeShop.trim(),
-        'next_serial': startingSerial ?? maximum + 1000,
+        'next_serial': cityNextSerial ?? startingSerial ?? 1000,
       });
     });
   }
@@ -669,6 +674,20 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         throw const FormatException('This vendor already exists in this city.');
       }
 
+      final targetCitySerialRows = await txn.rawQuery(
+        '''
+        SELECT MAX(next_serial) AS next_serial
+        FROM estamp_vendors
+        WHERE province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE
+          AND id != ?
+        ''',
+        [cleanProvince, cleanCity, id],
+      );
+      final targetCityNextSerial =
+          targetCitySerialRows.first['next_serial'] as int?;
+      final sharedNextSerial =
+          nextSerial ?? targetCityNextSerial ?? 1000;
+
       await txn.update('estamp_vendors', {
         'vendor_name': cleanVendor,
         'city': cleanCity,
@@ -676,8 +695,15 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
         'court_office_shop': CourtOfficeShop.trim(),
-        if (nextSerial != null) 'next_serial': nextSerial,
+        'next_serial': sharedNextSerial,
       }, where: 'id = ?', whereArgs: [id]);
+
+      await txn.update(
+        'estamp_vendors',
+        {'next_serial': sharedNextSerial},
+        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
+        whereArgs: [cleanProvince, cleanCity],
+      );
     });
   }
 
@@ -716,7 +742,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     return db.transaction((txn) async {
       final rows = await txn.query(
         'estamp_vendors',
-        columns: ['province_code', 'city_code', 'next_serial'],
+        columns: ['province', 'city', 'province_code', 'city_code'],
         where: 'id = ?',
         whereArgs: [cityVendorId],
         limit: 1,
@@ -725,12 +751,22 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         throw StateError('Selected city/vendor could not be found.');
       }
 
+      final province = rows.first['province'].toString();
+      final city = rows.first['city'].toString();
       final provinceCode = rows.first['province_code'].toString();
       final cityCode = rows.first['city_code'].toString();
-      var serial = rows.first['next_serial'] as int;
+      final cityVendors = await txn.query(
+        'estamp_vendors',
+        columns: ['id', 'next_serial'],
+        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
+        whereArgs: [province, city],
+      );
+      var serial = cityVendors
+          .map((vendor) => vendor['next_serial'] as int)
+          .reduce((current, value) => current > value ? current : value);
 
-      // Different vendors in one city have independent counters. Skip any
-      // serial already used by another vendor for this same barcode prefix.
+      // All vendors in a city share one sequence. The unique barcode check
+      // remains as a safeguard against identifiers already issued.
       while (true) {
         final barcodeValue = '$provinceCode-$cityCode-$serial';
         final existing = await txn.query(
@@ -747,8 +783,8 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       await txn.update(
         'estamp_vendors',
         {'next_serial': serial + 1},
-        where: 'id = ?',
-        whereArgs: [cityVendorId],
+        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
+        whereArgs: [province, city],
       );
       return serial;
     });

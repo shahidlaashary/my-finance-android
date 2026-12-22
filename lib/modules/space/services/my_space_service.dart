@@ -213,6 +213,12 @@ class MySpaceService {
         created_at TEXT NOT NULL
       )
     ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS estamp_vendor_code_sequence (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        next_code INTEGER NOT NULL
+      )
+    ''');
     final vendorCityCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM estamp_vendors')) ?? 0;
     if (vendorCityCount == 0) {
@@ -234,6 +240,11 @@ class MySpaceService {
           'court_office_shop': item[2] == 'Multan' ? 'Gulshan Housing Scheme Shalimar' : 'District Courts',
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
+      await db.insert(
+        'estamp_vendor_code_sequence',
+        {'id': 1, 'next_code': defaults.length + 1},
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
     final templateCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM agreement_templates')) ?? 0;
@@ -595,11 +606,21 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         throw const FormatException('This vendor already exists in this city.');
       }
 
-      final codeRows = await txn.rawQuery(
-        'SELECT MAX(CAST(vendor_code AS INTEGER)) AS maximum FROM estamp_vendors',
+      final codeSequence = await txn.query(
+        'estamp_vendor_code_sequence',
+        columns: ['next_code'],
+        where: 'id = 1',
+        limit: 1,
       );
-      final nextVendorCode =
-          ((codeRows.first['maximum'] as int?) ?? 0) + 1;
+      if (codeSequence.isEmpty) {
+        throw StateError('Vendor Code sequence is not initialized.');
+      }
+      final nextVendorCode = codeSequence.first['next_code'] as int;
+      await txn.update(
+        'estamp_vendor_code_sequence',
+        {'next_code': nextVendorCode + 1},
+        where: 'id = 1',
+      );
       return txn.insert('estamp_vendors', {
         'vendor_name': cleanVendor,
         'city': cleanCity,
@@ -636,7 +657,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     await db.transaction((txn) async {
       final currentVendorRows = await txn.query(
         'estamp_vendors',
-        columns: ['province', 'city', 'serial'],
+        columns: ['serial'],
         where: 'id = ?',
         whereArgs: [id],
         limit: 1,
@@ -646,11 +667,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       }
       final currentVendorSerial =
           currentVendorRows.first['serial'] as int;
-      final remainsInSameCity =
-          currentVendorRows.first['province'].toString().toLowerCase() ==
-              cleanProvince.toLowerCase() &&
-          currentVendorRows.first['city'].toString().toLowerCase() ==
-              cleanCity.toLowerCase();
 
       final existingCity = await txn.query(
         'estamp_vendors',

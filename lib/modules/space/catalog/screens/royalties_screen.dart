@@ -34,7 +34,6 @@ extension RoyaltyCrud on CatalogSectionState {
         'recipientType': data['recipient_type']?.toString() ?? 'rights_holder',
         'recipientId': data['recipient_id']?.toString() ?? '',
         'recipientName': data['recipient_name']?.toString() ?? '',
-        'assetName': data['asset_name']?.toString() ?? '',
         'grossAmount': (data['gross_amount'] as num?)?.toDouble() ?? 0,
         'commissionAmount': (data['commission_amount'] as num?)?.toDouble() ?? 0,
         'paymentDate': data['payment_date']?.toString() ?? '',
@@ -49,7 +48,6 @@ extension RoyaltyCrud on CatalogSectionState {
           recipientType: args['recipientType'] as String,
           recipientId: args['recipientId'] as String,
           recipientName: args['recipientName'] as String,
-          assetName: args['assetName'] as String,
           grossAmount: args['grossAmount'] as double,
           commissionAmount: args['commissionAmount'] as double,
           paymentDate: args['paymentDate'] as String,
@@ -63,7 +61,6 @@ extension RoyaltyCrud on CatalogSectionState {
           recipientType: args['recipientType'] as String,
           recipientId: args['recipientId'] as String,
           recipientName: args['recipientName'] as String,
-          assetName: args['assetName'] as String,
           grossAmount: args['grossAmount'] as double,
           commissionAmount: args['commissionAmount'] as double,
           paymentDate: args['paymentDate'] as String,
@@ -132,7 +129,7 @@ extension RoyaltyFormActions on CatalogSectionState {
                   ),
                   Expanded(child: RoyaltyForms(
                     artists: artists, labels: labels, publishers: publishers,
-                    distributors: distributors, releases: releases, releaseTracks: releaseTracks,
+                    distributors: distributors,
                     wallets: wallets,
                     initialValues: existing ?? const {}, isEditing: editing,
                     onSave: (values) async {

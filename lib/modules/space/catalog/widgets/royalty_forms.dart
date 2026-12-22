@@ -693,6 +693,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                 onSelectionChanged: widget.isEditing ? null : (value) {
                   setState(() {
                     _type = value.first;
+                    if (_type == 'paid' && _reference.text.trim().isEmpty) {
+                      _reference.text = _newPaymentReference();
+                    }
                     if (_type == 'paid' && _walletCurrencies.isNotEmpty &&
                         !_walletCurrencies.contains(_currency.text.toUpperCase())) {
                       _currency.text = _walletCurrencies.first;

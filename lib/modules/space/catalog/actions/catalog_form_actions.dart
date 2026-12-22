@@ -95,8 +95,9 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
     }
     final editing = existing != null;
     final formKind = kind;
-    final initialValues = await formInitialValues(kind, existing);
-    final territories = kind == 'Release'
+    final displayKind = kind == 'Artist' ? 'Creator' : kind;
+    final initialValues = await formInitialValues(formKind, existing);
+    final territories = formKind == 'Release'
         ? await RightsManagementService().territories()
         : <Map<String, Object?>>[];
     await AppFormSheet.show<void>(
@@ -110,7 +111,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
         final height = MediaQuery.sizeOf(sheet).height;
         return Column(children: [
                 AppFormSheetHeader(
-                  title: '${editing ? 'Edit' : 'Add'} $kind',
+                  title: '${editing ? 'Edit' : 'Add'} $displayKind',
                   onClose: () => Navigator.pop(sheet),
                   padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
                   titleStyle: Theme.of(sheet).textTheme.titleLarge,
@@ -121,13 +122,30 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   platforms: platforms, territories: territories, audioFiles: audioFiles,
                   initialValues: initialValues, isEditing: editing,
                   onCreateContributor: (role) async {
-                    final created = await openContributorProfileEditor(initialRole: role);
+                    final nameController = TextEditingController();
+                    final selectedRole = role.toLowerCase() == 'composer' ? 'Composer' : 'Lyricist';
+                    final confirmed = await showDialog<bool>(
+                      context: sheet,
+                      builder: (dialogContext) => AlertDialog(
+                        title: const Text('Add Creator'),
+                        content: TextField(
+                          controller: nameController,
+                          autofocus: true,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: const InputDecoration(labelText: 'Creator Name'),
+                        ),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+                          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
+                        ],
+                      ),
+                    );
+                    final creatorName = nameController.text.trim();
+                    nameController.dispose();
+                    if (confirmed != true || creatorName.isEmpty) return contributors;
+                    await service.saveContributor(displayName: creatorName, role: selectedRole);
                     await refreshRecords();
-                    if (created == null) return contributors;
-                    return [
-                      ...contributors.where((row) => row['id']?.toString() != created['id']?.toString()),
-                      created,
-                    ];
+                    return contributors;
                   },
                   onCreateArtist: (name) async {
                     await service.createArtist(name);
@@ -138,7 +156,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   onCreateCompany: createCompanyReference,
                   onCreatePublisher: createPublisherReference,
                   onSave: (values) async {
-                    await saveEntry(kind, values, existing: existing);
+                    await saveEntry(formKind, values, existing: existing);
                     if (mounted) Navigator.pop(sheet);
                   },
                 )),
@@ -148,10 +166,6 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
   }
 
 Future<void> openEmptyEntry(String kind) async {
-    if (kind == 'Contributor') {
-      await openContributorProfileEditor();
-      return;
-    }
     if (kind == 'Royalty') {
       await openRoyaltyForm();
       return;

@@ -212,12 +212,12 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     borderSide: BorderSide(color: color),
   );
 
-  Widget _dateField(TextEditingController controller, String label, {bool required = true, double height = _royaltyFieldHeight}) {
+  Widget _dateField(TextEditingController controller, String label, {bool required = true}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return SizedBox(
-      height: height,
+      height: _royaltyFieldHeight,
       child: Padding(
         padding: EdgeInsets.zero,
         child: TextFormField(
@@ -234,7 +234,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             errorBorder: _fieldBorder(errorColor),
             focusedErrorBorder: _fieldBorder(errorColor),
             errorStyle: const TextStyle(height: 0, fontSize: 0),
-            constraints: BoxConstraints.tightFor(height: height),
+            constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
         isDense: true,
         contentPadding: _royaltyFieldContentPadding,
             // Keep the calendar affordance compact so the floating label
@@ -280,7 +280,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           isDense: true,
           contentPadding: _royaltyFieldContentPadding,
           suffixIcon: suffixIcon,
-          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40, height: _royaltyFieldHeight)),
+          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40)),
           helperText: helperText,
         ),
         onChanged: (_) {
@@ -295,7 +295,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     );
   }
 
-  InputDecoration _validationDropdownDecoration(String label, {required bool hasError, double height = _royaltyFieldHeight}) {
+  InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return InputDecoration(
@@ -309,7 +309,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       errorBorder: _fieldBorder(errorColor),
       focusedErrorBorder: _fieldBorder(errorColor),
       errorStyle: const TextStyle(height: 0, fontSize: 0),
-      constraints: BoxConstraints.tightFor(height: height),
+      constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
       isDense: true,
       contentPadding: _royaltyFieldContentPadding,
     );
@@ -363,7 +363,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty), height: _royaltyFieldHeight),
+        decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),
         items: sources.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {
@@ -376,22 +376,22 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _labelName,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Label (optional)', hasError: false, height: _royaltyFieldHeight),
+        decoration: _validationDropdownDecoration('Label (optional)', hasError: false),
         items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
       ),
       ),
       _fieldRow(
-        _dateField(_periodStart, 'Period start', height: _royaltyFieldHeight),
-        _dateField(_periodEnd, 'Period end', height: _royaltyFieldHeight),
+        _dateField(_periodStart, 'Period start'),
+        _dateField(_periodEnd, 'Period end'),
       ),
       _fieldRow(
-        _dateField(_receivedDate, 'Receiving date', height: _royaltyFieldHeight),
+        _dateField(_receivedDate, 'Receiving date'),
               DropdownButtonFormField<int>(
                 value: _walletId,
                 isExpanded: true,
-                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null, height: _royaltyFieldHeight),
+                decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
                 items: widget.wallets.map((w) => DropdownMenuItem<int>(
                   value: (w['id'] as num).toInt(),
                   child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
@@ -407,7 +407,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       InputDecorator(
         isEmpty: _reference.text.isEmpty,
         isFocused: _referenceFocusNode.hasFocus,
-        decoration: _validationDropdownDecoration('Reference', hasError: false, height: _royaltyFieldHeight),
+        decoration: _validationDropdownDecoration('Reference', hasError: false),
         child: SizedBox(
           height: 24,
           child: Row(
@@ -481,7 +481,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Paid To', hasError: false, height: _royaltyFieldHeight),
+        decoration: _validationDropdownDecoration('Paid To', hasError: false),
         items: const [
           DropdownMenuItem(value: 'artist', child: Text('Artist')),
           DropdownMenuItem(value: 'label', child: Text('Label')),
@@ -494,7 +494,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         isExpanded: true,
         decoration: _validationDropdownDecoration(
           _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
-          hasError: _showValidationErrors && _recipientId == null, height: _royaltyFieldHeight),
+          hasError: _showValidationErrors && _recipientId == null),
         items: recipientRows.map((row) => DropdownMenuItem<String>(
           value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
@@ -552,7 +552,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         DropdownButtonFormField<int>(
           value: _walletId,
           isExpanded: true,
-          decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null, height: _royaltyFieldHeight),
+          decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
           items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
             value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
           onChanged: _selectWallet,

@@ -716,7 +716,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
   };
   bool get _isEStampFormat => _agreementMode == 'E-Stamp';
-  bool _enableVendorStamp = false;
+  bool _EnableVendorStamp = false;
   bool _vendorStampVisible = false;
   int? _selectedVendorStampId;
   List<Map<String, Object?>> _vendorStampOptions = [];
@@ -769,7 +769,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final vendorStampMatch = RegExp(r'\[\[VENDOR_STAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> vendorStampMeta = {};
     if (vendorStampMatch != null) { try { vendorStampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(vendorStampMatch.group(1)!)))); } catch (_) {} }
-    _enableVendorStamp = vendorStampMeta['enabled'] == true;
+    _EnableVendorStamp = vendorStampMeta['enabled'] == true;
     _selectedVendorStampId = (vendorStampMeta['id'] as num?)?.toInt();
     _vendorStampSnapshot = vendorStampMeta.isEmpty ? null : Map<String, Object?>.from(vendorStampMeta);
     final agreementMetaMatch = RegExp(r'\[\[AGREEMENT_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
@@ -911,7 +911,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _vendorStampOptions = [];
         _selectedVendorStampId = null;
         _vendorStampSnapshot = null;
-        _enableVendorStamp = false;
+        _EnableVendorStamp = false;
       });
       return;
     }
@@ -944,7 +944,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
       // Settings is the single master switch. A disabled feature must never
       // apply a vendor stamp, regardless of the saved agreement metadata.
-      _enableVendorStamp = _vendorStampVisible &&
+      _EnableVendorStamp = _vendorStampVisible &&
           _selectedVendorStampId != null &&
           stamps.any((item) => item['id'] == _selectedVendorStampId);
     });
@@ -966,7 +966,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() {
       _selectedVendorStampId = id;
       _vendorStampSnapshot = Map<String, Object?>.from(stamp);
-      _enableVendorStamp = true;
+      _EnableVendorStamp = true;
     });
   }
 
@@ -2289,7 +2289,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 'custom_field_values': _customFieldValues,
               })))}]]'.trim();
         var notes = base;
-        if (_isEStampFormat && _enableVendorStamp && _vendorStampSnapshot != null) {
+        if (_isEStampFormat && _EnableVendorStamp && _vendorStampSnapshot != null) {
           final snapshot = <String, Object?>{..._vendorStampSnapshot!, 'enabled': true};
           notes = '$notes\n[[VENDOR_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(snapshot)))}]]'.trim();
         }
@@ -2445,7 +2445,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _syncStampIdPrefix(selectedVendor);
       }
       var previewNotes = _notes.text.trim();
-      if (_isEStampFormat && _enableVendorStamp && _vendorStampSnapshot != null) {
+      if (_isEStampFormat && _EnableVendorStamp && _vendorStampSnapshot != null) {
         final stampSnapshot = <String, Object?>{
           ..._vendorStampSnapshot!,
           'enabled': true,
@@ -2565,7 +2565,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (_recordId == null && widget.record?['id'] == null) {
         _selectedVendorStampId = null;
         _vendorStampSnapshot = null;
-        _enableVendorStamp = false;
+        _EnableVendorStamp = false;
       }
       _agreementMode = format;
       final clauseFields = modeConfig['fields'];
@@ -2822,7 +2822,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             _syncStampIdPrefix(selected);
                             _selectedVendorStampId = null;
                             _vendorStampSnapshot = null;
-                            _enableVendorStamp = false;
+                            _EnableVendorStamp = false;
                           });
                           _loadVendorStampOptions();
                         },

@@ -144,17 +144,27 @@ class _CatalogIdentifierControlsScreenState
                       icon: const Icon(Icons.add),
                     ),
                   Expanded(
-                    child: SwitchListTile.adaptive(
-                      dense: true,
-                      visualDensity: VisualDensity.compact,
-                      contentPadding: EdgeInsets.zero,
-                      minVerticalPadding: 0,
-                      title: Text(profiles[i]['enabled'] == true
-                          ? 'Active'
-                          : 'Enable profile'),
-                      value: profiles[i]['enabled'] == true,
-                      onChanged: (value) =>
-                          _updateProfile(kind, i, 'enabled', value),
+                    child: SizedBox(
+                      height: 36,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              profiles[i]['enabled'] == true
+                                  ? 'Active'
+                                  : 'Enable profile',
+                            ),
+                          ),
+                          Switch.adaptive(
+                            value: profiles[i]['enabled'] == true,
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            onChanged: (value) =>
+                                _updateProfile(kind, i, 'enabled', value),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   IconButton(

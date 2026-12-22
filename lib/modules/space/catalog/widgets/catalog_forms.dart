@@ -22,7 +22,6 @@ const EdgeInsets _catalogFormFieldContentPadding = EdgeInsets.symmetric(
   vertical: 8,
 );
 typedef CatalogArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
-typedef CatalogContributorCreate = Future<List<Map<String, Object?>>> Function(String role);
 typedef CatalogCompanyCreate = Future<List<Map<String, Object?>>> Function(String name);
 typedef CatalogPublisherCreate = Future<List<Map<String, Object?>>> Function(String name);
 
@@ -43,7 +42,6 @@ class CatalogForms extends StatefulWidget {
     this.platforms = const [],
     this.territories = const [],
     this.contributors = const [],
-    this.onCreateContributor,
     this.onCreateArtist,
     this.onCreateCompany,
     this.onCreatePublisher,
@@ -63,7 +61,6 @@ class CatalogForms extends StatefulWidget {
   final CatalogFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
-  final CatalogContributorCreate? onCreateContributor;
   final CatalogArtistCreate? onCreateArtist;
   final CatalogCompanyCreate? onCreateCompany;
   final CatalogPublisherCreate? onCreatePublisher;
@@ -793,16 +790,6 @@ class _CatalogFormsState extends State<CatalogForms> {
           final filtered = roleContributors.where((row) => (row['display_name']?.toString() ?? '').toLowerCase().contains(query.toLowerCase())).toList(growable: false);
           return SizedBox(height: MediaQuery.of(sheetContext).size.height * .68, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextField(controller: searchController, onChanged: (value) => setSheetState(() => query = value.trim()), decoration: const InputDecoration(hintText: 'Search contributors', prefixIcon: Icon(Icons.search), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))), isDense: true))),
-            Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 4), child: Align(alignment: Alignment.centerLeft, child: TextButton.icon(
-              onPressed: widget.onCreateContributor == null ? null : () async {
-                setState(() { _compositionCredits[role]!..clear()..addAll(selectedIds); });
-                Navigator.pop(sheetContext);
-                final updated = await widget.onCreateContributor!(role);
-                if (!mounted) return;
-                final roleLabel = _creditRoleLabel(role).toLowerCase();
-                final created = updated.where((row) => (row['role']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase()).contains(roleLabel)).toList();
-                setState(() { _availableContributors = List<Map<String, Object?>>.of(updated); if (created.isNotEmpty) _compositionCredits[role]!.add(created.last['id'].toString()); });
-              }, icon: const Icon(Icons.add, size: 18), label: const Text('Create Creator')))),
             const Divider(height: 1),
             Expanded(child: filtered.isEmpty ? Center(child: Text(roleContributors.isEmpty ? 'No ${_creditRoleLabel(role).toLowerCase()} contributors yet.' : 'No contributors found.')) : ListView.builder(
               itemCount: filtered.length, itemBuilder: (context, index) { final row = filtered[index]; final id = row['id'].toString(); return CheckboxListTile(dense: true, value: selectedIds.contains(id), title: Text(row['display_name']?.toString() ?? ''), onChanged: (checked) => setSheetState(() { if (checked == true) { selectedIds.add(id); } else { selectedIds.remove(id); } })); })),

@@ -167,7 +167,9 @@ class _CatalogFormsState extends State<CatalogForms> {
       if (mounted) setState(() => _playingReleaseTrackIndex = null);
     });
     _availableContributors = List<Map<String, Object?>>.of(widget.contributors);
-    _availableArtists = List<Map<String, Object?>>.of(widget.artists);
+    _availableArtists = widget.artists
+        .where((creator) => creator['role']?.toString() == 'Artist')
+        .toList(growable: false);
     _availableCompanies = List<Map<String, Object?>>.of(widget.companies);
     _availablePublishers = List<Map<String, Object?>>.of(widget.publishers);
     final v = widget.initialValues;

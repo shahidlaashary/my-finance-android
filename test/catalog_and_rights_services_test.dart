@@ -293,7 +293,8 @@ void main() {
     await catalog.setContributorRoles(composerId, ['Composer']);
     await catalog.setContributorRoles(lyricistId, ['Lyricist']);
     await catalog.createArtist('Release Feature Artist');
-    final featureArtistId = (await catalog.artists()).single['id']! as String;
+    final featureArtistId = (await catalog.artists()).firstWhere(
+      (row) => row['display_name'] == 'Release Feature Artist')['id']! as String;
     final releaseId = await catalog.createRelease(
       title: 'Contributor Linked Release',
       releaseType: 'single',

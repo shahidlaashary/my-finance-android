@@ -915,7 +915,6 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                       Switch.adaptive(
                         value: _autoCommission,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
                         onChanged: _saving ? null : (value) => setState(() => _autoCommission = value),
                       ),
                     ],
@@ -951,7 +950,6 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                       Switch.adaptive(
                         value: _autoDeduction,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
                         onChanged: _saving ? null : (value) => setState(() => _autoDeduction = value),
                       ),
                     ],
@@ -968,7 +966,6 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 32),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        visualDensity: VisualDensity.compact,
                       ),
                     ),
                   ),

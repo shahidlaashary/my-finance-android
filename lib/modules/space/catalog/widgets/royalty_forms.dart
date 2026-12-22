@@ -71,10 +71,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   static String _today() => _formatDate(DateTime.now());
 
   static String _newPaymentReference() {
-    final now = DateTime.now();
-    final date = (now.year % 100).toString().padLeft(2, '0') + now.month.toString().padLeft(2, '0') + now.day.toString().padLeft(2, '0');
-    final suffix = Random.secure().nextInt(100000).toString().padLeft(5, '0');
-    return 'SL-' + date + '-' + suffix;
+    final digits = Random.secure().nextInt(100000000).toString().padLeft(8, '0');
+    return 'SL' + digits;
   }
 
   static String _displayDate(Object? value) {

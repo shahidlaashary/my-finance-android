@@ -665,7 +665,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             ),
           ...(_type == 'received' ? _receivedFields() : _paidFields()),
           ].asMap().entries.map((entry) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 8),
                 child: entry.value,
               )),
         ],

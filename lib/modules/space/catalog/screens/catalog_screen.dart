@@ -8,7 +8,6 @@ import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_identifier_controls_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';
@@ -113,6 +112,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   }
   bool loading = true;
   String royaltyRecordsTab = 'received';
+  String creatorRoleTab = 'Artist';
   String royaltyReportType = 'All';
   String royaltyReportCurrency = 'All';
   String royaltyReportPeriod = 'All time';
@@ -168,7 +168,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   }
 
   static const catalogTabNames = [
-    'Catalog', 'Artists', 'Releases', 'Tracks', 'Compositions', 'Contributors',
+    'Catalog', 'Artists', 'Releases', 'Tracks', 'Compositions',
     'Royalties', 'Royalty Records', 'Stores / Platforms',
   ];
 
@@ -501,7 +501,6 @@ extension CatalogPages on CatalogSectionState {
       'Stores / Platforms' => storesPlatformsPage(),
       'Releases' => releasesPage(),
       'Tracks' => tracksPage(),
-      'Contributors' => contributorsPage(),
       'Compositions' => compositionsPage(),
       'Royalties' => royaltiesPage(),
       'Royalty Records' => royaltiesPage(recordsOnly: true),
@@ -523,7 +522,7 @@ class CatalogRecordsScreen extends StatelessWidget {
 
   static const pageNames = <String>{
     'Artists', 'Stores / Platforms', 'Releases', 'Tracks',
-    'Contributors', 'Compositions', 'Royalties', 'Royalty Records',
+    'Compositions', 'Royalties', 'Royalty Records',
   };
 
   @override
@@ -684,7 +683,6 @@ class CatalogScreen extends StatelessWidget {
   Widget _pageForKey(String key) => switch (key) {
     'artists' => const ArtistsScreen(),
     'compositions' => const CompositionsScreen(),
-    'contributors' => const ContributorsScreen(),
     'releases' => const ReleasesScreen(),
     'tracks' => const TracksScreen(),
     'stores_platforms' => const StoresPlatformsScreen(),
@@ -695,7 +693,6 @@ class CatalogScreen extends StatelessWidget {
   static const _entries = <({String title, String subtitle, String pageKey, IconData icon})>[
     (title: 'Creators', subtitle: 'Manage creator profiles', pageKey: 'artists', icon: Icons.person_outline_rounded),
     (title: 'Compositions', subtitle: 'Manage compositions and credits', pageKey: 'compositions', icon: Icons.library_music_outlined),
-    (title: 'Contributors', subtitle: 'Manage contributor profiles and credits', pageKey: 'contributors', icon: Icons.groups_outlined),
     (title: 'Releases', subtitle: 'Manage releases and their details', pageKey: 'releases', icon: Icons.album_outlined),
     (title: 'Tracks', subtitle: 'Manage tracks within releases', pageKey: 'tracks', icon: Icons.audiotrack_outlined),
     (title: 'Stores / Platforms', subtitle: 'Manage music, video and download platforms', pageKey: 'stores_platforms', icon: Icons.public_outlined),

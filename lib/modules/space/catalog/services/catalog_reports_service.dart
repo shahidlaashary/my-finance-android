@@ -53,11 +53,11 @@ class CatalogReportsService {
 
     Future<int> count(String table) async {
       const allowed = {
-        'artists',
+        'creators',
         'releases',
         'release_tracks',
         'compositions',
-        'catalog_contributors',
+        'creators',
         'catalog_platforms',
         'royalty_received',
         'royalty_payments',
@@ -70,11 +70,11 @@ class CatalogReportsService {
     }
 
     final counts = await Future.wait([
-      count('artists'),
+      count('creators'),
       count('releases'),
       count('release_tracks'),
       count('compositions'),
-      count('catalog_contributors'),
+      count('creators'),
       count('catalog_platforms'),
       count('royalty_received'),
       count('royalty_payments'),

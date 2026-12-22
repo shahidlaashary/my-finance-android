@@ -47,7 +47,7 @@ extension ArtistCrud on CatalogSectionState {
     'email': existing?['email'],
     'address': existing?['address'],
     'country': existing?['country'],
-    'artistRoles': existing?['artist_roles']?.toString().split(',').map((role) => role.trim()).toList() ?? const <String>[],
+    'artistRoles': existing?['role']?.toString().split(',').map((role) => role.trim()).toList() ?? const <String>[],
     'artistRoleDetails': _decodeArtistRoleDetails(existing?['role_details_json']),
   };
 
@@ -133,7 +133,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
     ].where((field) => (artist[field.$2]?.toString().trim() ?? '').isNotEmpty)
       .toList(growable: true);
     final roleDetails = _decodeArtistRoleDetails(artist['role_details_json']);
-    final role = artist['artist_roles']?.toString().split(',').map((value) => value.trim()).firstWhere(
+    final role = artist['role']?.toString().split(',').map((value) => value.trim()).firstWhere(
       (value) => value.isNotEmpty, orElse: () => 'Artist') ?? 'Artist';
     final roleDetailLabels = <String, String>{
       if (role == 'Arranger' || role == 'Composer') ...{

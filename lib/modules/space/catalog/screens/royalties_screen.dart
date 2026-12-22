@@ -861,7 +861,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
         child: _loading
             ? const LinearProgressIndicator()
             : Column(
@@ -909,12 +909,16 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                     label: '$commission%',
                     onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value),
                   ),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: const Text('Auto Commission'),
-                    value: _autoCommission,
-                    onChanged: _saving ? null : (value) => setState(() => _autoCommission = value),
+                  Row(
+                    children: [
+                      const Expanded(child: Text('Auto Commission')),
+                      Switch.adaptive(
+                        value: _autoCommission,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: _saving ? null : (value) => setState(() => _autoCommission = value),
+                      ),
+                    ],
                   ),
                   const Divider(height: 12),
                   Row(
@@ -941,12 +945,16 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                     label: '$deduction%',
                     onChanged: _saving ? null : (value) => setState(() => _defaultDeduction = value),
                   ),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: const Text('Auto Deduction'),
-                    value: _autoDeduction,
-                    onChanged: _saving ? null : (value) => setState(() => _autoDeduction = value),
+                  Row(
+                    children: [
+                      const Expanded(child: Text('Auto Deduction')),
+                      Switch.adaptive(
+                        value: _autoDeduction,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: _saving ? null : (value) => setState(() => _autoDeduction = value),
+                      ),
+                    ],
                   ),
                   Align(
                     alignment: Alignment.centerRight,

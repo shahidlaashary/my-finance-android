@@ -1071,6 +1071,7 @@ class CatalogService {
     await db.transaction((txn) async {
       switch (kind) {
         case 'Creator':
+        case 'Artist':
           await txn.delete('creators', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Release':
@@ -1103,6 +1104,7 @@ class CatalogService {
         final marks = List.filled(ids.length, '?').join(',');
         switch (entry.key) {
           case 'Creator':
+          case 'Artist':
             await txn.delete('creators', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Release':
@@ -1126,6 +1128,7 @@ class CatalogService {
     if (ids.isEmpty) return;
     final table = switch (kind) {
       'Creator' => 'creators',
+      'Artist' => 'creators',
       'Label' => 'labels',
       'Company' => 'companies',
       'Distributor' => 'distributors',

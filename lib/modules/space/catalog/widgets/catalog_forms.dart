@@ -175,7 +175,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     final initialArtistRoles = v['artistRoles'];
     if (initialArtistRoles is Iterable) {
       _artistRoles.addAll(initialArtistRoles.map((role) => role.toString())
-          .where(CatalogService.contributorRoleOptions.contains));
+          .where((role) => role == 'Artist' || CatalogService.contributorRoleOptions.contains(role)));
     } else {
       _artistRoles.addAll((v['artistRoles']?.toString() ?? '')
           .split(',').map((role) => role.trim())
@@ -1139,7 +1139,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
-        segments: CatalogService.contributorRoleOptions.where((role) => role != 'Remixer').map((role) =>
+        segments: <String>['Artist', ...CatalogService.contributorRoleOptions.where((role) => role != 'Remixer')].map((role) =>
           ButtonSegment<String>(
             value: role,
             label: FittedBox(

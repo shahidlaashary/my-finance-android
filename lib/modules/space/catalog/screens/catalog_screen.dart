@@ -628,6 +628,7 @@ extension CatalogSearchActions on CatalogSectionState {
     final row = result['row'] as Map<String, Object?>;
     final kind = result['kind']?.toString() ?? '';
     switch (kind) {
+      case 'Creator':
       case 'Artist': await showArtist(row); break;
       case 'Release': await showRelease(row); break;
       case 'Composition': await openForm('Composition', existing: row); break;

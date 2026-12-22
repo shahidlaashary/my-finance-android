@@ -29,8 +29,6 @@ class RoyaltyReceiptService {
           pw.Text((payment['recipient_name'] ?? '').toString(), style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
           pw.Text(recipientType.toUpperCase()),
           pw.SizedBox(height: 14),
-          pw.Text('RELATED RELEASE / TRACK', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
-          pw.Text((payment['asset_name'] ?? '').toString()),
           pw.SizedBox(height: 20),
           _line('Payment amount', '$currency ${amount.toStringAsFixed(2)}'),
           _line('Payment reference', (payment['reference'] ?? '—').toString()),

@@ -166,10 +166,10 @@ class CatalogService {
     if (!creatorRoleOptions.contains(role)) throw ArgumentError('Select a valid Creator role.');
     return role;
   }
-  Future<void> createArtist(String displayName, {String role = 'Artist', String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes, String? roleDetailsJson}) async {
+  Future<void> createArtist(String displayName, {String role = 'Artist', String? legalName, String? photoPath, String? phone, String? email, String? address, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes, String? roleDetailsJson}) async {
     final name = displayName.trim(); if (name.isEmpty) throw ArgumentError('Creator name is required.');
     final now = _now();
-    await (await _db).insert('creators', {'id': _id('creators'), 'display_name': name, 'role': _normalizeCreatorRole(role), 'legal_name': legalName, 'photo_path': photoPath, 'phone': phone, 'email': email, 'address': address, 'city': city, 'country': country, 'spotify_profile': spotifyProfile, 'youtube_channel': youtubeChannel, 'apple_music_profile': appleMusicProfile, 'social_media_links': socialMediaLinks, 'notes': notes, 'role_details_json': roleDetailsJson ?? '{}', 'created_at': now, 'updated_at': now});
+    await (await _db).insert('creators', {'id': _id('creators'), 'display_name': name, 'role': _normalizeCreatorRole(role), 'legal_name': legalName, 'photo_path': photoPath, 'phone': phone, 'email': email, 'address': address, 'spotify_profile': spotifyProfile, 'youtube_channel': youtubeChannel, 'apple_music_profile': appleMusicProfile, 'social_media_links': socialMediaLinks, 'notes': notes, 'role_details_json': roleDetailsJson ?? '{}', 'created_at': now, 'updated_at': now});
   }
   Future<List<Map<String, Object?>>> contributors() async => (await _db).rawQuery("SELECT c.*, c.role AS creator_role FROM creators c WHERE c.role IN ('Arranger','Composer','Lyricist','Producer') ORDER BY c.display_name COLLATE NOCASE");
   Future<void> saveContributor({String? id, required String displayName, String role = 'Composer', String? legalName, String? email, String? phone, String? notes}) async {
@@ -186,9 +186,9 @@ class CatalogService {
   }
   Future<void> setArtistRoles(String creatorId,List<String> roles) async => setContributorRoles(creatorId,roles);
   Future<void> deleteContributor(String creatorId) async { await (await _db).delete('creators',where:'id = ?',whereArgs:[creatorId]); }
-  Future<void> updateArtist(String id,String displayName,{String role='Artist',String? legalName,String? photoPath,String? phone,String? email,String? address,String? city,String? country,String? spotifyProfile,String? youtubeChannel,String? appleMusicProfile,String? socialMediaLinks,String? notes,String? roleDetailsJson}) async {
+  Future<void> updateArtist(String id,String displayName,{String role='Artist',String? legalName,String? photoPath,String? phone,String? email,String? address,String? spotifyProfile,String? youtubeChannel,String? appleMusicProfile,String? socialMediaLinks,String? notes,String? roleDetailsJson}) async {
     final name=displayName.trim();if(id.trim().isEmpty||name.isEmpty)throw ArgumentError('Creator ID and name are required.');
-    await (await _db).update('creators',{'display_name':name,'role':_normalizeCreatorRole(role),'legal_name':legalName?.trim(),'photo_path':photoPath,'phone':phone?.trim(),'email':email?.trim(),'address':address?.trim(),'city':city?.trim(),'country':country?.trim(),'spotify_profile':spotifyProfile?.trim(),'youtube_channel':youtubeChannel?.trim(),'apple_music_profile':appleMusicProfile?.trim(),'social_media_links':socialMediaLinks?.trim(),'notes':notes?.trim(),'role_details_json':roleDetailsJson??'{}','updated_at':_now()},where:'id = ?',whereArgs:[id]);
+    await (await _db).update('creators',{'display_name':name,'role':_normalizeCreatorRole(role),'legal_name':legalName?.trim(),'photo_path':photoPath,'phone':phone?.trim(),'email':email?.trim(),'address':address?.trim(),'spotify_profile':spotifyProfile?.trim(),'youtube_channel':youtubeChannel?.trim(),'apple_music_profile':appleMusicProfile?.trim(),'social_media_links':socialMediaLinks?.trim(),'notes':notes?.trim(),'role_details_json':roleDetailsJson??'{}','updated_at':_now()},where:'id = ?',whereArgs:[id]);
   }
 
   Future<void> _ensureDefaultPlatforms() async {

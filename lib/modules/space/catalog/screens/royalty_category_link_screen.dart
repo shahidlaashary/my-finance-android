@@ -169,18 +169,35 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
     required String? value,
     required List<DropdownMenuItem<String>> items,
     required ValueChanged<String?> onChanged,
-  }) => Expanded(child: DropdownButtonFormField<String>(
-    value: value,
-    isExpanded: true,
-    decoration: InputDecoration(
-      labelText: label,
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
-      border: const OutlineInputBorder(),
+  }) => Expanded(
+    child: DropdownButtonFormField<String>(
+      value: value,
+      isExpanded: true,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+      style: Theme.of(context).textTheme.bodyMedium,
+      decoration: InputDecoration(
+        labelText: label,
+        isDense: true,
+        filled: true,
+        fillColor: Theme.of(context).colorScheme.surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+        ),
+      ),
+      items: items,
+      onChanged: _saving ? null : onChanged,
     ),
-    items: items,
-    onChanged: _saving ? null : onChanged,
-  ));
+  );
 
   List<DropdownMenuItem<String>> _entityItems(List<Map<String, Object?>> rows) =>
       rows.map((r) => DropdownMenuItem<String>(
@@ -198,20 +215,43 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
     final key = received ? _company : _recipient;
     final links = received ? _receivedLinks : _paidLinks;
     final linked = key != null && links.containsKey(key);
-    final compact = TextButton.styleFrom(
-      minimumSize: const Size(0, 34),
-      padding: const EdgeInsets.symmetric(horizontal: 9),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    return Row(
+      children: [
+        if (linked)
+          TextButton.icon(
+            onPressed: !_saving ? () => _unlink(received) : null,
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+            ),
+            icon: const Icon(Icons.link_off_rounded, size: 16),
+            label: const Text('Unlink'),
+          ),
+        const Spacer(),
+        if (linked)
+          OutlinedButton(
+            onPressed: !_saving ? () => _change(received) : null,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 13),
+              visualDensity: VisualDensity.compact,
+            ),
+            child: const Text('Change'),
+          ),
+        const SizedBox(width: 8),
+        FilledButton.icon(
+          onPressed: !_saving ? () => _save(received) : null,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            visualDensity: VisualDensity.compact,
+          ),
+          icon: Icon(_saving ? Icons.hourglass_top_rounded : Icons.check_rounded, size: 16),
+          label: Text(_saving ? 'Saving' : linked ? 'Update' : 'Save'),
+        ),
+      ],
     );
-    return Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-      TextButton(onPressed: linked && !_saving ? () => _change(received) : null,
-        style: compact, child: const Text('Change')),
-      TextButton(onPressed: !_saving ? () => _save(received) : null,
-        style: compact, child: const Text('Save')),
-      TextButton(onPressed: linked && !_saving ? () => _unlink(received) : null,
-        style: compact.copyWith(foregroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.error)),
-        child: const Text('Unlink')),
-    ]);
   }
 
   Widget _section({
@@ -223,52 +263,143 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
     final selected = received ? _company : _recipient;
     final links = received ? _receivedLinks : _paidLinks;
     final linkedCategory = selected == null ? null : links[selected]?.toString();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [
-        Icon(received ? Icons.south_west_rounded : Icons.north_east_rounded,
-          size: 17, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(width: 7),
-        Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-      ]),
-      const SizedBox(height: 9),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _selector(
-          label: received ? 'Company' : 'Recipient',
-          value: selected,
-          items: _entityItems(entities),
-          onChanged: (v) => setState(() {
-            if (received) { _company = v; _incomeCategory = v == null ? null : _receivedLinks[v]?.toString(); }
-            else { _recipient = v; _expenseCategory = v == null ? null : _paidLinks[v]?.toString(); }
-          }),
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(
+                received ? Icons.call_received_rounded : Icons.call_made_rounded,
+                size: 19,
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                    received ? 'Connect a company to an income category' : 'Connect a recipient to an expense category',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            if (linkedCategory != null)
+              Container(
+                constraints: const BoxConstraints(maxWidth: 112),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: colors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.check_circle_rounded, size: 13, color: colors.onSecondaryContainer),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        'Linked',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.onSecondaryContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
-        const SizedBox(width: 8),
-        _selector(
-          label: received ? 'Income Category' : 'Expense Category',
-          value: received ? _incomeCategory : _expenseCategory,
-          items: _categoryItems(categories),
-          onChanged: (v) => setState(() {
-            if (received) { _incomeCategory = v; } else { _expenseCategory = v; }
-          }),
+        const SizedBox(height: 13),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _selector(
+              label: received ? 'Company' : 'Recipient',
+              value: selected,
+              items: _entityItems(entities),
+              onChanged: (v) => setState(() {
+                if (received) { _company = v; _incomeCategory = v == null ? null : _receivedLinks[v]?.toString(); }
+                else { _recipient = v; _expenseCategory = v == null ? null : _paidLinks[v]?.toString(); }
+              }),
+            ),
+            const SizedBox(width: 9),
+            _selector(
+              label: received ? 'Income Category' : 'Expense Category',
+              value: received ? _incomeCategory : _expenseCategory,
+              items: _categoryItems(categories),
+              onChanged: (v) => setState(() {
+                if (received) { _incomeCategory = v; } else { _expenseCategory = v; }
+              }),
+            ),
+          ],
         ),
-      ]),
-      const SizedBox(height: 3),
-      _actions(received),
-    ]);
+        const SizedBox(height: 7),
+        if (linkedCategory != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Text(
+              'Currently linked: $linkedCategory',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ),
+        _actions(received),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-      titlePadding: const EdgeInsets.fromLTRB(16, 10, 8, 2),
-      contentPadding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      titlePadding: const EdgeInsets.fromLTRB(20, 17, 12, 5),
+      contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 17),
       title: Row(
         children: [
-          Icon(Icons.link_rounded, color: colors.primary, size: 21),
-          const SizedBox(width: 9),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(Icons.link_rounded, color: colors.onPrimaryContainer, size: 22),
+          ),
+          const SizedBox(width: 12),
           Expanded(
-            child: Text('Category Link', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Category Link', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(
+                  'Manage royalty category connections',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ],
+            ),
           ),
           IconButton(
             tooltip: 'Close',
@@ -282,7 +413,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
         width: 520,
         child: _loading
             ? const SizedBox(
-                height: 96,
+                height: 104,
                 child: Center(child: CircularProgressIndicator()),
               )
             : Column(
@@ -291,11 +422,11 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(13),
-                      border: Border.all(color: colors.outlineVariant),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.8)),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 9, 10, 2),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 7),
                       child: _section(
                         title: 'Royalties Received',
                         received: true,
@@ -304,15 +435,15 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 11),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(13),
-                      border: Border.all(color: colors.outlineVariant),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.8)),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 9, 10, 2),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 7),
                       child: _section(
                         title: 'Royalties Paid',
                         received: false,

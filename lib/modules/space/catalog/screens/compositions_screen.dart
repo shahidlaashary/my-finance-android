@@ -182,7 +182,63 @@ Future<void> showComposition(Map<String, Object?> composition) async {
 
 
 extension CompositionsRead on CatalogSectionState {
-  Widget compositionsPage() => catalogList(visibleRows(compositions, 'Compositions'), (composition) => namedEntityListTile(row: composition, kind: 'Composition', title: composition['title'].toString(), subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}', icon: Icons.library_music_outlined, onTap: () => showComposition(composition), onEdit: () => openForm('Composition', existing: composition)), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined, tabName: 'Compositions', listLayout: true);
+  Widget compositionsPage() {
+    const types = ['All', 'Original', 'Adaptation', 'Arrangement', 'Medley'];
+    final rows = visibleRows(compositions, 'Compositions');
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              showSelectedIcon: false,
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+                ),
+                textStyle: const WidgetStatePropertyAll(
+                  TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+              segments: types.map((type) => ButtonSegment<String>(
+                value: type,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(type, maxLines: 1, softWrap: false),
+                ),
+              )).toList(),
+              selected: {filterModeFor('Compositions')},
+              onSelectionChanged: (selection) => updateView(
+                () => tabFilterModes['Compositions'] = selection.first,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: catalogList(
+            rows,
+            (composition) => namedEntityListTile(
+              row: composition,
+              kind: 'Composition',
+              title: composition['title'].toString(),
+              subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
+              icon: Icons.library_music_outlined,
+              onTap: () => showComposition(composition),
+              onEdit: () => openForm('Composition', existing: composition),
+            ),
+            'No compositions yet',
+            'Register compositions, composers, lyricists, ISWC and publishing details.',
+            Icons.library_music_outlined,
+            tabName: 'Compositions',
+            listLayout: true,
+            listTopPadding: 4,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Dedicated entry page for Compositions records.

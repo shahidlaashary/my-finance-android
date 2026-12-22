@@ -145,7 +145,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
         'genres': 'Lyrics Genres',
         'writingStyle': 'Writing Style',
       },
-      if (role == 'Music Producer') ...{
+      if (role == 'Producer') ...{
         'genres': 'Music Genres',
         'daw': 'DAW / Production Software',
         'studioName': 'Studio Name',
@@ -197,7 +197,30 @@ Future<void> showArtist(Map<String,Object?> artist) async {
 
 
 extension ArtistsRead on CatalogSectionState {
-  Widget artistsPage() => catalogList(visibleRows(artists, 'Creators'), (artist) => artistListTile(artist), 'No creators yet', 'Add creators once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
+  Widget artistsPage() {
+    final rows = visibleRows(artists, 'Creators')
+        .where((row) => row['role']?.toString() == creatorRoleTab)
+        .toList();
+    const roles = ['Artist', 'Arranger', 'Composer', 'Lyricist', 'Producer'];
+    return Column(children: [
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        child: SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: roles.map((role) => ButtonSegment<String>(value: role, label: Text(role))).toList(),
+          selected: {creatorRoleTab},
+          onSelectionChanged: (selected) => updateView(() => creatorRoleTab = selected.first),
+        ),
+      ),
+      Expanded(child: catalogList(
+        rows, (creator) => artistListTile(creator),
+        'No $creatorRoleTab creators yet',
+        'Add a creator and assign the $creatorRoleTab role.',
+        Icons.people_outline, tabName: 'Creators', listLayout: true,
+      )),
+    ]);
+  }
 }
 
 /// Dedicated entry page for Artists records.

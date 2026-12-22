@@ -9,7 +9,7 @@ typedef RoyaltyFormSave = Future<void> Function(Map<String, Object?> values);
 
 // Shared layout controls for both royalty forms. Keep Notes content-driven.
 const double _royaltyFieldHeight = 48;
-const double _royaltyFieldVerticalGap = 4;
+const double _royaltyFieldVerticalGap = 10;
 const double _royaltyFieldHorizontalGap = 10;
 const double _royaltyFieldRadius = 4;
 const EdgeInsets _royaltyFieldContentPadding = EdgeInsets.symmetric(

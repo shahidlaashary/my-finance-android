@@ -121,16 +121,19 @@ class _CatalogIdentifierControlsScreenState
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         child: Column(
           children: [
             for (var i = 0; i < profiles.length; i++) ...[
-              if (i > 0) const Divider(height: 20),
+              if (i > 0) const Divider(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: SwitchListTile.adaptive(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
                       contentPadding: EdgeInsets.zero,
+                      minVerticalPadding: 0,
                       title: Text(profiles[i]['enabled'] == true
                           ? 'Active'
                           : 'Enable profile'),
@@ -140,44 +143,63 @@ class _CatalogIdentifierControlsScreenState
                     ),
                   ),
                   IconButton(
+                    visualDensity: VisualDensity.compact,
                     tooltip: 'Remove profile',
                     onPressed: () => setState(() => profiles.removeAt(i)),
                     icon: const Icon(Icons.delete_outline),
                   ),
                 ],
               ),
-              TextFormField(
-                key: ValueKey('${profiles[i]['id']}_prefix'),
-                initialValue: profiles[i]['prefix']?.toString() ?? '',
-                textCapitalization: isUpc
-                    ? TextCapitalization.none
-                    : TextCapitalization.characters,
-                keyboardType: isUpc ? TextInputType.number : TextInputType.text,
-                maxLength: isUpc ? 10 : 5,
-                onChanged: (value) =>
-                    _updateProfile(kind, i, 'prefix', value),
-                decoration: InputDecoration(
-                  labelText: isUpc
-                      ? 'GS1 Company Prefix'
-                      : 'ISRC Registrant Prefix',
-                  border: const OutlineInputBorder(),
-                  counterText: '',
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextFormField(
-                key: ValueKey('${profiles[i]['id']}_sequence'),
-                initialValue: profiles[i]['nextSerial']?.toString() ?? '1',
-                keyboardType: TextInputType.number,
-                onChanged: (value) =>
-                    _updateProfile(kind, i, 'nextSerial', value),
-                decoration: InputDecoration(
-                  labelText: isUpc ? 'Next UPC Sequence' : 'Next ISRC Sequence',
-                  border: const OutlineInputBorder(),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
+                      child: TextFormField(
+                        key: ValueKey('${profiles[i]['id']}_prefix'),
+                        initialValue: profiles[i]['prefix']?.toString() ?? '',
+                        textCapitalization: isUpc
+                            ? TextCapitalization.none
+                            : TextCapitalization.characters,
+                        keyboardType: isUpc ? TextInputType.number : TextInputType.text,
+                        maxLength: isUpc ? 10 : 5,
+                        onChanged: (value) =>
+                            _updateProfile(kind, i, 'prefix', value),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          labelText: isUpc
+                              ? 'GS1 Company Prefix'
+                              : 'ISRC Registrant Prefix',
+                          border: const OutlineInputBorder(),
+                          counterText: '',
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
+                      child: TextFormField(
+                        key: ValueKey('${profiles[i]['id']}_sequence'),
+                        initialValue: profiles[i]['nextSerial']?.toString() ?? '1',
+                        keyboardType: TextInputType.number,
+                        onChanged: (value) =>
+                            _updateProfile(kind, i, 'nextSerial', value),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          labelText: isUpc ? 'Next UPC Sequence' : 'Next ISRC Sequence',
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
-            if (profiles.isNotEmpty) const SizedBox(height: 8),
+            if (profiles.isNotEmpty) const SizedBox(height: 4),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(

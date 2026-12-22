@@ -563,7 +563,7 @@ Future<void> openPlusSheet({int initialIndex = 2}) async {
             'Composition' => CompositionForm(artists: artists, labels: labels, publishers: publishers,
               companies: companies, distributors: distributors, releases: releases,
 onSave: save),
-            'Royalty' => RoyaltyForms(artists: artists, labels: labels, publishers: publishers,
+            'Royalty' => RoyaltyForms(artists: artists, labels: labels, companies: companies, publishers: publishers,
               distributors: distributors,
               wallets: wallets,
               onSave: save),

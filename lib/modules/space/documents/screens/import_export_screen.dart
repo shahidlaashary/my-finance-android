@@ -28,7 +28,6 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       'Releases',
       'Tracks',
       'Compositions',
-      'Contributors',
       'Territories',
       'Stores / Platforms',
       'Distribution Setup',

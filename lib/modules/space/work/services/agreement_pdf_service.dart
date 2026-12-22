@@ -1709,6 +1709,27 @@ class AgreementPdfService {
                 ),
               ],
             ]),
+            if (!qrCodeEnabled && vendorStamp != null)
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Expanded(child: pw.SizedBox()),
+                  pw.SizedBox(width: 12),
+                  pw.SizedBox(
+                    width: qrSize + 50,
+                    child: pw.Align(
+                      alignment: pw.Alignment.topCenter,
+                      child: pw.Padding(
+                        padding: pw.EdgeInsets.only(
+                          left: vendorStampHorizontalOffset,
+                          top: vendorStampVerticalOffset,
+                        ),
+                        child: vendorStamp,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             if (qrCodeEnabled && qrVerificationTextEnabled)
               pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,

@@ -54,6 +54,8 @@ class _CatalogIdentifierControlsScreenState
       };
 
   void _addProfile(String kind) {
+    final profiles = kind == 'upc' ? _upcProfiles : _isrcProfiles;
+    if (profiles.length >= 10) return;
     setState(() {
       if (kind == 'upc') {
         _upcProfiles = [..._upcProfiles, _newProfile(kind)];
@@ -203,9 +205,13 @@ class _CatalogIdentifierControlsScreenState
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
-                onPressed: () => _addProfile(kind),
+                onPressed: profiles.length >= 10 ? null : () => _addProfile(kind),
                 icon: const Icon(Icons.add),
-                label: Text(isUpc ? 'Add UPC Profile' : 'Add ISRC Profile'),
+                label: Text(profiles.length >= 10
+                    ? 'Maximum 10 profiles'
+                    : isUpc
+                        ? 'Add UPC Profile'
+                        : 'Add ISRC Profile'),
               ),
             ),
             const SizedBox(height: 4),

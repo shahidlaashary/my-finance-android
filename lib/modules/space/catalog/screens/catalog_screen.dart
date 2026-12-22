@@ -352,13 +352,17 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
 
   @override
   Widget build(BuildContext context) {
+    final canPopOuterRoute = ModalRoute.of(context)?.canPop ?? false;
+    final showBackButton = canGoBack || canPopOuterRoute;
     return Scaffold(
       appBar: host.showAppBar ? SpaceAppBar(
-        leading: canGoBack
+        leading: showBackButton
             ? IconButton(
                 tooltip: 'Back',
                 icon: const Icon(Icons.arrow_back),
-                onPressed: goBack,
+                onPressed: canGoBack
+                    ? goBack
+                    : () => Navigator.of(context).maybePop(),
               )
             : null,
         automaticallyImplyLeading: false,

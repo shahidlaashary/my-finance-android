@@ -610,7 +610,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       role == 'composer' ? 'Composer' : 'Lyricist',
       validValue,
       [
-        const DropdownMenuItem<String?>(value: null, child: Text('Select Contributor')),
+        const DropdownMenuItem<String?>(value: null, child: Text('Select Creator')),
         ...contributors.map((contributor) => DropdownMenuItem<String?>(
           value: contributor['id']?.toString(),
           child: Text(
@@ -737,7 +737,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           isEmpty: selectedNames.isEmpty,
           decoration: InputDecoration(
             labelText: _creditRoleLabel(role),
-            hintText: 'Select Contributor',
+            hintText: 'Select Creator',
             border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
             constraints: const BoxConstraints.tightFor(height: 48),
             isDense: true,
@@ -776,7 +776,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 final roleLabel = _creditRoleLabel(role).toLowerCase();
                 final created = updated.where((row) => (row['contributor_roles']?.toString() ?? '').split(',').map((value) => value.trim().toLowerCase()).contains(roleLabel)).toList();
                 setState(() { _availableContributors = List<Map<String, Object?>>.of(updated); if (created.isNotEmpty) _compositionCredits[role]!.add(created.last['id'].toString()); });
-              }, icon: const Icon(Icons.add, size: 18), label: const Text('Create Contributor')))),
+              }, icon: const Icon(Icons.add, size: 18), label: const Text('Create Creator')))),
             const Divider(height: 1),
             Expanded(child: filtered.isEmpty ? Center(child: Text(roleContributors.isEmpty ? 'No ${_creditRoleLabel(role).toLowerCase()} contributors yet.' : 'No contributors found.')) : ListView.builder(
               itemCount: filtered.length, itemBuilder: (context, index) { final row = filtered[index]; final id = row['id'].toString(); return CheckboxListTile(dense: true, value: selectedIds.contains(id), title: Text(row['display_name']?.toString() ?? ''), onChanged: (checked) => setSheetState(() { if (checked == true) { selectedIds.add(id); } else { selectedIds.remove(id); } })); })),
@@ -1198,7 +1198,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           ButtonSegment<String>(
             value: role,
             label: Text(
-              role == 'Music Producer' ? 'Producer' : role,
+              role,
               maxLines: 1,
               softWrap: false,
             ),
@@ -1229,7 +1229,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           _artistField(_artistGenres, 'Lyrics Genres'),
           _artistField(_artistWritingStyle, 'Writing Style'),
         ];
-      case 'Music Producer':
+      case 'Producer':
         return [
           _artistField(_artistGenres, 'Music Genres'),
           _artistField(_artistDaw, 'DAW / Production Software'),

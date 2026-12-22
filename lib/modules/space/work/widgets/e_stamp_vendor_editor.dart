@@ -1,6 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
+const double _vendorFieldHeight = 48;
+const double _vendorFieldGap = 10;
+const double _vendorFieldRadius = 4;
+const EdgeInsets _vendorFieldPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
+
+OutlineInputBorder _vendorFieldBorder(Color color) => OutlineInputBorder(
+  borderRadius: BorderRadius.circular(_vendorFieldRadius),
+  borderSide: BorderSide(color: color),
+);
+
+InputDecoration eStampVendorInputDecoration(BuildContext context, String label) {
+  final outline = _vendorFieldBorder(Theme.of(context).colorScheme.outline);
+  return InputDecoration(
+    labelText: label,
+    border: outline,
+    enabledBorder: outline,
+    focusedBorder: _vendorFieldBorder(Theme.of(context).colorScheme.primary),
+    disabledBorder: outline,
+    errorBorder: _vendorFieldBorder(Theme.of(context).colorScheme.error),
+    focusedErrorBorder: _vendorFieldBorder(Theme.of(context).colorScheme.error),
+    errorStyle: const TextStyle(height: 0, fontSize: 0),
+    constraints: const BoxConstraints.tightFor(height: _vendorFieldHeight),
+    isDense: true,
+    contentPadding: _vendorFieldPadding,
+  );
+}
+
 /// Shared Add/Edit dialog used by Manage Vendors and Agreement creation.
 /// Callers provide their existing dropdown implementation so its appearance
 /// and popup behavior remain unchanged in each screen.
@@ -55,39 +82,20 @@ Future<bool?> showEStampVendorEditor({
                       Expanded(
                         child: TextFormField(
                           controller: vendorController,
-                          decoration: const InputDecoration(
-                            labelText: 'Vendor Name',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            constraints: BoxConstraints.tightFor(height: 48),
-                          ),
-                          validator: (value) =>
+                          decoration: eStampVendorInputDecoration(dialogContext, 'Vendor Name'),
+validator: (value) =>
                               value == null || value.trim().isEmpty
                                   ? 'Vendor name is required'
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: _vendorFieldGap),
                       SizedBox(
-                        width: 132,
                         child: TextFormField(
                           controller: serialController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Serial',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 8,
-                            ),
-                            constraints: BoxConstraints.tightFor(height: 48),
-                          ),
-                          validator: (value) {
+                          decoration: eStampVendorInputDecoration(dialogContext, 'Serial'),
+validator: (value) {
                             final serial = int.tryParse(value?.trim() ?? '');
                             return serial == null || serial < 1
                                 ? 'Enter a serial greater than zero'
@@ -97,7 +105,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: _vendorFieldGap),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -108,39 +116,20 @@ Future<bool?> showEStampVendorEditor({
                             () => cityCodeController.text =
                                 cityCodeFor(cityController.text),
                           ),
-                          decoration: const InputDecoration(
-                            labelText: 'City',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            constraints: BoxConstraints.tightFor(height: 48),
-                          ),
-                          validator: (value) =>
+                          decoration: eStampVendorInputDecoration(dialogContext, 'City'),
+validator: (value) =>
                               value == null || value.trim().isEmpty
                                   ? 'City is required'
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: _vendorFieldGap),
                       SizedBox(
-                        width: 88,
                         child: TextFormField(
                           controller: cityCodeController,
                           textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(
-                            labelText: 'City Code',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 8,
-                            ),
-                            constraints: BoxConstraints.tightFor(height: 48),
-                          ),
-                          validator: (value) =>
+                          decoration: eStampVendorInputDecoration(dialogContext, 'City Code'),
+validator: (value) =>
                               value == null || value.trim().isEmpty
                                   ? 'City code is required'
                                   : null,
@@ -148,26 +137,17 @@ Future<bool?> showEStampVendorEditor({
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: _vendorFieldGap),
                   TextFormField(
                     controller: CourtOfficeShopController,
-                    decoration: const InputDecoration(
-                      labelText: 'Court / Office / Shop',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      constraints: BoxConstraints.tightFor(height: 48),
-                    ),
-                    validator: (value) => value == null || value.trim().isEmpty
+                    decoration: eStampVendorInputDecoration(dialogContext, 'Court / Office / Shop'),
+validator: (value) => value == null || value.trim().isEmpty
                         ? 'Court / Office text is required'
                         : null,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: _vendorFieldGap),
                   SizedBox(
-                    height: 48,
+                    height: _vendorFieldHeight,
                     child: buildProvinceField(
                       provinceCodes.containsKey(province) ? province : 'Punjab',
                       (value) => setDialogState(

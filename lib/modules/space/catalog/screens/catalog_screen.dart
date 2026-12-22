@@ -429,14 +429,6 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                       onPressed: toggleSearch,
                     ),
                   ]
-                : activeTabName == 'Contributors'
-                ? [
-                    IconButton(
-                      tooltip: 'Add Contributor',
-                      icon: const Icon(Icons.add),
-                      onPressed: () => openContributorProfileEditor(),
-                    ),
-                  ]
                 : activeTabName == 'Stores / Platforms'
                 ? [
                     IconButton(

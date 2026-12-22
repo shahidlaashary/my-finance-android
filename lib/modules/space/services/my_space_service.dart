@@ -108,7 +108,7 @@ class MySpaceService {
           title TEXT NOT NULL,
           category TEXT NOT NULL DEFAULT '',
           party_one TEXT NOT NULL DEFAULT '',
-          artist_id TEXT,
+          artist_id TEXT REFERENCES creators(id) ON DELETE SET NULL,
           cnic TEXT NOT NULL DEFAULT '',
           party_two TEXT NOT NULL DEFAULT '',
           status TEXT NOT NULL DEFAULT '',

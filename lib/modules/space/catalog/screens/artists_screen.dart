@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +26,16 @@ import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 
 extension ArtistCrud on CatalogSectionState {
+  Map<String, Object?> _decodeArtistRoleDetails(Object? raw) {
+    if (raw == null || raw.toString().trim().isEmpty) return <String, Object?>{};
+    try {
+      final decoded = jsonDecode(raw.toString());
+      return decoded is Map ? Map<String, Object?>.from(decoded) : <String, Object?>{};
+    } catch (_) {
+      return <String, Object?>{};
+    }
+  }
+
   Map<String, Object?> artistFormValues(Map<String, Object?>? existing) => {
     'name': existing?['display_name'] ?? existing?['name'],
     'legal': existing?['legal_name'],
@@ -38,6 +49,7 @@ extension ArtistCrud on CatalogSectionState {
     'address': existing?['address'],
     'country': existing?['country'],
     'artistRoles': existing?['artist_roles']?.toString().split(',').map((role) => role.trim()).toList() ?? const <String>[],
+    'artistRoleDetails': _decodeArtistRoleDetails(existing?['role_details_json']),
   };
 
   Future<void> saveArtistEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
@@ -67,13 +79,17 @@ extension ArtistCrud on CatalogSectionState {
           final country = (data['country'] as String? ?? '').trim();
           final spotify = (data['spotifyProfile'] as String? ?? '').trim();
           final youtube = (data['youtubeChannel'] as String? ?? '').trim();
+          final roleDetails = data['artistRoleDetails'] is Map
+              ? Map<String, Object?>.from(data['artistRoleDetails'] as Map)
+              : <String, Object?>{};
+          final roleDetailsJson = jsonEncode(roleDetails.map((key, value) => MapEntry(key, value.toString().trim())));
           final optional = (String value) => value.isEmpty ? null : value;
           if (editing) {
             await service.updateArtist(existing['id'].toString(), name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
               email: optional(email), address: optional(address), city: optional(city),
               country: optional(country), spotifyProfile: optional(spotify),
-              youtubeChannel: optional(youtube), notes: notes);
+              youtubeChannel: optional(youtube), notes: notes, roleDetailsJson: roleDetailsJson);
             await service.setArtistRoles(existing['id'].toString(),
               (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
           } else {
@@ -81,7 +97,7 @@ extension ArtistCrud on CatalogSectionState {
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
               email: optional(email), address: optional(address), city: optional(city),
               country: optional(country), spotifyProfile: optional(spotify),
-              youtubeChannel: optional(youtube), notes: notes);
+              youtubeChannel: optional(youtube), notes: notes, roleDetailsJson: roleDetailsJson);
             await refreshRecords();
             final createdArtist = artists.firstWhere((row) =>
               row['display_name']?.toString().trim() == name.trim());
@@ -114,11 +130,33 @@ Future<void> showArtist(Map<String,Object?> artist) async {
       ('Country', 'country'),
       ('Spotify Profile', 'spotify_profile'),
       ('YouTube Channel', 'youtube_channel'),
-      ('Apple Music Profile', 'apple_music_profile'),
       ('Social Media Links', 'social_media_links'),
       ('Notes / Biography', 'notes'),
     ].where((field) => (artist[field.$2]?.toString().trim() ?? '').isNotEmpty)
       .toList(growable: false);
+    final roleDetails = _decodeArtistRoleDetails(artist['role_details_json']);
+    final role = artist['artist_roles']?.toString().split(',').map((value) => value.trim()).firstWhere(
+      (value) => value.isNotEmpty, orElse: () => 'Artist') ?? 'Artist';
+    final roleDetailLabels = <String, String>{
+      if (role == 'Arranger' || role == 'Composer') ...{
+        'instruments': 'Instruments',
+        'genres': 'Music Genres',
+      },
+      if (role == 'Lyricist') ...{
+        'writingLanguage': 'Writing Language',
+        'genres': 'Lyrics Genres',
+        'writingStyle': 'Writing Style',
+      },
+      if (role == 'Music Producer') ...{
+        'genres': 'Music Genres',
+        'daw': 'DAW / Production Software',
+        'studioName': 'Studio Name',
+      },
+    };
+    for (final entry in roleDetailLabels.entries) {
+      final value = roleDetails[entry.key]?.toString().trim() ?? '';
+      if (value.isNotEmpty) details.add((entry.value, entry.key));
+    }
     final photoPath = artist['photo_path']?.toString();
     showModalBottomSheet<void>(
       context: context,
@@ -147,7 +185,9 @@ Future<void> showArtist(Map<String,Object?> artist) async {
                 child: Text('Artist Details', style: TextStyle(fontWeight: FontWeight.w700))),
               ...details.map((field) => ListTile(
                 dense: true, title: Text(field.$1),
-                subtitle: Text(artist[field.$2].toString()),
+                subtitle: Text(roleDetailLabels.containsKey(field.$2)
+                    ? roleDetails[field.$2].toString()
+                    : artist[field.$2].toString()),
               )),
             ],
           ])),

@@ -183,7 +183,64 @@ Future<void> showRelease(Map<String, Object?> release) async {
 
 
 extension ReleasesRead on CatalogSectionState {
-  Widget releasesPage() => catalogList(visibleRows(releases, 'Releases'), (release) => namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}${(release['takedown_status']?.toString() ?? '').isEmpty ? '' : ' • Takedown: ${takedownStatusLabel(release['takedown_status'].toString())}'}', icon: Icons.album_outlined, onTap: () => showRelease(release), onEdit: () => editRelease(release), onTakedown: () => this.requestReleaseTakedown(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
+  Widget releasesPage() {
+    const types = ['All', 'Single', 'EP', 'Album', 'Compilation'];
+    final rows = visibleRows(releases, 'Releases');
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              showSelectedIcon: false,
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+                ),
+                textStyle: const WidgetStatePropertyAll(
+                  TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+              segments: types.map((type) => ButtonSegment<String>(
+                value: type,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(type, maxLines: 1, softWrap: false),
+                ),
+              )).toList(),
+              selected: {filterModeFor('Releases')},
+              onSelectionChanged: (selection) => updateView(
+                () => tabFilterModes['Releases'] = selection.first,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: catalogList(
+            rows,
+            (release) => namedEntityListTile(
+              row: release,
+              kind: 'Release',
+              title: release['title'].toString(),
+              subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}${(release['takedown_status']?.toString() ?? '').isEmpty ? '' : ' • Takedown: ${takedownStatusLabel(release['takedown_status'].toString())}'}',
+              icon: Icons.album_outlined,
+              onTap: () => showRelease(release),
+              onEdit: () => editRelease(release),
+              onTakedown: () => this.requestReleaseTakedown(release),
+            ),
+            'No releases yet',
+            'Add a Single, EP or Album to start your music catalog.',
+            Icons.album_outlined,
+            tabName: 'Releases',
+            listLayout: true,
+            listTopPadding: 4,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 const Map<String, String> _takedownStatusLabels = {

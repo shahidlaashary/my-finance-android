@@ -21,6 +21,7 @@ class CatalogDatabaseSchema {
         legal_name TEXT, photo_path TEXT, phone TEXT, email TEXT, address TEXT,
         city TEXT, country TEXT, spotify_profile TEXT, youtube_channel TEXT,
         apple_music_profile TEXT, social_media_links TEXT, notes TEXT,
+        role_details_json TEXT NOT NULL DEFAULT '{}',
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');

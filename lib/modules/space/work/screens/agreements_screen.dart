@@ -2992,6 +2992,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
         ]) else if (!_stageTwo)
           GeneralAgreementForm(children: [
+          _field(_releaseTitle, 'Release', releaseSearch: true),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
@@ -2999,8 +3000,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               children: [
                 Expanded(
                   flex: 3,
-                  child: _field(_releaseTitle, 'Release', releaseSearch: true),
-                  _field(_stampApplicant, 'First Party', required: true),
+                  child: _field(_stampApplicant, 'First Party', required: true),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

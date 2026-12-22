@@ -16,7 +16,6 @@ typedef CatalogFormSave = Future<void> Function(Map<String, Object?> values);
 const double _catalogFormFieldHeight = 48;
 const double _catalogFormFieldVerticalGap = 10;
 const double _catalogFormFieldHorizontalGap = 10;
-const double _catalogFormFieldHorizontalGap = 10;
 const double _catalogFormFieldRadius = 4;
 const EdgeInsets _catalogFormFieldContentPadding = EdgeInsets.symmetric(
   horizontal: 12,

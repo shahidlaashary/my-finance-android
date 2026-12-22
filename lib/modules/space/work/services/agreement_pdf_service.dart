@@ -1682,7 +1682,7 @@ class AgreementPdfService {
                 pw.SizedBox(width: 12),
                 pw.SizedBox(
                   width: qrSize + 50 + qrHorizontalOffset,
-                  height: qrSize,
+                  height: qrSize + (vendorStamp != null ? 330 : 0),
                   child: pw.Stack(
                     children: [
                       pw.Align(

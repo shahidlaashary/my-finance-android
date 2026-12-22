@@ -165,7 +165,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!mounted) return;
               final pageKey = switch (record['kind']?.toString()) {
-                'Artist' => 'artists', 'Label' => 'labels', 'Company' => 'companies',
+                'Artist' || 'Creator' => 'artists', 'Label' => 'labels', 'Company' => 'companies',
                 'Distributor' => 'distributors', 'Publisher' => 'publishers', 'Release' => 'releases',
                 'Composition' => 'compositions', 'Royalty' => 'royalties', _ => 'artists',
               };

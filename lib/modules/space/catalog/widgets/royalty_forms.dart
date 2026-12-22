@@ -48,8 +48,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   final _rightsService = RightsManagementService();
   List<Map<String, Object?>> _rightsHolders = [];
   bool _rightsLoading = true;
-  final _periodStart = TextEditingController();
-  final _periodEnd = TextEditingController();
+  String? _selectedMonth;
+
   final _receivedDate = TextEditingController(text: _today());
   final _gross = TextEditingController();
   final _deductions = TextEditingController(text: '0');
@@ -106,8 +106,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       }
     }
     _labelName = v['label_name']?.toString();
-    _periodStart.text = v['period_start']?.toString() ?? '';
-    _periodEnd.text = v['period_end']?.toString() ?? '';
+    final savedPeriodStart = DateTime.tryParse(v['period_start']?.toString() ?? '');
+    if (savedPeriodStart != null) {
+      _selectedMonth = '${savedPeriodStart.year.toString().padLeft(4, '0')}-${savedPeriodStart.month.toString().padLeft(2, '0')}';
+    }
     _receivedDate.text = v['received_date']?.toString() ?? _today();
     _gross.text = v['gross_amount']?.toString() ?? '';
     _deductions.text = v['deductions']?.toString() ?? '0';
@@ -177,7 +179,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   @override
   void dispose() {
-    for (final c in [_periodStart, _periodEnd, _receivedDate, _gross, _deductions,
+    for (final c in [_receivedDate, _gross, _deductions,
       _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _ourCommission, _paidNotes]) {
       c.dispose();
     }
@@ -193,6 +195,36 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       controller.text = '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
       setState(() {});
     }
+  }
+
+  List<DropdownMenuItem<String>> get _monthItems {
+    final now = DateTime.now();
+    final firstMonth = DateTime(now.year - 10, 1);
+    final lastMonth = DateTime(now.year + 5, 12);
+    final items = <DropdownMenuItem<String>>[];
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    for (var date = firstMonth; !date.isAfter(lastMonth); date = DateTime(date.year, date.month + 1)) {
+      final key = '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}';
+      items.add(DropdownMenuItem<String>(value: key, child: Text('${names[date.month - 1]} ${date.year}')));
+    }
+    return items;
+  }
+
+  String? get _periodStartValue {
+    final value = _selectedMonth;
+    if (value == null) return null;
+    final date = DateTime.tryParse('$value-01');
+    if (date == null) return null;
+    return '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-01';
+  }
+
+  String? get _periodEndValue {
+    final value = _selectedMonth;
+    if (value == null) return null;
+    final date = DateTime.tryParse('$value-01');
+    if (date == null) return null;
+    final lastDay = DateTime(date.year, date.month + 1, 0).day;
+    return '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${lastDay.toString().padLeft(2, '0')}';
   }
 
   OutlineInputBorder _fieldBorder(Color color) => OutlineInputBorder(
@@ -370,9 +402,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: (v) => setState(() => _labelName = v),
       ),
       ),
-      _fieldRow(
-        _dateField(_periodStart, 'Period start'),
-        _dateField(_periodEnd, 'Period end'),
+      DropdownButtonFormField<String>(
+        value: _selectedMonth,
+        isExpanded: true,
+        decoration: _validationDropdownDecoration('Month', hasError: _showValidationErrors && _selectedMonth == null),
+        items: _monthItems,
+        onChanged: (value) => setState(() => _selectedMonth = value),
+        validator: (value) => value == null || value.isEmpty ? 'Select a month' : null,
       ),
       _fieldRow(
         _dateField(_receivedDate, 'Receiving date'),
@@ -540,7 +576,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               'distributor': _partnerType == 'distributor' ? _partnerName : null,
               'publisher': _partnerType == 'publisher' ? _partnerName : null,
               'type': _partnerType, 'label_name': _labelName,
-              'period_start': _periodStart.text.trim(), 'period_end': _periodEnd.text.trim(),
+              'period_start': _periodStartValue, 'period_end': _periodEndValue,
               'received_date': _receivedDate.text.trim(), 'gross_amount': gross,
               'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),
               'wallet_id': _walletId, 'statement_path': _statementPath,

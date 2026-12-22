@@ -72,7 +72,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   static String _newPaymentReference() {
     final digits = Random.secure().nextInt(100000000).toString().padLeft(8, '0');
-    return 'SL' + digits;
+    return 'SL-' + digits;
   }
 
   static String _displayDate(Object? value) {

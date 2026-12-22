@@ -944,8 +944,8 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                   Slider(
                     value: _defaultDeduction,
                     min: 0,
-                    max: 100,
-                    divisions: 100,
+                    max: 99,
+                    divisions: 99,
                     label: '$deduction%',
                     onChanged: _saving ? null : (value) => setState(() => _defaultDeduction = value),
                   ),

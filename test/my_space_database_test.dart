@@ -63,6 +63,10 @@ void main() {
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'composition_fingerprints', 'composition_match_histories', 'activity_logs', 'metadata']));
     expect(tables, isNot(contains('ai_music_projects')));
     expect(tables, isNot(contains('space_estamp_inactive_vendors')));
+    expect(tables, isNot(contains('artists')));
+    expect(tables, isNot(contains('artist_roles')));
+    expect(tables, isNot(contains('catalog_contributors')));
+    expect(tables, isNot(contains('contributor_roles')));
     expect(tables, isNot(contains('agreement_stamps')));
 
     final vendorStampColumns = await database.rawQuery('PRAGMA table_info(vendor_stamps)');

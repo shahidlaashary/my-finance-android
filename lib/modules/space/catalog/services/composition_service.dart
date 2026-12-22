@@ -23,10 +23,10 @@ class CompositionService {
           COALESCE(pc.name, c.publisher_name) AS publisher_name,
           c.notes, c.created_at, c.updated_at,
           (SELECT GROUP_CONCAT(con.display_name, ', ')
-           FROM composition_credits cc JOIN catalog_contributors con ON con.id = cc.contributor_id
+           FROM composition_credits cc JOIN creators con ON con.id = cc.contributor_id
            WHERE cc.composition_id = c.id AND cc.credit_role = 'composer') AS composers,
           (SELECT GROUP_CONCAT(con.display_name, ', ')
-           FROM composition_credits cc JOIN catalog_contributors con ON con.id = cc.contributor_id
+           FROM composition_credits cc JOIN creators con ON con.id = cc.contributor_id
            WHERE cc.composition_id = c.id AND cc.credit_role = 'lyricist') AS lyricists,
           cp.publisher_id AS publisher_id
         FROM compositions c
@@ -134,7 +134,7 @@ class CompositionService {
   Future<List<Map<String, Object?>>> creditsForComposition(String id) async =>
       (await _db).rawQuery('''
         SELECT con.id AS contributor_id, con.display_name, cc.credit_role, cc.position
-        FROM composition_credits cc JOIN catalog_contributors con ON con.id = cc.contributor_id
+        FROM composition_credits cc JOIN creators con ON con.id = cc.contributor_id
         WHERE cc.composition_id = ? ORDER BY cc.credit_role, cc.position
       ''', [id]);
 

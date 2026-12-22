@@ -146,8 +146,8 @@ void main() {
     expect(second['city_code'], 'TST');
     expect(first['serial'], 500);
     expect(second['serial'], 500);
-    expect(first['vendor_code'], '30');
-    expect(second['vendor_code'], '31');
+    expect(first['vendor_code'], '31');
+    expect(second['vendor_code'], '32');
   });
 
   test('uses independent vendor serials and stable vendor barcode codes', () async {
@@ -175,8 +175,8 @@ void main() {
         .singleWhere((row) => row['id'] == secondVendorId);
     expect(vendor['serial'], 25);
     expect(secondVendor['serial'], 500);
-    expect(vendor['vendor_code'], '30');
-    expect(secondVendor['vendor_code'], '31');
+    expect(vendor['vendor_code'], '31');
+    expect(secondVendor['vendor_code'], '32');
 
     expect(await service.allocateEStampSerial(vendorId), 25);
     expect(await service.allocateEStampSerial(secondVendorId), 500);

@@ -76,8 +76,6 @@ extension RoyaltyCrud on CatalogSectionState {
       'sourceName': (data['type']?.toString() == 'publisher' ? data['publisher'] : data['distributor'])?.toString() ?? '',
       'sourceType': data['type']?.toString() ?? 'distributor',
       'labelName': data['label_name']?.toString(),
-      'periodStart': data['period_start']?.toString() ?? '',
-      'periodEnd': data['period_end']?.toString() ?? '',
       'receivedDate': data['received_date']?.toString() ?? '',
       'grossAmount': (data['gross_amount'] as num?)?.toDouble() ?? 0,
       'deductions': (data['deductions'] as num?)?.toDouble() ?? 0,
@@ -91,7 +89,6 @@ extension RoyaltyCrud on CatalogSectionState {
       await royaltyService.updateReceived(
         id: existing['id'].toString(), sourceName: args['sourceName'] as String,
         sourceType: args['sourceType'] as String, labelName: args['labelName'] as String?,
-        periodStart: args['periodStart'] as String, periodEnd: args['periodEnd'] as String,
         receivedDate: args['receivedDate'] as String, grossAmount: args['grossAmount'] as double,
         deductions: args['deductions'] as double, currencyCode: args['currencyCode'] as String,
         walletId: args['walletId'] as int, statementPath: args['statementPath'] as String?,
@@ -270,7 +267,7 @@ extension RoyaltiesRead on CatalogSectionState {
         onTap: () => openRoyaltyDetails(row, paid: false),
         leading: const CircleAvatar(child: Icon(Icons.call_received_rounded)),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}', maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: Text('Received: ${row['received_date'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('${row['currency_code'] ?? ''} ${((row['net_amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
           PopupMenuButton<String>(

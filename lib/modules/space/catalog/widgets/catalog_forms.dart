@@ -1139,7 +1139,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
-        segments: CatalogService.contributorRoleOptions.map((role) =>
+        segments: CatalogService.contributorRoleOptions.where((role) => role != 'Remixer').map((role) =>
           ButtonSegment<String>(
             value: role,
             label: FittedBox(

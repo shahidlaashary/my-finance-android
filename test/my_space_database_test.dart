@@ -53,8 +53,9 @@ void main() {
       'vendor_stamps',
       'estamp_inactive_vendors',
       'documents',
-      'artists',
+      'creators',
       'releases',
+      // The unified creator schema replaces all former split role tables.
       'release_tracks',
       'compositions',
       'royalty_records',

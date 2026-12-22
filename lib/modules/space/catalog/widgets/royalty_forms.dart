@@ -9,7 +9,6 @@ typedef RoyaltyFormSave = Future<void> Function(Map<String, Object?> values);
 
 // Shared layout controls for both royalty forms. Keep Notes content-driven.
 const double _royaltyFieldHeight = 48;
-const double _royaltyDropdownIconSize = 24;
 const double _royaltyFieldVerticalGap = 8;
 const double _royaltyFieldHorizontalGap = 10;
 const double _royaltyFieldRadius = 4;
@@ -557,7 +556,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         DropdownButtonFormField<String>(
           value: _partnerSelection,
           isExpanded: true,
-          iconSize: _royaltyDropdownIconSize,
           decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),
           items: sources.map((r) => DropdownMenuItem<String>(
             value: '${r['type']}|${r['name']}',
@@ -573,7 +571,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         DropdownButtonFormField<String>(
           value: _companyLabelSelection,
           isExpanded: true,
-          iconSize: _royaltyDropdownIconSize,
           decoration: _validationDropdownDecoration('Company / Label', hasError: false),
           items: [
             ...widget.companies.map((row) => DropdownMenuItem<String>(
@@ -593,7 +590,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         DropdownButtonFormField<int>(
           value: _walletId,
           isExpanded: true,
-          iconSize: _royaltyDropdownIconSize,
           decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
           items: widget.wallets.map((w) => DropdownMenuItem<int>(
             value: (w['id'] as num).toInt(),
@@ -615,7 +611,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               borderRadius: BorderRadius.circular(_royaltyFieldRadius),
               child: InputDecorator(
                 decoration: _validationDropdownDecoration('Month', hasError: hasError).copyWith(
-                  suffixIcon: const Icon(Icons.arrow_drop_down, size: _royaltyDropdownIconSize),
+                  suffixIcon: const Icon(Icons.arrow_drop_down),
                 ),
                 child: Text(
                   _selectedMonthLabel,
@@ -691,7 +687,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
-        iconSize: _royaltyDropdownIconSize,
         decoration: _validationDropdownDecoration('Paid To', hasError: false),
         items: const [
           DropdownMenuItem(value: 'artist', child: Text('Artist')),
@@ -703,7 +698,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientId,
         isExpanded: true,
-        iconSize: _royaltyDropdownIconSize,
         decoration: _validationDropdownDecoration(
           _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
           hasError: _showValidationErrors && _recipientId == null),
@@ -718,7 +712,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         DropdownButtonFormField<int>(
           value: _walletId,
           isExpanded: true,
-          iconSize: _royaltyDropdownIconSize,
           decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
           items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
             value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),

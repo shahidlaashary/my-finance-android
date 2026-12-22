@@ -26,7 +26,6 @@ import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 
 extension CatalogSharedLists on CatalogSectionState {

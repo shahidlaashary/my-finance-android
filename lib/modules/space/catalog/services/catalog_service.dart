@@ -191,7 +191,7 @@ class CatalogService {
     return value;
   }
 
-  Future<void> createArtist(String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes}) async {
+  Future<void> createArtist(String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes, String? roleDetailsJson}) async {
     final name = displayName.trim();
     if (name.isEmpty) throw ArgumentError('Artist name is required.');
     final now = _now();
@@ -201,6 +201,7 @@ class CatalogService {
       'city': city, 'country': country, 'spotify_profile': spotifyProfile,
       'youtube_channel': youtubeChannel, 'apple_music_profile': appleMusicProfile,
       'social_media_links': socialMediaLinks, 'notes': notes,
+      'role_details_json': roleDetailsJson ?? '{}',
       'created_at': now, 'updated_at': now,
     });
   }
@@ -312,7 +313,7 @@ class CatalogService {
         where: 'id = ?', whereArgs: [contributorId]);
   }
 
-  Future<void> updateArtist(String id, String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes}) async {
+  Future<void> updateArtist(String id, String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes, String? roleDetailsJson}) async {
     final name = displayName.trim();
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Artist ID and name are required.');
     await (await _db).update('artists', {
@@ -321,7 +322,7 @@ class CatalogService {
       'city': city?.trim(), 'country': country?.trim(),
       'spotify_profile': spotifyProfile?.trim(), 'youtube_channel': youtubeChannel?.trim(),
       'apple_music_profile': appleMusicProfile?.trim(), 'social_media_links': socialMediaLinks?.trim(),
-      'notes': notes?.trim(), 'updated_at': _now(),
+      'notes': notes?.trim(), 'role_details_json': roleDetailsJson ?? '{}', 'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
   }
 

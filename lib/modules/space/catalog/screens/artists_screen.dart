@@ -111,6 +111,16 @@ extension ArtistCrud on CatalogSectionState {
 
 extension ArtistDetails on CatalogSectionState {
 Future<void> showArtist(Map<String,Object?> artist) async {
+    final artistId = artist['id']?.toString() ?? '';
+    final db = await MySpaceService.instance.database;
+    final linkedAgreements = artistId.isEmpty
+        ? <Map<String, Object?>>[]
+        : await db.query(
+            'work_agreements',
+            where: 'artist_id = ?',
+            whereArgs: [artistId],
+            orderBy: 'updated_at DESC, id DESC',
+          );
     final details = <(String, String)>[
       ('Role', 'role'),
       ('Legal / Stage Name', 'legal_name'),
@@ -178,6 +188,32 @@ Future<void> showArtist(Map<String,Object?> artist) async {
                     : artist[field.$2].toString()),
               )),
             ],
+            const Divider(height: 1),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: Text('Agreements', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+            if (linkedAgreements.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 18),
+                child: Text('No agreements linked to this Artist'),
+              )
+            else
+              ...linkedAgreements.map((agreement) => ListTile(
+                dense: true,
+                leading: const Icon(Icons.description_outlined),
+                title: Text(
+                  agreement['title']?.toString().trim().isNotEmpty == true
+                      ? agreement['title'].toString()
+                      : 'Untitled Agreement',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text([
+                  agreement['category']?.toString() ?? '',
+                  agreement['status']?.toString() ?? '',
+                ].where((value) => value.trim().isNotEmpty).join(' • ')),
+              )),
           ])),
         ]),
       )),

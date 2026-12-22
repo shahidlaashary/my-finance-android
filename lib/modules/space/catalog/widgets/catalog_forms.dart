@@ -109,8 +109,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   final _assetType = TextEditingController(text: 'release_track');
   final _assetId = TextEditingController();
   final _payee = TextEditingController();
-  final _periodStart = TextEditingController();
-  final _periodEnd = TextEditingController();
   final _gross = TextEditingController();
   final _deductions = TextEditingController(text: '0');
   final _currency = TextEditingController(text: 'USD');
@@ -253,8 +251,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     _assetType.text = v['assetType']?.toString() ?? 'release_track';
     _assetId.text = v['assetId']?.toString() ?? '';
     _payee.text = v['payee']?.toString() ?? '';
-    _periodStart.text = v['periodStart'] == null ? '' : (_parseDateValue(v['periodStart'].toString()) == null ? '' : _displayDate(_parseDateValue(v['periodStart'].toString())!));
-    _periodEnd.text = v['periodEnd'] == null ? '' : (_parseDateValue(v['periodEnd'].toString()) == null ? '' : _displayDate(_parseDateValue(v['periodEnd'].toString())!));
     _gross.text = v['gross']?.toString() ?? '';
     _deductions.text = v['deductions']?.toString() ?? '0';
     _currency.text = v['currency']?.toString() ?? 'USD';
@@ -358,7 +354,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   @override
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_artistInstruments,_artistGenres,_artistWritingLanguage,_artistWritingStyle,_artistDaw,_artistStudioName,_portalUrl,_date,_upc,_isrc,
-      _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
       _currency,_paidAt,_reference,_iswc,_publisher,_originalWorkTitle,_originalComposer,_adaptationDetails,_arrangementDetails,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) {
       c.dispose();
     }
@@ -2152,8 +2147,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     'iswc': _iswc.text.trim(), 'publisher': _publisher.text.trim(),
     'publisherId': _publisherId,
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
-    'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),
-    'periodEnd': _storedDate(_periodEnd.text), 'gross': _gross.text.trim(),
     'deductions': _deductions.text.trim(), 'currency': _currency.text.trim(),
     'status': _status, 'paidAt': _storedDate(_paidAt.text),
     'reference': _reference.text.trim(),
@@ -2182,7 +2175,6 @@ class _CatalogFormsState extends State<CatalogForms> {
       if (!mounted) return;
       _formKey.currentState!.reset();
       for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
-        _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
       _deductions.text = '0';
       for (final controller in _releaseTrackTitles) { controller.clear(); }
       for (final controller in _releaseTrackIsrcs) { controller.clear(); }

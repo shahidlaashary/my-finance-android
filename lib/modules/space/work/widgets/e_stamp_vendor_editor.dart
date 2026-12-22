@@ -68,6 +68,7 @@ Future<bool?> showEStampVendorEditor({
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
+          contentPadding: const EdgeInsets.all(12),
           title: Text(existing == null ? 'Add Vendor' : 'Edit Vendor'),
           content: SizedBox(
             width: 420,

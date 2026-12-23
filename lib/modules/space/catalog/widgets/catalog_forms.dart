@@ -994,7 +994,6 @@ class _CatalogFormsState extends State<CatalogForms> {
               alignment: Alignment.centerRight,
               child: Switch(
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
                 value: _releaseTrackAiGenerated[i] == 'Yes',
                 onChanged: (value) => setState(
                   () => _releaseTrackAiGenerated[i] = value ? 'Yes' : 'No',

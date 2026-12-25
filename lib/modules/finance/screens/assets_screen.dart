@@ -72,7 +72,7 @@ class AssetsScreenState extends State<AssetsScreen> {
         ),
       ),
     );
-    await _loadData();
+    await _loadData(showLoading: false);
   }
 
   void _message(String message) {
@@ -643,7 +643,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                                   }
                                   if (!sheetContext.mounted) return;
                                   _closeAssetForm(sheetContext);
-                                  await _loadData();
+                                  await _loadData(showLoading: false);
                                   _message(asset == null ? 'Asset added successfully.' : 'Asset updated successfully.');
                                 } catch (e) { if (sheetContext.mounted) setSheetState(() => saving = false); _message('Error: $e'); }
                               },
@@ -673,7 +673,7 @@ class AssetsScreenState extends State<AssetsScreen> {
       builder: (_) => AssetValuationEntryForm(asset: asset),
     );
     if (saved == true) {
-      await _loadData();
+      await _loadData(showLoading: false);
       if (mounted) _message('Asset valuation updated.');
     }
   }
@@ -703,7 +703,7 @@ class AssetsScreenState extends State<AssetsScreen> {
         exchangeRate: (result['exchangeRate'] as num?)?.toDouble() ?? 1.0,
         isManualRate: result['isManualRate'] as bool? ?? false,
       );
-      await _loadData();
+      await _loadData(showLoading: false);
       _message('Asset sold successfully.');
     } catch (e) {
       _message('Error selling asset: $e');
@@ -742,7 +742,7 @@ class AssetsScreenState extends State<AssetsScreen> {
 
     try {
       await _service.deleteAsset(asset.id!);
-      await _loadData();
+      await _loadData(showLoading: false);
       _message('Asset deleted successfully.');
     } catch (e) {
       _message('Error deleting asset: $e');
@@ -804,7 +804,7 @@ class AssetsScreenState extends State<AssetsScreen> {
         ),
       ),
     );
-    if (mounted) await _loadData();
+    if (mounted) await _loadData(showLoading: false);
   }
 
   Future<void> _addAssetRepayment(LoansModel loan) async {
@@ -814,7 +814,7 @@ class AssetsScreenState extends State<AssetsScreen> {
       builder: (_) => AssetLoanRepaymentEntryForm(loan: loan),
     );
     if (saved == true) {
-      await _loadData();
+      await _loadData(showLoading: false);
       if (mounted) {
         _message(loan.loanType == 'given'
             ? 'Payment received successfully.'

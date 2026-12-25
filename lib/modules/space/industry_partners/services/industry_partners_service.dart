@@ -54,6 +54,8 @@ class IndustryPartnersService {
       'created_at': now,
       'updated_at': now,
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> updateCompany(
@@ -83,6 +85,8 @@ class IndustryPartnersService {
       'notes': notes?.trim(),
       'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> createLabel(
@@ -113,6 +117,8 @@ class IndustryPartnersService {
       'created_at': now,
       'updated_at': now,
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> updateLabel(
@@ -149,6 +155,8 @@ class IndustryPartnersService {
         whereArgs: [id],
       );
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> createPublisher(
@@ -180,6 +188,8 @@ class IndustryPartnersService {
       'created_at': now,
       'updated_at': now,
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> updatePublisher(
@@ -211,6 +221,8 @@ class IndustryPartnersService {
       'notes': notes?.trim(),
       'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> createDistributor(
@@ -244,6 +256,8 @@ class IndustryPartnersService {
       'created_at': now,
       'updated_at': now,
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> updateDistributor(
@@ -277,6 +291,8 @@ class IndustryPartnersService {
       'notes': notes?.trim(),
       'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<List<Map<String, Object?>>> labels() async =>
@@ -374,6 +390,8 @@ class IndustryPartnersService {
           throw ArgumentError('Unsupported Industry Partner record type.');
       }
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
   Future<List<Map<String, Object?>>> releasesForLabel(String labelId) async =>
       (await _db).rawQuery('''

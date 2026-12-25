@@ -854,6 +854,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       where: 'id = ?',
       whereArgs: [id],
     );
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> reinstateAgreement(int id) async {
@@ -885,6 +886,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       where: 'id = ?',
       whereArgs: [id],
     );
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> deleteAgreement(int id) async {

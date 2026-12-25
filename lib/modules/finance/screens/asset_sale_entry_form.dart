@@ -42,8 +42,8 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
   void initState() {
     super.initState();
     _price = TextEditingController(text: widget.asset.currentValue.toString());
-    _parties = List<Map<String, dynamic>>.from(_parties);
-    _wallets = List<Map<String, dynamic>>.from(_wallets);
+    _parties = List<Map<String, dynamic>>.from(widget.parties);
+    _wallets = List<Map<String, dynamic>>.from(widget.wallets);
     _walletId = _wallets.any((w) => (w['id'] as num).toInt() == widget.asset.walletId)
         ? widget.asset.walletId
         : (_wallets.isEmpty ? null : (_wallets.first['id'] as num).toInt());
@@ -89,7 +89,7 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
   @override
   void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _price.dispose(); _manualWalletAmount.dispose(); super.dispose(); }
 
-  Map<String, dynamic>? get _wallet => widget.wallets.cast<Map<String, dynamic>?>().firstWhere(
+  Map<String, dynamic>? get _wallet => _wallets.cast<Map<String, dynamic>?>().firstWhere(
     (w) => w != null && (w['id'] as num).toInt() == _walletId,
     orElse: () => null,
   );

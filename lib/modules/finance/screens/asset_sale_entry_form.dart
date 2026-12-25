@@ -229,7 +229,7 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
       ] else ...[
         DropdownButtonFormField<int>(
           value: _walletId, isExpanded: true, decoration: const InputDecoration(labelText: 'Receiving Wallet'),
-          items: widget.wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text('${w['name']} (${w['currency'] ?? 'PKR'})'))).toList(),
+          items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text('${w['name']} (${w['currency'] ?? 'PKR'})'))).toList(),
           onChanged: (v) { setState(() { _walletId = v; _manualAmount = false; _manualWalletAmount.clear(); }); _loadRates(); },
         ),
         if (_walletCurrency != _assetCurrency) ...[

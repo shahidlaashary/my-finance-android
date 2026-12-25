@@ -8,6 +8,7 @@ import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/finance/models/loans_model.dart';
 import 'package:my_finance/modules/finance/models/repayment_model.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 
 /// Aam ya asset-linked loans ki repayment add aur edit karne ka dedicated form.
 class AssetLoanRepaymentEntryForm extends StatefulWidget {
@@ -45,17 +46,21 @@ class _AssetLoanRepaymentEntryFormState extends State<AssetLoanRepaymentEntryFor
       _useManualRate = existing.isManualRate;
       if (existing.isManualRate && existing.walletAmount > 0) _manualRate.text = existing.walletAmount.toString();
     }
+    AppRefreshController.revision.addListener(_onAppDataChanged);
     _loadWallets();
   }
-  @override
-  void dispose() { _amount.dispose(); _notes.dispose(); _manualRate.dispose(); super.dispose(); }
+  void _onAppDataChanged() { if (mounted) _loadWallets(preserveSelection: true); }
 
-  Future<void> _loadWallets() async {
+  @override
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _amount.dispose(); _notes.dispose(); _manualRate.dispose(); super.dispose(); }
+
+  Future<void> _loadWallets({bool preserveSelection = false}) async {
+    final previousWalletId = _walletId;
     try {
       final wallets = await WalletService.getWallets();
       final matching = wallets;
       if (!mounted) return;
-      setState(() { _wallets = matching; if (matching.isNotEmpty && !matching.any((w) => (w['id'] as num).toInt() == _walletId)) _walletId = (matching.first['id'] as num).toInt(); _loading = false; });
+      setState(() { _wallets = matching; if (matching.isNotEmpty) _walletId = matching.any((w) => (w['id'] as num).toInt() == (preserveSelection ? previousWalletId : _walletId)) ? (preserveSelection ? previousWalletId : _walletId) : (matching.first['id'] as num).toInt(); _loading = false; });
       if (matching.isNotEmpty) await _loadRates();
     } catch (e) { if (mounted) setState(() => _loading = false); _message(e); }
   }

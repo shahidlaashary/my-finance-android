@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
@@ -1109,6 +1110,7 @@ class CatalogService {
         }
       }
     });
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {

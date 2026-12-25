@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import '../services/catalog_service.dart';
 
 typedef CatalogFormSave = Future<void> Function(Map<String, Object?> values);
@@ -24,6 +25,7 @@ const EdgeInsets _catalogFormFieldContentPadding = EdgeInsets.symmetric(
 typedef CatalogArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
 typedef CatalogCompanyCreate = Future<List<Map<String, Object?>>> Function(String name);
 typedef CatalogPublisherCreate = Future<List<Map<String, Object?>>> Function(String name);
+typedef CatalogFormOptionsLoader = Future<Map<String, List<Map<String, Object?>>>> Function();
 
 class CatalogForms extends StatefulWidget {
   const CatalogForms({
@@ -45,6 +47,7 @@ class CatalogForms extends StatefulWidget {
     this.onCreateArtist,
     this.onCreateCompany,
     this.onCreatePublisher,
+    this.onRefreshOptions,
   });
 
   final String kind;
@@ -64,6 +67,7 @@ class CatalogForms extends StatefulWidget {
   final CatalogArtistCreate? onCreateArtist;
   final CatalogCompanyCreate? onCreateCompany;
   final CatalogPublisherCreate? onCreatePublisher;
+  final CatalogFormOptionsLoader? onRefreshOptions;
 
   @override
   State<CatalogForms> createState() => _CatalogFormsState();
@@ -154,6 +158,11 @@ class _CatalogFormsState extends State<CatalogForms> {
   late List<Map<String, Object?>> _availableArtists;
   late List<Map<String, Object?>> _availableCompanies;
   late List<Map<String, Object?>> _availablePublishers;
+  late List<Map<String, Object?>> _availableLabels;
+  late List<Map<String, Object?>> _availableDistributors;
+  late List<Map<String, Object?>> _availablePlatforms;
+  late List<Map<String, Object?>> _availableAudioFiles;
+  bool _refreshingOptions = false;
 
   @override
   void didUpdateWidget(covariant CatalogForms oldWidget) {
@@ -169,6 +178,43 @@ class _CatalogFormsState extends State<CatalogForms> {
       _availableArtists = widget.artists.where((creator) =>
         (creator['creator_role'] ?? creator['role'])?.toString().trim().toLowerCase() == 'artist'
       ).toList(growable: false);
+    }
+    if (!identical(oldWidget.companies, widget.companies)) _availableCompanies = List.of(widget.companies);
+    if (!identical(oldWidget.publishers, widget.publishers)) _availablePublishers = List.of(widget.publishers);
+    if (!identical(oldWidget.labels, widget.labels)) _availableLabels = List.of(widget.labels);
+    if (!identical(oldWidget.distributors, widget.distributors)) _availableDistributors = List.of(widget.distributors);
+    if (!identical(oldWidget.platforms, widget.platforms)) _availablePlatforms = List.of(widget.platforms);
+    if (!identical(oldWidget.audioFiles, widget.audioFiles)) _availableAudioFiles = List.of(widget.audioFiles);
+  }
+
+  void _onWorkspaceDataChanged() async {
+    final loader = widget.onRefreshOptions;
+    if (!mounted || loader == null || _refreshingOptions) return;
+    _refreshingOptions = true;
+    try {
+      final options = await loader();
+      if (!mounted) return;
+      setState(() {
+        final creators = <String, Map<String, Object?>>{};
+        for (final creator in [...?options['artists'], ...?options['contributors']]) {
+          final id = creator['id']?.toString();
+          if (id != null && id.isNotEmpty) creators[id] = creator;
+        }
+        _availableContributors = creators.values.toList(growable: false);
+        _availableArtists = (options['artists'] ?? const <Map<String, Object?>>[]).where((creator) =>
+          (creator['creator_role'] ?? creator['role'])?.toString().trim().toLowerCase() == 'artist'
+        ).toList(growable: false);
+        _availableCompanies = List.of(options['companies'] ?? const <Map<String, Object?>>[]);
+        _availablePublishers = List.of(options['publishers'] ?? const <Map<String, Object?>>[]);
+        _availableLabels = List.of(options['labels'] ?? const <Map<String, Object?>>[]);
+        _availableDistributors = List.of(options['distributors'] ?? const <Map<String, Object?>>[]);
+        _availablePlatforms = List.of(options['platforms'] ?? const <Map<String, Object?>>[]);
+        _availableAudioFiles = List.of(options['audioFiles'] ?? const <Map<String, Object?>>[]);
+      });
+    } catch (_) {
+      // Keep the current options visible if a background refresh fails.
+    } finally {
+      _refreshingOptions = false;
     }
   }
 
@@ -194,6 +240,11 @@ class _CatalogFormsState extends State<CatalogForms> {
         .toList(growable: false);
     _availableCompanies = List<Map<String, Object?>>.of(widget.companies);
     _availablePublishers = List<Map<String, Object?>>.of(widget.publishers);
+    _availableLabels = List<Map<String, Object?>>.of(widget.labels);
+    _availableDistributors = List<Map<String, Object?>>.of(widget.distributors);
+    _availablePlatforms = List<Map<String, Object?>>.of(widget.platforms);
+    _availableAudioFiles = List<Map<String, Object?>>.of(widget.audioFiles);
+    WorkspaceDataNotifier.revision.addListener(_onWorkspaceDataChanged);
     final v = widget.initialValues;
     _name.text = v['name']?.toString() ?? '';
     _legal.text = v['legal']?.toString() ?? '';

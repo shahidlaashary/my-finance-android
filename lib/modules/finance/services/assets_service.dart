@@ -7,6 +7,10 @@ import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
+/// Asset records, valuations, sales and their linked finance records manage karta hai.
+///
+/// Purchase/sale operations coordinate wallet ledger entries and linked loans;
+/// related writes must stay inside the caller's SQLite transaction.
 class AssetsService {
   /// Check karta hai ke wallet kisi asset ki purchase ya sale mein linked hai ya nahi.
   /// Asset table ki lookup AssetsService khud manage karta hai.

@@ -5,6 +5,10 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 import 'package:my_finance/modules/staff/services/staff_service.dart';
 
+/// Income, expense, transfer and ledger operations ka shared write layer.
+///
+/// Higher-level services may coordinate domain records, while this service
+/// centralizes transaction rows and currency-rate snapshots for the ledger.
 class TransactionsService {
   /// Caller ki database transaction ke andar ledger row insert karta hai.
   /// Module services apne records coordinate kar sakti hain, lekin ledger writes

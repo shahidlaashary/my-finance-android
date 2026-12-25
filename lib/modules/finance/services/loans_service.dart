@@ -10,6 +10,10 @@ import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 
+/// Loans, repayments and their wallet/asset relationships manage karta hai.
+///
+/// Loan balance changes are coordinated with repayment ledger entries so the
+/// loan record and wallet movement remain consistent after a successful write.
 class LoansService {
   static void _validateLoanType(String loanType) {
     if (loanType != 'given' && loanType != 'taken') {

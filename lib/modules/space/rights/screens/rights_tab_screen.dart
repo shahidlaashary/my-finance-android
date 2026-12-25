@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
@@ -35,7 +36,12 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
   @override
   void initState() {
     super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
     _loadOverview();
+  }
+
+  void _onAppDataChanged() {
+    if (mounted) _loadOverview();
   }
 
   int _number(Object? value) => (value as num?)?.toInt() ?? 0;
@@ -105,6 +111,12 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
     final minute = date.minute.toString().padLeft(2, '0');
     final second = date.second.toString().padLeft(2, '0');
     return '$weekday, ${date.day} $month ${date.year} $hour:$minute:$second';
+  }
+
+  @override
+  void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
+    super.dispose();
   }
 
   @override

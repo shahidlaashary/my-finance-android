@@ -59,6 +59,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
 
   @override
   void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
     _searchDebounce?.cancel();
     _playbackCompleteSubscription?.cancel();
     _audioPlayer.dispose();
@@ -68,18 +69,17 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
     super.dispose();
   }
 
+  void _onAppDataChanged() { if (mounted) _load(showLoading: false); }
+
   void _onSearchChanged() {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 300), _load);
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool showLoading = true}) async {
     if (!mounted) return;
     final generation = ++_loadGeneration;
-    setState(() {
-      _loading = true;
-      _loadError = null;
-    });
+    if (showLoading) setState(() { _loading = true; _loadError = null; });
 
     try {
       final type = switch (_filter) {

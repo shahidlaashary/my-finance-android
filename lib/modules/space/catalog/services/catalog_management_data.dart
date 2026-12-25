@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
@@ -6,6 +7,12 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 
 class CatalogManagementData {
+  static final ValueNotifier<int> creatorRecordsRevision = ValueNotifier<int>(0);
+
+  static void notifyCreatorRecordsChanged() {
+    creatorRecordsRevision.value++;
+  }
+
   const CatalogManagementData({
     required this.catalog,
     required this.compositions,

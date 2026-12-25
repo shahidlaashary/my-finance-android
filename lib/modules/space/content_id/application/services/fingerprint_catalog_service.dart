@@ -22,6 +22,8 @@ import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 ///
 /// Fingerprint files live in managed storage while their searchable metadata is
 /// stored through the repository, allowing algorithms to evolve by version.
+/// Maintains the Content ID fingerprint catalog and its links to imported media.
+/// Fingerprint identity/version data is kept with stored results for repeatable matching.
 class FingerprintCatalogService {
   FingerprintCatalogService({
     FingerprintRepository? repository,

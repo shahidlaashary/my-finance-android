@@ -39,6 +39,8 @@ class AudioScanResult {
 /// with compatible data; comparison history is recorded separately.
 /// Runs audio fingerprint searches against the Content ID media library.
 /// Persists completed comparisons and reports progress/cancellation to callers.
+/// Orchestrates audio fingerprint scans and compares candidates against the local library.
+/// It coordinates decoding, fingerprint generation and match scoring without owning UI state.
 class AudioMatchService {
   AudioMatchService({
     MediaLibraryService? mediaLibrary,

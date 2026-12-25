@@ -13,6 +13,8 @@ import '../../infrastructure/database/ai_music_database_manager.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 /// On-device multitrack mixing, effects processing and Standard MIDI export.
+/// Runs AI Music DAW project operations, including arrangement and audio rendering.
+/// Project state is persisted separately from the rendered media files.
 class AiMusicDawService {
   AiMusicDawService({Database? database, StorageManager? storage})
       : _providedDatabase = database, _storage = storage ?? StorageManager();

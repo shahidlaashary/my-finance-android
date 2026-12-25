@@ -6,6 +6,7 @@ import '../application/services/comparison_history_service.dart';
 import '../application/services/media_library_service.dart';
 import '../domain/entities/media_file.dart';
 
+/// Compares selected audio or video assets and presents their match evidence.
 class MediaComparisonScreen extends StatefulWidget {
   const MediaComparisonScreen({super.key});
   @override

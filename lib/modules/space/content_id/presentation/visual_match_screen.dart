@@ -6,6 +6,7 @@ import '../application/services/processing_queue_service.dart';
 import '../domain/entities/media_file.dart';
 import '../domain/entities/video_fingerprint_match.dart';
 
+/// Scans video references and finds visually similar footage in the media library.
 class VisualMatchScreen extends StatefulWidget {
   const VisualMatchScreen({super.key});
   @override

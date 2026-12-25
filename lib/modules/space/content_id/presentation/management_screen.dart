@@ -12,6 +12,7 @@ import '../application/services/storage_health_service.dart';
 import '../application/services/media_library_service.dart';
 import '../infrastructure/storage/storage_manager.dart';
 
+/// Content ID maintenance screen for storage health, media cleanup and processing status.
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({super.key});
 

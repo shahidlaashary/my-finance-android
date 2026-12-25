@@ -9,6 +9,7 @@ import '../domain/entities/media_file.dart';
 import '../engines/audio_fingerprint/audio_fingerprint_matcher.dart';
 import '../engines/audio_fingerprint/auto_audio_decoder.dart';
 
+/// Searches the Content ID audio library for matching fingerprint references.
 class AudioMatchScreen extends StatefulWidget {
   const AudioMatchScreen({super.key, required this.section});
 

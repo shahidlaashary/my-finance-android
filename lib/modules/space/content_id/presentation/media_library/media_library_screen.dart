@@ -14,6 +14,7 @@ import '../../application/services/media_metadata_service.dart';
 import '../../domain/entities/media_file.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 
+/// Browses and manages imported audio, video and image records in Content ID.
 class MediaLibraryScreen extends StatefulWidget {
   const MediaLibraryScreen({super.key});
 

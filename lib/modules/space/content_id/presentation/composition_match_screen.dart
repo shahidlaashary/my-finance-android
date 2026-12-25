@@ -5,6 +5,7 @@ import '../application/services/composition_match_service.dart';
 import '../domain/entities/media_file.dart';
 import '../engines/audio_fingerprint/auto_audio_decoder.dart';
 
+/// Compares musical note content to find likely composition matches across media.
 class CompositionMatchScreen extends StatefulWidget {
   const CompositionMatchScreen({super.key});
   @override

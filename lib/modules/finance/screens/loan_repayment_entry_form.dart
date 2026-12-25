@@ -63,7 +63,7 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
       if (!mounted) return;
       setState(() { _wallets = matching; if (matching.isNotEmpty) _walletId = matching.any((w) => (w['id'] as num).toInt() == (preserveSelection ? previousWalletId : _walletId)) ? (preserveSelection ? previousWalletId : _walletId) : (matching.first['id'] as num).toInt(); _loading = false; });
       if (matching.isNotEmpty) await _loadRates();
-    } catch (e) { if (mounted) setState(() => _loading = false); _message(e); }
+    } catch (e) { if (mounted && !preserveSelection) { setState(() => _loading = false); _message(e); } }
   }
 
   String get _walletCurrency => (_wallets.firstWhere((w) => (w['id'] as num).toInt() == _walletId, orElse: () => {'currency': _loan.currency})['currency']?.toString() ?? _loan.currency).toUpperCase();

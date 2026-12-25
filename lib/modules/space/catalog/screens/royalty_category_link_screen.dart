@@ -6,6 +6,7 @@ import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import 'package:my_finance/core/database/database_manager.dart';
 
+/// Links royalty categories with the corresponding Rights records used for reporting.
 class RoyaltyCategoryLinkScreen extends StatefulWidget {
   const RoyaltyCategoryLinkScreen({
     super.key,

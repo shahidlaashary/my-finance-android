@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/catalog_reports_service.dart';
 
+/// Presents Catalog completeness and activity reports from saved Catalog records.
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
 

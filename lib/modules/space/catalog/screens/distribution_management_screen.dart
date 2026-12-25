@@ -4,6 +4,7 @@ import '../services/distribution_management_service.dart';
 import '../services/distribution_routing_service.dart';
 import '../models/distribution_provider_capability.dart';
 
+/// Manages delivery destinations, distributor connections and per-release routing.
 class DistributionManagementScreen extends StatefulWidget {
   const DistributionManagementScreen({super.key, required this.platforms, required this.distributors});
   final List<Map<String, Object?>> platforms;

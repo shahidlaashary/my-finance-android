@@ -9,6 +9,7 @@ import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
+/// Root Catalog tab that coordinates its section pages and add-record entry point.
 class CatalogTabScreen extends StatefulWidget {
   const CatalogTabScreen({super.key, required this.onOpenPage, required this.addRecordControllerKey});
   final ValueChanged<String> onOpenPage;

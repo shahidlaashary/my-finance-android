@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
+/// Configures the official identifier profiles used when assigning Catalog release codes.
 class CatalogIdentifierControlsScreen extends StatefulWidget {
   const CatalogIdentifierControlsScreen({super.key});
 

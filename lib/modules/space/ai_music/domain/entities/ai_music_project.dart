@@ -1,3 +1,5 @@
+/// Saved AI Music generation project, including prompt, style and output metadata.
+/// Audio output is referenced by path; project records do not embed media bytes.
 class AiMusicProject {
   const AiMusicProject({
     required this.id, required this.title, required this.prompt, required this.lyrics,

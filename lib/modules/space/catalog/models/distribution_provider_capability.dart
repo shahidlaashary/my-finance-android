@@ -5,6 +5,8 @@ enum DistributionProviderRole {
   distributor,
 }
 
+/// Describes what a distribution or discovery provider supports in Catalog.
+/// Capability flags guide UI availability; they do not imply an API integration exists.
 class DistributionProviderCapability {
   const DistributionProviderCapability({
     required this.role,

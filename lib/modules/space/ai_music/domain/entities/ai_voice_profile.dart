@@ -1,3 +1,5 @@
+/// Voice profile metadata, including sample location and recorded consent scope.
+/// Consent fields travel with the profile so conversion workflows can enforce eligibility.
 class AiVoiceProfile {
   const AiVoiceProfile({
     required this.id, required this.displayName, required this.ownerName,

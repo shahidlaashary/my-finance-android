@@ -1,5 +1,7 @@
 import '../entities/media_file.dart';
 
+/// Persistence contract for Content ID media-library records.
+/// Query filters and paging are implemented by the selected storage adapter.
 abstract interface class MediaRepository {
   Future<void> register(MediaFile mediaFile);
 

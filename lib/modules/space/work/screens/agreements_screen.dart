@@ -1208,6 +1208,64 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (_eStampTrackRows.isEmpty) _addEStampTrackRow(notify: false);
   }
 
+  Future<void> _populateEStampTracksFromRelease(String releaseId) async {
+    final tracks = await CatalogService().releaseTracks(releaseId);
+    final contributorIds = tracks
+        .expand((track) => [
+              track['lyricist_contributor_id']?.toString().trim() ?? '',
+              track['composer_contributor_id']?.toString().trim() ?? '',
+            ])
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    final creatorNames = <String, String>{};
+    if (contributorIds.isNotEmpty) {
+      final db = await MySpaceService.instance.database;
+      final placeholders = List.filled(contributorIds.length, '?').join(', ');
+      final creators = await db.query(
+        'creators',
+        columns: ['id', 'display_name'],
+        where: 'id IN ($placeholders)',
+        whereArgs: contributorIds,
+      );
+      for (final creator in creators) {
+        final id = creator['id']?.toString() ?? '';
+        final name = creator['display_name']?.toString() ?? '';
+        if (id.isNotEmpty) creatorNames[id] = name;
+      }
+    }
+
+    for (final row in _eStampTrackRows) {
+      for (final controller in row.values) {
+        controller.dispose();
+      }
+    }
+    _eStampTrackRows.clear();
+
+    for (final track in tracks) {
+      final lyricistId =
+          track['lyricist_contributor_id']?.toString().trim() ?? '';
+      final composerId =
+          track['composer_contributor_id']?.toString().trim() ?? '';
+      _eStampTrackRows.add({
+        'track_title': TextEditingController(
+          text: track['title']?.toString() ?? '',
+        ),
+        'artist': TextEditingController(text: _stampApplicant.text.trim()),
+        'lyricist': TextEditingController(
+          text: creatorNames[lyricistId] ?? '',
+        ),
+        'composer': TextEditingController(
+          text: creatorNames[composerId] ?? '',
+        ),
+      });
+    }
+
+    if (_eStampTrackRows.isEmpty) _addEStampTrackRow(notify: false);
+    if (mounted) setState(() {});
+  }
+
   void _addEStampTrackRow({bool notify = true}) {
     _eStampTrackRows.add({
       'track_title': TextEditingController(),
@@ -1762,6 +1820,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _selectedReleaseId = releaseId;
       target.text = artistName;
       _applyingReleaseSelection = false;
+      await _populateEStampTracksFromRelease(releaseId);
+      if (!mounted) return;
       setState(() {});
     } finally {
       searchController.dispose();

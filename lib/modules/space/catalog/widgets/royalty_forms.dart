@@ -221,7 +221,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     if (!identical(oldWidget.companies, widget.companies)) _availableCompanies = List.of(widget.companies);
     if (!identical(oldWidget.publishers, widget.publishers)) _availablePublishers = List.of(widget.publishers);
     if (!identical(oldWidget.distributors, widget.distributors)) _availableDistributors = List.of(widget.distributors);
-    if (!identical(oldWidget.wallets, widget.wallets)) _availableWallets = _availableWallets.map((row) => Map<String, Object?>.from(row)).toList();
+    if (!identical(oldWidget.wallets, widget.wallets)) _availableWallets = widget.wallets.map((row) => Map<String, Object?>.from(row)).toList();
   }
 
   Future<void> _loadDefaultCommission() async {

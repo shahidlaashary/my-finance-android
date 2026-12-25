@@ -1,5 +1,7 @@
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 
+/// Collects industry-partner lookup lists for the Workspace partner screens.
+/// Related lists are loaded together so the screen receives one consistent data snapshot.
 class IndustryPartnersData {
   const IndustryPartnersData({required this.service});
 

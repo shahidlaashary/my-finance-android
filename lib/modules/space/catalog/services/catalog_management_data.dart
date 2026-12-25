@@ -5,6 +5,8 @@ import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 
+/// Loads the combined datasets needed by Catalog management views.
+/// Keeps screen widgets focused on presentation instead of coordinating each service.
 class CatalogManagementData {
   const CatalogManagementData({
     required this.catalog,

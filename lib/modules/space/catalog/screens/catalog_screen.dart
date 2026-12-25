@@ -33,6 +33,8 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
+/// Shared state and helpers for Catalog's section screens.
+/// Keeps common loading, CRUD, navigation and Workspace refresh behavior in one place.
 abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   SpaceSectionHost get host => widget as SpaceSectionHost;
   final service = CatalogService();

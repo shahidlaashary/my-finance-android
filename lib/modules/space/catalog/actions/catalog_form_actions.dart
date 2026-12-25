@@ -28,6 +28,7 @@ import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 
+/// Shared form-option loading and save actions used by Catalog section screens.
 extension CatalogFormActions on CatalogSectionState {
   Future<Map<String, List<Map<String, Object?>>>> loadCatalogFormOptions() async {
     final results = await Future.wait<Map<String, Object?>>([

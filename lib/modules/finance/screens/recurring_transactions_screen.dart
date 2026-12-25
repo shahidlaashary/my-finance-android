@@ -159,7 +159,7 @@ class _RecurringTransactionsScreenState
         !item.isActive,
       );
 
-      await _loadData();
+      await _loadData(showLoading: false);
     } catch (e) {
       _showMessage('Status update failed: $e', isError: true);
     }
@@ -197,7 +197,7 @@ class _RecurringTransactionsScreenState
     try {
       await AttachmentService.deleteOwnerAttachments(ownerType: 'recurring', ownerId: item.id!);
       await _service.deleteRecurringTransaction(item.id!);
-      await _loadData();
+      await _loadData(showLoading: false);
       _showMessage('Schedule deleted successfully.');
     } catch (e) {
       _showMessage('Delete failed: $e', isError: true);
@@ -229,7 +229,7 @@ class _RecurringTransactionsScreenState
     );
 
     if (result == true) {
-      await _loadData();
+      await _loadData(showLoading: false);
     }
   }
 

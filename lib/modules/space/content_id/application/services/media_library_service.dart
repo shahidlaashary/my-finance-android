@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../domain/entities/media_file.dart';
 import '../../domain/repositories/media_repository.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import '../../infrastructure/repositories/sqlite_media_repository.dart';
 import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 import '../../infrastructure/storage/storage_manager.dart';
@@ -45,6 +46,7 @@ class MediaLibraryService {
       throw ArgumentError('Media size and duration cannot be negative.');
     }
     await (await _readyRepository).register(mediaFile);
+    AppRefreshController.notifyChanged();
   }
 
   Future<MediaFile?> getById(String id) async {
@@ -145,11 +147,13 @@ class MediaLibraryService {
     if (!media.isSharedSource) {
       await storage.deleteManagedFile(media.storagePath);
     }
+    AppRefreshController.notifyChanged();
   }
 
   /// Removes only the Content ID catalog row. This is used for import rollback;
   /// user-initiated deletion must go through deleteManagedMedia.
   Future<void> removeRecord(String id) async {
     await (await _readyRepository).removeRecord(id);
+    AppRefreshController.notifyChanged();
   }
 }

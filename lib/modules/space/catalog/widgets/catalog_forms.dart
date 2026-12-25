@@ -162,6 +162,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   late List<Map<String, Object?>> _availableDistributors;
   late List<Map<String, Object?>> _availablePlatforms;
   late List<Map<String, Object?>> _availableAudioFiles;
+  late List<Map<String, Object?>> _availableTerritories;
   bool _refreshingOptions = false;
 
   @override
@@ -185,6 +186,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     if (!identical(oldWidget.distributors, widget.distributors)) _availableDistributors = List.of(widget.distributors);
     if (!identical(oldWidget.platforms, widget.platforms)) _availablePlatforms = List.of(widget.platforms);
     if (!identical(oldWidget.audioFiles, widget.audioFiles)) _availableAudioFiles = List.of(widget.audioFiles);
+    if (!identical(oldWidget.territories, _availableTerritories)) _availableTerritories = List.of(widget.territories);
   }
 
   void _onWorkspaceDataChanged() async {
@@ -210,6 +212,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         _availableDistributors = List.of(options['distributors'] ?? const <Map<String, Object?>>[]);
         _availablePlatforms = List.of(options['platforms'] ?? const <Map<String, Object?>>[]);
         _availableAudioFiles = List.of(options['audioFiles'] ?? const <Map<String, Object?>>[]);
+        _availableTerritories = List.of(options['territories'] ?? const <Map<String, Object?>>[]);
       });
     } catch (_) {
       // Keep the current options visible if a background refresh fails.
@@ -244,6 +247,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     _availableDistributors = List<Map<String, Object?>>.of(widget.distributors);
     _availablePlatforms = List<Map<String, Object?>>.of(widget.platforms);
     _availableAudioFiles = List<Map<String, Object?>>.of(widget.audioFiles);
+    _availableTerritories = List<Map<String, Object?>>.of(widget.territories);
     WorkspaceDataNotifier.revision.addListener(_onWorkspaceDataChanged);
     final v = widget.initialValues;
     _name.text = v['name']?.toString() ?? '';

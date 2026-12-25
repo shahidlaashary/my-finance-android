@@ -274,8 +274,8 @@ class _CatalogFormsState extends State<CatalogForms> {
           _releaseTrackAiGenerated[0] = _aiGeneratedValue(item['ai_generated']);
           _releaseTrackArtistModes[0] = item['artist_source']?.toString() == 'other' ? 'other' : 'release';
           _releaseTrackArtistIds[0] = item['artist_id']?.toString();
-          _releaseTrackComposerIds[0] = item['composer_contributor_id']?.toString();
-          _releaseTrackLyricistIds[0] = item['lyricist_contributor_id']?.toString();
+          _releaseTrackComposerIds[0] = item['composer_id']?.toString();
+          _releaseTrackLyricistIds[0] = item['lyricist_id']?.toString();
           _releaseTrackFeatureArtistIds[0] = item['feature_artist_id']?.toString();
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
@@ -285,8 +285,8 @@ class _CatalogFormsState extends State<CatalogForms> {
           _releaseTrackAiGenerated.add(_aiGeneratedValue(item['ai_generated']));
           _releaseTrackArtistModes.add(item['artist_source']?.toString() == 'other' ? 'other' : 'release');
           _releaseTrackArtistIds.add(item['artist_id']?.toString());
-          _releaseTrackComposerIds.add(item['composer_contributor_id']?.toString());
-          _releaseTrackLyricistIds.add(item['lyricist_contributor_id']?.toString());
+          _releaseTrackComposerIds.add(item['composer_id']?.toString());
+          _releaseTrackLyricistIds.add(item['lyricist_id']?.toString());
           _releaseTrackFeatureArtistIds.add(item['feature_artist_id']?.toString());
         }
       }
@@ -2131,8 +2131,8 @@ class _CatalogFormsState extends State<CatalogForms> {
       'aiGenerated': _releaseTrackAiGenerated[i] == 'Yes' ? true : _releaseTrackAiGenerated[i] == 'No' ? false : null,
       'artistSource': _releaseType == 'compilation' ? _releaseTrackArtistModes[i] : 'release',
       'artistId': _releaseType == 'compilation' && _releaseTrackArtistModes[i] == 'other' ? _releaseTrackArtistIds[i] : null,
-      'composerContributorId': _releaseTrackComposerIds[i],
-      'lyricistContributorId': _releaseTrackLyricistIds[i],
+      'composerId': _releaseTrackComposerIds[i],
+      'lyricistId': _releaseTrackLyricistIds[i],
       'featureArtistId': _releaseTrackFeatureArtistIds[i],
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
     if (widget.kind == 'Composition') ...{

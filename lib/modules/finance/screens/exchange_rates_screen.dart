@@ -24,6 +24,8 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
   List<Map<String, dynamic>> _manualPairs = [];
   bool _online = true;
   bool _loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool _updating = false;
   String? _message;
   bool _messageIsError = false;
@@ -171,10 +173,21 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
   }
 
   void _onAppDataChanged() {
-    if (mounted) _loadData();
+    if (mounted) _refreshInBackground();
   }
 
-  Future<void> _loadData({bool autoUpdateIfStale = false}) async {
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) { _refreshPending = true; return; }
+    _refreshInProgress = true;
+    try { await _loadData(autoUpdateIfStale: false, showLoading: false); }
+    finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); }
+    }
+  }
+
+  Future<void> _loadData({bool autoUpdateIfStale = false, bool showLoading = true}) async {
     try {
       final results = await Future.wait([
         CurrencyService.getExchangeRates(),
@@ -189,7 +202,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
       if (!mounted) return;
       setState(() {
         _baseCurrency = baseCurrency;
-        _convertTo = baseCurrency;
+        if (_convertTo.isEmpty || !_currencies.contains(_convertTo)) _convertTo = baseCurrency;
         _rates = rates;
         _manualPairs = manualPairs;
         _online = online;

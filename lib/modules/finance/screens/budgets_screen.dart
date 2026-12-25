@@ -276,7 +276,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       onPressed: () async {
                         if (savedInThisSession) {
                           Navigator.pop(sheetContext);
-                          await _loadData();
+                          await _loadData(showLoading: false);
                           return;
                         }
                         if (!formKey.currentState!.validate()) return;
@@ -307,7 +307,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             }
                             if (!sheetContext.mounted) return;
                             Navigator.pop(sheetContext);
-                            await _loadData();
+                            await _loadData(showLoading: false);
                             _message(failedAttachments == 0
                                 ? 'Budget created successfully.'
                                 : 'Budget created, but $failedAttachments attachment(s) could not be added.');
@@ -317,7 +317,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           }
                           if (!sheetContext.mounted) return;
                           setSheetState(() => savedInThisSession = true);
-                          await _loadData();
+                          await _loadData(showLoading: false);
                           _message('Budget updated successfully. You can manage attachments below.');
                         } catch (e) { _message('Error: $e'); }
                       }))]),
@@ -333,7 +333,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         budget.id!,
         !budget.isActive,
       );
-      await _loadData();
+      await _loadData(showLoading: false);
       _message(
         budget.isActive ? 'Budget paused.' : 'Budget activated.',
       );
@@ -370,7 +370,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     if (confirm != true) return;
     try {
       await BudgetsService.deleteBudget(budget.id!);
-      await _loadData();
+      await _loadData(showLoading: false);
       _message('Budget deleted.');
     } catch (e) {
       _message('Error: $e');

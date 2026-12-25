@@ -33,9 +33,9 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
   }
 
   Future<void> _refresh() async {
-    final next = _loadRecords();
-    setState(() => _records = next);
-    await next;
+    final rows = await _loadRecords();
+    if (!mounted) return;
+    setState(() => _records = Future.value(rows));
   }
 
   Future<void> _edit({Map<String, Object?>? record, String initialType = 'region'}) async {

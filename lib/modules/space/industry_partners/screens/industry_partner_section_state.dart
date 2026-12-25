@@ -5,6 +5,7 @@ import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
+/// Shared loading, filtering, selection and refresh state for partner section screens.
 abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends State<T> {
   Future<void> openIndustryPartnerForm(String kind, {Map<String, Object?>? existing});
 

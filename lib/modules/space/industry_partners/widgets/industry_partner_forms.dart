@@ -3,6 +3,7 @@ import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
 typedef IndustryPartnerCompaniesLoader = Future<List<Map<String, Object?>>> Function();
 
+/// Reusable add/edit form for company, label, publisher and distributor records.
 class IndustryPartnerForms extends StatefulWidget {
   const IndustryPartnerForms({super.key, required this.kind, required this.companies, required this.initialValues, required this.onSave, this.onRefreshCompanies});
   final String kind;

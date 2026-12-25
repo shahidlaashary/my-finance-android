@@ -238,8 +238,6 @@ extension CompositionsRead on CatalogSectionState {
   }
 }
 
-/// Dedicated entry page for Compositions records.
-
 /// Catalog section for musical compositions and their writer credits.
 class CompositionsScreen extends StatefulWidget implements SpaceSectionHost {
   const CompositionsScreen({super.key, this.initialAction, this.initialSearchResult});

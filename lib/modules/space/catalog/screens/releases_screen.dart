@@ -521,8 +521,6 @@ extension ReleaseTakedown on CatalogSectionState {
   }
 }
 
-/// Dedicated entry page for Releases records.
-
 /// Catalog section for release records and their linked track metadata.
 class ReleasesScreen extends StatefulWidget implements SpaceSectionHost {
   const ReleasesScreen({super.key, this.initialAction, this.initialSearchResult});

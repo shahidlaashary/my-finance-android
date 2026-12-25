@@ -2516,7 +2516,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
       Future<int> persistAgreement() => MySpaceService.instance.saveAgreement({
         'id': _recordId ?? widget.record?['id'],
-        'title': _isEStampFormat ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text),
+        'title': _isEStampFormat
+            ? (_selectedReleaseId != null
+                ? [
+                    _reason.text.trim(),
+                    _stampApplicant.text.trim(),
+                  ].where((value) => value.isNotEmpty).join(' • ')
+                : _stampApplicant.text.trim())
+            : (_title.text.trim().isEmpty ? _reason.text : _title.text),
         'category': _reason.text,
         // Keep the shared Stage 1 Applicant / First Party value in the canonical
         // party_one column from the first save; Stage 2 may then edit it.

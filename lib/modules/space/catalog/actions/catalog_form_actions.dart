@@ -41,6 +41,8 @@ extension CatalogFormActions on CatalogSectionState {
       'contributors': catalog['contributors'] as List<Map<String, Object?>>,
       'platforms': catalog['platforms'] as List<Map<String, Object?>>,
       'audioFiles': catalog['audioFiles'] as List<Map<String, Object?>>,
+      'wallets': (catalog['wallets'] as List<Map<String, dynamic>>)
+          .map((wallet) => Map<String, Object?>.from(wallet)).toList(),
       'labels': partners['labels'] as List<Map<String, Object?>>,
       'companies': partners['companies'] as List<Map<String, Object?>>,
       'publishers': partners['publishers'] as List<Map<String, Object?>>,

@@ -29,7 +29,7 @@ class _RightsHolderScreenState extends State<RightsHolderScreen> {
     AppRefreshController.revision.addListener(_onAppDataChanged);
   }
 
-  Future<void> _refresh() async { final next = _loadRecords(); setState(() => _records = next); await next; }
+  Future<void> _refresh() async { final rows = await _loadRecords(); if (!mounted) return; setState(() => _records = Future.value(rows)); }
 
   String _title(Map<String, Object?> row) => row['name']?.toString() ?? 'Rights Holder';
   String _subtitle(Map<String, Object?> row) => row['holder_type']?.toString() ?? 'Rights Holder';

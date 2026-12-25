@@ -251,12 +251,16 @@ class FingerprintCatalogService {
   ) async =>
       (await _readyRepository).getSegments(fingerprintId);
  
-  Future<void> remove(String id) async =>
-      (await _readyRepository).remove(id);
+  Future<void> remove(String id) async {
+    await (await _readyRepository).remove(id);
+    AppRefreshController.notifyChanged();
+  }
 
   Future<void> updateStatus(
     String id,
     FingerprintStatus status,
-  ) async =>
-      (await _readyRepository).updateStatus(id, status);
+  ) async {
+    await (await _readyRepository).updateStatus(id, status);
+    AppRefreshController.notifyChanged();
+  }
 }

@@ -4,6 +4,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+/// Builds a printable PDF receipt from a saved royalty payment snapshot.
+/// This formatter does not create or modify the underlying payment record.
 class RoyaltyReceiptService {
   const RoyaltyReceiptService._();
 

@@ -39,6 +39,7 @@ class CatalogReportSummary {
   final List<Map<String, Object?>> recentReleases;
 }
 
+/// Builds Catalog completeness and activity summaries from saved Workspace records.
 class CatalogReportsService {
   CatalogReportsService({Future<Database> Function()? databaseProvider})
       : _databaseProvider =

@@ -10,6 +10,8 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
 
+/// Royalty receipts and payments ko Workspace records aur Finance ledger se coordinate karta hai.
+/// Wallet movements and royalty records must stay aligned after each successful save.
 class RoyaltyService {
   RoyaltyService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ?? (() async => MySpaceService.instance.database);

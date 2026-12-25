@@ -4,6 +4,8 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 
+/// Manages rights holders, ownership, licenses, claims and territory links.
+/// Rights records use the shared Workspace database and agreement territory catalog.
 class RightsManagementService {
   RightsManagementService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ?? (() => MySpaceService.instance.database);

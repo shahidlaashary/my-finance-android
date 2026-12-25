@@ -10,6 +10,8 @@ import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 
 /// Vehicle ka data existing app_settings key-value table mein JSON ki surat mein save hota hai.
 /// Is service ke liye database schema ya migration change ki zaroorat nahi.
+/// Manages vehicle records, running costs and vehicle-linked finance transactions.
+/// Expense and sale operations coordinate vehicle data with the shared Finance ledger.
 class VehicleService {
   VehicleService._();
   static const String _storageKey = 'vehicle_manager_data_v1';

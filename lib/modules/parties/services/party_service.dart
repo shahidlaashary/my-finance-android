@@ -10,6 +10,8 @@ import 'package:my_finance/modules/finance/services/loans_service.dart';
 
 /// Finance, Assets, Loans aur future modules ke shared party records ka owner hai.
 /// Existing loan database aur party table ko schema change kiye baghair use karta hai.
+/// Maintains shared parties used by loans, transactions and other Finance records.
+/// Party deletion/update checks linked records before changing shared identities.
 class PartyService {
   /// Shared party table create karta hai; is table ki single ownership PartyService ke paas hai.
   static Future<void> ensureTables() async {

@@ -9,6 +9,8 @@ import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 /// Committee ka apna ledger hota hai; personal wallet sirf tab affect hota hai
 /// jab user installment ya payout ke liye khud wallet select karta hai.
 /// Committee plans, members, entries aur unke wallet/ledger effects manage karta hai.
+/// Manages committee members, their internal ledger and member payment records.
+/// Personal Finance wallets are affected only when a member payment explicitly selects one.
 class CommitteeService {
   /// Wallet currency change hone par committee entries ke saved wallet amounts convert karta hai.
   static Future<void> convertWalletAmounts(

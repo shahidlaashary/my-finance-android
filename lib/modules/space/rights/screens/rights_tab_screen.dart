@@ -31,6 +31,8 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
   Map<String, Object?> _claimIssues = const {};
   List<Map<String, Object?>> _recentActivity = [];
   bool _loading = true;
+  bool _refreshing = false;
+  bool _refreshPending = false;
   String? _error;
 
   @override
@@ -41,12 +43,23 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
   }
 
   void _onAppDataChanged() {
-    if (mounted) _loadOverview();
+    if (mounted) _loadOverview(showLoading: false);
   }
 
   int _number(Object? value) => (value as num?)?.toInt() ?? 0;
 
-  Future<void> _loadOverview() async {
+  Future<void> _loadOverview({bool showLoading = true}) async {
+    if (_refreshing) {
+      _refreshPending = true;
+      return;
+    }
+    _refreshing = true;
+    if (mounted && showLoading) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final results = await Future.wait<dynamic>([
         _service.holders(),
@@ -70,11 +83,19 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.toString();
-        _loading = false;
-      });
+      // Keep the current dashboard visible when a silent refresh fails.
+      if (mounted && showLoading) {
+        setState(() {
+          _error = error.toString();
+          _loading = false;
+        });
+      }
+    } finally {
+      _refreshing = false;
+      if (mounted && _refreshPending) {
+        _refreshPending = false;
+        _loadOverview(showLoading: false);
+      }
     }
   }
 

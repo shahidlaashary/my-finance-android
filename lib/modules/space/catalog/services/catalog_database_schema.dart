@@ -174,10 +174,13 @@ class CatalogDatabaseSchema {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS compositions (
         id TEXT PRIMARY KEY, title TEXT NOT NULL, iswc TEXT UNIQUE, publisher_name TEXT,
+        composer_id TEXT, lyricist_id TEXT,
         composition_type TEXT NOT NULL DEFAULT 'original', original_work_title TEXT,
         original_composer TEXT, adaptation_details TEXT, arrangement_details TEXT,
         included_compositions_json TEXT NOT NULL DEFAULT '[]', notes TEXT,
-        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        FOREIGN KEY (composer_id) REFERENCES creators(id) ON DELETE SET NULL,
+        FOREIGN KEY (lyricist_id) REFERENCES creators(id) ON DELETE SET NULL
       )
     ''');
     await db.execute('''
@@ -185,16 +188,6 @@ class CatalogDatabaseSchema {
         composition_id TEXT PRIMARY KEY, publisher_id TEXT,
         FOREIGN KEY (composition_id) REFERENCES compositions(id) ON DELETE CASCADE,
         FOREIGN KEY (publisher_id) REFERENCES publishers(id) ON DELETE SET NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS composition_credits (
-        composition_id TEXT NOT NULL, contributor_id TEXT NOT NULL,
-        credit_role TEXT NOT NULL CHECK (credit_role IN ('composer', 'lyricist')),
-        position INTEGER NOT NULL DEFAULT 0,
-        PRIMARY KEY (composition_id, contributor_id, credit_role),
-        FOREIGN KEY (composition_id) REFERENCES compositions(id) ON DELETE CASCADE,
-        FOREIGN KEY (contributor_id) REFERENCES creators(id) ON DELETE CASCADE
       )
     ''');
     await db.execute('''
@@ -349,7 +342,6 @@ class CatalogDatabaseSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_number ON releases(release_number)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_tracks_release ON release_tracks(release_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_compositions_title ON compositions(title COLLATE NOCASE)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_composition_credits_creator ON composition_credits(contributor_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_asset ON royalty_records(asset_type, asset_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_status ON royalty_records(status, created_at DESC)');
     await db.execute('''

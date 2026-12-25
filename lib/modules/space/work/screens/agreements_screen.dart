@@ -679,6 +679,8 @@ class AgreementFormScreen extends StatefulWidget {
   State<AgreementFormScreen> createState() => _AgreementFormScreenState();
 }
 
+/// Owns the General/E-Stamp form state across both agreement stages.
+/// Release-linked E-Stamp track details are stored as a snapshot on the agreement.
 class _AgreementFormScreenState extends State<AgreementFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _title, _category, _partyOne, _partyTwo, _end, _description, _notes;
@@ -1241,6 +1243,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (_eStampTrackRows.isEmpty) _addEStampTrackRow(notify: false);
   }
 
+  /// Rebuilds the agreement's track snapshot from the selected Release.
+  /// Contributor IDs are resolved to creator names before the old row controllers
+  /// are disposed, so the Stage 2 table reflects the latest saved release credits.
   Future<void> _populateEStampTracksFromRelease(String releaseId) async {
     final tracks = await CatalogService().releaseTracks(releaseId);
     final contributorIds = tracks
@@ -1780,6 +1785,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     for (final photo in photos) { await _addAttachment(photo.path, photo.name); }
   }
 
+  /// Selects a Release while keeping its artist name in the Applicant field.
+  /// The release title remains a picker-only label; its ID links the agreement
+  /// and its tracks/credits are copied into the Stage 2 snapshot.
   Future<void> _selectAgreementRelease(TextEditingController target) async {
     final db = await MySpaceService.instance.database;
     final releases = await db.rawQuery('''

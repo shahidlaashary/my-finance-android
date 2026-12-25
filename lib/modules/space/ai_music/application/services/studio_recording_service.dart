@@ -7,6 +7,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 import '../../infrastructure/database/ai_music_database_manager.dart';
 
+/// Metadata for an audio recording stored in the AI Music media directory.
+/// The optional Content ID media ID links the same recording to fingerprint workflows.
 class StudioRecording {
   const StudioRecording({
     required this.id,
@@ -46,6 +48,8 @@ class StudioRecording {
 }
 
 /// Owns Studio recordings in Studio's independent database.
+/// Persists recorded audio files and their metadata in the AI Music library.
+/// Recording bytes stay in managed storage; SQLite stores paths, checksums and links.
 class StudioRecordingService {
   StudioRecordingService({
     Database? database,

@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/content_id/domain/entities/media_file.d
 import 'package:my_finance/modules/space/ai_music/application/services/studio_recording_service.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
+/// Captures microphone audio, previews takes and saves recordings to the shared media library.
 class RecordingScreen extends StatefulWidget {
   const RecordingScreen({super.key, this.embedded = false});
 

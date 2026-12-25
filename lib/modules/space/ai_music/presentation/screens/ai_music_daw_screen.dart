@@ -17,6 +17,7 @@ import '../../application/services/soundfont_manager.dart';
 import '../../application/services/stem_separation_service.dart';
 import '../../application/services/rvc_voice_conversion_service.dart';
 
+/// Multitrack project editor for arranging audio, processing stems and exporting mixes.
 class AiMusicDawScreen extends StatefulWidget {
   const AiMusicDawScreen({
     required this.projectId,

@@ -97,6 +97,7 @@ class _ReferenceLibraryScreenState
         if (page.isEmpty) {
           if (!mounted) return;
           setState(() {
+            if (replaceFirstPage) { _fingerprints = []; _mediaById = {}; }
             _hasMore = false;
             _loading = false;
             _loadingMore = false;

@@ -65,6 +65,12 @@ void main() {
   test('stores compositions independently with ISWC and contributor composer/lyricist credits', () async {
     final compositionColumns = await catalogDatabase.rawQuery('PRAGMA table_info(compositions)');
     expect(compositionColumns.any((column) => column['name'] == 'composition_number'), isFalse);
+    expect(compositionColumns.any((column) => column['name'] == 'composer_id'), isTrue);
+    expect(compositionColumns.any((column) => column['name'] == 'lyricist_id'), isTrue);
+    final oldCreditsTable = await catalogDatabase.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'composition_credits'",
+    );
+    expect(oldCreditsTable, isEmpty);
     await catalog.saveContributor(displayName: 'Composer One');
     await catalog.saveContributor(displayName: 'Lyricist One');
     final contributors = await catalog.contributors();
@@ -79,12 +85,15 @@ void main() {
       title: 'Composition One',
       iswc: 'T-034.524.680-1',
       publisherId: publisherOneId,
-      credits: {'composer': [composerId], 'lyricist': [lyricistId]},
+      composerId: composerId,
+      lyricistId: lyricistId,
     );
     final record = (await compositions.compositions()).single;
     expect(record['title'], 'Composition One');
     expect(record['iswc'], 'T-034.524.680-1');
     expect(record['publisher_name'], 'Publisher One');
+    expect(record['composer_id'], composerId);
+    expect(record['lyricist_id'], lyricistId);
     expect(record['composers'], 'Composer One');
     expect(record['lyricists'], 'Lyricist One');
 
@@ -102,10 +111,12 @@ void main() {
     final lyricistTwoId = updatedContributors.firstWhere((row) => row['display_name'] == 'Lyricist Two')['id']! as String;
     await catalog.setContributorRoles(composerTwoId, ['Composer']);
     await catalog.setContributorRoles(lyricistTwoId, ['Lyricist']);
-    await compositions.replaceCompositionCredits(id, {
-      'composer': [composerTwoId],
-      'lyricist': [lyricistTwoId],
-    });
+    await compositions.updateComposition(
+      id: id,
+      title: 'Composition Updated',
+      composerId: composerTwoId,
+      lyricistId: lyricistTwoId,
+    );
     final replacedCredits = await compositions.creditsForComposition(id);
     expect(replacedCredits, hasLength(2));
     expect(replacedCredits.map((row) => row['contributor_id']).toSet(), {composerTwoId, lyricistTwoId});
@@ -114,13 +125,13 @@ void main() {
     expect(updatedComposition['lyricists'], 'Lyricist Two');
   });
 
-  test('composition updates roll back metadata when contributor credit replacement fails', () async {
+  test('composition updates roll back metadata when a selected creator does not exist', () async {
     await catalog.saveContributor(displayName: 'Original Composer');
     final contributorId = (await catalog.contributors()).single['id']! as String;
     await catalog.setContributorRoles(contributorId, ['Composer']);
     final id = await compositions.createComposition(
       title: 'Original Composition',
-      credits: {'composer': [contributorId]},
+      composerId: contributorId,
     );
 
     await expectLater(
@@ -128,7 +139,7 @@ void main() {
         id: id,
         title: 'Partially Updated Composition',
         publisherName: 'New Publisher',
-        credits: {'composer': ['missing-contributor-id']},
+        composerId: 'missing-contributor-id',
       ),
       throwsA(anything),
     );
@@ -387,7 +398,7 @@ void main() {
     final contributorId = (await catalog.contributors()).single['id']! as String;
     await catalog.setContributorRoles(contributorId, ['Composer']);
     final compositionId = await compositions.createComposition(
-      title: 'Linked Composition', credits: {'composer': [contributorId]});
+      title: 'Linked Composition', composerId: contributorId);
     await catalog.createRelease(title: 'Direct Delete Release', releaseType: 'single');
     await catalog.createRelease(title: 'Bulk Delete Release', releaseType: 'single');
     final releases = await catalog.releaseCatalog();

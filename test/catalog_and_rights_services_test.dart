@@ -303,15 +303,15 @@ void main() {
     await catalog.replaceReleaseTracks(releaseId, [
       {
         'title': 'Contributor Linked Track',
-        'composerContributorId': composerId,
-        'lyricistContributorId': lyricistId,
+        'composerId': composerId,
+        'lyricistId': lyricistId,
         'featureArtistId': featureArtistId,
       },
     ]);
 
     final track = (await catalog.releaseTracks(releaseId)).single;
-    expect(track['composer_contributor_id'], composerId);
-    expect(track['lyricist_contributor_id'], lyricistId);
+    expect(track['composer_id'], composerId);
+    expect(track['lyricist_id'], lyricistId);
     expect(track['feature_artist_id'], featureArtistId);
   });
 

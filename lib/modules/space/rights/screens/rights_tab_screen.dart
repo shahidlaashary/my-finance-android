@@ -47,7 +47,6 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
   int _number(Object? value) => (value as num?)?.toInt() ?? 0;
 
   Future<void> _loadOverview() async {
-    if (mounted && !_loading) setState(() => _loading = true);
     try {
       final results = await Future.wait<dynamic>([
         _service.holders(),

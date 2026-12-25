@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -476,6 +477,7 @@ extension CatalogSharedLists on CatalogSectionState {
         default:
           throw StateError('Unsupported Catalog record type: $kind');
       }
+      WorkspaceDataNotifier.notifyChanged();
       await loadRecords();
       if (mounted) showMessage('$kind deleted successfully.');
     } catch (error) {

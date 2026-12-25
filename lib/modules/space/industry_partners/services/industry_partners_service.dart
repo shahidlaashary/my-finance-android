@@ -4,6 +4,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
+/// Stores and retrieves Workspace industry partners such as labels and distributors.
+/// Partner records provide shared company lookups across Catalog and royalty workflows.
 class IndustryPartnersService {
   IndustryPartnersService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??

@@ -16,6 +16,8 @@ import '../../infrastructure/storage/storage_manager.dart';
 import '../../domain/entities/video_fingerprint_match.dart';
 import 'video_fingerprint_matcher.dart';
 
+/// Extracts visual fingerprints from video media for Content ID comparison.
+/// Frame analysis stays outside the UI and supports cancellation of long-running jobs.
 class VideoFingerprintEngine {
   VideoFingerprintEngine({required StorageManager storage,required MediaLibraryService media,required FingerprintCatalogService catalog,this.sampleIntervalMs=2000,this.maxFrames=300})
     :_storage=storage,_media=media,_catalog=catalog;

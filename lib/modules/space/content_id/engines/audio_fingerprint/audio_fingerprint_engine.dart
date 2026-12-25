@@ -25,6 +25,8 @@ Future<DecodedAudio> _decodeAudioInBackground(String path) async {
 
 /// Coordinates decoding, algorithm execution, artifact storage and catalog
 /// registration. It does not prescribe a codec or a fingerprint algorithm.
+/// Generates and stores audio fingerprints used by Content ID matching.
+/// Long-running analysis supports cancellation so incomplete jobs are not published.
 class AudioFingerprintEngine {
   AudioFingerprintEngine({
     required AudioDecoder decoder,

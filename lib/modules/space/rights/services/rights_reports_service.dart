@@ -25,6 +25,7 @@ class RightsReportSummary {
   final List<Map<String, Object?>> recentEvidence;
 }
 
+/// Builds rights ownership, licensing, claims and evidence summaries for reports.
 class RightsReportsService {
   RightsReportsService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??

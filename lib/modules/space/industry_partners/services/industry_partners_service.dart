@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:sqflite/sqflite.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 class IndustryPartnersService {
@@ -336,6 +337,7 @@ class IndustryPartnersService {
         }
       }
     });
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> deleteRecord(String kind, String id) async {

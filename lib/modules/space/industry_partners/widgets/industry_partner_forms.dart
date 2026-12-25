@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
+
+typedef IndustryPartnerCompaniesLoader = Future<List<Map<String, Object?>>> Function();
 
 class IndustryPartnerForms extends StatefulWidget {
-  const IndustryPartnerForms({super.key, required this.kind, required this.companies, required this.initialValues, required this.onSave});
+  const IndustryPartnerForms({super.key, required this.kind, required this.companies, required this.initialValues, required this.onSave, this.onRefreshCompanies});
   final String kind;
   final List<Map<String, Object?>> companies;
   final Map<String, Object?> initialValues;
   final Future<void> Function(Map<String, Object?> values) onSave;
+  final IndustryPartnerCompaniesLoader? onRefreshCompanies;
   @override
   State<IndustryPartnerForms> createState() => _IndustryPartnerFormsState();
 }
@@ -13,16 +17,45 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
   final _formKey = GlobalKey<FormState>();
   late final Map<String, TextEditingController> _fields;
   String? _companyId;
+  late List<Map<String, Object?>> _availableCompanies;
   bool _saving = false;
+  bool _refreshingCompanies = false;
   @override
   void initState() {
     super.initState();
     _fields = {for (final key in const ['name','website','portalUrl','contactPerson','email','phone','address','country','notes']) key: TextEditingController(text: widget.initialValues[key]?.toString() ?? '')};
     _companyId = widget.initialValues['labelCompanyId']?.toString();
-    if (!widget.companies.any((row) => row['id']?.toString() == _companyId)) _companyId = null;
+    _availableCompanies = List.of(widget.companies);
+    if (!_availableCompanies.any((row) => row['id']?.toString() == _companyId)) _companyId = null;
+    WorkspaceDataNotifier.revision.addListener(_onWorkspaceDataChanged);
+  }
+  void _onWorkspaceDataChanged() async {
+    final loader = widget.onRefreshCompanies;
+    if (!mounted || loader == null || _refreshingCompanies) return;
+    _refreshingCompanies = true;
+    try {
+      final rows = await loader();
+      if (!mounted) return;
+      setState(() {
+        _availableCompanies = rows;
+        if (!_availableCompanies.any((row) => row['id']?.toString() == _companyId)) _companyId = null;
+      });
+    } catch (_) {
+      // Keep the current company options if a background refresh fails.
+    } finally {
+      _refreshingCompanies = false;
+    }
   }
   @override
-  void dispose() { for (final controller in _fields.values) { controller.dispose(); } super.dispose(); }
+  void didUpdateWidget(covariant IndustryPartnerForms oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.companies, widget.companies)) {
+      _availableCompanies = List.of(widget.companies);
+      if (!_availableCompanies.any((row) => row['id']?.toString() == _companyId)) _companyId = null;
+    }
+  }
+  @override
+  void dispose() { WorkspaceDataNotifier.revision.removeListener(_onWorkspaceDataChanged); for (final controller in _fields.values) { controller.dispose(); } super.dispose(); }
   List<(String,String,TextInputType?)> get _specs => switch(widget.kind) {
     'Company' => [('name','Company name',null),('contactPerson','Contact Person',null),('email','Email',TextInputType.emailAddress),('phone','Phone',TextInputType.phone),('website','Website',TextInputType.url),('address','Address',null),('country','Country',null),('notes','Notes',null)],
     'Label' => [('name','Label name',null),('website','Website',TextInputType.url),('contactPerson','Contact Person',null),('email','Email',TextInputType.emailAddress),('phone','Phone',TextInputType.phone),('notes','Notes',null)],
@@ -62,7 +95,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
               decoration:const InputDecoration(labelText:'Company',border:OutlineInputBorder()),
               items:[
                 const DropdownMenuItem<String?>(value:null,child:Text('Select Company')),
-                ...widget.companies.map((c)=>DropdownMenuItem<String?>(value:c['id'].toString(),child:Text(c['name'].toString()))),
+                ..._availableCompanies.map((c)=>DropdownMenuItem<String?>(value:c['id'].toString(),child:Text(c['name'].toString()))),
               ],
               onChanged:(value)=>setState(()=>_companyId=value),
               validator:(value)=>value==null?'Required':null,

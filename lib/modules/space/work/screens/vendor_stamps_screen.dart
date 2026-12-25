@@ -7,6 +7,7 @@ import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/modules/space/work/services/vendor_stamp_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_mode_service.dart';
 
 /// Stamp library opened from Workspace > Work > Agreement Mode Settings.
@@ -24,8 +25,52 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
   int? _selectedDefaultStampId;
   Map<String, Object?> _modeConfig = {};
   final _vendorStampService = VendorStampService.instance;
+  bool _refreshingInBackground = false;
+
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
+    _load();
+  }
+
+  void _onAppDataChanged() {
+    if (!mounted || _refreshingInBackground) return;
+    _refreshingInBackground = true;
+    Future.wait([
+      MySpaceService.instance.getEStampVendorCities(),
+      _vendorStampService.getVendorStamps(),
+    ]).then((results) {
+      if (!mounted) return;
+      final vendors = results[0] as List<Map<String, Object?>>;
+      final stamps = results[1] as List<Map<String, Object?>>;
+      final selectedStillExists =
+          vendors.any((vendor) => vendor['id'] == _selectedVendorId);
+      setState(() {
+        _vendors = vendors;
+        if (!selectedStillExists) {
+          _selectedVendorId = vendors.isEmpty ? null : vendors.first['id'] as int;
+          final defaults = Map<String, Object?>.from(
+            _modeConfig['defaultVendorStampByVendor'] as Map? ?? const {},
+          );
+          _selectedDefaultStampId =
+              (defaults['$_selectedVendorId'] as num?)?.toInt();
+        }
+        _vendorStamps = Future.value(stamps);
+      });
+    }).catchError((_) {
+      // Keep the currently visible vendor and stamp data if a silent refresh fails.
+    }).whenComplete(() {
+      _refreshingInBackground = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
+    super.dispose();
+  }
+
   Future<void> _load() async {
     _vendors = await MySpaceService.instance.getEStampVendorCities();
     _modeConfig = await AgreementModeService.instance.getMode('E-Stamp');

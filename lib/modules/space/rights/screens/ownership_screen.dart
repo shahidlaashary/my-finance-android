@@ -5,6 +5,7 @@ import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import '../services/rights_management_service.dart';
 import '../widgets/rights_forms.dart';
 
+/// Manages ownership shares and their links to rights holders and catalog works.
 class OwnershipScreen extends StatefulWidget {
   const OwnershipScreen({super.key});
   @override

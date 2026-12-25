@@ -136,6 +136,7 @@ extension TracksRead on CatalogSectionState {
 }
 
 /// Lists tracks belonging to catalog releases and edits their details in place.
+/// Lists tracks belonging to Catalog releases and edits their track-level metadata.
 class TracksScreen extends StatefulWidget implements SpaceSectionHost {
   const TracksScreen({super.key, this.initialAction, this.initialSearchResult});
 

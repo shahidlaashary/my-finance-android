@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/rights/services/rights_reports_service.dart';
 
+/// Presents summary reports for rights holders, ownership, licenses, claims and evidence.
 class RightsReportsScreen extends StatefulWidget {
   const RightsReportsScreen({super.key, required this.title});
 

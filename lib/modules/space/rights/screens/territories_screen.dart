@@ -3,6 +3,7 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import '../services/rights_management_service.dart';
 
+/// Manages the territory catalog used by rights ownership and licensing records.
 class TerritoriesScreen extends StatefulWidget {
   const TerritoriesScreen({super.key});
 

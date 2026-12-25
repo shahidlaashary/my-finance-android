@@ -5,6 +5,7 @@ import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import '../services/rights_management_service.dart';
 import '../widgets/rights_forms.dart';
 
+/// Manages the people and organizations that hold or administer recorded rights.
 class RightsHolderScreen extends StatefulWidget {
   const RightsHolderScreen({super.key});
   @override

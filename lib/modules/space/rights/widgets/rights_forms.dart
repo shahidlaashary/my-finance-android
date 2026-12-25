@@ -4,6 +4,7 @@ import 'package:my_finance/modules/space/rights/services/rights_management_servi
 
 typedef RightsFormSave = Future<void> Function(Map<String, Object?> values);
 
+/// Shared add/edit forms for rights holders, ownership, licenses, claims and territories.
 class RightsForms extends StatefulWidget {
   const RightsForms({super.key, required this.kind, required this.holders, required this.onSave, this.onKindChanged, this.initialValues = const {}, this.isEditing = false});
   final String kind;

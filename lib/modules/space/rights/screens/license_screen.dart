@@ -5,6 +5,7 @@ import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import '../services/rights_management_service.dart';
 import '../widgets/rights_forms.dart';
 
+/// Creates and manages licenses that define how recorded rights may be used.
 class LicenseScreen extends StatefulWidget {
   const LicenseScreen({super.key});
   @override

@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
+/// Persists completed comparison outcomes independently from media metadata.
+/// Each entry records the algorithm/version so historical scores retain context.
 class ComparisonHistoryService {
   ComparisonHistoryService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ?? (() => MySpaceService.instance.database);

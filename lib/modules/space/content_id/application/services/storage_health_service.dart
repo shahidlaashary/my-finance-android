@@ -9,6 +9,7 @@ import '../../infrastructure/storage/storage_manager.dart';
 import 'fingerprint_catalog_service.dart';
 import 'media_library_service.dart';
 
+/// Snapshot of media and fingerprint files that need storage attention.
 class StorageHealthReport {
   const StorageHealthReport({
     required this.registeredMediaCount,

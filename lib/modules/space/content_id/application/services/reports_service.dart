@@ -27,6 +27,8 @@ class ReportSummary {
   final int failedJobs;
 }
 
+/// Aggregates Content ID media, fingerprint, processing and comparison activity.
+/// Report values are read from saved records and do not run new matching jobs.
 class ReportsService {
   ReportsService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??

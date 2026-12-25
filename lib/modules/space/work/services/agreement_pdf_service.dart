@@ -15,6 +15,8 @@ import 'package:my_finance/modules/space/work/services/agreement_template_docume
 
 /// Agreement-specific saved data aur latest saved Agreement Mode settings se PDF banata hai.
 
+/// Renders a saved agreement with the current Agreement Mode presentation settings.
+/// Agreement content is read for output; generating a PDF does not rewrite the agreement record.
 class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();

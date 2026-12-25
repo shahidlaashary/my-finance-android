@@ -2,6 +2,8 @@ import 'dart:typed_data';
 import 'package:quds_office_engine/quds_office_engine.dart';
 
 /// Text-only importer for InPage OLE/CFB documents.
+/// Extracts readable text from InPage OLE/CFB documents without importing the original layout.
+/// The embedded Urdu character map converts legacy encoded text into Unicode.
 class InPageImportService {
   InPageImportService._();
   static const int maxFileBytes = 50 * 1024 * 1024;

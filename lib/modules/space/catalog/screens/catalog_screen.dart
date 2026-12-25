@@ -16,6 +16,7 @@ import 'package:my_finance/modules/space/catalog/screens/royalty_category_link_s
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
@@ -155,7 +156,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   @override
   void initState() {
     super.initState();
-    CatalogManagementData.creatorRecordsRevision.addListener(_onCreatorRecordsChanged);
+    WorkspaceDataNotifier.revision.addListener(_onWorkspaceDataChanged);
     activeTabName = host.initialPage;
     loadRecords().then((_) async {
       if (!mounted || loading || error != null) return;
@@ -173,13 +174,13 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     'Royalties', 'Royalty Records', 'Stores / Platforms',
   ];
 
-  void _onCreatorRecordsChanged() {
+  void _onWorkspaceDataChanged() {
     if (mounted) refreshRecords();
   }
 
   @override
   void dispose() {
-    CatalogManagementData.creatorRecordsRevision.removeListener(_onCreatorRecordsChanged);
+    WorkspaceDataNotifier.revision.removeListener(_onWorkspaceDataChanged);
     searchController.dispose();
     viewRevision.dispose();
     super.dispose();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
@@ -31,17 +32,20 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   bool _loading = true, _saving = false;
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
   @override
-  void dispose() { _amount.dispose(); _notes.dispose(); super.dispose(); }
+  void _onAppDataChanged() { if (mounted) _load(preserveSelections: true); }
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _amount.dispose(); _notes.dispose(); super.dispose(); }
 
-  Future<void> _load() async {
+  Future<void> _load({bool preserveSelections = false}) async {
+    final previousWalletId = _walletId;
+    final previousPartyId = _partyId;
     try {
       final wallets = await WalletService.getWallets();
       final parties = await PartyService.getParties();
       if (!mounted) return;
-      setState(() { _wallets = wallets; _parties = parties; if (wallets.isNotEmpty) _walletId = wallets.first['id'] as int; _loading = false; });
-    } catch (e) { if (mounted) setState(() => _loading = false); _msg(e); }
+      setState(() { _wallets = wallets; _parties = parties; if (wallets.isNotEmpty) _walletId = wallets.any((w) => (w['id'] as num).toInt() == (preserveSelections ? previousWalletId : null)) ? previousWalletId : (wallets.first['id'] as num).toInt(); _partyId = parties.any((p) => (p['id'] as num).toInt() == (preserveSelections ? previousPartyId : _partyId)) ? (preserveSelections ? previousPartyId : _partyId) : null; _loading = false; });
+    } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
   InputDecoration _dec(String label, {IconData? icon}) => InputDecoration(labelText: label, prefixIcon: icon == null ? null : Icon(icon), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13));

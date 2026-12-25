@@ -124,6 +124,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
   }
 
+  // Nested tab routes do not change the selected bottom tab. Rebuild after the
+  // navigator reports a stack change so the shared back controls stay accurate.
   void _onTabNavigationChanged() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() {});
@@ -478,6 +480,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 }
 
+/// Reports nested tab-stack changes to the parent Workspace screen.
+/// This lets the parent show/hide back navigation without replacing tab pages.
 class _SpaceTabNavigatorObserver extends NavigatorObserver {
   _SpaceTabNavigatorObserver(this.onChanged);
 

@@ -3,6 +3,9 @@ import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'package:my_finance/modules/parties/services/party_service.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 
 typedef CreateAssetSaleParty = Future<Map<String, dynamic>?> Function({
   required String initialCurrency,
@@ -26,6 +29,8 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
   late final TextEditingController _price;
   final _manualWalletAmount = TextEditingController();
   late List<Map<String, dynamic>> _parties;
+  late List<Map<String, dynamic>> _wallets;
+  bool _refreshingOptions = false;
   DateTime _date = DateTime.now();
   int? _walletId, _partyId;
   String _paymentType = 'Wallet';
@@ -37,15 +42,52 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
   void initState() {
     super.initState();
     _price = TextEditingController(text: widget.asset.currentValue.toString());
-    _parties = List<Map<String, dynamic>>.from(widget.parties);
-    _walletId = widget.wallets.any((w) => (w['id'] as num).toInt() == widget.asset.walletId)
+    _parties = List<Map<String, dynamic>>.from(_parties);
+    _wallets = List<Map<String, dynamic>>.from(_wallets);
+    _walletId = _wallets.any((w) => (w['id'] as num).toInt() == widget.asset.walletId)
         ? widget.asset.walletId
-        : (widget.wallets.isEmpty ? null : (widget.wallets.first['id'] as num).toInt());
+        : (_wallets.isEmpty ? null : (_wallets.first['id'] as num).toInt());
+    AppRefreshController.revision.addListener(_onAppDataChanged);
     _loadRates();
   }
 
+  void _onAppDataChanged() {
+    if (mounted) _refreshOptions();
+  }
+
+  Future<void> _refreshOptions() async {
+    if (_refreshingOptions) return;
+    _refreshingOptions = true;
+    final previousWalletId = _walletId;
+    final previousPartyId = _partyId;
+    try {
+      final results = await Future.wait([
+        WalletService.getWallets(),
+        PartyService.getParties(),
+      ]);
+      if (!mounted) return;
+      final wallets = List<Map<String, dynamic>>.from(results[0] as List);
+      final parties = List<Map<String, dynamic>>.from(results[1] as List);
+      setState(() {
+        _wallets = wallets;
+        _parties = parties;
+        _walletId = wallets.any((w) => (w['id'] as num).toInt() == previousWalletId)
+            ? previousWalletId
+            : (wallets.isEmpty ? null : (wallets.first['id'] as num).toInt());
+        _partyId = parties.any((p) => (p['id'] as num).toInt() == previousPartyId)
+            ? previousPartyId
+            : (parties.isEmpty ? null : (parties.first['id'] as num).toInt());
+      });
+      if (previousWalletId != _walletId) await _loadRates();
+    } catch (_) {
+      // Keep the current form options if a background refresh fails.
+    } finally {
+      _refreshingOptions = false;
+    }
+  }
+
   @override
-  void dispose() { _price.dispose(); _manualWalletAmount.dispose(); super.dispose(); }
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _price.dispose(); _manualWalletAmount.dispose(); super.dispose(); }
 
   Map<String, dynamic>? get _wallet => widget.wallets.cast<Map<String, dynamic>?>().firstWhere(
     (w) => w != null && (w['id'] as num).toInt() == _walletId,

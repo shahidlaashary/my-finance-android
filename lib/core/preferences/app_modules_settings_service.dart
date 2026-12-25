@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Describes one optional top-level module shown in App Modules settings.
 class AppModuleDefinition {
   const AppModuleDefinition({required this.id, required this.title, required this.subtitle, required this.icon});
   final String id;

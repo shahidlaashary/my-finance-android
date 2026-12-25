@@ -2,6 +2,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'catalog_service.dart';
 
+/// Manages per-release delivery routes and reads delivery attempt history.
+/// A route must reference a platform selected for that release and an enabled connection.
 class DistributionRoutingService {
   final CatalogService _catalog = CatalogService();
 

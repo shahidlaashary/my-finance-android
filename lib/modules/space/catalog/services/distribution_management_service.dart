@@ -2,6 +2,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
+/// Stores distributor/integration connection settings and supported platform links.
+/// Credential values are kept in secure storage, separate from ordinary catalog metadata.
 class DistributionManagementService {
   Future<Database> get _db => MySpaceService.instance.database;
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();

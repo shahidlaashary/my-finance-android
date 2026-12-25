@@ -170,7 +170,14 @@ class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
   bool _loading = true;
   bool _saving = false;
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
+    _load();
+  }
+  void _onAppDataChanged() {
+    if (mounted) _load();
+  }
   Future<void> _load() async {
     try { final rows = await _service.holders(); if (!mounted) return; setState(() { _holders = rows; _loading = false; }); }
     catch (error) { if (!mounted) return; setState(() => _loading = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not load Rights Holders: $error'))); }
@@ -192,6 +199,12 @@ class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed: $error')));
     } finally { if (mounted) setState(() => _saving = false); }
   }
+  @override
+  void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final editing = widget.record != null;

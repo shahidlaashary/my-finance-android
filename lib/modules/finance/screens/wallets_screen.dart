@@ -209,7 +209,7 @@ class _WalletsPageState extends State<WalletsPage> {
     );
 
     if (saved == true) {
-      await loadWallets();
+      await loadWallets(showLoading: false);
     }
   }
 
@@ -242,7 +242,7 @@ class _WalletsPageState extends State<WalletsPage> {
       if (await GeneralPreferences.instance.hapticFeedback) {
         await HapticFeedback.selectionClick();
       }
-      await loadWallets();
+      await loadWallets(showLoading: false);
     } catch (e) {
       if (!mounted) return;
 
@@ -314,7 +314,7 @@ class _WalletsPageState extends State<WalletsPage> {
                               numberFormat: numberFormat,
                             ),
                           ));
-                          await loadWallets();
+                          await loadWallets(showLoading: false);
                         },
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.tune_rounded, size: 18),

@@ -6,6 +6,8 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 
 /// Installment contracts, payments aur unke finance ledger records manage karta hai.
+/// Manages installment plans, scheduled payments and their Finance ledger entries.
+/// Payment writes coordinate contract balances with the linked wallet transaction.
 class InstallmentService {
   static Future<Database> get _db async {
     final db = DatabaseManager.instance.database;

@@ -33,6 +33,8 @@ class StockMovement {
 }
 
 /// Stock items, quantities aur movement history ka database logic manage karta hai.
+/// Manages stock items, quantity movements and related inventory records.
+/// Stock changes are recorded as movements so the current quantity can be traced.
 class StockService {
   /// Archived stock item aur uski movement history restore karta hai.
   static Future<void> restoreArchivedItem(

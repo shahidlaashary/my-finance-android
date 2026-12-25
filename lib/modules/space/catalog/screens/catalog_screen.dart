@@ -155,6 +155,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   @override
   void initState() {
     super.initState();
+    CatalogManagementData.creatorRecordsRevision.addListener(_onCreatorRecordsChanged);
     activeTabName = host.initialPage;
     loadRecords().then((_) async {
       if (!mounted || loading || error != null) return;
@@ -172,8 +173,13 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     'Royalties', 'Royalty Records', 'Stores / Platforms',
   ];
 
+  void _onCreatorRecordsChanged() {
+    if (mounted) refreshRecords();
+  }
+
   @override
   void dispose() {
+    CatalogManagementData.creatorRecordsRevision.removeListener(_onCreatorRecordsChanged);
     searchController.dispose();
     viewRevision.dispose();
     super.dispose();

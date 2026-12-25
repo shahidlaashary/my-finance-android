@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
 extension TracksRead on CatalogSectionState {
   Future<void> deleteTrackRecord(Map<String, Object?> track) async {
@@ -84,6 +85,7 @@ extension TracksRead on CatalogSectionState {
         isrc: isrc.text,
         notes: notes.text,
       );
+      WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
       if (mounted) showMessage('Track updated in its existing Release.');
     } catch (error) {

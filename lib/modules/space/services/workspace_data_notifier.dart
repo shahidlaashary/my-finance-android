@@ -1,13 +1,15 @@
 import 'package:flutter/foundation.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 
-/// Broadcasts successful Workspace data mutations to every interested page
-/// and open form. Consumers reload their own relevant data from the database.
+/// Workspace-specific access to the app-wide refresh signal.
+/// This intentionally delegates to the existing global controller so
+/// Catalog and Industry Partner changes also refresh every subscribed module.
 class WorkspaceDataNotifier {
   WorkspaceDataNotifier._();
 
-  static final ValueNotifier<int> revision = ValueNotifier<int>(0);
+  static ValueNotifier<int> get revision => AppRefreshController.revision;
 
   static void notifyChanged() {
-    revision.value++;
+    AppRefreshController.notifyChanged();
   }
 }

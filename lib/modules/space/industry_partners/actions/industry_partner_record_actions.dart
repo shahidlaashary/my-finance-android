@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
 extension CompaniesScreenCrud on IndustryPartnersSectionState {
   Map<String, Object?> companyFormValues(Map<String, Object?>? existing) => {
@@ -53,6 +54,7 @@ extension CompaniesScreenCrud on IndustryPartnersSectionState {
     if (confirmed != true || !mounted) return;
     try {
       await industryPartnersService.deleteRecord('Company', row['id'].toString());
+      WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
       if (mounted) showMessage('Company deleted successfully.');
     } catch (error) {
@@ -109,6 +111,7 @@ extension LabelsScreenCrud on IndustryPartnersSectionState {
     if (confirmed != true || !mounted) return;
     try {
       await industryPartnersService.deleteRecord('Label', row['id'].toString());
+      WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
       if (mounted) showMessage('Label deleted successfully.');
     } catch (error) {
@@ -167,6 +170,7 @@ extension PublishersScreenCrud on IndustryPartnersSectionState {
     if (confirmed != true || !mounted) return;
     try {
       await industryPartnersService.deleteRecord('Publisher', row['id'].toString());
+      WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
       if (mounted) showMessage('Publisher deleted successfully.');
     } catch (error) {
@@ -229,6 +233,7 @@ extension DistributorsScreenCrud on IndustryPartnersSectionState {
     if (confirmed != true || !mounted) return;
     try {
       await industryPartnersService.deleteRecord('Distributor', row['id'].toString());
+      WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
       if (mounted) showMessage('Distributor deleted successfully.');
     } catch (error) {

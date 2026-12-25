@@ -186,7 +186,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     if (!identical(oldWidget.distributors, widget.distributors)) _availableDistributors = List.of(widget.distributors);
     if (!identical(oldWidget.platforms, widget.platforms)) _availablePlatforms = List.of(widget.platforms);
     if (!identical(oldWidget.audioFiles, widget.audioFiles)) _availableAudioFiles = List.of(widget.audioFiles);
-    if (!identical(oldWidget.territories, _availableTerritories)) _availableTerritories = List.of(widget.territories);
+    if (!identical(oldWidget.territories, widget.territories)) _availableTerritories = List.of(widget.territories);
   }
 
   void _onWorkspaceDataChanged() async {
@@ -891,7 +891,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       if (mounted) setState(() => _playingReleaseTrackIndex = null);
       return;
     }
-    final matches = widget.audioFiles.where((file) => file['id']?.toString() == mediaId).toList();
+    final matches = _availableAudioFiles.where((file) => file['id']?.toString() == mediaId).toList();
     if (matches.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('The linked audio file is no longer available.')),
@@ -978,7 +978,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                             }
                           },
                           itemBuilder: (context) => [
-                            ...widget.audioFiles.map((file) => PopupMenuItem<String?>(
+                            ..._availableAudioFiles.map((file) => PopupMenuItem<String?>(
                               value: file['id'].toString(),
                               child: Text(
                                 file['original_name'].toString(),
@@ -1329,7 +1329,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           _field(_name, 'Label name', required: true),
           _dropdown<String?>('Company', _labelCompanyId, [
             const DropdownMenuItem<String?>(value: null, child: Text('Select Company')),
-            ...widget.companies.map((company) => DropdownMenuItem<String?>(
+            ..._availableCompanies.map((company) => DropdownMenuItem<String?>(
               value: company['id'].toString(), child: Text(company['name'].toString()))),
           ], (value) => setState(() => _labelCompanyId = value), required: true),
           _field(_website, 'Website', keyboard: TextInputType.url),
@@ -1519,7 +1519,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                                   value: null,
                                   child: Text('No distributor'),
                                 ),
-                                ...widget.distributors.map(
+                                ..._availableDistributors.map(
                                   (r) => DropdownMenuItem<String?>(
                                     value: r['id'].toString(),
                                     child: Text(
@@ -1643,7 +1643,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           _dateField(_date, 'Release date'),
           _dropdown<String?>('Label (optional)', _labelId, [
             const DropdownMenuItem<String?>(value: null, child: Text('No label')),
-            ...widget.labels.map((r) => DropdownMenuItem<String?>(
+            ..._availableLabels.map((r) => DropdownMenuItem<String?>(
               value: r['id'].toString(),
               child: Text(r['name'].toString(), overflow: TextOverflow.ellipsis),
             )),
@@ -1692,7 +1692,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   }
 
   Widget _platformTerritorySelectionField() {
-    final selectedNames = widget.territories
+    final selectedNames = _availableTerritories
         .where((row) => _selectedPlatformTerritoryIds.contains(row['id']?.toString()))
         .map((row) => row['name']?.toString() ?? '')
         .where((name) => name.isNotEmpty)
@@ -1700,7 +1700,7 @@ class _CatalogFormsState extends State<CatalogForms> {
 
     return InkWell(
       borderRadius: BorderRadius.all(Radius.circular(4)),
-      onTap: widget.territories.isEmpty ? null : _selectPlatformTerritories,
+      onTap: _availableTerritories.isEmpty ? null : _selectPlatformTerritories,
       child: InputDecorator(
         decoration: const InputDecoration(
           labelText: 'Territories',
@@ -1712,7 +1712,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           suffixIcon: const Icon(Icons.arrow_drop_down),
           suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
         ),
-        child: widget.territories.isEmpty
+        child: _availableTerritories.isEmpty
             ? const Text('No territories added yet.')
             : Text(
                 selectedNames.isEmpty
@@ -1731,13 +1731,13 @@ class _CatalogFormsState extends State<CatalogForms> {
     ValueChanged<Set<String>>? onApply,
   }) async {
     final searchController = TextEditingController();
-    final regions = widget.territories
+    final regions = _availableTerritories
         .where((row) => row['territory_type'] == 'region')
         .toList(growable: false);
     final countriesByRegion = <String, List<Map<String, Object?>>>{};
     for (final region in regions) {
       final regionName = region['name']?.toString() ?? '';
-      countriesByRegion[regionName] = widget.territories
+      countriesByRegion[regionName] = _availableTerritories
           .where((row) => row['territory_type'] == 'country' &&
               row['parent_region']?.toString() == regionName)
           .toList(growable: false);
@@ -1936,13 +1936,13 @@ class _CatalogFormsState extends State<CatalogForms> {
   }
 
   Widget _platformSelectionField() {
-    final active = widget.platforms.where((row) =>
+    final active = _availablePlatforms.where((row) =>
       row['is_active'] == 1 ||
       row['is_active'] == true ||
       row['is_active']?.toString() == '1').toList(growable: false);
     final available = <Map<String, Object?>>[
       ...active,
-      ...widget.platforms.where((row) =>
+      ..._availablePlatforms.where((row) =>
           _selectedPlatformIds.contains(row['id'].toString()) &&
           !active.any((item) => item['id'] == row['id'])),
     ];
@@ -1996,7 +1996,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               final scope = _releasePlatformTerritoryScopes[id] ?? 'worldwide';
               final territoryIds =
                   _releasePlatformTerritoryIds[id] ?? <String>{};
-              final territoryNames = widget.territories
+              final territoryNames = _availableTerritories
                   .where((row) => territoryIds.contains(row['id']?.toString()))
                   .map((row) => row['name']?.toString() ?? '')
                   .where((name) => name.isNotEmpty)
@@ -2067,7 +2067,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                             const SizedBox(height: _catalogFormFieldVerticalGap),
                             InkWell(
                               borderRadius: BorderRadius.all(Radius.circular(4)),
-                              onTap: widget.territories.isEmpty
+                              onTap: _availableTerritories.isEmpty
                                   ? null
                                   : () => _selectPlatformTerritories(
                                       initialSelection:
@@ -2091,7 +2091,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                                   suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
                                 ),
                                 child: Text(
-                                  widget.territories.isEmpty
+                                  _availableTerritories.isEmpty
                                       ? 'No territories added yet.'
                                       : territoryNames.isEmpty
                                           ? 'Select $scopeLabel'

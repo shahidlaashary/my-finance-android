@@ -29,6 +29,7 @@ class ReportSummary {
 
 /// Aggregates Content ID media, fingerprint, processing and comparison activity.
 /// Report values are read from saved records and do not run new matching jobs.
+/// Builds Content ID library, fingerprint, processing-queue and comparison summaries.
 class ReportsService {
   ReportsService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??

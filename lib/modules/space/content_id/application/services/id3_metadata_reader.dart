@@ -25,6 +25,7 @@ class AudioMetadata {
       .every((value) => value == null || value.trim().isEmpty);
 }
 
+/// Parses ID3 tags from audio files without modifying the source media.
 class Id3MetadataReader {
   const Id3MetadataReader();
 

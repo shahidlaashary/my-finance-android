@@ -45,6 +45,7 @@ class StorageHealthReport {
 }
 
 /// Streams a bounded-page integrity audit of Content ID's managed storage.
+/// Audits managed media and fingerprint storage for missing or orphaned files.
 class StorageHealthService {
   const StorageHealthService({
     required StorageManager storageManager,

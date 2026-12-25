@@ -23,6 +23,7 @@ class MediaComparisonResult {
 /// Ad-hoc comparisons. Audio, video frames and image hashes are calculated in
 /// memory; this service never creates fingerprint files, catalog rows,
 /// segments or indexes. Only the shared comparison-history row is persisted.
+/// Coordinates audio and video comparison workflows and records their outcomes.
 class MediaComparisonService {
   MediaComparisonService({AudioMatchService? audio, ComparisonHistoryService? history})
       : _audio = audio ?? AudioMatchService(),

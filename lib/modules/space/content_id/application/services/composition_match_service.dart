@@ -46,6 +46,8 @@ class CompositionMatchScanResult {
 ///
 /// Candidate selection and the polyphonic matcher operate on extracted note
 /// events; this is a similarity workflow, not a legal ownership determination.
+/// Finds likely musical-work matches by comparing polyphonic note activity.
+/// Audio transcription and matching results are tied back to the selected media records.
 class CompositionMatchService {
   CompositionMatchService({
     Database? database,

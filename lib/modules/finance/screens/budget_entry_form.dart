@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/models/budgets_model.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
@@ -28,11 +29,14 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
   int? _savedBudgetId;
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
+  void _onAppDataChanged() { if (mounted) _load(preserveSelections: true); }
   @override
-  void dispose() { _name.dispose(); _amount.dispose(); super.dispose(); }
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _name.dispose(); _amount.dispose(); super.dispose(); }
 
-  Future<void> _load() async {
+  Future<void> _load({bool preserveSelections = false}) async {
+    final previousCategory = _category;
+    final previousCurrency = _currency;
     try {
       final wallets = await WalletService.getWallets();
       final categories = await CategoryService.getCategories('expense');
@@ -40,11 +44,12 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
       final currencies = wallets.map((w) => (w['currency'] ?? 'PKR').toString()).toSet().toList();
       setState(() {
         _currencies = currencies.isEmpty ? ['PKR'] : currencies;
-        _currency = _currencies.first;
+        _currency = preserveSelections && _currencies.contains(previousCurrency) ? previousCurrency : _currencies.first;
         _categories = categories.map((c) => c.name).toList();
+        _category = preserveSelections && _categories.contains(previousCategory) ? previousCategory : (_categories.contains(_category) ? _category : null);
         _loading = false;
       });
-    } catch (e) { if (mounted) setState(() => _loading = false); _message('Error loading budget options: $e'); }
+    } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _message('Error loading budget options: $e'); } }
   }
 
   void _message(String message) {

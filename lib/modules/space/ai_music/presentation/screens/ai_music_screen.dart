@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:path/path.dart' as p;
 
@@ -79,6 +80,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   @override
   void initState() {
     super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
     _previewCompleteSubscription = _previewPlayer.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playingProjectId = null);
     });
@@ -99,6 +101,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
 
   @override
   void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
     _engineProgressSubscription?.cancel();
     _previewCompleteSubscription?.cancel();
     unawaited(_previewPlayer.dispose());
@@ -108,6 +111,8 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     _excluded.dispose();
     super.dispose();
   }
+
+  void _onAppDataChanged() { if (mounted) _load(); }
 
   Future<void> _recoverAndLoad() async {
     try {

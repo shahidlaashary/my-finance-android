@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Metadata for a font bundled with the application.
 class BuiltInFontOption {
   const BuiltInFontOption({required this.name, required this.family, required this.category, required this.assetPath, this.jsonKey});
   final String name;
@@ -14,6 +15,7 @@ class BuiltInFontOption {
   final String? jsonKey;
 }
 
+/// Metadata for a font imported and managed in the app's local font library.
 class ManagedFontOption {
   const ManagedFontOption({
     required this.name,
@@ -27,6 +29,7 @@ class ManagedFontOption {
 }
 
 /// Shared access to fonts imported through Font Manager.
+/// Loads bundled fonts and manages user-imported font files and preferences.
 class FontLibraryService {
   FontLibraryService._();
 

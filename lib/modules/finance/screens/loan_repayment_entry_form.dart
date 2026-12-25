@@ -11,8 +11,7 @@ import 'package:my_finance/modules/finance/models/repayment_model.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 
-/// Dedicated form for repayments against ordinary or asset-linked loans.
-/// Existing loan ki repayment enter aur record karne ka form.
+/// Records repayments against ordinary or asset-linked loans.
 class LoanRepaymentEntryForm extends StatefulWidget {
   final LoansModel loan;
   final RepaymentModel? existingRepayment;

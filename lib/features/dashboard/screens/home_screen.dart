@@ -52,6 +52,8 @@ class _HomePageState extends State<HomePage> {
   int overviewRecurringCount = 0;
   int overviewActiveRecurringCount = 0;
   bool loading = false;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool hideBalances = false;
   String numberFormat = '1,234.56';
 
@@ -63,12 +65,18 @@ class _HomePageState extends State<HomePage> {
     loadDashboard();
   }
 
-  void _onAppDataChanged() {
-    if (mounted) loadDashboard();
+  void _onAppDataChanged() { if (mounted) _refreshInBackground(); }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) { _refreshPending = true; return; }
+    _refreshInProgress = true;
+    try { await loadDashboard(showLoading: false); }
+    finally { _refreshInProgress = false; if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); } }
   }
 
   void _onPreferencesChanged() {
-    if (mounted) loadDashboard();
+    if (mounted) loadDashboard(showLoading: false);
   }
 
   @override
@@ -78,8 +86,8 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  Future<void> loadDashboard() async {
-    if (mounted) setState(() => loading = true);
+  Future<void> loadDashboard({bool showLoading = true}) async {
+    if (mounted && showLoading) setState(() => loading = true);
     try {
       final hide = await GeneralPreferences.instance.hideBalances;
       final format = await GeneralPreferences.instance.numberFormat;

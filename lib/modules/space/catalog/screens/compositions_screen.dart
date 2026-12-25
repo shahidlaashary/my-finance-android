@@ -42,14 +42,8 @@ extension CompositionCrud on CatalogSectionState {
       'publisherId': existing?['publisher_id'],
     };
     if (existing != null) {
-      final creditRows = await compositionService
-          .creditsForComposition(existing['id'].toString());
-      final grouped = <String, List<String>>{};
-      for (final row in creditRows) {
-        grouped.putIfAbsent(row['credit_role'].toString(), () => <String>[])
-            .add(row['contributor_id'].toString());
-      }
-      values['credits'] = grouped;
+      values['composerId'] = existing['composer_id']?.toString();
+      values['lyricistId'] = existing['lyricist_id']?.toString();
     }
     return values;
   }
@@ -62,7 +56,8 @@ extension CompositionCrud on CatalogSectionState {
     final iswc = (data['iswc'] as String? ?? '').trim();
           final publisher = (data['publisher'] as String? ?? '').trim();
           final publisherId = data['publisherId']?.toString();
-          final credits = data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{};
+          final composerId = data['composerId']?.toString() ?? '';
+          final lyricistId = data['lyricistId']?.toString() ?? '';
           final compositionType = data['compositionType']?.toString() ?? 'original';
           final originalWorkTitle = data['originalWorkTitle']?.toString();
           final originalComposer = data['originalComposer']?.toString();
@@ -82,7 +77,8 @@ extension CompositionCrud on CatalogSectionState {
               adaptationDetails: adaptationDetails,
               arrangementDetails: arrangementDetails,
               includedCompositionsJson: includedCompositionsJson,
-              credits: credits,
+              composerId: composerId,
+              lyricistId: lyricistId,
             );
           } else {
             await compositionService.createComposition(
@@ -96,7 +92,8 @@ extension CompositionCrud on CatalogSectionState {
               adaptationDetails: adaptationDetails,
               arrangementDetails: arrangementDetails,
               includedCompositionsJson: includedCompositionsJson,
-              credits: credits,
+              composerId: composerId,
+              lyricistId: lyricistId,
             );
           }
   }

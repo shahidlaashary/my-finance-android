@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import '../services/rights_management_service.dart';
 
@@ -19,6 +20,16 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
   Future<List<Map<String, Object?>>> _loadRecords() async {
     await _service.ensureDefaultTerritories();
     return _service.territories();
+  }
+
+  void _onAppDataChanged() {
+    if (mounted) _refresh();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
   }
 
   Future<void> _refresh() async {
@@ -133,6 +144,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
 
   @override
   void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
     _searchController.dispose();
     super.dispose();
   }

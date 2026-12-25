@@ -29,6 +29,25 @@ import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 
 extension CatalogFormActions on CatalogSectionState {
+  Future<Map<String, List<Map<String, Object?>>>> loadCatalogFormOptions() async {
+    final results = await Future.wait<Map<String, Object?>>([
+      catalogManagementData.load(),
+      industryPartnersData.load(),
+    ]);
+    final catalog = results[0];
+    final partners = results[1];
+    return {
+      'artists': catalog['artists'] as List<Map<String, Object?>>,
+      'contributors': catalog['contributors'] as List<Map<String, Object?>>,
+      'platforms': catalog['platforms'] as List<Map<String, Object?>>,
+      'audioFiles': catalog['audioFiles'] as List<Map<String, Object?>>,
+      'labels': partners['labels'] as List<Map<String, Object?>>,
+      'companies': partners['companies'] as List<Map<String, Object?>>,
+      'publishers': partners['publishers'] as List<Map<String, Object?>>,
+      'distributors': partners['distributors'] as List<Map<String, Object?>>,
+    };
+  }
+
   Future<List<Map<String, Object?>>> createCompanyReference(String name) async {
     await industryPartnersService.createCompany(name);
     final updated = await industryPartnersService.companies();
@@ -136,6 +155,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   },
                   onCreateCompany: createCompanyReference,
                   onCreatePublisher: createPublisherReference,
+                  onRefreshOptions: loadCatalogFormOptions,
                   onSave: (values) async {
                     await saveEntry(formKind, values, existing: existing);
                     if (mounted) Navigator.pop(sheet);

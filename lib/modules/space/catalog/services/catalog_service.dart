@@ -171,6 +171,8 @@ class CatalogService {
     final name = displayName.trim(); if (name.isEmpty) throw ArgumentError('Creator name is required.');
     final now = _now();
     await (await _db).insert('creators', {'id': _id('creators'), 'display_name': name, 'role': _normalizeCreatorRole(role), 'legal_name': legalName, 'photo_path': photoPath, 'phone': phone, 'email': email, 'address': address, 'spotify_profile': spotifyProfile, 'youtube_channel': youtubeChannel, 'apple_music_profile': appleMusicProfile, 'social_media_links': socialMediaLinks, 'notes': notes, 'role_details_json': roleDetailsJson ?? '{}', 'created_at': now, 'updated_at': now});
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
   Future<List<Map<String, Object?>>> contributors() async => (await _db).rawQuery("SELECT c.*, c.role AS creator_role FROM creators c WHERE c.role IN ('Arranger','Composer','Lyricist','Producer') ORDER BY c.display_name COLLATE NOCASE");
   Future<void> saveContributor({String? id, required String displayName, String role = 'Composer', String? legalName, String? email, String? phone, String? notes}) async {
@@ -179,17 +181,25 @@ class CatalogService {
     final values = <String,Object?>{'display_name':name,'role':_normalizeCreatorRole(role),'legal_name':_nullableText(legalName),'email':_nullableText(email),'phone':_nullableText(phone),'notes':_nullableText(notes),'updated_at':now};
     if(id==null){await db.insert('creators',{'id':_id('creators'),...values,'role_details_json':'{}','created_at':now});}
     else {final changed=await db.update('creators',values,where:'id = ?',whereArgs:[id]);if(changed==0)throw ArgumentError('Creator does not exist.');}
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
   String? _nullableText(String? value) { final text=value?.trim(); return text==null||text.isEmpty?null:text; }
   Future<void> setContributorRoles(String creatorId,List<String> roles) async {
     if(creatorId.trim().isEmpty||roles.length!=1)throw ArgumentError('Select exactly one Creator role.');
     await (await _db).update('creators',{'role':_normalizeCreatorRole(roles.single),'updated_at':_now()},where:'id = ?',whereArgs:[creatorId]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
   Future<void> setArtistRoles(String creatorId,List<String> roles) async => setContributorRoles(creatorId,roles);
-  Future<void> deleteContributor(String creatorId) async { await (await _db).delete('creators',where:'id = ?',whereArgs:[creatorId]); }
+  Future<void> deleteContributor(String creatorId) async { await (await _db).delete('creators',where:'id = ?',whereArgs:[creatorId]); 
+    WorkspaceDataNotifier.notifyChanged();
+  }
   Future<void> updateArtist(String id,String displayName,{String role='Artist',String? legalName,String? photoPath,String? phone,String? email,String? address,String? spotifyProfile,String? youtubeChannel,String? appleMusicProfile,String? socialMediaLinks,String? notes,String? roleDetailsJson}) async {
     final name=displayName.trim();if(id.trim().isEmpty||name.isEmpty)throw ArgumentError('Creator ID and name are required.');
     await (await _db).update('creators',{'display_name':name,'role':_normalizeCreatorRole(role),'legal_name':legalName?.trim(),'photo_path':photoPath,'phone':phone?.trim(),'email':email?.trim(),'address':address?.trim(),'spotify_profile':spotifyProfile?.trim(),'youtube_channel':youtubeChannel?.trim(),'apple_music_profile':appleMusicProfile?.trim(),'social_media_links':socialMediaLinks?.trim(),'notes':notes?.trim(),'role_details_json':roleDetailsJson??'{}','updated_at':_now()},where:'id = ?',whereArgs:[id]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> _ensureDefaultPlatforms() async {
@@ -368,11 +378,15 @@ class CatalogService {
         });
       }
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> deletePlatform(String id) async {
     if (id.trim().isEmpty) throw ArgumentError('Platform ID is required.');
     await (await _db).delete('catalog_platforms', where: 'id = ?', whereArgs: [id]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<List<String>> releasePlatformIds(String releaseId) async {
@@ -554,7 +568,9 @@ class CatalogService {
         'updated_at': now,
       });
     });
-    return id;
+
+    WorkspaceDataNotifier.notifyChanged();
+      return id;
   }
 
   Future<void> updateRelease({
@@ -588,6 +604,8 @@ class CatalogService {
       if (artworkPath != null || clearArtwork) 'artwork_path': clearArtwork ? null : artworkPath,
       'updated_at':_now(),
     },where:'id = ?',whereArgs:[id]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   /// Creates a track row owned by a specific Release.
@@ -646,6 +664,8 @@ class CatalogService {
         'updated_at': now,
       });
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> updateReleaseTrack({
@@ -705,6 +725,8 @@ class CatalogService {
       where: 'id = ?',
       whereArgs: [id],
     );
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> replaceReleaseTracks(String releaseId, List<Map<String, Object?>> tracks) async {
@@ -849,7 +871,9 @@ class CatalogService {
         'updated_at': now,
       });
     });
-    return requestId;
+
+    WorkspaceDataNotifier.notifyChanged();
+      return requestId;
   }
 
   Future<List<Map<String, Object?>>> releaseTakedownRequests(
@@ -899,6 +923,8 @@ class CatalogService {
       'updated_at': now,
       if (status == 'completed' || status == 'rejected') 'completed_at': now,
     }, where: 'id = ?', whereArgs: [requestId]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> cancelReleaseTakedownRequest(String requestId) async {
@@ -909,6 +935,8 @@ class CatalogService {
     if (changed == 0) {
       throw StateError('Only a pending takedown request can be cancelled.');
     }
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<List<Map<String,Object?>>> releaseCatalog() async =>
@@ -1015,6 +1043,8 @@ class CatalogService {
       'reference': reference?.trim(), 'notes': notes?.trim(),
       'created_at': now, 'updated_at': now,
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> updateRoyalty({
@@ -1051,6 +1081,8 @@ class CatalogService {
       'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
       'reference': reference?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> deleteCatalogRecord(String kind, String id) async {
@@ -1081,6 +1113,8 @@ class CatalogService {
           throw ArgumentError('Unsupported catalog record type.');
       }
     });
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<void> bulkDeleteCatalogRecords(Map<String, List<String>> selections) async {
@@ -1129,6 +1163,8 @@ class CatalogService {
     final marks = List.filled(cleanIds.length, '?').join(',');
     await (await _db).update(table, {'notes': notes.trim().isEmpty ? null : notes.trim(), 'updated_at': _now()},
       where: 'id IN ($marks)', whereArgs: cleanIds);
+  
+    WorkspaceDataNotifier.notifyChanged();
   }
 
   Future<List<Map<String, Object?>>> recentCatalogActivity({int limit = 12}) async =>

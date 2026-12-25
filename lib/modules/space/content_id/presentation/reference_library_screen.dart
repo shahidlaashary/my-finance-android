@@ -47,9 +47,8 @@ class _ReferenceLibraryScreenState
     });
   }
 
-  @override
   void _onAppDataChanged() {
-    if (mounted) _load();
+    if (mounted) _load(showLoading: false);
   }
 
   void dispose() {
@@ -58,17 +57,20 @@ class _ReferenceLibraryScreenState
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool showLoading = true}) async {
+    if (!mounted) return;
     setState(() {
-      _loading = true;
+      if (showLoading) {
+        _loading = true;
+        _error = null;
+        _fingerprints = [];
+        _mediaById = {};
+      }
       _loadingMore = false;
-      _error = null;
-      _fingerprints = [];
-      _mediaById = {};
       _nextOffset = 0;
       _hasMore = true;
     });
-    await _loadNextPage();
+    await _loadNextPage(replaceFirstPage: true);
   }
 
   Future<void> _loadMore() async {
@@ -77,7 +79,7 @@ class _ReferenceLibraryScreenState
     await _loadNextPage();
   }
 
-  Future<void> _loadNextPage() async {
+  Future<void> _loadNextPage({bool replaceFirstPage = false}) async {
     final loadCompleteCatalog = _search.isNotEmpty || _filter == 'Duplicates';
     try {
       while (true) {
@@ -106,7 +108,12 @@ class _ReferenceLibraryScreenState
         if (!mounted) return;
         final hasMore = page.length == _pageSize;
         setState(() {
-          _fingerprints = [..._fingerprints, ...page];
+          if (replaceFirstPage) {
+            _fingerprints = List.of(page);
+            _mediaById = {};
+          } else {
+            _fingerprints = [..._fingerprints, ...page];
+          }
           for (final item in mediaItems) {
             if (item != null) _mediaById[item.id] = item;
           }

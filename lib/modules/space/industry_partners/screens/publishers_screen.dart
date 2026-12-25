@@ -35,6 +35,7 @@ extension PublishersRead on IndustryPartnersSectionState {
       );
 }
 
+/// Industry Partners section for publisher records and their contact details.
 class PublishersScreen extends StatefulWidget implements SpaceSectionHost {
   const PublishersScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;

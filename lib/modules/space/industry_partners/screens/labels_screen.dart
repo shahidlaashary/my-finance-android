@@ -106,6 +106,7 @@ extension LabelsRead on IndustryPartnersSectionState {
       );
 }
 
+/// Industry Partners section for record labels and their parent companies.
 class LabelsScreen extends StatefulWidget implements SpaceSectionHost {
   const LabelsScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;

@@ -35,6 +35,7 @@ extension CompaniesRead on IndustryPartnersSectionState {
       );
 }
 
+/// Industry Partners section showing company records and their linked details.
 class CompaniesScreen extends StatefulWidget implements SpaceSectionHost {
   const CompaniesScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;

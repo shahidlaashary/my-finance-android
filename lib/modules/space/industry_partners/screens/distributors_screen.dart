@@ -36,6 +36,7 @@ extension DistributorsRead on IndustryPartnersSectionState {
       );
 }
 
+/// Industry Partners section for distributor records and delivery contacts.
 class DistributorsScreen extends StatefulWidget implements SpaceSectionHost {
   const DistributorsScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;

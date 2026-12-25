@@ -1,3 +1,4 @@
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'dart:io';
 import 'dart:math';
 
@@ -97,7 +98,9 @@ class RoyaltyService {
       );
       await db.update('royalty_received', {'transaction_id': transactionId},
           where: 'id = ?', whereArgs: [id]);
-      return id;
+
+    AppRefreshController.notifyChanged();
+        return id;
     } catch (_) {
       await db.delete('royalty_received', where: 'id = ?', whereArgs: [id]);
       if (statement != null) { try { await File(statement).delete(); } catch (_) {} }
@@ -166,7 +169,9 @@ class RoyaltyService {
         'wallet_name': walletName,
         'currency_code': currency, 'created_at': _now(),
       });
-      return id;
+
+    AppRefreshController.notifyChanged();
+        return id;
     } catch (_) {
       await TransactionsService.deleteTransaction(transactionId);
       rethrow;
@@ -238,6 +243,8 @@ class RoyaltyService {
       'wallet_name': (wallet['name'] ?? 'Wallet').toString(),
       'currency_code': currency,
     }, where: 'id = ?', whereArgs: [id]);
+  
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> deletePayment(Map<String, Object?> payment) async {
@@ -248,6 +255,8 @@ class RoyaltyService {
       await TransactionsService.deleteTransaction((rows.first['transaction_id'] as num).toInt());
     }
     await db.delete('royalty_payments', where: 'id = ?', whereArgs: [id]);
+  
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> updateReceived({
@@ -310,6 +319,8 @@ class RoyaltyService {
       }
       rethrow;
     }
+  
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> deleteRecord(Map<String, Object?> record) async {
@@ -323,5 +334,7 @@ class RoyaltyService {
       try { await File(rows.first['statement_path'].toString()).delete(); } catch (_) {}
     }
     await db.delete('royalty_received', where: 'id = ?', whereArgs: [id]);
+  
+    AppRefreshController.notifyChanged();
   }
 }

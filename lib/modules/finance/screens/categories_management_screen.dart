@@ -18,6 +18,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
   String selectedType = 'Income';
   List<Map<String, dynamic>> categories = [];
   bool loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
 
   final List<IconData> availableIcons = [
     Icons.account_balance_wallet_outlined,
@@ -55,7 +57,18 @@ class _CategoriesPageState extends State<CategoriesPage> {
   }
 
   void _onAppDataChanged() {
-    if (mounted) loadCategories();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) { _refreshPending = true; return; }
+    _refreshInProgress = true;
+    try { await loadCategories(showLoading: false); }
+    finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); }
+    }
   }
 
   @override
@@ -64,8 +77,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
     super.dispose();
   }
 
-  Future<void> loadCategories() async {
-    setState(() => loading = true);
+  Future<void> loadCategories({bool showLoading = true}) async {
+    if (showLoading) setState(() => loading = true);
     final result = await CategoryService.getCategoryMaps(selectedType);
     if (!mounted) return;
     setState(() {

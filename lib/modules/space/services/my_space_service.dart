@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
@@ -413,7 +414,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final id = record['id'] as int?;
     if (id == null) {
       values['created_at'] = now;
-      return db.transaction((txn) async {
+      final newId = await db.transaction((txn) async {
         final newId = await txn.insert(table, values);
         if (record['template_title_snapshot']?.toString() == 'E-Stamp') {
           final stampId = record['e_stamp_id']?.toString().trim() ?? '';
@@ -430,8 +431,10 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         }
         return newId;
       });
+      AppRefreshController.notifyChanged();
+      return newId;
     } else {
-      return db.transaction((txn) async {
+      await db.transaction((txn) async {
         await txn.update(table, values, where: 'id = ?', whereArgs: [id]);
         if (record['template_title_snapshot']?.toString() == 'E-Stamp') {
           final stampId = record['e_stamp_id']?.toString().trim() ?? '';
@@ -472,6 +475,8 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         }
         return id;
       });
+      AppRefreshController.notifyChanged();
+      return id;
     }
   }
 
@@ -884,6 +889,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<void> deleteAgreement(int id) async {
     await (await database).delete('work_agreements', where: 'id = ?', whereArgs: [id]);
+    AppRefreshController.notifyChanged();
   }
 
   /// Closes the database before a whole-app backup/restore operation.

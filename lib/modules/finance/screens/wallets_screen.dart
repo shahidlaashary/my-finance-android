@@ -1284,7 +1284,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     final ids=_hidden.map((w)=>(w['id'] as num).toInt()).toList();
     if (hidden) { if(!ids.contains(id)) ids.add(id); } else { ids.remove(id); }
     await _saveIds('hidden_wallet_ids', ids);
-    await _load();
+    await _load(showLoading: false);
   }
 
   Future<void> _edit(Map<String, dynamic> wallet) async {
@@ -1296,7 +1296,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       cornerRadius: 26,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
-    if (saved == true) await _load();
+    if (saved == true) await _load(showLoading: false);
   }
 
   Future<void> _delete(Map<String,dynamic> wallet) async {
@@ -1306,7 +1306,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(appText(context,'Cancel','منسوخ کریں'))),
         FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(appText(context,'Delete','حذف کریں')))]));
     if(yes!=true)return;
-    try { await WalletService.deleteWallet((wallet['id'] as num).toInt()); await _load(); }
+    try { await WalletService.deleteWallet((wallet['id'] as num).toInt()); await _load(showLoading: false); }
     catch(e) { if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString().replaceFirst('Exception: ','')))); }
   }
 

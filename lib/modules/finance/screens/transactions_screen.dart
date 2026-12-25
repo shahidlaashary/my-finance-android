@@ -38,6 +38,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   List<Map<String, dynamic>> transactions = [];
   Map<String, dynamic>? walletInfo;
   bool loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool hideBalances = false;
   String numberFormat = '1,234.56';
   String dateFormat = 'dd/MM/yyyy';
@@ -54,11 +56,29 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   void _onAppDataChanged() {
-    if (mounted) loadTransactions();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) {
+      _refreshPending = true;
+      return;
+    }
+    _refreshInProgress = true;
+    try {
+      await loadTransactions(showLoading: false);
+    } finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) {
+        _refreshPending = false;
+        _refreshInBackground();
+      }
+    }
   }
 
   void _onPreferencesChanged() {
-    if (mounted) loadTransactions();
+    if (mounted) loadTransactions(showLoading: false);
   }
 
   @override
@@ -68,8 +88,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     super.dispose();
   }
 
-  Future<void> loadTransactions() async {
-    if (mounted) setState(() => loading = true);
+  Future<void> loadTransactions({bool showLoading = true}) async {
+    if (mounted && showLoading) setState(() => loading = true);
 
     try {
       final hide = await GeneralPreferences.instance.hideBalances;

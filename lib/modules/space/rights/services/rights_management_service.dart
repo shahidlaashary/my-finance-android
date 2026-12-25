@@ -705,6 +705,7 @@ class RightsManagementService {
       await txn.update('rights_claims', {'updated_at': _now()},
           where: 'id = ?', whereArgs: [claimId]);
     });
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> transitionClaim({
@@ -748,5 +749,6 @@ class RightsManagementService {
         'note': note?.trim() ?? resolution?.trim(), 'created_at': now,
       });
     });
+    AppRefreshController.notifyChanged();
   }
 }

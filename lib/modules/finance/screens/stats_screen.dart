@@ -35,6 +35,8 @@ class _StatsScreenState extends State<StatsScreen> {
   final NumberFormat _numberFormat = NumberFormat('#,##0.00');
 
   bool _loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool _hideBalances = false;
   String? _error;
   String _period = 'This Month';
@@ -96,7 +98,18 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   void _onAppDataChanged() {
-    if (mounted) _loadData();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) { _refreshPending = true; return; }
+    _refreshInProgress = true;
+    try { await _loadData(showLoading: false); }
+    finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); }
+    }
   }
 
   void _onPreferencesChanged() async {
@@ -113,12 +126,9 @@ class _StatsScreenState extends State<StatsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData() async {
-    if (mounted) {
-      setState(() {
-        _loading = true;
-        _error = null;
-      });
+  Future<void> _loadData({bool showLoading = true}) async {
+    if (mounted && showLoading) {
+      setState(() { _loading = true; _error = null; });
     }
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;
@@ -190,7 +200,7 @@ class _StatsScreenState extends State<StatsScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        if (showLoading) _error = error.toString();
         _loading = false;
       });
     }

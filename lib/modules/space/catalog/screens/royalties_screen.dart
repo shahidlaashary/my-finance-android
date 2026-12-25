@@ -26,6 +26,7 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
 extension RoyaltyCrud on CatalogSectionState {
   Future<void> saveRoyaltyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
@@ -70,6 +71,7 @@ extension RoyaltyCrud on CatalogSectionState {
           notes: args['notes'] as String?,
         );
       }
+      WorkspaceDataNotifier.notifyChanged();
       return;
     }
     final args = {
@@ -104,6 +106,7 @@ extension RoyaltyCrud on CatalogSectionState {
         notes: args['notes'] as String?,
       );
     }
+    WorkspaceDataNotifier.notifyChanged();
   }
 }
 
@@ -682,6 +685,7 @@ extension RoyaltiesRead on CatalogSectionState {
                               );
                               if (confirmed == true) {
                                 await royaltyService.deletePayment(payment);
+                                WorkspaceDataNotifier.notifyChanged();
                                 await loadRecords();
                               }
                             }

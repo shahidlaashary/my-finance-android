@@ -5,10 +5,6 @@ import 'package:my_finance/modules/finance/models/goals_model.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 /// Savings goals, contributions, withdrawals aur wallet balance effects manage karta hai.
-/// Savings goals aur unki deposits/withdrawals ko finance ledger se link karta hai.
-///
-/// Goal contributions and withdrawals are reflected in wallet transactions;
-/// keep those writes coordinated so the goal total and wallet balance agree.
 class GoalsService {
 
   static Future<Database> get _database async {

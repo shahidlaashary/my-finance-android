@@ -5,10 +5,6 @@ import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 /// Recurring income, expense aur transfer schedules process aur manage karta hai.
-/// Scheduled income, expense aur transfer records ko process karta hai.
-///
-/// Due schedules create ordinary ledger transactions through the transaction
-/// service, then advance their next-run date to prevent duplicate processing.
 class RecurringTransactionService {
   /// Lazy table creation force kiye baghair wallet references check karta hai.
   static Future<bool> hasWalletReferences(

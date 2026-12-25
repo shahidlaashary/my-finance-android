@@ -12,10 +12,6 @@ import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 
 /// Wallet data operations manage karta hai aur application ka shared
 /// DatabaseManager connection use karta hai.
-/// Wallet records, balances and wallet-linked dependency checks manage karta hai.
-///
-/// Wallet deletion/update paths coordinate with transactions, assets, loans,
-/// recurring schedules and other modules before changing shared wallet data.
 class WalletService {
   WalletService._();
 

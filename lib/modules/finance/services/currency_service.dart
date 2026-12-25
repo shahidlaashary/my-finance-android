@@ -7,8 +7,6 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 
 /// Shared finance.db connection par base currency aur exchange rates ke data operations manage karta hai.
 /// Database connection ki ownership DatabaseManager ke paas hi rehti hai.
-/// Manages base currency preferences, exchange rates and conversion lookups.
-/// Stored rates are shared by Finance calculations so records use consistent conversions.
 class CurrencyService {
   CurrencyService._();
 

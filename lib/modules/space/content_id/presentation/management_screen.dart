@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -36,12 +37,20 @@ class _ManagementScreenState extends State<ManagementScreen>
   void initState() {
     super.initState();
     _tabs = TabController(length: 2, vsync: this);
+    AppRefreshController.revision.addListener(_onAppDataChanged);
     _diagnostics = _loadDiagnostics();
     _jobs = _recoverAndLoadJobs();
   }
 
+  void _onAppDataChanged() {
+    if (!mounted) return;
+    _refreshDiagnostics();
+    _refreshJobs();
+  }
+
   @override
   void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
     _queueSearchController.dispose();
     _tabs.dispose();
     super.dispose();

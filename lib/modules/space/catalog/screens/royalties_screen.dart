@@ -815,6 +815,8 @@ class _RoyaltyRecordTab extends StatelessWidget {
   }
 }
 
+/// Catalog royalty workspace for recording received income and paid royalties.
+/// Shared commission/deduction settings are applied by the royalty form controls.
 class RoyaltiesScreen extends StatefulWidget implements SpaceSectionHost {
   const RoyaltiesScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;

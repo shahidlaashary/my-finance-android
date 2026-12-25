@@ -24,6 +24,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   List<Map<String, dynamic>> _categories = [];
   List<String> _currencies = ['PKR'];
   bool _loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool _hideBalances = false;
   String _filter = 'All';
   final Map<int, bool> _budgetLimitReached = {};
@@ -43,7 +45,25 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     );
   }
   void _onAppDataChanged() {
-    if (mounted) _loadData();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) {
+      _refreshPending = true;
+      return;
+    }
+    _refreshInProgress = true;
+    try {
+      await _loadData(showLoading: false);
+    } finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) {
+        _refreshPending = false;
+        _refreshInBackground();
+      }
+    }
   }
 
   void _onPreferencesChanged() async {
@@ -60,8 +80,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData() async {
-    setState(() => _loading = true);
+  Future<void> _loadData({bool showLoading = true}) async {
+    if (showLoading && mounted) setState(() => _loading = true);
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;
       final budgets = await BudgetsService.getBudgets();

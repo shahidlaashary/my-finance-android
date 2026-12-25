@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-/// Ye shared signal successful data change ke baad app tabs ko refresh karta hai.
+/// Shared data signal: subscribed Workspace pages reload their records in place;
+/// it does not perform navigation or replace the active page.
 class AppRefreshController {
   AppRefreshController._();
 

@@ -33,6 +33,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String? _selectedCurrency;
 
   bool _loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool _hideBalances = false;
   String? _error;
 
@@ -53,7 +55,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   void _onAppDataChanged() {
-    if (mounted) _loadReports();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) { _refreshPending = true; return; }
+    _refreshInProgress = true;
+    try { await _loadReports(showLoading: false); }
+    finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); }
+    }
   }
 
   void _onPreferencesChanged() async {
@@ -70,13 +83,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadReports() async {
+  Future<void> _loadReports({bool showLoading = true}) async {
     if (!mounted) return;
 
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (showLoading) {
+      setState(() { _loading = true; _error = null; });
+    }
 
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;

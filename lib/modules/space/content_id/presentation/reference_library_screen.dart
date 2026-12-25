@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:intl/intl.dart';
 
@@ -39,6 +40,7 @@ class _ReferenceLibraryScreenState
   @override
   void initState() {
     super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
     _load();
     _searchController.addListener(() {
       if (mounted) setState(() => _search = _searchController.text.trim());
@@ -46,7 +48,12 @@ class _ReferenceLibraryScreenState
   }
 
   @override
+  void _onAppDataChanged() {
+    if (mounted) _load();
+  }
+
   void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
     _searchController.dispose();
     super.dispose();
   }

@@ -513,8 +513,8 @@ class RightsManagementService {
         'to_status': 'draft', 'note': 'Claim created as draft.', 'created_at': now,
       });
     });
-    return id;
     AppRefreshController.notifyChanged();
+    return id;
   }
 
   Future<void> updateClaim({
@@ -556,7 +556,7 @@ class RightsManagementService {
 
   Future<List<String>> deleteClaim(String claimId) async {
     final db = await _db;
-    return db.transaction((txn) async {
+    final paths = await db.transaction((txn) async {
       final rows = await txn.query('rights_claims', columns: ['status'],
         where: 'id = ?', whereArgs: [claimId], limit: 1);
       if (rows.isEmpty) throw ArgumentError('Claim was not found.');
@@ -570,6 +570,8 @@ class RightsManagementService {
       await txn.delete('rights_claims', where: 'id = ?', whereArgs: [claimId]);
       return paths;
     });
+    AppRefreshController.notifyChanged();
+    return paths;
   }
 
   Future<void> createClaimEvidence({

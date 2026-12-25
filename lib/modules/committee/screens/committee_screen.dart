@@ -245,6 +245,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
   }
 }
 
+/// Shows one committee's member list, payment history and plan-level actions.
 class CommitteeDetailScreen extends StatefulWidget {
   final Map<String,dynamic> committee;
   const CommitteeDetailScreen({super.key,required this.committee});

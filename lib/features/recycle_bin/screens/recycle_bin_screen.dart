@@ -132,6 +132,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
 }
 
 
+/// Shows the archived payload and related information for one deleted record.
 class RecycleBinDetailScreen extends StatelessWidget {
   const RecycleBinDetailScreen({super.key, required this.item});
   final Map<String, dynamic> item;

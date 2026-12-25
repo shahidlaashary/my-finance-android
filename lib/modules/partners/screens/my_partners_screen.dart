@@ -250,6 +250,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
   ]);
 }
 
+/// Shows a partner's linked records and the actions available for that partner.
 class PartnerDetailScreen extends StatefulWidget {
   final int partnerId;
   const PartnerDetailScreen({super.key, required this.partnerId});

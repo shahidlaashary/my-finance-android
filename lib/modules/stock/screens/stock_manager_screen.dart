@@ -89,6 +89,7 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
   Widget _summary(String title,String value,IconData icon,{Color? color})=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:color??Theme.of(context).colorScheme.primary),const SizedBox(height:8),Text(value,style:const TextStyle(fontSize:23,fontWeight:FontWeight.w800)),Text(title,style:Theme.of(context).textTheme.bodySmall)])));
 }
 
+/// Creates or edits a stock item, including its opening quantity and pricing details.
 class StockItemFormScreen extends StatefulWidget {
   final StockItem? item;
 

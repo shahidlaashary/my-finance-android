@@ -3,6 +3,7 @@ import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/space/industry_partners/widgets/industry_partner_forms.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_record_actions.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
 mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSectionState<T> {
   Map<String, Object?> industryPartnerFormInitialValues(String kind, Map<String, Object?>? existing) => switch (kind) {
@@ -37,6 +38,7 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
           initialValues: initialValues,
           onSave: (values) async {
             await saveIndustryPartnerEntry(kind, values, existing: existing);
+            WorkspaceDataNotifier.notifyChanged();
             await refreshRecords();
             if (mounted) showMessage('$kind ${existing == null ? 'added' : 'updated'} successfully.');
             if (sheet.mounted) Navigator.pop(sheet);

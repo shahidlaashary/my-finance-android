@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -27,16 +28,18 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
   bool _loading = true, _saving = false;
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
+  void _onAppDataChanged() { if (mounted) _load(preserveSelection: true); }
   @override
-  void dispose() { _name.dispose(); _target.dispose(); _notes.dispose(); super.dispose(); }
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _name.dispose(); _target.dispose(); _notes.dispose(); super.dispose(); }
 
-  Future<void> _load() async {
+  Future<void> _load({bool preserveSelection = false}) async {
+    final previousWalletId = _walletId;
     try {
       final wallets = await WalletService.getWallets(orderBy: 'name ASC');
       if (!mounted) return;
-      setState(() { _wallets = wallets; _loading = false; });
-    } catch (e) { if (mounted) setState(() => _loading = false); _message('Error loading wallets: $e'); }
+      setState(() { _wallets = wallets; _walletId = wallets.any((w) => (w['id'] as num).toInt() == (preserveSelection ? previousWalletId : _walletId)) ? (preserveSelection ? previousWalletId : _walletId) : (wallets.isEmpty ? null : (wallets.first['id'] as num).toInt()); _loading = false; });
+    } catch (e) { if (mounted && !preserveSelection) { setState(() => _loading = false); _message('Error loading wallets: $e'); } }
   }
 
   void _message(String message) {

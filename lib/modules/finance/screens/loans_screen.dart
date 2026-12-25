@@ -164,7 +164,7 @@ class LoansScreenState extends State<LoansScreen> {
         ),
       ),
     );
-    await _loadData();
+    await _loadData(showLoading: false);
   }
 
   String _displayLoanDate(String value) {
@@ -222,7 +222,7 @@ class LoansScreenState extends State<LoansScreen> {
       builder: (_) => LoanRepaymentEntryForm(loan: loan, existingRepayment: repayment),
     );
     if (saved == true) {
-      await _loadData();
+      await _loadData(showLoading: false);
       if (!mounted) return;
       final refreshed = _loans.where((item) => item.id == loan.id);
       if (refreshed.isNotEmpty) {
@@ -262,7 +262,7 @@ class LoansScreenState extends State<LoansScreen> {
       builder: (_) => LoanRepaymentEntryForm(loan: loan),
     );
     if (saved == true) {
-      await _loadData();
+      await _loadData(showLoading: false);
       if (mounted) _showMessage('Repayment saved successfully.');
       return true;
     }
@@ -344,7 +344,7 @@ class LoansScreenState extends State<LoansScreen> {
         dueDate: dueDate == null ? null : _dateString(dueDate!),
         notes: notesController.text.trim(),
       );
-      await _loadData();
+      await _loadData(showLoading: false);
       _showMessage('Loan updated successfully.');
       return true;
     } catch (error) {
@@ -762,7 +762,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                   ownerType: AttachmentOwnerTypes.repayment,
                                                   ownerId: repayment.id!,
                                                 );
-                                                await _loadData();
+                                                await _loadData(showLoading: false);
                                                 if (pageContext.mounted) Navigator.pop(pageContext);
                                                 if (mounted) _showMessage('Payment entry deleted.');
                                               }
@@ -869,7 +869,7 @@ class LoansScreenState extends State<LoansScreen> {
           );
         }
       }
-      await _loadData();
+      await _loadData(showLoading: false);
       _showMessage('Loan deleted successfully.');
     } catch (error) {
       _showMessage('Could not delete loan: $error');

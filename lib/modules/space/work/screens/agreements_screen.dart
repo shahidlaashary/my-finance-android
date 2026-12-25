@@ -759,6 +759,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   @override
   void initState() {
     super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
     _clausesToolbarScrollController.addListener(_updateClausesToolbarScrollState);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _updateClausesToolbarScrollState();
@@ -890,6 +891,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (_agreementMode.isNotEmpty) {
       _loadReasonClauses();
     }
+    _refreshStampVendorOptions();
+    if (_isEStampFormat) _loadVendorStampOptions();
+  }
+
+  void _onAppDataChanged() {
+    if (!mounted) return;
     _refreshStampVendorOptions();
     if (_isEStampFormat) _loadVendorStampOptions();
   }
@@ -1368,6 +1375,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   @override
   void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
     _clausesToolbarScrollController.dispose();
     _stampAmount.removeListener(_syncStampAmountWords);
     _stampApplicant.removeListener(_syncApplicantToTrackArtists);

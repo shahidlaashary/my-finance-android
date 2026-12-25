@@ -1212,8 +1212,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final tracks = await CatalogService().releaseTracks(releaseId);
     final contributorIds = tracks
         .expand((track) => [
-              track['lyricist_contributor_id']?.toString().trim() ?? '',
-              track['composer_contributor_id']?.toString().trim() ?? '',
+              track['lyricist_id']?.toString().trim() ?? '',
+              track['composer_id']?.toString().trim() ?? '',
             ])
         .where((id) => id.isNotEmpty)
         .toSet()
@@ -1245,9 +1245,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     for (final track in tracks) {
       final lyricistId =
-          track['lyricist_contributor_id']?.toString().trim() ?? '';
+          track['lyricist_id']?.toString().trim() ?? '';
       final composerId =
-          track['composer_contributor_id']?.toString().trim() ?? '';
+          track['composer_id']?.toString().trim() ?? '';
       _eStampTrackRows.add({
         'track_title': TextEditingController(
           text: track['title']?.toString() ?? '',

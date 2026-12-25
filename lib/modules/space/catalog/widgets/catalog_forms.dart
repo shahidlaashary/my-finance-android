@@ -156,6 +156,23 @@ class _CatalogFormsState extends State<CatalogForms> {
   late List<Map<String, Object?>> _availablePublishers;
 
   @override
+  void didUpdateWidget(covariant CatalogForms oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.artists, widget.artists) ||
+        !identical(oldWidget.contributors, widget.contributors)) {
+      final creatorRows = <String, Map<String, Object?>>{};
+      for (final creator in [...widget.artists, ...widget.contributors]) {
+        final id = creator['id']?.toString();
+        if (id != null && id.isNotEmpty) creatorRows[id] = creator;
+      }
+      _availableContributors = creatorRows.values.toList(growable: false);
+      _availableArtists = widget.artists.where((creator) =>
+        (creator['creator_role'] ?? creator['role'])?.toString().trim().toLowerCase() == 'artist'
+      ).toList(growable: false);
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
     _releaseTrackPlaybackSubscription = _releaseTrackPlayer.onPlayerComplete.listen((_) {

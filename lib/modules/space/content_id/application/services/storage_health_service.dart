@@ -10,6 +10,7 @@ import 'fingerprint_catalog_service.dart';
 import 'media_library_service.dart';
 
 /// Snapshot of media and fingerprint files that need storage attention.
+/// Snapshot of media-file and fingerprint integrity checks for Content ID.
 class StorageHealthReport {
   const StorageHealthReport({
     required this.registeredMediaCount,
@@ -46,6 +47,8 @@ class StorageHealthReport {
 
 /// Streams a bounded-page integrity audit of Content ID's managed storage.
 /// Audits managed media and fingerprint storage for missing or orphaned files.
+/// Checks Content ID media storage for missing files, stale links and fingerprint issues.
+/// Repairs are limited to safe consistency fixes; source media is not silently rewritten.
 class StorageHealthService {
   const StorageHealthService({
     required StorageManager storageManager,

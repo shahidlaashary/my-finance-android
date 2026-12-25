@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
+/// Immutable Content ID report snapshot covering media and comparison activity.
 class ReportSummary {
   const ReportSummary({
     required this.recentComparisons,
@@ -30,6 +31,7 @@ class ReportSummary {
 /// Aggregates Content ID media, fingerprint, processing and comparison activity.
 /// Report values are read from saved records and do not run new matching jobs.
 /// Builds Content ID library, fingerprint, processing-queue and comparison summaries.
+/// Aggregates Content ID media and comparison records into report summaries.
 class ReportsService {
   ReportsService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??

@@ -284,7 +284,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         iconCode: (wallet['icon_code'] as num).toInt(),
         excludeTotal: (wallet['exclude_total'] as num? ?? 0).toInt() == 1,
       );
-      await loadTransactions();
+      await loadTransactions(showLoading: false);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(appText(context, 'Balance adjusted. Adjustment transaction added.', 'بیلنس ایڈجسٹ ہو گیا۔ ایڈجسٹمنٹ کا لین دین شامل کر دیا گیا۔'))),
@@ -449,7 +449,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
     controller.dispose();
     noteController.dispose();
-    if (result == true) await loadTransactions();
+    if (result == true) await loadTransactions(showLoading: false);
   }
 
   Future<void> editTransaction(
@@ -775,7 +775,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     noteController.dispose();
 
     if (result == true) {
-      await loadTransactions();
+      await loadTransactions(showLoading: false);
     }
   }
 
@@ -810,7 +810,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         if (await GeneralPreferences.instance.hapticFeedback) {
           await HapticFeedback.selectionClick();
         }
-        await loadTransactions();
+        await loadTransactions(showLoading: false);
       } catch (e) {
         if (!mounted) return;
 

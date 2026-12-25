@@ -893,6 +893,15 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     _refreshStampVendorOptions();
     if (_isEStampFormat) _loadVendorStampOptions();
+
+    // Refresh linked Release track metadata whenever an existing Agreement is reopened.
+    if (_recordId != null && _selectedReleaseId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _selectedReleaseId != null) {
+          _populateEStampTracksFromRelease(_selectedReleaseId!);
+        }
+      });
+    }
   }
 
   void _onAppDataChanged() {
@@ -1276,7 +1285,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'track_title': TextEditingController(
           text: track['title']?.toString() ?? '',
         ),
-        'artist': TextEditingController(text: _stampApplicant.text.trim()),
+        'artist': TextEditingController(
+          text: _stampApplicant.text.trim().isNotEmpty
+              ? _stampApplicant.text.trim()
+              : _partyOne.text.trim(),
+        ),
         'lyricist': TextEditingController(
           text: creatorNames[lyricistId] ?? '',
         ),

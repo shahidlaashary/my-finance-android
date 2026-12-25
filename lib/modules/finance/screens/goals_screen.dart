@@ -26,6 +26,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
   Map<String, double> _savedByCurrency = {};
   Map<String, double> _targetByCurrency = {};
   bool _loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool _hideBalances = false;
   String _money(double amount) => _hideBalances ? '••••••' : _numberFormat.format(amount);
   @override
@@ -42,7 +44,25 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
   }
   void _onAppDataChanged() {
-    if (mounted) _loadData();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) {
+      _refreshPending = true;
+      return;
+    }
+    _refreshInProgress = true;
+    try {
+      await _loadData(showLoading: false);
+    } finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) {
+        _refreshPending = false;
+        _refreshInBackground();
+      }
+    }
   }
 
   void _onPreferencesChanged() async {
@@ -59,8 +79,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData() async {
-    if (mounted) setState(() => _loading = true);
+  Future<void> _loadData({bool showLoading = true}) async {
+    if (mounted && showLoading) setState(() => _loading = true);
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;
       final wallets = await WalletService.getWallets(orderBy: 'name ASC');
@@ -79,7 +99,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _message('Error loading savings: $e');
+      if (showLoading) _message('Error loading savings: $e');
     }
   }
   List<DropdownMenuItem<int?>> _walletItems() {

@@ -114,7 +114,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _message('Error loading budgets: $e');
+      if (showLoading) _message('Error loading budgets: $e');
     }
   }
   String _categoryName(String? name) => name == null || name.isEmpty ? 'All Categories' : name;

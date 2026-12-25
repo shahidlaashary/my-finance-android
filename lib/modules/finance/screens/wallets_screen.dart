@@ -92,6 +92,8 @@ class WalletsPage extends StatefulWidget {
 class _WalletsPageState extends State<WalletsPage> {
   List<Map<String, dynamic>> wallets = [];
   bool loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool hideBalances = false;
   String numberFormat = '1,234.56';
   Set<int> _hiddenWalletIds = {}; 
@@ -106,11 +108,29 @@ class _WalletsPageState extends State<WalletsPage> {
   }
 
   void _onAppDataChanged() {
-    if (mounted) loadWallets();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) {
+      _refreshPending = true;
+      return;
+    }
+    _refreshInProgress = true;
+    try {
+      await loadWallets(showLoading: false);
+    } finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) {
+        _refreshPending = false;
+        _refreshInBackground();
+      }
+    }
   }
 
   void _onPreferencesChanged() {
-    if (mounted) loadWallets();
+    if (mounted) loadWallets(showLoading: false);
   }
 
   @override
@@ -120,9 +140,9 @@ class _WalletsPageState extends State<WalletsPage> {
     super.dispose();
   }
 
-  Future<void> loadWallets() async {
+  Future<void> loadWallets({bool showLoading = true}) async {
     if (!mounted) return;
-    setState(() => loading = true);
+    if (showLoading) setState(() => loading = true);
     try {
       final hide = await GeneralPreferences.instance.hideBalances;
       final format = await GeneralPreferences.instance.numberFormat;
@@ -161,9 +181,11 @@ class _WalletsPageState extends State<WalletsPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => loading = false);
+      if (showLoading) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Wallets load nahi ho sake: ${e.toString()}')),
       );
+      }
     }
   }
 

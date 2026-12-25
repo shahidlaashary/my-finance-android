@@ -150,7 +150,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                     await service.createArtist(name);
                     final updated = await service.artists();
                     if (mounted) updateView(() => artists = updated);
-                    CatalogManagementData.notifyCreatorRecordsChanged();
+                    WorkspaceDataNotifier.notifyChanged();
                     return updated;
                   },
                   onCreateCompany: createCompanyReference,

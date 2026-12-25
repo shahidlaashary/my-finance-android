@@ -31,6 +31,8 @@ class AudioScanResult {
   final int skippedCount;
 }
 
+/// Runs audio fingerprint searches against the Content ID media library.
+/// Matching uses stored fingerprint metadata and records scan results separately from ad-hoc comparisons.
 class AudioMatchService {
   AudioMatchService({
     MediaLibraryService? mediaLibrary,

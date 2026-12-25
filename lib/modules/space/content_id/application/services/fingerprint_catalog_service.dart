@@ -18,6 +18,10 @@ import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 ///
 /// This service does not decode media or calculate fingerprints. Dedicated
 /// audio/video engines will produce artifacts and call this catalog service.
+/// Validates and persists versioned fingerprints for Content ID media records.
+///
+/// Fingerprint files live in managed storage while their searchable metadata is
+/// stored through the repository, allowing algorithms to evolve by version.
 class FingerprintCatalogService {
   FingerprintCatalogService({
     FingerprintRepository? repository,

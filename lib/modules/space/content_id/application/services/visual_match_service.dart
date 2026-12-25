@@ -24,6 +24,10 @@ class VisualMatchScanResult {
 ///
 /// Keeps algorithm identity stable at the application boundary so UI and
 /// application code do not need to reference engine implementation details.
+/// Coordinates video frame fingerprinting and Visual Match library scans.
+///
+/// Versioned fingerprints and verified cached artifacts allow repeat scans to
+/// reuse trusted work without treating unsupported media as a match.
 class VisualMatchService {
   static const algorithmKey = 'studio.video.frame-dhash';
   static const algorithmVersion = '1.0.0';

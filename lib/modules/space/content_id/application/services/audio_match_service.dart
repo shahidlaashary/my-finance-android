@@ -33,6 +33,10 @@ class AudioScanResult {
 
 /// Runs audio fingerprint searches against the Content ID media library.
 /// Matching uses stored fingerprint metadata and records scan results separately from ad-hoc comparisons.
+/// Coordinates audio fingerprint generation, library scans and comparisons.
+///
+/// Algorithm identity is versioned so stored fingerprints are only compared
+/// with compatible data; comparison history is recorded separately.
 class AudioMatchService {
   AudioMatchService({
     MediaLibraryService? mediaLibrary,

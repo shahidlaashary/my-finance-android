@@ -23,6 +23,10 @@ import '../../infrastructure/database/ai_music_database_manager.dart';
 
 /// AI Music local data boundary. Generation will run through the native
 /// on-device model runtime; remote generation providers are not used.
+/// Flutter-side coordinator for the native AI Music engine.
+///
+/// Model/device operations and generation progress cross the platform channels;
+/// project and media workflows remain in the Dart application layer.
 class AiMusicService {
   static final Set<String> _activeGenerationProjectIds = <String>{};
   static const MethodChannel _nativeChannel = MethodChannel('my_finance/ai_music');

@@ -42,6 +42,10 @@ class CompositionMatchScanResult {
 /// Composition Match owns its transcription model, inference bridge,
 /// analysis cache and scan-history database. Media source records are read
 /// from Content ID's existing media catalog.
+/// Coordinates audio transcription and musical-composition similarity searches.
+///
+/// Candidate selection and the polyphonic matcher operate on extracted note
+/// events; this is a similarity workflow, not a legal ownership determination.
 class CompositionMatchService {
   CompositionMatchService({
     Database? database,

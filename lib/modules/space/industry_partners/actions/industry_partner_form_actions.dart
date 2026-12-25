@@ -36,6 +36,7 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
           kind: kind,
           companies: companies,
           initialValues: initialValues,
+          onRefreshCompanies: () => industryPartnersService.companies(),
           onSave: (values) async {
             await saveIndustryPartnerEntry(kind, values, existing: existing);
             WorkspaceDataNotifier.notifyChanged();

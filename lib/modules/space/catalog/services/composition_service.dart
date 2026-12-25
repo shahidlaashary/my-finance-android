@@ -1,3 +1,4 @@
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'dart:math';
 
 import 'package:sqflite/sqflite.dart';
@@ -81,7 +82,9 @@ class CompositionService {
         });
       }
     });
-    return id;
+
+    AppRefreshController.notifyChanged();
+      return id;
   }
 
   Future<void> updateComposition({
@@ -132,6 +135,8 @@ class CompositionService {
         });
       }
     });
+  
+    AppRefreshController.notifyChanged();
   }
 
   Future<List<Map<String, Object?>>> creditsForComposition(String id) async =>
@@ -161,6 +166,8 @@ class CompositionService {
       'notes': notes.trim().isEmpty ? null : notes.trim(),
       'updated_at': _now(),
     }, where: 'id IN ($marks)', whereArgs: values);
+  
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> deleteCompositions(List<String> ids) async {
@@ -168,5 +175,7 @@ class CompositionService {
     if (values.isEmpty) return;
     final marks = List.filled(values.length, '?').join(',');
     await (await _db).delete('compositions', where: 'id IN ($marks)', whereArgs: values);
+  
+    AppRefreshController.notifyChanged();
   }
 }

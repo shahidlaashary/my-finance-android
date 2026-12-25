@@ -1266,6 +1266,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         _active = all.where((w)=>!hidden.contains((w['id'] as num).toInt())).toList();
         _hidden = all.where((w)=>hidden.contains((w['id'] as num).toInt())).toList();
         _loading = false;
+        _loadError = null;
       });
     } catch (e) {
       if (!mounted) return;

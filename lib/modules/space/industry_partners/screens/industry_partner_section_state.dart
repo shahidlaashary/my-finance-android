@@ -64,20 +64,20 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
     if (mounted) refreshRecords();
   }
 
-  Future<void> loadRecords() {
+  Future<void> loadRecords({bool showLoading = true}) {
     final activeLoad = _loadInProgress;
     if (activeLoad != null) return activeLoad;
     late final Future<void> nextLoad;
-    nextLoad = _performLoadRecords().whenComplete(() {
+    nextLoad = _performLoadRecords(showLoading: showLoading).whenComplete(() {
       if (identical(_loadInProgress, nextLoad)) _loadInProgress = null;
     });
     _loadInProgress = nextLoad;
     return nextLoad;
   }
 
-  Future<void> _performLoadRecords() async {
+  Future<void> _performLoadRecords({bool showLoading = true}) async {
     if (!mounted) return;
-    updateView(() { loading = true; error = null; });
+    if (showLoading) updateView(() { loading = true; error = null; });
     try {
       final partners = await industryPartnersData.load();
       if (!mounted) return;
@@ -87,6 +87,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
         publishers = partners['publishers'] as List<Map<String, Object?>>;
         distributors = partners['distributors'] as List<Map<String, Object?>>;
         loading = false;
+        error = null;
       });
     } catch (exception) {
       if (!mounted) return;
@@ -98,7 +99,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
     final activeLoad = _loadInProgress;
     if (activeLoad != null) await activeLoad;
     if (!mounted) return;
-    await loadRecords();
+    await loadRecords(showLoading: false);
   }
 
   void showMessage(String value) {

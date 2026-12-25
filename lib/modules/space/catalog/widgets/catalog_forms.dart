@@ -164,6 +164,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   late List<Map<String, Object?>> _availableAudioFiles;
   late List<Map<String, Object?>> _availableTerritories;
   bool _refreshingOptions = false;
+  bool _refreshPending = false;
 
   @override
   void didUpdateWidget(covariant CatalogForms oldWidget) {
@@ -191,7 +192,8 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   void _onWorkspaceDataChanged() async {
     final loader = widget.onRefreshOptions;
-    if (!mounted || loader == null || _refreshingOptions) return;
+    if (!mounted || loader == null) return;
+    if (_refreshingOptions) { _refreshPending = true; return; }
     _refreshingOptions = true;
     try {
       final options = await loader();
@@ -218,6 +220,10 @@ class _CatalogFormsState extends State<CatalogForms> {
       // Keep the current options visible if a background refresh fails.
     } finally {
       _refreshingOptions = false;
+      if (_refreshPending && mounted) {
+        _refreshPending = false;
+        _onWorkspaceDataChanged();
+      }
     }
   }
 

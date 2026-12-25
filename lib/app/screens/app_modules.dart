@@ -14,6 +14,8 @@ import 'package:my_finance/modules/partners/screens/my_partners_screen.dart';
 import 'package:my_finance/modules/parties/screens/manage_parties_screen.dart';
 import 'package:my_finance/modules/properties/screens/properties_screen.dart';
 
+/// Displays enabled top-level modules and routes each module ID to its root screen.
+/// Exchange Rates and Recycle Bin remain available independently of module toggles.
 class AppModules extends StatelessWidget {
   const AppModules({super.key});
 

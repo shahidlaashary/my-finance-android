@@ -28,6 +28,8 @@ class VisualMatchScanResult {
 ///
 /// Versioned fingerprints and verified cached artifacts allow repeat scans to
 /// reuse trusted work without treating unsupported media as a match.
+/// Orchestrates video visual-match scans against the Content ID media library.
+/// It coordinates frame fingerprints, candidate scoring and comparison history.
 class VisualMatchService {
   static const algorithmKey = 'studio.video.frame-dhash';
   static const algorithmVersion = '1.0.0';

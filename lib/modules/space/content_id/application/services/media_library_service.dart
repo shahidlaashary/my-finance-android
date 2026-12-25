@@ -13,6 +13,8 @@ import 'media_reference_cleanup_service.dart';
 /// Application boundary for Content ID's media catalog.
 ///
 /// UI code calls this service rather than querying the Content ID database.
+/// Coordinates the Content ID media library, repositories and stored media files.
+/// Cleanup keeps database references aligned when a media item or its file is removed.
 class MediaLibraryService {
   MediaLibraryService({
     MediaRepository? repository,

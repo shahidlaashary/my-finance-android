@@ -5,6 +5,7 @@ import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:my_finance/modules/finance/models/loans_model.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 
 
 /// Asset values aur un se mutaliq financial progress ka graph dikhata hai.
@@ -15,21 +16,59 @@ class AssetGraphScreen extends StatefulWidget {
   State<AssetGraphScreen> createState() => _AssetGraphScreenState();
 }
 class _AssetGraphScreenState extends State<AssetGraphScreen> {
-  late final Future<List<AssetsModel>> _future = AssetsService().getAssets(includeSold: true);
+  List<AssetsModel> _entries = [];
+  bool _loading = true, _refreshing = false, _refreshPending = false;
+  String? _error;
+
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<AssetsModel>>(
-    future: _future,
-    builder: (context, s) {
-      if (s.connectionState != ConnectionState.done) return const _LoadingPage(title: 'Assets Analytics');
-      if (s.hasError) return _ErrorPage(title: 'Assets Analytics', message: s.error.toString());
-      final data = (s.data ?? const <AssetsModel>[]).map((a) => _Entry(
-        name: a.name, currency: a.currency, amount: a.isSold ? (a.salePrice ?? 0) : a.currentValue,
-        base: a.purchasePrice, status: a.isSold ? 'Sold' : 'Active', type: a.category,
-      )).toList();
-      return _Dashboard(title: 'Assets Analytics', subtitle: 'Portfolio overview and asset performance',
-        icon: Icons.account_balance_rounded, entries: data, hide: widget.hideBalances, assets: true);
-    },
-  );
+  void initState() {
+    super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
+    _load();
+  }
+
+  void _onAppDataChanged() { if (mounted) _refreshInBackground(); }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshing) { _refreshPending = true; return; }
+    _refreshing = true;
+    try { await _load(showLoading: false); }
+    finally {
+      _refreshing = false;
+      if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); }
+    }
+  }
+
+  Future<void> _load({bool showLoading = true}) async {
+    if (showLoading && mounted) setState(() { _loading = true; _error = null; });
+    try {
+      final entries = await AssetsService().getAssets(includeSold: true);
+      if (!mounted) return;
+      setState(() { _entries = entries; _loading = false; _error = null; });
+    } catch (error) {
+      if (!mounted) return;
+      if (showLoading) setState(() { _loading = false; _error = error.toString(); });
+    }
+  }
+
+  @override
+  void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading && _entries.isEmpty) return const _LoadingPage(title: 'Assets Analytics');
+    if (_error != null && _entries.isEmpty) return _ErrorPage(title: 'Assets Analytics', message: _error!);
+    final data = _entries.map((a) => _Entry(
+      name: a.name, currency: a.currency, amount: a.isSold ? (a.salePrice ?? 0) : a.currentValue,
+      base: a.purchasePrice, status: a.isSold ? 'Sold' : 'Active', type: a.category,
+    )).toList();
+    return _Dashboard(title: 'Assets Analytics', subtitle: 'Portfolio overview and asset performance',
+      icon: Icons.account_balance_rounded, entries: data, hide: widget.hideBalances, assets: true);
+  }
 }
 
 class LoanGraphScreen extends StatefulWidget {
@@ -39,22 +78,60 @@ class LoanGraphScreen extends StatefulWidget {
   State<LoanGraphScreen> createState() => _LoanGraphScreenState();
 }
 class _LoanGraphScreenState extends State<LoanGraphScreen> {
-  late final Future<List<LoansModel>> _future = LoansService.getLoans();
+  List<LoansModel> _entries = [];
+  bool _loading = true, _refreshing = false, _refreshPending = false;
+  String? _error;
+
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<LoansModel>>(
-    future: _future,
-    builder: (context, s) {
-      if (s.connectionState != ConnectionState.done) return const _LoadingPage(title: 'Loans Analytics');
-      if (s.hasError) return _ErrorPage(title: 'Loans Analytics', message: s.error.toString());
-      final data = (s.data ?? const <LoansModel>[]).map((l) => _Entry(
-        name: 'Loan #${l.id ?? '-'}', currency: l.currency, amount: l.remainingAmount, base: l.amount,
-        status: l.isOverdue ? 'Overdue' : (l.isPaid ? 'Paid' : 'Active'),
-        type: l.loanType == 'given' ? 'Receivable' : 'Payable',
-      )).toList();
-      return _Dashboard(title: 'Loans Analytics', subtitle: 'Outstanding balances and repayment position',
-        icon: Icons.account_balance_wallet_rounded, entries: data, hide: widget.hideBalances, assets: false);
-    },
-  );
+  void initState() {
+    super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
+    _load();
+  }
+
+  void _onAppDataChanged() { if (mounted) _refreshInBackground(); }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshing) { _refreshPending = true; return; }
+    _refreshing = true;
+    try { await _load(showLoading: false); }
+    finally {
+      _refreshing = false;
+      if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); }
+    }
+  }
+
+  Future<void> _load({bool showLoading = true}) async {
+    if (showLoading && mounted) setState(() { _loading = true; _error = null; });
+    try {
+      final entries = await LoansService.getLoans();
+      if (!mounted) return;
+      setState(() { _entries = entries; _loading = false; _error = null; });
+    } catch (error) {
+      if (!mounted) return;
+      if (showLoading) setState(() { _loading = false; _error = error.toString(); });
+    }
+  }
+
+  @override
+  void dispose() {
+    AppRefreshController.revision.removeListener(_onAppDataChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading && _entries.isEmpty) return const _LoadingPage(title: 'Loans Analytics');
+    if (_error != null && _entries.isEmpty) return _ErrorPage(title: 'Loans Analytics', message: _error!);
+    final data = _entries.map((l) => _Entry(
+      name: 'Loan #${l.id ?? '-'}', currency: l.currency, amount: l.remainingAmount, base: l.amount,
+      status: l.isOverdue ? 'Overdue' : (l.isPaid ? 'Paid' : 'Active'),
+      type: l.loanType == 'given' ? 'Receivable' : 'Payable',
+    )).toList();
+    return _Dashboard(title: 'Loans Analytics', subtitle: 'Outstanding balances and repayment position',
+      icon: Icons.account_balance_wallet_rounded, entries: data, hide: widget.hideBalances, assets: false);
+  }
 }
 
 class _Entry {

@@ -140,7 +140,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
       setState(() {
         _loading = false;
-        _error = e.toString();
+        if (showLoading) _error = e.toString();
       });
     }
   }

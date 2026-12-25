@@ -897,7 +897,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   void _onAppDataChanged() {
     if (!mounted) return;
-    _refreshStampVendorOptions();
+    _refreshStampVendorOptions(preserveSelection: true);
+    _refreshReasonOptions(preserveSelection: true);
     if (_isEStampFormat) _loadVendorStampOptions();
   }
 
@@ -1108,16 +1109,20 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           );
         }).toList();
 
-  Future<void> _refreshReasonOptions() async {
+  Future<void> _refreshReasonOptions({bool preserveSelection = false}) async {
     final language = _language;
     final titles = await AgreementTemplateService.instance.getReasonTitles(language: language);
     if (!mounted || _language != language) return;
     final selected = _reason.text.trim();
-    if (_recordId != null && selected.isNotEmpty && !titles.contains(selected)) {
+    if (preserveSelection && selected.isNotEmpty && !titles.contains(selected)) {
+      // A background refresh updates available choices without replacing a
+      // reason currently selected or typed into the open agreement form.
+      titles.add(selected);
+    } else if (_recordId != null && selected.isNotEmpty && !titles.contains(selected)) {
       // Keep a deleted/renamed Reason visible only while editing its existing agreement.
       titles.add(selected);
     }
-    if (selected.isEmpty || !titles.contains(selected)) {
+    if (!preserveSelection && (selected.isEmpty || !titles.contains(selected))) {
       _reason.text = titles.contains('Music Rights Agreement')
           ? 'Music Rights Agreement'
           : (titles.isNotEmpty ? titles.first : '');
@@ -1125,7 +1130,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
     }
     setState(() => _reasonOptions = titles);
-    if (_reason.text.trim() != selected && _agreementMode.isNotEmpty) {
+    if (!preserveSelection && _reason.text.trim() != selected && _agreementMode.isNotEmpty) {
       await _loadReasonClauses();
     }
   }
@@ -1392,7 +1397,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _stampVendorInformation(Map<String, Object?> row, int serial) =>
       '${row['vendor_name']} | ${row['province_code']}-${row['city_code']}-$serial | ${row['court_office_shop'] ?? 'District Courts'}, ${row['city']}';
 
-  void _refreshStampVendorOptions() {
+  void _refreshStampVendorOptions({bool preserveSelection = false}) {
     _stampVendorOptions = MySpaceService.instance.getEStampVendorCities().then((allRows) {
       final previousVendor = _stampVendor.text.split('|').first.trim().toLowerCase();
       return allRows.where((row) {
@@ -1409,7 +1414,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (!mounted || rows.isEmpty) return;
       // Issued Agreements keep their saved vendor metadata and identifier
       // prefix unchanged. Vendor edits only affect newly created Agreements.
-      if (_recordId != null || widget.record?['id'] != null) return;      Map<String, Object?>? selected;
+      if (_recordId != null || widget.record?['id'] != null) return;
+      Map<String, Object?>? selected;
       if (_stampVendorCityId != null) {
         for (final row in rows) {
           if (row['id'] == _stampVendorCityId) { selected = row; break; }
@@ -1426,7 +1432,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         }
       }
       selected ??= rows.first;
-      _stampVendorCityId = selected['id'] as int;
+      final selectedId = selected['id'] as int;
+      if (preserveSelection &&
+          _stampVendorCityId == selectedId &&
+          _stampVendor.text.trim().isNotEmpty) {
+        return;
+      }
+      _stampVendorCityId = selectedId;
       _stampVendor.text = _stampVendorInformation(
         selected, _stampSerial ?? selected['serial'] as int);
       _syncStampIdPrefix(selected);

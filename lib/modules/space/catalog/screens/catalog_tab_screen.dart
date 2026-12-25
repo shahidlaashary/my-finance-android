@@ -7,6 +7,7 @@ import 'package:my_finance/modules/space/catalog/services/composition_service.da
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
 class CatalogTabScreen extends StatefulWidget {
   const CatalogTabScreen({super.key, required this.onOpenPage, required this.addRecordControllerKey});
@@ -21,6 +22,8 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   final _compositions = CompositionService();
   final _royalties = RoyaltyService();
   bool _loading = true;
+  bool _refreshing = false;
+  bool _refreshPending = false;
   String? _error;
   int _artists = 0, _releases = 0, _compositionsCount = 0, _royaltiesCount = 0;
   int _missingUpc = 0, _missingArtwork = 0, _missingIsrc = 0, _releaseCount = 0, _missingTracks = 0;
@@ -60,9 +63,32 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   }
 
   @override
-  void initState() { super.initState(); _load(); }
-  Future<void> _load() async {
-    if (mounted) setState(() { _loading = true; _error = null; });
+  void initState() {
+    super.initState();
+    WorkspaceDataNotifier.revision.addListener(_onWorkspaceDataChanged);
+    _load();
+  }
+
+  void _onWorkspaceDataChanged() {
+    if (!mounted) return;
+    _load(showLoading: false);
+  }
+
+  @override
+  void dispose() {
+    WorkspaceDataNotifier.revision.removeListener(_onWorkspaceDataChanged);
+    super.dispose();
+  }
+
+  Future<void> _load({bool showLoading = true}) async {
+    if (_refreshing) {
+      _refreshPending = true;
+      return;
+    }
+    _refreshing = true;
+    if (mounted && showLoading) {
+      setState(() { _loading = true; _error = null; });
+    }
     try {
       final values = await Future.wait<dynamic>([
         _catalog.artists(), _catalog.releaseCatalog(), _compositions.compositions(),
@@ -82,8 +108,17 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
         _activity = values[5] as List<Map<String, Object?>>; _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
-      setState(() { _error = error.toString(); _loading = false; });
+      if (mounted && showLoading) {
+        setState(() { _error = error.toString(); _loading = false; });
+      }
+      // A silent background refresh must not replace the currently visible
+      // dashboard with an error state if a query temporarily fails.
+    } finally {
+      _refreshing = false;
+      if (mounted && _refreshPending) {
+        _refreshPending = false;
+        _load(showLoading: false);
+      }
     }
   }
   Widget _withAddRecordController(Widget child) => Stack(

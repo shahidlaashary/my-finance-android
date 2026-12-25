@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 
@@ -108,6 +109,7 @@ class RightsManagementService {
         }, where: 'id = ?', whereArgs: [id]);
       });
     }
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> deleteTerritory(String id) async {
@@ -123,11 +125,13 @@ class RightsManagementService {
       }
       await txn.delete('catalog_territories', where: 'id = ?', whereArgs: [id]);
     });
+    AppRefreshController.notifyChanged();
   }
 
   Future<List<Map<String,Object?>>> holders() async => (await _db).query('rights_holders',orderBy:'name COLLATE NOCASE');
   Future<void> createHolder({required String name,required String type,String? contact,String? notes}) async {
     final now=_now(); await (await _db).insert('rights_holders',{'id':_id('holder'),'name':name.trim(),'holder_type':type,'contact':contact,'notes':notes,'created_at':now,'updated_at':now});
+    AppRefreshController.notifyChanged();
   }
   Future<void> updateHolder({required String id, required String name, required String type, String? contact, String? notes}) async {
     if (name.trim().isEmpty) throw ArgumentError('Rights holder name is required.');
@@ -139,6 +143,7 @@ class RightsManagementService {
       'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
     if (changed == 0) throw ArgumentError('Rights holder was not found.');
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> deleteHolder(String id) async {
@@ -149,6 +154,7 @@ class RightsManagementService {
       final count = await txn.delete('rights_holders', where: 'id = ?', whereArgs: [id]);
       if (count == 0) throw ArgumentError('Rights holder was not found.');
     });
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> updateOwnership({
@@ -201,11 +207,13 @@ class RightsManagementService {
         'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
       }, where: 'id = ?', whereArgs: [id]);
     });
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> deleteOwnership(String id) async {
     final count = await (await _db).delete('ownership_records', where: 'id = ?', whereArgs: [id]);
     if (count == 0) throw ArgumentError('Ownership record was not found.');
+    AppRefreshController.notifyChanged();
   }
 
   Future<List<Map<String,Object?>>> ownerships() async => (await _db).rawQuery('SELECT o.*, h.name holder_name FROM ownership_records o JOIN rights_holders h ON h.id=o.holder_id ORDER BY o.created_at DESC');
@@ -315,6 +323,7 @@ class RightsManagementService {
         'created_at': _now(),
       });
     });
+    AppRefreshController.notifyChanged();
   }
   Future<List<Map<String,Object?>>> licenses() async =>
       (await _db).query('licenses', orderBy: 'created_at DESC');
@@ -384,6 +393,7 @@ class RightsManagementService {
         'updated_at': now,
       });
     });
+    AppRefreshController.notifyChanged();
   }
   Future<void> updateLicense({
     required String id, required String assetType, required String assetId,
@@ -422,11 +432,13 @@ class RightsManagementService {
         'updated_at': _now(),
       }, where: 'id = ?', whereArgs: [id]);
     });
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> deleteLicense(String id) async {
     final count = await (await _db).delete('licenses', where: 'id = ?', whereArgs: [id]);
     if (count == 0) throw ArgumentError('License was not found.');
+    AppRefreshController.notifyChanged();
   }
 
   Future<List<Map<String,Object?>>> claims({String? status}) async {
@@ -502,6 +514,7 @@ class RightsManagementService {
       });
     });
     return id;
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> updateClaim({
@@ -538,6 +551,7 @@ class RightsManagementService {
       if (existing.isEmpty) throw ArgumentError('Claim was not found.');
       throw StateError('Only draft claims can be edited. Submitted or closed claims retain their audit history.');
     }
+    AppRefreshController.notifyChanged();
   }
 
   Future<List<String>> deleteClaim(String claimId) async {
@@ -602,6 +616,7 @@ class RightsManagementService {
       await txn.update('rights_claims', {'updated_at': now},
           where: 'id = ?', whereArgs: [claimId]);
     });
+    AppRefreshController.notifyChanged();
   }
 
   Future<Map<String, Object?>> claimIssueSummary() async {

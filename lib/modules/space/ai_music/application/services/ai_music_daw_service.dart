@@ -1,3 +1,4 @@
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -96,6 +97,8 @@ class AiMusicDawService {
       throw ArgumentError('Invalid track settings.');
     }
     await (await _db).update('ai_music_tracks', values, where: 'id = ?', whereArgs: [id]);
+  
+    AppRefreshController.notifyChanged();
   }
 
   /// Reorders clips using stable sequential sort positions in one transaction.
@@ -117,6 +120,8 @@ class AiMusicDawService {
       }
       await batch.commit(noResult: true);
     });
+  
+    AppRefreshController.notifyChanged();
   }
 
   /// Automation is stored alongside existing track effects, without a schema change.
@@ -295,6 +300,8 @@ class AiMusicDawService {
       }
       await batch.commit(noResult: true);
     });
+  
+    AppRefreshController.notifyChanged();
   }
 
   Future<void> removeTrack(String id) async {
@@ -306,6 +313,8 @@ class AiMusicDawService {
     if (path.isNotEmpty) {
       try { await _storage.deleteManagedFile(path); } catch (_) {}
     }
+  
+    AppRefreshController.notifyChanged();
   }
 
   Future<File> mixdown(String projectId) async {

@@ -599,8 +599,8 @@ class CatalogService {
     bool? aiGenerated,
     String? artistSource,
     String? artistId,
-    String? composerContributorId,
-    String? lyricistContributorId,
+    String? composerId,
+    String? lyricistId,
     String? featureArtistId,
     String? notes,
   }) async {
@@ -637,8 +637,8 @@ class CatalogService {
         'artist_id': releaseType == 'compilation' && artistSource == 'other'
             ? (artistId?.trim().isNotEmpty == true ? artistId!.trim() : null)
             : null,
-        'composer_contributor_id': composerContributorId?.trim().isNotEmpty == true ? composerContributorId!.trim() : null,
-        'lyricist_contributor_id': lyricistContributorId?.trim().isNotEmpty == true ? lyricistContributorId!.trim() : null,
+        'composer_id': composerId?.trim().isNotEmpty == true ? composerId!.trim() : null,
+        'lyricist_id': lyricistId?.trim().isNotEmpty == true ? lyricistId!.trim() : null,
         'feature_artist_id': featureArtistId?.trim().isNotEmpty == true ? featureArtistId!.trim() : null,
         'notes': notes,
         'created_at': now,
@@ -656,8 +656,8 @@ class CatalogService {
     bool? aiGenerated,
     String? artistSource,
     String? artistId,
-    String? composerContributorId,
-    String? lyricistContributorId,
+    String? composerId,
+    String? lyricistId,
     String? featureArtistId,
     bool updateCredits = false,
   }) async {
@@ -687,11 +687,11 @@ class CatalogService {
         'artist_id': artistSource == 'other' && artistId?.trim().isNotEmpty == true
             ? artistId!.trim()
             : null,
-        'composer_contributor_id': composerContributorId?.trim().isNotEmpty == true
-            ? composerContributorId!.trim()
+        'composer_id': composerId?.trim().isNotEmpty == true
+            ? composerId!.trim()
             : null,
-        'lyricist_contributor_id': lyricistContributorId?.trim().isNotEmpty == true
-            ? lyricistContributorId!.trim()
+        'lyricist_id': lyricistId?.trim().isNotEmpty == true
+            ? lyricistId!.trim()
             : null,
         'feature_artist_id': featureArtistId?.trim().isNotEmpty == true
             ? featureArtistId!.trim()
@@ -762,8 +762,8 @@ class CatalogService {
           'artist_id': isCompilation && track['artistSource']?.toString() == 'other'
               ? (track['artistId']?.toString().trim().isNotEmpty == true ? track['artistId'].toString().trim() : null)
               : null,
-          'composer_contributor_id': track['composerContributorId']?.toString().trim().isNotEmpty == true ? track['composerContributorId'].toString().trim() : null,
-          'lyricist_contributor_id': track['lyricistContributorId']?.toString().trim().isNotEmpty == true ? track['lyricistContributorId'].toString().trim() : null,
+          'composer_id': track['composerId']?.toString().trim().isNotEmpty == true ? track['composerId'].toString().trim() : null,
+          'lyricist_id': track['lyricistId']?.toString().trim().isNotEmpty == true ? track['lyricistId'].toString().trim() : null,
           'feature_artist_id': track['featureArtistId']?.toString().trim().isNotEmpty == true ? track['featureArtistId'].toString().trim() : null,
           'notes': track['notes'],
           'updated_at': now,

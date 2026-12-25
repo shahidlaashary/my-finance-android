@@ -4,6 +4,7 @@ import '../../domain/entities/fingerprint.dart';
 import '../../domain/entities/media_file.dart';
 import '../../domain/repositories/fingerprint_repository.dart';
 
+/// SQLite adapter for the versioned fingerprint persistence contract.
 class SqliteFingerprintRepository
     implements FingerprintRepository {
   const SqliteFingerprintRepository(this._database);

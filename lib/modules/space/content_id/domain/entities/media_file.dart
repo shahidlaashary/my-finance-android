@@ -1,3 +1,4 @@
+/// Media asset kind stored in the Content ID library.
 enum MediaType {
   audio,
   video,
@@ -11,6 +12,7 @@ enum MediaType {
   }
 }
 
+/// Import lifecycle state for a managed media asset.
 enum MediaImportStatus {
   pending,
   imported,
@@ -31,6 +33,7 @@ enum MediaImportStatus {
 /// metadata and the path to the managed file.
 /// Workspace catalog entry for an imported audio, video or image asset.
 /// The source path points to Content ID-managed storage rather than the original picker location.
+/// Searchable metadata for a media asset stored in Content ID-managed storage.
 class MediaFile {
   const MediaFile({
     required this.id,

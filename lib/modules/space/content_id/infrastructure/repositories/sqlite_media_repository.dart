@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../domain/entities/media_file.dart';
 import '../../domain/repositories/media_repository.dart';
 
+/// SQLite adapter for Content ID media-library records and their search queries.
 class SqliteMediaRepository implements MediaRepository {
   const SqliteMediaRepository(this._database);
 

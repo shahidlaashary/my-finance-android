@@ -6,6 +6,7 @@ import '../../application/services/processing_cancelled_exception.dart';
 import 'composition_audio_decoder.dart';
 import 'polyphonic_model_manager.dart';
 
+/// Note events and duration produced by the polyphonic audio transcription model.
 class PolyphonicTranscription {
   const PolyphonicTranscription({required this.events, required this.durationMs});
   final List<Map<String, Object?>> events;

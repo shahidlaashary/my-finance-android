@@ -34,6 +34,8 @@ class _RecurringTransactionsScreenState
   List<Map<String, dynamic>> _categories = [];
 
   bool _loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool _hideBalances = false;
 
   @override
@@ -45,7 +47,18 @@ class _RecurringTransactionsScreenState
   }
 
   void _onAppDataChanged() {
-    if (mounted) _loadData();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) { _refreshPending = true; return; }
+    _refreshInProgress = true;
+    try { await _loadData(showLoading: false); }
+    finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); }
+    }
   }
 
   void _onPreferencesChanged() async {
@@ -55,7 +68,7 @@ class _RecurringTransactionsScreenState
     }
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData({bool showLoading = true}) async {
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;
       final wallets = await WalletService.getWallets(orderBy: 'name ASC');
@@ -84,7 +97,7 @@ class _RecurringTransactionsScreenState
 
       setState(() => _loading = false);
 
-      _showMessage('Data load error: $e', isError: true);
+      if (showLoading) _showMessage('Data load error: $e', isError: true);
     }
   }
 

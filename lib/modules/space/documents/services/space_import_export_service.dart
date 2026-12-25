@@ -26,7 +26,7 @@ class SpaceImportExportService {
       'release_distribution_routes', 'distribution_delivery_attempts',
     ],
     'Tracks': ['release_tracks'],
-    'Compositions': ['compositions', 'composition_publishers', 'composition_credits'],
+    'Compositions': ['compositions', 'composition_publishers'],
     'Territories': ['catalog_territories'],
     'Royalties': [
       'royalty_records', 'royalty_received', 'royalty_payments',
@@ -66,7 +66,7 @@ class SpaceImportExportService {
     'catalog_platform_territories',
     'release_platforms', 'release_platform_distribution',
     'release_platform_distribution_territories',
-    'composition_publishers', 'composition_credits',
+    'composition_publishers',
     'distribution_connection_platforms',
     'release_distribution_routes', 'distribution_delivery_attempts',
     'royalty_records', 'royalty_received', 'rights_holders',

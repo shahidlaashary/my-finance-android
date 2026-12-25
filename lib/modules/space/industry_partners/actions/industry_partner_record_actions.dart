@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
+/// CRUD actions for the four industry-partner record types, shared by their section screens.
 extension CompaniesScreenCrud on IndustryPartnersSectionState {
   Map<String, Object?> companyFormValues(Map<String, Object?>? existing) => {
     'name': existing?['name'],

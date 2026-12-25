@@ -1,3 +1,4 @@
+/// Describes which distribution workflows a provider supports in Catalog.
 enum DistributionProviderRole {
   releaseDestination,
   discovery,

@@ -91,7 +91,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
       });
     } catch (exception) {
       if (!mounted) return;
-      updateView(() { error = exception.toString(); loading = false; });
+      if (showLoading) updateView(() { error = exception.toString(); loading = false; });
     }
   }
 

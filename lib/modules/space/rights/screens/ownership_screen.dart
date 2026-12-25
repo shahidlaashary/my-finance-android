@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import '../services/rights_management_service.dart';
@@ -18,6 +19,16 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
   String _searchQuery = '';
 
   Future<List<Map<String, Object?>>> _loadRecords() => _service.ownerships();
+  void _onAppDataChanged() {
+    if (mounted) _refresh();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AppRefreshController.revision.addListener(_onAppDataChanged);
+  }
+
   Future<void> _refresh() async { final next = _loadRecords(); setState(() => _records = next); await next; }
 
   String _title(Map<String, Object?> row) => row['holder_name']?.toString() ?? 'Ownership record';
@@ -57,7 +68,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
   }
 
   @override
-  void dispose() { _searchController.dispose(); super.dispose(); }
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _searchController.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {

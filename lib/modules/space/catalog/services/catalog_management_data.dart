@@ -1,4 +1,5 @@
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
+import 'package:flutter/foundation.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';

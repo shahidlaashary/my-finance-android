@@ -307,7 +307,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           }
                           if (!sheetContext.mounted) return;
                           Navigator.pop(sheetContext);
-                          await _loadData();
+                          await _loadData(showLoading: false);
                           _message(goal == null ? 'Savings goal created.' : 'Savings goal updated.');
                         } catch (e) { _message('Error: $e'); }
                       }))]),
@@ -368,7 +368,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       if (!wasCompleted && goal.savedAmount + amount >= goal.targetAmount) {
       } else {
       }
-      await _loadData();
+      await _loadData(showLoading: false);
       _message('Savings contribution added.');
     } catch (e) {
       _message('Error adding savings: $e');
@@ -415,7 +415,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         goalId: goal.id!,
         amount: amount,
       );
-      await _loadData();
+      await _loadData(showLoading: false);
       _message('Withdrawal completed.');
     } catch (e) {
       _message('Error withdrawing savings: $e');
@@ -450,7 +450,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     if (confirm != true) return;
     try {
       await GoalsService.deleteGoal(goal.id!);
-      await _loadData();
+      await _loadData(showLoading: false);
       _message('Savings goal deleted.');
     } catch (e) {
       _message('Error deleting goal: $e');

@@ -4,6 +4,8 @@ import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/features/backup_restore/services/backup_restore_service.dart';
 import 'package:my_finance/features/backup_restore/services/automatic_backup_service.dart';
 
+/// Presents manual backup/restore actions and the automatic local-backup setting.
+/// Archive creation and database replacement are delegated to BackupRestoreService.
 class BackupRestoreScreen extends StatefulWidget {
   const BackupRestoreScreen({super.key});
 

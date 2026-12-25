@@ -83,6 +83,7 @@ Future<void> saveEntry(String kind, Map<String, Object?> data, {Map<String, Obje
       default:
         throw StateError('Unsupported catalog record type: $kind');
     }
+    if (kind == 'Artist') CatalogManagementData.notifyCreatorRecordsChanged();
     await refreshRecords();
     if (mounted) showMessage('$kind ${existing == null ? 'added' : 'updated'} successfully.');
   }
@@ -127,6 +128,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                     await service.createArtist(name);
                     final updated = await service.artists();
                     if (mounted) updateView(() => artists = updated);
+                    CatalogManagementData.notifyCreatorRecordsChanged();
                     return updated;
                   },
                   onCreateCompany: createCompanyReference,

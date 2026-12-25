@@ -202,9 +202,11 @@ class _HomePageState extends State<HomePage> {
     } catch (error) {
       if (!mounted) return;
       setState(() => loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Dashboard update failed:', 'ڈیش بورڈ اپ ڈیٹ نہیں ہو سکا:')} $error')),
-      );
+      if (showLoading) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${appText(context, 'Dashboard update failed:', 'ڈیش بورڈ اپ ڈیٹ نہیں ہو سکا:')} $error')),
+        );
+      }
     }
   }
 

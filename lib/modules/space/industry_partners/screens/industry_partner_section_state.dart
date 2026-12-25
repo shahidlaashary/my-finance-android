@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
@@ -22,6 +23,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
   final Map<String, String> tabFilterModes = {};
   final Map<String, Set<String>> selectedRecords = {};
   final searchController = TextEditingController();
+  Future<void>? _loadInProgress;
 
   List<Map<String, Object?>> labels = [];
   List<Map<String, Object?>> companies = [];
@@ -38,6 +40,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
   @override
   void initState() {
     super.initState();
+    WorkspaceDataNotifier.revision.addListener(_onWorkspaceDataChanged);
     activeTabName = host.initialPage;
     loadRecords().then((_) async {
       if (!mounted || loading || error != null) return;
@@ -57,7 +60,22 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
     _ => throw StateError('Unsupported Industry Partners page: $page'),
   };
 
-  Future<void> loadRecords() async {
+  void _onWorkspaceDataChanged() {
+    if (mounted) refreshRecords();
+  }
+
+  Future<void> loadRecords() {
+    final activeLoad = _loadInProgress;
+    if (activeLoad != null) return activeLoad;
+    late final Future<void> nextLoad;
+    nextLoad = _performLoadRecords().whenComplete(() {
+      if (identical(_loadInProgress, nextLoad)) _loadInProgress = null;
+    });
+    _loadInProgress = nextLoad;
+    return nextLoad;
+  }
+
+  Future<void> _performLoadRecords() async {
     if (!mounted) return;
     updateView(() { loading = true; error = null; });
     try {
@@ -76,7 +94,12 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
     }
   }
 
-  Future<void> refreshRecords() => loadRecords();
+  Future<void> refreshRecords() async {
+    final activeLoad = _loadInProgress;
+    if (activeLoad != null) await activeLoad;
+    if (!mounted) return;
+    await loadRecords();
+  }
 
   void showMessage(String value) {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
@@ -134,6 +157,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
 
   @override
   void dispose() {
+    WorkspaceDataNotifier.revision.removeListener(_onWorkspaceDataChanged);
     searchController.dispose();
     super.dispose();
   }

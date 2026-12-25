@@ -27,9 +27,6 @@ import '../../infrastructure/database/ai_music_database_manager.dart';
 ///
 /// Model/device operations and generation progress cross the platform channels;
 /// project and media workflows remain in the Dart application layer.
-/// Coordinates AI Music project processing, generated media and persisted project metadata.
-/// Heavy audio operations use the native processing pipeline; this service keeps their
-/// outputs connected to the app's project and file records.
 class AiMusicService {
   static final Set<String> _activeGenerationProjectIds = <String>{};
   static const MethodChannel _nativeChannel = MethodChannel('my_finance/ai_music');

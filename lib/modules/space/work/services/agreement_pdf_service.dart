@@ -15,8 +15,6 @@ import 'package:my_finance/modules/space/work/services/agreement_template_docume
 
 /// Renders saved agreement content using the latest Agreement Mode presentation settings.
 /// PDF generation is read-only and does not rewrite the saved agreement record.
-/// Renders saved agreements into shareable and printable PDF documents.
-/// It composes agreement content with page layout, verification marks and configured stamps.
 class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();

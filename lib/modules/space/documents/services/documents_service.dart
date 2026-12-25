@@ -99,8 +99,6 @@ class SpaceDocumentModel {
 /// Document metadata is stored in the Workspace database (workspace.db).
 /// The module shares MySpaceService's connection and backup/restore lifecycle.
 /// Workspace documents ka metadata aur document-related operations manage karta hai.
-/// Database operations for Workspace documents, including reminders and favorites.
-/// Uses the shared Workspace store and signals changes to subscribed screens.
 class DocumentsService {
   DocumentsService._({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider;

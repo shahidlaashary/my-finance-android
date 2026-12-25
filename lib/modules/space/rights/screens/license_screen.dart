@@ -29,7 +29,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
     AppRefreshController.revision.addListener(_onAppDataChanged);
   }
 
-  Future<void> _refresh() async { final next = _loadRecords(); setState(() => _records = next); await next; }
+  Future<void> _refresh() async { final rows = await _loadRecords(); if (!mounted) return; setState(() => _records = Future.value(rows)); }
 
   String _title(Map<String, Object?> row) => row['licensee']?.toString() ?? 'License record';
   String _subtitle(Map<String, Object?> row) => '${row['licensor'] ?? ''} → ${row['licensee'] ?? ''} • ${row['status'] ?? 'active'}';

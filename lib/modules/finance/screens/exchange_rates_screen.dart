@@ -228,8 +228,10 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _message = 'Exchange rates load nahi ho sake: $error';
-        _messageIsError = true;
+        if (showLoading) {
+          _message = 'Exchange rates load nahi ho sake: $error';
+          _messageIsError = true;
+        }
       });
     }
   }

@@ -22,14 +22,13 @@ class CompositionService {
           c.arrangement_details, c.included_compositions_json,
           COALESCE(pc.name, c.publisher_name) AS publisher_name,
           c.notes, c.created_at, c.updated_at,
-          (SELECT GROUP_CONCAT(con.display_name, ', ')
-           FROM composition_credits cc JOIN creators con ON con.id = cc.contributor_id
-           WHERE cc.composition_id = c.id AND cc.credit_role = 'composer') AS composers,
-          (SELECT GROUP_CONCAT(con.display_name, ', ')
-           FROM composition_credits cc JOIN creators con ON con.id = cc.contributor_id
-           WHERE cc.composition_id = c.id AND cc.credit_role = 'lyricist') AS lyricists,
+          composer.display_name AS composers,
+          lyricist.display_name AS lyricists,
+          c.composer_id, c.lyricist_id,
           cp.publisher_id AS publisher_id
         FROM compositions c
+        LEFT JOIN creators composer ON composer.id = c.composer_id
+        LEFT JOIN creators lyricist ON lyricist.id = c.lyricist_id
         LEFT JOIN composition_publishers cp ON cp.composition_id = c.id
         LEFT JOIN publishers pc ON pc.id = cp.publisher_id
         ORDER BY c.created_at DESC
@@ -47,7 +46,8 @@ class CompositionService {
     String? adaptationDetails,
     String? arrangementDetails,
     String? includedCompositionsJson,
-    Map<String, List<String>> credits = const {},
+    String? composerId,
+    String? lyricistId,
   }) async {
     final name = title.trim();
     final code = iswc?.trim().toUpperCase();
@@ -64,6 +64,8 @@ class CompositionService {
         'id': id, 'title': name,
         'iswc': code == null || code.isEmpty ? null : code,
         'publisher_name': publisherName?.trim().isEmpty == true ? null : publisherName?.trim(),
+        'composer_id': composerId?.trim().isEmpty == true ? null : composerId?.trim(),
+        'lyricist_id': lyricistId?.trim().isEmpty == true ? null : lyricistId?.trim(),
         'composition_type': compositionType,
         'original_work_title': originalWorkTitle?.trim().isEmpty == true ? null : originalWorkTitle?.trim(),
         'original_composer': originalComposer?.trim().isEmpty == true ? null : originalComposer?.trim(),
@@ -78,7 +80,6 @@ class CompositionService {
           'composition_id': id, 'publisher_id': publisherId.trim(),
         });
       }
-      await _replaceCredits(txn, id, credits);
     });
     return id;
   }
@@ -96,7 +97,8 @@ class CompositionService {
     String? adaptationDetails,
     String? arrangementDetails,
     String? includedCompositionsJson,
-    Map<String, List<String>>? credits,
+    String? composerId,
+    String? lyricistId,
   }) async {
     final name = title.trim();
     final code = iswc?.trim().toUpperCase();
@@ -111,6 +113,8 @@ class CompositionService {
         'title': name,
         'iswc': code == null || code.isEmpty ? null : code,
         'publisher_name': publisherName?.trim().isEmpty == true ? null : publisherName?.trim(),
+        if (composerId != null) 'composer_id': composerId.trim().isEmpty ? null : composerId.trim(),
+        if (lyricistId != null) 'lyricist_id': lyricistId.trim().isEmpty ? null : lyricistId.trim(),
         if (compositionType != null) 'composition_type': compositionType,
         if (originalWorkTitle != null) 'original_work_title': originalWorkTitle.trim().isEmpty ? null : originalWorkTitle.trim(),
         if (originalComposer != null) 'original_composer': originalComposer.trim().isEmpty ? null : originalComposer.trim(),
@@ -127,37 +131,24 @@ class CompositionService {
           'composition_id': id, 'publisher_id': publisherId.trim(),
         });
       }
-      if (credits != null) await _replaceCredits(txn, id, credits);
     });
   }
 
   Future<List<Map<String, Object?>>> creditsForComposition(String id) async =>
       (await _db).rawQuery('''
-        SELECT con.id AS contributor_id, con.display_name, cc.credit_role, cc.position
-        FROM composition_credits cc JOIN creators con ON con.id = cc.contributor_id
-        WHERE cc.composition_id = ? ORDER BY cc.credit_role, cc.position
-      ''', [id]);
-
-  Future<void> replaceCompositionCredits(String id, Map<String, List<String>> credits) async {
-    final db = await _db;
-    await db.transaction((txn) async {
-      await _replaceCredits(txn, id, credits);
-      await txn.update('compositions', {'updated_at': _now()}, where: 'id = ?', whereArgs: [id]);
-    });
-  }
-
-  Future<void> _replaceCredits(Transaction txn, String id, Map<String, List<String>> credits) async {
-    await txn.delete('composition_credits', where: 'composition_id = ?', whereArgs: [id]);
-    for (final role in ['composer', 'lyricist']) {
-      var position = 0;
-      for (final contributorId in (credits[role] ?? const <String>[]).toSet()) {
-        await txn.insert('composition_credits', {
-          'composition_id': id, 'contributor_id': contributorId,
-          'credit_role': role, 'position': position++,
-        });
-      }
-    }
-  }
+        SELECT c.composer_id AS contributor_id, con.display_name,
+          'composer' AS credit_role, 0 AS position
+        FROM compositions c
+        JOIN creators con ON con.id = c.composer_id
+        WHERE c.id = ?
+        UNION ALL
+        SELECT c.lyricist_id AS contributor_id, con.display_name,
+          'lyricist' AS credit_role, 0 AS position
+        FROM compositions c
+        JOIN creators con ON con.id = c.lyricist_id
+        WHERE c.id = ?
+        ORDER BY credit_role
+      ''', [id, id]);
 
   Future<void> deleteComposition(String id) async =>
       (await _db).delete('compositions', where: 'id = ?', whereArgs: [id]);

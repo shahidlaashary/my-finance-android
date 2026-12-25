@@ -138,6 +138,7 @@ class MediaLibraryService {
         whereArgs: [id],
       );
     });
+    AppRefreshController.notifyChanged();
 
     // Database visibility is already cleared. Remove managed files afterward
     // so a filesystem error cannot leave stale queue/catalog rows behind.
@@ -147,7 +148,6 @@ class MediaLibraryService {
     if (!media.isSharedSource) {
       await storage.deleteManagedFile(media.storagePath);
     }
-    AppRefreshController.notifyChanged();
   }
 
   /// Removes only the Content ID catalog row. This is used for import rollback;

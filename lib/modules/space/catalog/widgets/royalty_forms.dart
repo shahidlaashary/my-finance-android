@@ -129,7 +129,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _availableCompanies = List.of(widget.companies);
     _availablePublishers = List.of(widget.publishers);
     _availableDistributors = List.of(widget.distributors);
-    _availableWallets = _availableWallets.map((row) => Map<String, Object?>.from(row)).toList();
+    _availableWallets = widget.wallets.map((row) => Map<String, Object?>.from(row)).toList();
     WorkspaceDataNotifier.revision.addListener(_onWorkspaceDataChanged);
     _referenceFocusNode.addListener(() {
       if (mounted) setState(() {});
@@ -216,12 +216,12 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   @override
   void didUpdateWidget(covariant RoyaltyForms oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.artists, _availableArtists)) _availableArtists = List.of(widget.artists);
-    if (!identical(oldWidget.labels, _availableLabels)) _availableLabels = List.of(widget.labels);
-    if (!identical(oldWidget.companies, _availableCompanies)) _availableCompanies = List.of(widget.companies);
-    if (!identical(oldWidget.publishers, _availablePublishers)) _availablePublishers = List.of(widget.publishers);
-    if (!identical(oldWidget.distributors, _availableDistributors)) _availableDistributors = List.of(widget.distributors);
-    if (!identical(oldWidget.wallets, _availableWallets)) _availableWallets = _availableWallets.map((row) => Map<String, Object?>.from(row)).toList();
+    if (!identical(oldWidget.artists, widget.artists)) _availableArtists = List.of(widget.artists);
+    if (!identical(oldWidget.labels, widget.labels)) _availableLabels = List.of(widget.labels);
+    if (!identical(oldWidget.companies, widget.companies)) _availableCompanies = List.of(widget.companies);
+    if (!identical(oldWidget.publishers, widget.publishers)) _availablePublishers = List.of(widget.publishers);
+    if (!identical(oldWidget.distributors, widget.distributors)) _availableDistributors = List.of(widget.distributors);
+    if (!identical(oldWidget.wallets, widget.wallets)) _availableWallets = _availableWallets.map((row) => Map<String, Object?>.from(row)).toList();
   }
 
   Future<void> _loadDefaultCommission() async {
@@ -281,6 +281,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   @override
   void dispose() {
+    WorkspaceDataNotifier.revision.removeListener(_onWorkspaceDataChanged);
     for (final c in [_receivedDate, _gross, _deductions,
       _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _CommissionFee, _paidNotes, _netReceived]) {
       c.dispose();

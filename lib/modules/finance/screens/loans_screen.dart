@@ -38,6 +38,8 @@ class LoansScreenState extends State<LoansScreen> {
   Map<int, String> _assetNames = {};
   Map<String, double> _outstandingByCurrency = {};
   bool _loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   bool _hideBalances = false;
   @override
   void initState() {
@@ -86,7 +88,18 @@ class LoansScreenState extends State<LoansScreen> {
     return '${loan.currency.toUpperCase()} ${_money(amount)}';
   }
   void _onAppDataChanged() {
-    if (mounted) _loadData();
+    if (mounted) _refreshInBackground();
+  }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) { _refreshPending = true; return; }
+    _refreshInProgress = true;
+    try { await _loadData(showLoading: false); }
+    finally {
+      _refreshInProgress = false;
+      if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); }
+    }
   }
 
   void _onPreferencesChanged() async {
@@ -96,7 +109,8 @@ class LoansScreenState extends State<LoansScreen> {
     }
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData({bool showLoading = true}) async {
+    if (showLoading && mounted) setState(() => _loading = true);
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;
       final wallets = await WalletService.getWallets();
@@ -123,7 +137,7 @@ class LoansScreenState extends State<LoansScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _showMessage('Data load error: $error');
+      if (showLoading) _showMessage('Data load error: $error');
     }
   }
   void _showMessage(String message) {

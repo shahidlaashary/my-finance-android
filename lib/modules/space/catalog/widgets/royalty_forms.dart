@@ -197,6 +197,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     try {
       final options = await loader();
       if (!mounted) return;
+      await _loadRightsData();
+      if (!mounted) return;
       setState(() {
         _availableArtists = List.of(options['artists'] ?? const <Map<String, Object?>>[]);
         _availableLabels = List.of(options['labels'] ?? const <Map<String, Object?>>[]);

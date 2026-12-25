@@ -1,3 +1,4 @@
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -67,6 +68,8 @@ class FingerprintCatalogService {
     }
 
     await (await _readyRepository).register(fingerprint);
+  
+    AppRefreshController.notifyChanged();
   }
 
   Future<Fingerprint?> getById(String id) async =>

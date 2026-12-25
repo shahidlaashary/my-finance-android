@@ -14,6 +14,10 @@ import 'package:my_finance/modules/space/ai_music/infrastructure/database/ai_mus
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 /// Full local backup containing Finance, attachments and Workspace data.
+/// Creates and restores complete on-device app backups.
+///
+/// The archive coordinates Finance and Workspace databases plus their managed
+/// media so restore can recover a consistent app data set.
 class BackupRestoreService {
   BackupRestoreService._();
 

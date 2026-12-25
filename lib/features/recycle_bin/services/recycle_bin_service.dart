@@ -24,6 +24,10 @@ import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/finance/services/goals_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 
+/// Coordinates soft-delete, restore and permanent deletion across app modules.
+///
+/// Module-specific records are archived with their related payloads so a restore
+/// can rebuild linked data instead of returning only the primary row.
 class RecycleBinService {
   static Future<void> ensureTable() =>
       RecycleBinArchiveService.ensureTable();

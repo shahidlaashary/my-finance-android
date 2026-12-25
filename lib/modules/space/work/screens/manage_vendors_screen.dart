@@ -7,6 +7,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/work/widgets/e_stamp_vendor_editor.dart';
 import 'vendor_stamps_screen.dart';
 
+/// Manages the vendor, province and city details used to generate E-Stamp serial codes.
 class ManageVendorsScreen extends StatefulWidget {
   const ManageVendorsScreen({super.key});
 

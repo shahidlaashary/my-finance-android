@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+/// Result returned when the scanner reads a supported QR code or Code 128 barcode.
 class EStampScanResult {
   const EStampScanResult({required this.value, required this.isQrCode});
 
@@ -9,6 +10,7 @@ class EStampScanResult {
   final bool isQrCode;
 }
 
+/// Camera screen for reading QR and Code 128 values from an E-Stamp document.
 class EStampScannerScreen extends StatefulWidget {
   const EStampScannerScreen({super.key});
 

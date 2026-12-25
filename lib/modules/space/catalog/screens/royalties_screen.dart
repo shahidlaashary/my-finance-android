@@ -72,7 +72,6 @@ extension RoyaltyCrud on CatalogSectionState {
           notes: args['notes'] as String?,
         );
       }
-      WorkspaceDataNotifier.notifyChanged();
       return;
     }
     final args = {
@@ -107,7 +106,6 @@ extension RoyaltyCrud on CatalogSectionState {
         notes: args['notes'] as String?,
       );
     }
-    WorkspaceDataNotifier.notifyChanged();
   }
 }
 
@@ -132,6 +130,7 @@ extension RoyaltyFormActions on CatalogSectionState {
                     distributors: distributors,
                     wallets: wallets,
                     initialValues: existing ?? const {}, isEditing: editing,
+                    onRefreshOptions: loadCatalogFormOptions,
                     onSave: (values) async {
                       await saveEntry('Royalty', values, existing: existing);
                       if (sheet.mounted) Navigator.pop(sheet);

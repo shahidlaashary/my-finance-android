@@ -1,3 +1,4 @@
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -136,7 +137,9 @@ class AiMusicService {
       'excluded_styles': excludedStyles.trim(), 'structure_json': structureJson,
       'status': 'draft', 'created_at': now.toIso8601String(), 'updated_at': now.toIso8601String(),
     });
-    return project;
+
+    AppRefreshController.notifyChanged();
+      return project;
   }
 
   Future<List<AiMusicProject>> listProjects() async {
@@ -220,7 +223,9 @@ class AiMusicService {
         'created_at': now.toIso8601String(),
       });
     });
-    return profile;
+
+    AppRefreshController.notifyChanged();
+      return profile;
   }
 
   Future<List<AiVoiceProfile>> listVoiceProfiles({bool includeBuiltIn = false}) async {
@@ -250,6 +255,8 @@ class AiMusicService {
         'owner_name': owner, 'consent_scope': scope, 'created_at': now,
       });
     });
+  
+    AppRefreshController.notifyChanged();
   }
 
   /// Stores a blocked request transparently; it does not generate or fabricate audio.
@@ -640,7 +647,9 @@ class AiMusicService {
         );
         final recoveryDirectory = Directory(p.dirname(segmentPaths.first));
         try { if (await recoveryDirectory.exists()) await recoveryDirectory.delete(recursive: true); } catch (_) {}
-        return <String, Object?>{
+
+    AppRefreshController.notifyChanged();
+          return <String, Object?>{
           ...imported,
           'generationJobId': jobId,
           'generationStatus': 'completed',

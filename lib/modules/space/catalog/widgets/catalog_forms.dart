@@ -161,9 +161,19 @@ class _CatalogFormsState extends State<CatalogForms> {
     _releaseTrackPlaybackSubscription = _releaseTrackPlayer.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playingReleaseTrackIndex = null);
     });
-    _availableContributors = List<Map<String, Object?>>.of(widget.contributors);
+    // Use the complete Creator records as the source for role-based
+    // Composer/Lyricist options. The contributors list is a filtered subset
+    // and can be stale when a Creator's role has just been changed.
+    final creatorRows = <String, Map<String, Object?>>{};
+    for (final creator in [...widget.artists, ...widget.contributors]) {
+      final id = creator['id']?.toString();
+      if (id != null && id.isNotEmpty) creatorRows[id] = creator;
+    }
+    _availableContributors = creatorRows.values.toList(growable: false);
     _availableArtists = widget.artists
-        .where((creator) => creator['role']?.toString() == 'Artist')
+        .where((creator) =>
+            (creator['creator_role'] ?? creator['role'])
+                ?.toString().trim().toLowerCase() == 'artist')
         .toList(growable: false);
     _availableCompanies = List<Map<String, Object?>>.of(widget.companies);
     _availablePublishers = List<Map<String, Object?>>.of(widget.publishers);
@@ -731,8 +741,11 @@ class _CatalogFormsState extends State<CatalogForms> {
                 (value) => value.trim().toLowerCase(),
               ) ??
               const <String>[];
-      return roles.contains(roleLabel);
-    }).toList(growable: false);
+      return roles.any((value) => value == roleLabel);
+    }).toList(growable: false)
+      ..sort((a, b) => (a['display_name']?.toString() ?? '')
+          .toLowerCase()
+          .compareTo((b['display_name']?.toString() ?? '').toLowerCase()));
   }
 
   Widget _creditField(String role) {

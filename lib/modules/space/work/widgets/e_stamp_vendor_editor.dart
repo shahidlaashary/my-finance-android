@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
-/// Shared field styling and Add/Edit dialog for E-Stamp vendor city records.
 const double _vendorFieldHeight = 48;
 const double _vendorFieldGap = 10;
 const double _vendorFieldRadius = 4;

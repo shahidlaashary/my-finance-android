@@ -2,7 +2,6 @@
 ///
 /// Native filesystem objects aur operations implementation ke andar rakhein.
 /// Callers child paths bana sakte hain, lekin dart:io ko seedha use na karein.
-/// File storage ke liye platform-independent operations define karta hai.
 abstract interface class FileStorage {
   Future<String> getApplicationDocumentsPath();
 

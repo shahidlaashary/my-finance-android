@@ -3,10 +3,12 @@ import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 typedef RoyaltyFormSave = Future<void> Function(Map<String, Object?> values);
+typedef RoyaltyFormOptionsLoader = Future<Map<String, List<Map<String, Object?>>>> Function();
 
 // Shared layout controls for both royalty forms. Keep Notes content-driven.
 const double _royaltyFieldHeight = 48;
@@ -30,6 +32,7 @@ class RoyaltyForms extends StatefulWidget {
     required this.onSave,
     this.initialValues = const {},
     this.isEditing = false,
+    this.onRefreshOptions,
   });
 
   final List<Map<String, Object?>> artists;
@@ -41,6 +44,7 @@ class RoyaltyForms extends StatefulWidget {
   final RoyaltyFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
+  final RoyaltyFormOptionsLoader? onRefreshOptions;
 
   @override
   State<RoyaltyForms> createState() => _RoyaltyFormsState();
@@ -109,10 +113,24 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   bool _autoCommissionEnabled = true;
   bool _autoDeductionEnabled = true;
   bool _requirePaymentReference = false;
+  late List<Map<String, Object?>> _availableArtists;
+  late List<Map<String, Object?>> _availableLabels;
+  late List<Map<String, Object?>> _availableCompanies;
+  late List<Map<String, Object?>> _availablePublishers;
+  late List<Map<String, Object?>> _availableDistributors;
+  late List<Map<String, Object?>> _availableWallets;
+  bool _refreshingOptions = false;
 
   @override
   void initState() {
     super.initState();
+    _availableArtists = List.of(widget.artists);
+    _availableLabels = List.of(widget.labels);
+    _availableCompanies = List.of(widget.companies);
+    _availablePublishers = List.of(widget.publishers);
+    _availableDistributors = List.of(widget.distributors);
+    _availableWallets = _availableWallets.map((row) => Map<String, Object?>.from(row)).toList();
+    WorkspaceDataNotifier.revision.addListener(_onWorkspaceDataChanged);
     _referenceFocusNode.addListener(() {
       if (mounted) setState(() {});
     });
@@ -124,8 +142,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _partnerName = (savedPartnerType == 'publisher' ? v['publisher'] : v['distributor'])?.toString();
     final savedCompanyLabel = v['label_name']?.toString();
     if (savedCompanyLabel != null && savedCompanyLabel.isNotEmpty) {
-      final companyMatch = widget.companies.where((row) => row['name']?.toString() == savedCompanyLabel);
-      final labelMatch = widget.labels.where((row) => row['name']?.toString() == savedCompanyLabel);
+      final companyMatch = _availableCompanies.where((row) => row['name']?.toString() == savedCompanyLabel);
+      final labelMatch = _availableLabels.where((row) => row['name']?.toString() == savedCompanyLabel);
       if (companyMatch.isNotEmpty) {
         _companyLabelSelection = 'company|${companyMatch.first['id']}';
       } else if (labelMatch.isNotEmpty) {
@@ -133,7 +151,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       }
     }
     if (_partnerName != null && _partnerName!.isNotEmpty) {
-      final available = _partnerType == 'publisher' ? widget.publishers : widget.distributors;
+      final available = _partnerType == 'publisher' ? _availablePublishers : _availableDistributors;
       if (available.any((row) => row['name']?.toString() == _partnerName)) {
         _partnerSelection = '$_partnerType|$_partnerName';
       } else {
@@ -161,15 +179,49 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _commissionWasEdited = widget.isEditing || v['commission_amount'] != null;
     _loadDefaultCommission();
     _paidNotes.text = v['notes']?.toString() ?? '';
-    if (_walletId == null && widget.wallets.isNotEmpty) {
-      _walletId = (widget.wallets.first['id'] as num).toInt();
-      _currency.text = (widget.wallets.first['currency'] ?? 'PKR').toString().toUpperCase();
+    if (_walletId == null && _availableWallets.isNotEmpty) {
+      _walletId = (_availableWallets.first['id'] as num).toInt();
+      _currency.text = (_availableWallets.first['currency'] ?? 'PKR').toString().toUpperCase();
     }
     if (_type == 'paid' &&
         !_walletCurrencies.contains(_currency.text.toUpperCase()) &&
         _walletCurrencies.isNotEmpty) {
       _currency.text = _walletCurrencies.first;
     }
+  }
+
+  void _onWorkspaceDataChanged() async {
+    final loader = widget.onRefreshOptions;
+    if (!mounted || loader == null || _refreshingOptions) return;
+    _refreshingOptions = true;
+    try {
+      final options = await loader();
+      if (!mounted) return;
+      setState(() {
+        _availableArtists = List.of(options['artists'] ?? const <Map<String, Object?>>[]);
+        _availableLabels = List.of(options['labels'] ?? const <Map<String, Object?>>[]);
+        _availableCompanies = List.of(options['companies'] ?? const <Map<String, Object?>>[]);
+        _availablePublishers = List.of(options['publishers'] ?? const <Map<String, Object?>>[]);
+        _availableDistributors = List.of(options['distributors'] ?? const <Map<String, Object?>>[]);
+        _availableWallets = List.of(options['wallets'] ?? const <Map<String, Object?>>[]);
+        if (_walletId != null && !_availableWallets.any((wallet) => (wallet['id'] as num?)?.toInt() == _walletId)) _walletId = null;
+      });
+    } catch (_) {
+      // Keep the current options visible if a background refresh fails.
+    } finally {
+      _refreshingOptions = false;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant RoyaltyForms oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.artists, _availableArtists)) _availableArtists = List.of(widget.artists);
+    if (!identical(oldWidget.labels, _availableLabels)) _availableLabels = List.of(widget.labels);
+    if (!identical(oldWidget.companies, _availableCompanies)) _availableCompanies = List.of(widget.companies);
+    if (!identical(oldWidget.publishers, _availablePublishers)) _availablePublishers = List.of(widget.publishers);
+    if (!identical(oldWidget.distributors, _availableDistributors)) _availableDistributors = List.of(widget.distributors);
+    if (!identical(oldWidget.wallets, _availableWallets)) _availableWallets = _availableWallets.map((row) => Map<String, Object?>.from(row)).toList();
   }
 
   Future<void> _loadDefaultCommission() async {
@@ -385,7 +437,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     setState(() => _statementPath = path);
   }
 
-  List<String> get _walletCurrencies => widget.wallets
+  List<String> get _walletCurrencies => _availableWallets
       .map((wallet) => (wallet['currency'] ?? 'PKR').toString().toUpperCase())
       .where((currency) => currency.isNotEmpty)
       .toSet()
@@ -395,7 +447,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   void _selectWallet(int? value) {
     setState(() {
       _walletId = value;
-      final matches = widget.wallets.where((w) => (w['id'] as num).toInt() == value).toList();
+      final matches = _availableWallets.where((w) => (w['id'] as num).toInt() == value).toList();
       if (matches.isNotEmpty) _currency.text = (matches.first['currency'] ?? 'PKR').toString().toUpperCase();
     });
   }
@@ -410,14 +462,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     if (selection == null) return null;
     final parts = selection.split('|');
     if (parts.length != 2) return null;
-    final rows = parts[0] == 'company' ? widget.companies : widget.labels;
+    final rows = parts[0] == 'company' ? _availableCompanies : _availableLabels;
     return _lookupName(rows, parts[1], 'name');
   }
 
   List<Widget> _receivedFields() {
     final sources = [
-      ...widget.distributors.map((r) => {'name': r['name'].toString(), 'type': 'distributor'}),
-      ...widget.publishers.map((r) => {'name': r['name'].toString(), 'type': 'publisher'}),
+      ..._availableDistributors.map((r) => {'name': r['name'].toString(), 'type': 'distributor'}),
+      ..._availablePublishers.map((r) => {'name': r['name'].toString(), 'type': 'publisher'}),
     ];
     return [
       _fieldRow(
@@ -441,11 +493,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           isExpanded: true,
           decoration: _validationDropdownDecoration('Company / Label', hasError: false),
           items: [
-            ...widget.companies.map((row) => DropdownMenuItem<String>(
+            ..._availableCompanies.map((row) => DropdownMenuItem<String>(
               value: 'company|${row['id']}',
               child: Text('${row['name']} (Company)', maxLines: 1, overflow: TextOverflow.ellipsis),
             )),
-            ...widget.labels.map((row) => DropdownMenuItem<String>(
+            ..._availableLabels.map((row) => DropdownMenuItem<String>(
               value: 'label|${row['id']}',
               child: Text('${row['name']} (Label)', maxLines: 1, overflow: TextOverflow.ellipsis),
             )),
@@ -459,7 +511,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           value: _walletId,
           isExpanded: true,
           decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
-          items: widget.wallets.map((w) => DropdownMenuItem<int>(
+          items: _availableWallets.map((w) => DropdownMenuItem<int>(
             value: (w['id'] as num).toInt(),
             child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
           )).toList(),
@@ -513,8 +565,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   List<Widget> _paidFields() {
     final recipientRows = _recipientType == 'artist'
-        ? widget.artists
-        : _recipientType == 'label' ? widget.labels : _rightsHolders;
+        ? _availableArtists
+        : _recipientType == 'label' ? _availableLabels : _rightsHolders;
     final nameKey = _recipientType == 'artist' ? 'display_name' : 'name';
     return [
       _fieldRow(
@@ -547,7 +599,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           value: _walletId,
           isExpanded: true,
           decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
-          items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
+          items: _availableWallets.map((wallet) => DropdownMenuItem<int>(
             value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
           onChanged: _selectWallet,
           validator: (v) => v == null ? 'Select a payment wallet' : null,
@@ -636,8 +688,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   List<Map<String, Object?>> get recipientRowsForType => _recipientType == 'artist'
-      ? widget.artists
-      : _recipientType == 'label' ? widget.labels : _rightsHolders;
+      ? _availableArtists
+      : _recipientType == 'label' ? _availableLabels : _rightsHolders;
 
   @override
   Widget build(BuildContext context) {

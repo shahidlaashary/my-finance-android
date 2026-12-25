@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Vendor-owned visual stamps used only by E-Stamp agreements.
@@ -57,7 +58,7 @@ class VendorStampService {
       throw const FormatException('The selected E-Stamp vendor no longer exists.');
     }
     final id = (stamp['id'] as num?)?.toInt();
-    return db.transaction((txn) async {
+    final savedId = await db.transaction((txn) async {
       final countRows = await txn.rawQuery(
         'SELECT COUNT(*) AS count FROM $_table WHERE vendor_id = ?${id == null ? '' : ' AND id != ?'}',
         id == null ? [vendorId] : [vendorId, id],
@@ -74,11 +75,14 @@ class VendorStampService {
       if (updated == 0) throw StateError('The vendor stamp no longer exists.');
       return id;
     });
+    AppRefreshController.notifyChanged();
+    return savedId;
   }
 
   Future<void> deleteVendorStamp(int id) async {
     final db = await _database;
     await db.delete(_table, where: 'id = ?', whereArgs: [id]);
+    AppRefreshController.notifyChanged();
   }
 
   Future<Map<String, Object?>?> getVendorStamp(int id) async {

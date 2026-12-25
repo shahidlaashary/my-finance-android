@@ -735,135 +735,21 @@ class _CatalogFormsState extends State<CatalogForms> {
     }).toList(growable: false);
   }
 
-  String? _selectedCompositionCreatorId(String role) =>
-      role == 'composer' ? _compositionComposerId : _compositionLyricistId;
-
-  void _setSelectedCompositionCreatorId(String role, String? id) {
-    if (role == 'composer') {
-      _compositionComposerId = id;
-    } else {
-      _compositionLyricistId = id;
-    }
-  }
-
   Widget _creditField(String role) {
-    final selectedId = _selectedCompositionCreatorId(role);
-    final selectedRows = _contributorsForRole(role).where(
-      (row) => row['id']?.toString() == selectedId,
-    ).toList(growable: false);
-    final selectedName = selectedRows.isEmpty
-        ? ''
-        : selectedRows.first['display_name']?.toString() ?? '';
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: InkWell(
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
-        onTap: () => _openCreditPicker(role),
-        child: InputDecorator(
-          isEmpty: selectedName.isEmpty,
-          decoration: InputDecoration(
-            labelText: _creditRoleLabel(role),
-            hintText: 'Select Creator',
-            border: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(4)),
-            ),
-            constraints: const BoxConstraints.tightFor(height: 48),
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            suffixIcon: const Icon(Icons.arrow_drop_down),
-          ),
-          child: Text(selectedName, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ),
-      ),
+    final selectedId = role == 'composer'
+        ? _compositionComposerId
+        : _compositionLyricistId;
+    return _releaseContributorDropdown(
+      role,
+      selectedId,
+      (value) => setState(() {
+        if (role == 'composer') {
+          _compositionComposerId = value;
+        } else {
+          _compositionLyricistId = value;
+        }
+      }),
     );
-  }
-
-  Future<void> _openCreditPicker(String role) async {
-    final roleContributors = _contributorsForRole(role);
-    String? selectedId = _selectedCompositionCreatorId(role);
-    final searchController = TextEditingController();
-    await showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        var query = '';
-        return StatefulBuilder(builder: (sheetContext, setSheetState) {
-          final filtered = roleContributors.where((row) =>
-            (row['display_name']?.toString() ?? '')
-                .toLowerCase().contains(query.toLowerCase())
-          ).toList(growable: false);
-          return SizedBox(
-            height: MediaQuery.of(sheetContext).size.height * .68,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: TextField(
-                    controller: searchController,
-                    onChanged: (value) => setSheetState(() => query = value.trim()),
-                    decoration: const InputDecoration(
-                      hintText: 'Search contributors',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(4)),
-                      ),
-                      isDense: true,
-                    ),
-                  ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: filtered.isEmpty
-                      ? Center(
-                          child: Text(roleContributors.isEmpty
-                              ? 'No ${_creditRoleLabel(role).toLowerCase()} contributors yet.'
-                              : 'No contributors found.'),
-                        )
-                      : ListView.builder(
-                          itemCount: filtered.length + 1,
-                          itemBuilder: (context, index) {
-                            if (index == 0) {
-                              return RadioListTile<String>(
-                                dense: true,
-                                value: '',
-                                groupValue: selectedId ?? '',
-                                title: const Text('None'),
-                                onChanged: (_) => setSheetState(() => selectedId = null),
-                              );
-                            }
-                            final row = filtered[index - 1];
-                            final id = row['id'].toString();
-                            return RadioListTile<String>(
-                              dense: true,
-                              value: id,
-                              groupValue: selectedId ?? '',
-                              title: Text(row['display_name']?.toString() ?? ''),
-                              onChanged: (value) => setSheetState(() => selectedId = value),
-                            );
-                          },
-                        ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  child: FilledButton(
-                    onPressed: () {
-                      setState(() => _setSelectedCompositionCreatorId(role, selectedId));
-                      Navigator.pop(sheetContext);
-                    },
-                    child: const Text('Done'),
-                  ),
-                ),
-              ],
-            ),
-          );
-        });
-      },
-    );
-    searchController.dispose();
   }
 
   Widget _iswcField() => TextFormField(

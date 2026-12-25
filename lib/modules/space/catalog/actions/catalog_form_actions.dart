@@ -36,11 +36,13 @@ extension CatalogFormActions on CatalogSectionState {
     ]);
     final catalog = results[0];
     final partners = results[1];
+    final territories = await RightsManagementService().territories();
     return {
       'artists': catalog['artists'] as List<Map<String, Object?>>,
       'contributors': catalog['contributors'] as List<Map<String, Object?>>,
       'platforms': catalog['platforms'] as List<Map<String, Object?>>,
       'audioFiles': catalog['audioFiles'] as List<Map<String, Object?>>,
+      'territories': territories,
       'wallets': (catalog['wallets'] as List<Map<String, dynamic>>)
           .map((wallet) => Map<String, Object?>.from(wallet)).toList(),
       'labels': partners['labels'] as List<Map<String, Object?>>,

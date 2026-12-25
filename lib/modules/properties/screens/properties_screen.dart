@@ -8,6 +8,8 @@ import 'package:my_finance/modules/properties/services/properties_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/features/notifications/services/reminder_service.dart';
 
+/// Property, tenant, owner, contract, rent and maintenance workflows with financial reports.
+/// Keeps scheduled rent and local reminders synchronized with the displayed property records.
 class PropertiesScreen extends StatefulWidget {
   const PropertiesScreen({super.key});
   @override

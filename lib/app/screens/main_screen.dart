@@ -20,9 +20,7 @@ import 'package:my_finance/modules/finance/screens/transactions_screen.dart';
 import 'package:my_finance/modules/finance/screens/wallets_screen.dart' show WalletsPage;
 import 'package:my_finance/app/screens/simple_feature_page.dart' show SimpleFeaturePage;
 
-/// Main app navigation aur tamam primary sections ke darmiyan tab switching manage karta hai.
 /// Root navigation coordinator for the app's enabled modules.
-///
 /// Keeps tab selection, module visibility and detail-page navigation in one
 /// place so feature screens do not need to own the global navigation state.
 class MainScreen extends StatefulWidget {

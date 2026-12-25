@@ -12,9 +12,7 @@ import 'package:my_finance/modules/parties/services/party_service.dart';
 /// Purchase/sale operations coordinate wallet ledger entries and linked loans;
 /// related writes must stay inside the caller's SQLite transaction.
 class AssetsService {
-  /// Check karta hai ke wallet kisi asset ki purchase ya sale mein linked hai ya nahi.
-  /// Asset table ki lookup AssetsService khud manage karta hai.
-  /// Asset table expose kiye baghair linked loan reference validate karta hai.
+  /// Checks whether this asset purchase or sale references the specified loan.
   static Future<bool> hasLinkedLoanReference(
     Transaction txn, {
     required int assetId,

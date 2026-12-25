@@ -50,8 +50,8 @@ Future<void> showAgreementFormSheet(
   );
 }
 
-/// Workspace agreements create, edit aur review karne ki screen.
-/// Lists saved General and E-Stamp agreements and opens their document workflows.
+/// Workspace agreement list and create/edit entry point for General and E-Stamp documents.
+/// Opens saved agreement previews and their related document workflows.
 class AgreementsScreen extends StatefulWidget {
   const AgreementsScreen({super.key});
 

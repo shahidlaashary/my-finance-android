@@ -13,10 +13,8 @@ import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/work/services/agreement_mode_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_template_document_service.dart';
 
-/// Agreement-specific saved data aur latest saved Agreement Mode settings se PDF banata hai.
-
-/// Renders a saved agreement with the current Agreement Mode presentation settings.
-/// Agreement content is read for output; generating a PDF does not rewrite the agreement record.
+/// Renders saved agreement content using the latest Agreement Mode presentation settings.
+/// PDF generation is read-only and does not rewrite the saved agreement record.
 class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();

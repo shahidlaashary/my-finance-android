@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/content_id/domain/entities/media_file.d
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
+import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
@@ -32,6 +33,7 @@ extension CatalogFormActions on CatalogSectionState {
     await industryPartnersService.createCompany(name);
     final updated = await industryPartnersService.companies();
     if (mounted) updateView(() => companies = updated);
+    WorkspaceDataNotifier.notifyChanged();
     return updated;
   }
 
@@ -39,6 +41,7 @@ extension CatalogFormActions on CatalogSectionState {
     await industryPartnersService.createPublisher(name);
     final updated = await industryPartnersService.publishers();
     if (mounted) updateView(() => publishers = updated);
+    WorkspaceDataNotifier.notifyChanged();
     return updated;
   }
 
@@ -83,7 +86,7 @@ Future<void> saveEntry(String kind, Map<String, Object?> data, {Map<String, Obje
       default:
         throw StateError('Unsupported catalog record type: $kind');
     }
-    if (kind == 'Artist') CatalogManagementData.notifyCreatorRecordsChanged();
+    WorkspaceDataNotifier.notifyChanged();
     await refreshRecords();
     if (mounted) showMessage('$kind ${existing == null ? 'added' : 'updated'} successfully.');
   }

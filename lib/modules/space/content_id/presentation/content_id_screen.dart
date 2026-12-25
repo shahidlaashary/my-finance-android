@@ -9,6 +9,7 @@ import 'media_library/media_library_screen.dart';
 import 'visual_match_screen.dart';
 import 'management_screen.dart';
 
+/// Content ID hub for media libraries, reference data and matching workflows.
 class ContentIdScreen extends StatefulWidget {
   const ContentIdScreen({super.key, this.initialSection, this.embedded = false, this.onOpenPage});
   final String? initialSection;

@@ -17,6 +17,7 @@ import '../design_system.dart';
 import 'ai_music_daw_screen.dart';
 import '../recording_screen.dart';
 
+/// AI Music workspace for generation, voice tools and saved project playback.
 class AiMusicScreen extends StatefulWidget {
   const AiMusicScreen({super.key});
   @override

@@ -9,6 +9,7 @@ import 'package:my_finance/modules/space/rights/screens/territories_screen.dart'
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 /// Rights overview entry point. Record actions live in dedicated Rights screens.
+/// Rights module root that hosts ownership, holders, licenses, claims and reports.
 class RightsScreen extends StatelessWidget {
   const RightsScreen({super.key});
 

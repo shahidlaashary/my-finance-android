@@ -78,6 +78,7 @@ const Map<String, List<_DocumentCategoryField>> _documentCategoryFields = {
 };
 
 /// Workspace documents aur un ke metadata aur attachments manage karne ki screen.
+/// Workspace document register for files, metadata, expiry dates and reminders.
 class SpaceDocumentsScreen extends StatefulWidget {
   const SpaceDocumentsScreen({super.key});
 

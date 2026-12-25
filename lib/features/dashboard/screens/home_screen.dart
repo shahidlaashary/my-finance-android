@@ -22,6 +22,8 @@ import 'package:my_finance/modules/finance/screens/budgets_screen.dart';
 
 /// Dashboard ki home screen aur uska data loading aur display logic manage karti hai.
 /// Home dashboard ka main widget hai jo financial summary aur shortcuts show karta hai.
+/// Finance dashboard that combines account totals, trends and actionable summaries.
+/// Dashboard data is read from Finance services and refreshed without replacing the page.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.featurePageBuilder});
 

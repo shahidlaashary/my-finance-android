@@ -82,6 +82,8 @@ class _WalletWavePainter extends CustomPainter {
   bool shouldRepaint(covariant _WalletWavePainter oldDelegate) => oldDelegate.color != color;
 }
 
+/// Shows Finance wallets and provides the wallet creation and management flows.
+/// Wallet balance changes are sourced from the ledger rather than display-only state.
 class WalletsPage extends StatefulWidget {
   const WalletsPage({super.key});
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/app_modules_settings_service.dart';
 
+/// Lets the user enable or disable supported top-level app modules.
+/// Module availability is persisted by AppModulesSettingsService.
 class AppModulesSettingsScreen extends StatefulWidget {
   const AppModulesSettingsScreen({super.key});
   @override

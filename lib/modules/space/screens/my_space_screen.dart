@@ -32,6 +32,8 @@ import 'package:my_finance/modules/space/work/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/work/screens/work_screen.dart';
 
 /// Independent Workspace library mein files aur media browse karne ki main screen.
+/// Workspace root: hosts its module tabs and routes module detail pages.
+/// The nested observer keeps Workspace navigation state in sync with pushed routes.
 class MySpaceScreen extends StatefulWidget {
   const MySpaceScreen({super.key});
 

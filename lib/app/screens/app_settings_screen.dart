@@ -16,6 +16,7 @@ import 'package:my_finance/app/screens/about_hub_screen.dart';
 import 'package:my_finance/modules/finance/screens/whatsapp_automation_screen.dart';
 
 /// App appearance, security aur general settings tak rasai dene wali screen.
+/// Entry point for app-wide preferences, security, appearance and data tools.
 class AppSettingsScreen extends StatelessWidget {
   const AppSettingsScreen({super.key});
 

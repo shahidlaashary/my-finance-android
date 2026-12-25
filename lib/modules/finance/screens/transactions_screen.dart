@@ -21,6 +21,8 @@ import 'package:my_finance/shared/widgets/attachment_section.dart';
 import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
 
 /// Transaction history, filters, summaries aur transaction details display karta hai.
+/// Lists and filters the Finance ledger, with access to transaction entry and details.
+/// Ledger writes are delegated to TransactionsService and related domain services.
 class TransactionsScreen extends StatefulWidget {
   final int? walletId;
   final String? walletName;

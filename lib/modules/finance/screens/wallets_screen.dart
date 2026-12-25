@@ -1212,6 +1212,8 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   List<Map<String, dynamic>> _active = [];
   List<Map<String, dynamic>> _hidden = [];
   bool _loading = true;
+  bool _refreshInProgress = false;
+  bool _refreshPending = false;
   String? _loadError;
   late final TabController _tabs;
 
@@ -1223,8 +1225,14 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     _load();
   }
 
-  void _onAppDataChanged() {
-    if (mounted) _load();
+  void _onAppDataChanged() { if (mounted) _refreshInBackground(); }
+
+  Future<void> _refreshInBackground() async {
+    if (!mounted) return;
+    if (_refreshInProgress) { _refreshPending = true; return; }
+    _refreshInProgress = true;
+    try { await _load(showLoading: false); }
+    finally { _refreshInProgress = false; if (mounted && _refreshPending) { _refreshPending = false; _refreshInBackground(); } }
   }
 
   @override
@@ -1238,9 +1246,9 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     await WalletService.saveWalletIdSettings(key, ids);
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool showLoading = true}) async {
     if (!mounted) return;
-    setState(() { _loading = true; _loadError = null; });
+    if (showLoading) setState(() { _loading = true; _loadError = null; });
     try {
       final all = List<Map<String, dynamic>>.from(await WalletService.getWallets());
       final values = await WalletService.getWalletDisplaySettings();
@@ -1261,7 +1269,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() { _loading = false; _loadError = e.toString(); });
+      setState(() { _loading = false; if (showLoading) _loadError = e.toString(); });
     }
   }
 

@@ -10,6 +10,10 @@ class AppModuleDefinition {
   final IconData icon;
 }
 
+/// Persists which top-level app modules are enabled by the user.
+///
+/// The module catalog is the source of available toggles; [revision] notifies
+/// navigation/settings UI when a saved module selection changes.
 class AppModulesSettingsService {
   AppModulesSettingsService._();
   static final AppModulesSettingsService instance = AppModulesSettingsService._();

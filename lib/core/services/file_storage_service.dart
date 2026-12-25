@@ -6,6 +6,10 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// Shared local file storage and opening operations for app modules.
+/// Shared file operations used by feature modules.
+///
+/// Picked files are copied into app-owned storage before a feature stores the
+/// resulting path, so records do not depend on a temporary picker location.
 class FileStorageService {
   FileStorageService._();
 

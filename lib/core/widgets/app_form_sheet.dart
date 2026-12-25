@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 /// One shared shell for modal form sheets across app modules.
+/// Shared modal shell for add/edit forms across feature modules.
+///
+/// Centralizes sheet sizing, keyboard insets and presentation so individual
+/// forms only define their own content and validation behavior.
 class AppFormSheet extends StatelessWidget {
   const AppFormSheet({
     super.key,

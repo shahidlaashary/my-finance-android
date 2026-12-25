@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:my_finance/modules/finance/services/recurring_transaction_service.dart';
 
 /// Ye service app start par zaroori background startup tasks chalati hai.
+/// Runs lightweight feature startup work after core bootstrap has completed.
+///
+/// The cached future prevents concurrent callers from scheduling the same
+/// startup task more than once during a single app process.
 class AppStartupService {
   AppStartupService._();
 

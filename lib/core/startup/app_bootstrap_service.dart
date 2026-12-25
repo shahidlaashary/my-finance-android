@@ -18,6 +18,10 @@ import 'package:my_finance/core/security/installation_identity_service.dart';
 import 'package:my_finance/core/security/firebase_installation_auth_service.dart';
 
 /// Flutter, database platform aur saved app preferences ko startup ke liye tayyar karta hai.
+/// Performs the ordered, app-wide setup required before the first screen opens.
+///
+/// This is the boundary for platform/database/preferences/security setup;
+/// feature-specific recurring work is delegated to [AppStartupService].
 class AppBootstrapService {
   AppBootstrapService._();
 

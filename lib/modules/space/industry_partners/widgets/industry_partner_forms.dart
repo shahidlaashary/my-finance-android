@@ -20,6 +20,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
   late List<Map<String, Object?>> _availableCompanies;
   bool _saving = false;
   bool _refreshingCompanies = false;
+  bool _refreshPending = false;
   @override
   void initState() {
     super.initState();
@@ -31,7 +32,8 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
   }
   void _onWorkspaceDataChanged() async {
     final loader = widget.onRefreshCompanies;
-    if (!mounted || loader == null || _refreshingCompanies) return;
+    if (!mounted || loader == null) return;
+    if (_refreshingCompanies) { _refreshPending = true; return; }
     _refreshingCompanies = true;
     try {
       final rows = await loader();
@@ -44,6 +46,10 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
       // Keep the current company options if a background refresh fails.
     } finally {
       _refreshingCompanies = false;
+      if (_refreshPending && mounted) {
+        _refreshPending = false;
+        _onWorkspaceDataChanged();
+      }
     }
   }
   @override

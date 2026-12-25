@@ -422,6 +422,7 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   @override
   void dispose() {
+    WorkspaceDataNotifier.revision.removeListener(_onWorkspaceDataChanged);
     for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_artistInstruments,_artistGenres,_artistWritingLanguage,_artistWritingStyle,_artistDaw,_artistStudioName,_portalUrl,_date,_upc,_isrc,
       _currency,_paidAt,_reference,_iswc,_publisher,_originalWorkTitle,_originalComposer,_adaptationDetails,_arrangementDetails,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) {
       c.dispose();

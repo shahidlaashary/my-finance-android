@@ -1,6 +1,8 @@
 import '../entities/fingerprint.dart';
 import '../entities/media_file.dart';
 
+/// Persistence contract for versioned media fingerprints.
+/// Implementations own storage details; application services depend on this interface.
 abstract interface class FingerprintRepository {
   Future<void> register(Fingerprint fingerprint);
 

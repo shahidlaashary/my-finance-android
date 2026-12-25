@@ -1,3 +1,5 @@
+/// Result metrics for comparing sampled video-frame fingerprints.
+/// Confidence and offset describe similarity evidence, not legal proof of ownership.
 class VideoFingerprintMatch {
   const VideoFingerprintMatch({
     required this.matches,

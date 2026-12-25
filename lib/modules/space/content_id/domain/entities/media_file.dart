@@ -29,6 +29,8 @@ enum MediaImportStatus {
 ///
 /// The actual media bytes stay in managed file storage. SQLite stores only
 /// metadata and the path to the managed file.
+/// Workspace catalog entry for an imported audio, video or image asset.
+/// The source path points to Content ID-managed storage rather than the original picker location.
 class MediaFile {
   const MediaFile({
     required this.id,

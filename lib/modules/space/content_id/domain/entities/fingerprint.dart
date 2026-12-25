@@ -17,6 +17,8 @@ enum FingerprintStatus {
 
 /// Metadata for a fingerprint artifact. Fingerprint bytes remain in managed
 /// storage; SQLite stores their path, format and integrity metadata.
+/// Persisted fingerprint metadata for one media file and algorithm version.
+/// Binary fingerprint payloads are stored separately from this searchable record.
 class Fingerprint {
   const Fingerprint({
     required this.id,

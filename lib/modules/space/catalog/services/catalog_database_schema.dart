@@ -161,11 +161,11 @@ class CatalogDatabaseSchema {
         isrc TEXT UNIQUE, isrc_source TEXT,
         media_file_id TEXT, ai_generated INTEGER,
         artist_source TEXT NOT NULL DEFAULT 'release' CHECK (artist_source IN ('release', 'other')),
-        artist_id TEXT, composer_contributor_id TEXT, lyricist_contributor_id TEXT, feature_artist_id TEXT,
+        artist_id TEXT, composer_id TEXT, lyricist_id TEXT, feature_artist_id TEXT,
         notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         FOREIGN KEY (artist_id) REFERENCES creators(id) ON DELETE SET NULL,
-        FOREIGN KEY (composer_contributor_id) REFERENCES creators(id) ON DELETE SET NULL,
-        FOREIGN KEY (lyricist_contributor_id) REFERENCES creators(id) ON DELETE SET NULL,
+        FOREIGN KEY (composer_id) REFERENCES creators(id) ON DELETE SET NULL,
+        FOREIGN KEY (lyricist_id) REFERENCES creators(id) ON DELETE SET NULL,
         FOREIGN KEY (feature_artist_id) REFERENCES creators(id) ON DELETE SET NULL,
         FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE
       )

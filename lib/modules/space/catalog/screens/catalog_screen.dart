@@ -239,11 +239,11 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     }
   }
 
-  Future<void> loadRecords() {
+  Future<void> loadRecords({bool showLoading = true}) {
     final activeLoad = loadInProgress;
     if (activeLoad != null) return activeLoad;
     late final Future<void> nextLoad;
-    nextLoad = performLoadRecords().whenComplete(() {
+    nextLoad = performLoadRecords(showLoading: showLoading).whenComplete(() {
       if (identical(loadInProgress, nextLoad)) loadInProgress = null;
     });
     loadInProgress = nextLoad;
@@ -259,11 +259,11 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
       await activeLoad;
     }
     if (!mounted) return;
-    await loadRecords();
+    await loadRecords(showLoading: false);
   }
 
-  Future<void> performLoadRecords() async {
-    updateView(() { loading = true; error = null; });
+  Future<void> performLoadRecords({bool showLoading = true}) async {
+    if (showLoading) updateView(() { loading = true; error = null; });
     try {
       final results = await Future.wait<Map<String, Object?>>([
         catalogManagementData.load(),
@@ -291,10 +291,14 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
         publishers = partners['publishers'] as List<Map<String, Object?>>;
         distributors = partners['distributors'] as List<Map<String, Object?>>;
         loading = false;
+        error = null;
       });
     } catch (exception) {
       if (!mounted) return;
-      updateView(() { error = exception.toString(); loading = false; });
+      updateView(() {
+        error = exception.toString();
+        loading = false;
+      });
     }
   }
 

@@ -289,7 +289,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     title: title,
     onClose: () => Navigator.pop(context),
     titleStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
-    padding: EdgeInsets.zero,
+    
   );
 
   Future<void> _showVehicleForm({Map<String, dynamic>? vehicle}) async {
@@ -954,7 +954,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             title: heading(),
             onClose: () => Navigator.pop(sheet),
             titleStyle: TextStyle(fontSize:19,fontWeight:FontWeight.w800,color:_ink),
-            padding: EdgeInsets.zero,
+            
           ),
           const SizedBox(height:8),
           LayoutBuilder(builder:(context,constraints){
@@ -981,7 +981,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface, foregroundColor: _ink, elevation: 0,
-        titleSpacing: 16, toolbarHeight: 56,
+        titleSpacing: AppSpacing.pageHorizontal, toolbarHeight: 56,
         title: Text(appText(context, "Vehicle Manager", "Vehicle Manager"), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
         actions: buildSharedAppBarActions(context),
       ),

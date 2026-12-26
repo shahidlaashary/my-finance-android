@@ -238,7 +238,7 @@ class _ManagePartiesState extends State<ManageParties> {
                   AppFormSheetHeader(
                     title: party == null ? 'Add New Party' : 'Edit Party',
                     onClose: () => Navigator.pop(sheetContext, false),
-                    padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+
                   ),
                   Expanded(
                     child: SingleChildScrollView(

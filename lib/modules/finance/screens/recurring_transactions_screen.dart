@@ -235,29 +235,21 @@ class _RecurringTransactionsScreenState
 
   Widget _emptyState() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.repeat,
-              size: 65,
-              color: Theme.of(context).hintColor,
-            ),
-            SizedBox(height: 15),
-            Text(appText(context, "No recurring transactions yet", "No recurring transactions yet"),
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 8),
-            Text(appText(context, "Create a schedule for regular income, expenses or transfers.", "Create a schedule for regular income, expenses or transfers."),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.repeat_rounded,
+            size: 48,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            appText(context, 'No recurring transactions yet', 'No recurring transactions yet'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ],
       ),
     );
   }
@@ -356,20 +348,22 @@ class _RecurringTransactionsScreenState
           ),
         ],
       ),
-      body: _loading
-          ? Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadData,
-              child: _items.isEmpty
-                  ? ListView(
-                      children: [
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.65,
-                          child: _emptyState(),
-                        ),
-                      ],
-                    )
-                  : ListView(
+      body: LayoutBuilder(
+        builder: (context, constraints) => _loading
+            ? const Center(child: CircularProgressIndicator())
+            : RefreshIndicator(
+                onRefresh: _loadData,
+                child: _items.isEmpty
+                    ? ListView(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        children: [
+                          SizedBox(
+                            height: constraints.maxHeight - 16,
+                            child: _emptyState(),
+                          ),
+                        ],
+                      )
+                    : ListView(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                       children: [
                         Card(
@@ -443,7 +437,8 @@ class _RecurringTransactionsScreenState
                         SizedBox(height: 4),
                       ],
                     ),
-            ),
+              ),
+      ),
     );
   }
 }

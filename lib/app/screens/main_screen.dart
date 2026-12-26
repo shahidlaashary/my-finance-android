@@ -427,14 +427,14 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
   Widget build(BuildContext context) {
     return Column(
               children: [
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Center(
                   child: Container(
-                    width: 38,
-                    height: 4,
+                    width: 36,
+                    height: 2,
                     decoration: BoxDecoration(
                       color: Theme.of(context).dividerColor,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                 ),

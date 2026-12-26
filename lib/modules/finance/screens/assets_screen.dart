@@ -1267,8 +1267,6 @@ class AssetsScreenState extends State<AssetsScreen> {
                         Icon(Icons.inventory_2_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
                         SizedBox(height: 10),
                         Text(_selectedCategory == null ? 'No assets added yet' : 'No ${_selectedCategory!} assets found', style: TextStyle(fontWeight: FontWeight.w700)),
-                        SizedBox(height: 4),
-                        Text(_selectedCategory == null ? 'Add your first asset to start tracking its value.' : 'Add an asset in this category to see it here.', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
                       ]),
                     )
                   else

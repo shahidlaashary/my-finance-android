@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
@@ -179,7 +180,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
             if (details.isEmpty)
               const Padding(padding: EdgeInsets.all(18), child: Text('No additional creator details'))
             else ...[
-              const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+              const Padding(padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 14, AppSpacing.pageHorizontal, 4),
                 child: Text('Creator Details', style: TextStyle(fontWeight: FontWeight.w700))),
               ...details.map((field) => ListTile(
                 dense: true, title: Text(field.$1),
@@ -190,7 +191,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
             ],
             const Divider(height: 1),
             const Padding(
-              padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+              padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 14, AppSpacing.pageHorizontal, 4),
               child: Text('Agreements', style: TextStyle(fontWeight: FontWeight.w700)),
             ),
             if (linkedAgreements.isEmpty)

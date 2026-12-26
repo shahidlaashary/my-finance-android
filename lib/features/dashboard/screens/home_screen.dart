@@ -980,6 +980,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               summary: loading ? 'Loading schedules...' : '$overviewActiveRecurringCount active schedule(s)',
               detail: '$overviewRecurringCount total schedule(s)',
               color: Theme.of(context).colorScheme.primary,
+              isLast: true,
             ),
           ],
         ),
@@ -1112,9 +1113,10 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
     required String summary,
     required String detail,
     required Color color,
+    bool isLast = false,
   }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: EdgeInsets.only(bottom: isLast ? 0 : 10),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.onPrimary,

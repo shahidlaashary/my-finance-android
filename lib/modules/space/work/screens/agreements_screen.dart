@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
@@ -340,7 +341,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 20),
                     itemCount: filteredRows.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
@@ -2848,10 +2849,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             fontSize: 19,
             fontWeight: FontWeight.w800,
           ),
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 0),
         ),
         Expanded(
-          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 16), children: [
+          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 16), children: [
         if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

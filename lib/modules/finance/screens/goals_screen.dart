@@ -557,7 +557,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       ],
     );
   }
-  Widget _goalCard(GoalsModel goal) {
+  Widget _goalCard(GoalsModel goal, {bool isLast = false}) {
     final progress = goal.targetAmount <= 0
         ? 0.0
         : (goal.savedAmount / goal.targetAmount).clamp(0.0, 1.0);
@@ -576,7 +576,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
         ? 'Unassigned'
         : linkedWallet.first['currency']?.toString() ?? 'PKR';
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      margin: EdgeInsets.only(
+        left: 12,
+        right: 12,
+        top: 4,
+        bottom: isLast ? 0 : 4,
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -754,7 +759,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           )
                         : ListView(
                             padding: const EdgeInsets.only(bottom: 16),
-                            children: _goals.map(_goalCard).toList(),
+                            children: _goals.asMap().entries
+                                .map((entry) => _goalCard(
+                                      entry.value,
+                                      isLast: entry.key == _goals.length - 1,
+                                    ))
+                                .toList(),
                           ),
                   ),
                 ),

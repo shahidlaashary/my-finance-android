@@ -1266,7 +1266,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                       child: Column(children: [
                         Icon(Icons.inventory_2_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
                         SizedBox(height: 10),
-                        Text(_selectedCategory == null ? 'No assets added yet' : 'No ${_selectedCategory!} assets found', style: TextStyle(fontWeight: FontWeight.w700)),
+                        Text(_selectedCategory == null ? 'No assets added yet.' : 'No ${_selectedCategory!} assets found.', style: TextStyle(fontWeight: FontWeight.w700)),
                       ]),
                     )
                   else

@@ -101,7 +101,7 @@ class SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
       primary: primary ?? true,
       centerTitle: centerTitle,
       excludeHeaderSemantics: excludeHeaderSemantics ?? false,
-      titleSpacing: titleSpacing ?? (hasBackControl ? 6 : 16),
+      titleSpacing: titleSpacing ?? (hasBackControl ? 6 : 12),
       toolbarOpacity: toolbarOpacity ?? 1.0,
       bottomOpacity: bottomOpacity ?? 1.0,
       toolbarHeight: toolbarHeight,

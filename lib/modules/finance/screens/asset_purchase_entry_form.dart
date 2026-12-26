@@ -230,7 +230,14 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         isExpanded: true,
         decoration: _dec('Payment type'),
         items: const ['Wallet','Loan'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-        onChanged: (v) => setState(() => _payment = v ?? 'Wallet'),
+        onChanged: (v) {
+          if (v == null) return;
+          if (widget.asset != null &&
+              ((v == 'Loan') != (widget.asset!.paymentType.toLowerCase() == 'loan'))) {
+            return;
+          }
+          setState(() => _payment = v);
+        },
       ),
       const SizedBox(height: 12),
       if (_payment == 'Loan') ...[

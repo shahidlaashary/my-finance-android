@@ -655,7 +655,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             body: RefreshIndicator(
         onRefresh: loadDashboard,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
           children: [
             // Primary wallet ka balance.
             Container(

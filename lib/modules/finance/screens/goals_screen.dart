@@ -577,12 +577,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         ? 'Unassigned'
         : linkedWallet.first['currency']?.toString() ?? 'PKR';
     return Card(
-      margin: EdgeInsets.only(
-        left: 12,
-        right: 12,
-        top: 4,
-        bottom: 4,
-      ),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

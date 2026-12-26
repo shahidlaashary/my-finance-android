@@ -586,7 +586,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           ],
                         ),
                       ),
-                    )
                   else
                     ...visibleBudgets.map(_budgetCard),
                 ],

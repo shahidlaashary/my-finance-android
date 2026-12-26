@@ -732,8 +732,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             slivers: [
                               SliverFillRemaining(
                                 hasScrollBody: false,
-                                child: Center(
-                                  child: Column(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: Center(
+                                    child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(Icons.savings_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
@@ -744,6 +746,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         style: TextStyle(fontWeight: FontWeight.w700),
                                       ),
                                     ],
+                                    ),
                                   ),
                                 ),
                               ),

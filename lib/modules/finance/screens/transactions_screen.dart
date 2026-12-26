@@ -1042,7 +1042,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       Icon(
                                         Icons.receipt_long_outlined,
                                         size: 52,
-                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.65),
+                                        color: Theme.of(context).colorScheme.primary,
                                       ),
                                       const SizedBox(height: 12),
                                       Text(

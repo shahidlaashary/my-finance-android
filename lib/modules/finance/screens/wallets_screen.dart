@@ -1318,9 +1318,9 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     catch(e) { if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString().replaceFirst('Exception: ','')))); }
   }
 
-  Widget _walletTile(Map<String,dynamic> w,{required bool hidden}) {
+  Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool isLast = false}) {
     final icon=IconData((w['icon_code'] as num).toInt(),fontFamily:'MaterialIcons');
-    return Card(margin:const EdgeInsets.symmetric(horizontal:12,vertical:2),child:ListTile(
+    return Card(margin:EdgeInsets.only(left:12,right:12,top:2,bottom:isLast?0:2),child:ListTile(
       dense: true,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -3),
       minVerticalPadding: 2,
@@ -1373,7 +1373,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         final w=_active[index];
         return Container(key:ValueKey('wallet_${w['id']}'),child:Row(children:[
           Padding(padding:const EdgeInsets.only(left:8),child:ReorderableDragStartListener(index:index,child:Icon(Icons.reorder_rounded,color:Theme.of(context).hintColor))),
-          Expanded(child:_walletTile(w,hidden:false)),
+          Expanded(child:_walletTile(w,hidden:false,isLast:index==_active.length-1)),
         ]));
       },
     );
@@ -1385,7 +1385,9 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       child: Center(child: Text(appText(context,'No hidden wallets','کوئی پوشیدہ والٹ موجود نہیں'))),
     );
     return ListView(padding:const EdgeInsets.only(top:8,bottom:16),
-      children:_hidden.map((w)=>_walletTile(w,hidden:true)).toList());
+      children:_hidden.asMap().entries
+        .map((entry)=>_walletTile(entry.value,hidden:true,isLast:entry.key==_hidden.length-1))
+        .toList());
   }
 
   @override

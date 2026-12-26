@@ -1320,7 +1320,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
 
   Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool isLast = false}) {
     final icon=IconData((w['icon_code'] as num).toInt(),fontFamily:'MaterialIcons');
-    return Card(margin:EdgeInsets.only(left:12,right:12,top:2,bottom:isLast?0:2),child:ListTile(
+    return Card(margin:EdgeInsets.only(left:12,right:12,top:2,bottom:isLast?4:2),child:ListTile(
       dense: true,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -3),
       minVerticalPadding: 2,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
@@ -97,7 +98,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                       Expanded(
                         child: SingleChildScrollView(
                           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
+                          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16),
                           child: Form(
                             key: formKey,
                             child: Column(
@@ -307,7 +308,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
         IconButton(tooltip: appText(context, "Add installment plan", "Add installment plan"), onPressed: _showAddMenu, icon: const Icon(Icons.add_card_rounded)),
       ]),
       body: _loading ? Center(child: CircularProgressIndicator()) : RefreshIndicator(onRefresh: _load,
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16), children: [
           Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
             gradient: AppTheme.sectionCardGradient(context),
             borderRadius: BorderRadius.circular(20)),

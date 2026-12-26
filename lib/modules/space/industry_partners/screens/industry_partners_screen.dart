@@ -15,7 +15,7 @@ class IndustryPartnersScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: SpaceAppBar(title: const Text('Industry Partners')),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
           children: [
             SpaceManagementCard(
               icon: Icons.business_outlined,

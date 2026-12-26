@@ -147,7 +147,7 @@ class _MainScreenState extends State<MainScreen> {
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
-        titleSpacing: 16,
+        titleSpacing: 12,
         toolbarHeight: 56,
         title: selectedIndex == 0
             ? GeneralPreferences.instance.personalizedHeaderTitle(
@@ -205,9 +205,11 @@ class _MainScreenState extends State<MainScreen> {
         ),
         child: SafeArea(
           top: false,
-          child: SizedBox(
-            height: 66,
-            child: Row(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: SizedBox(
+              height: 66,
+              child: Row(
               children: [
                 _navItem(
                   index: 0,
@@ -290,6 +292,7 @@ class _MainScreenState extends State<MainScreen> {
                   label: appText(context, 'Wallets', 'والٹس'),
                 ),
               ],
+              ),
             ),
           ),
         ),

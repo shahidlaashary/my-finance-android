@@ -770,7 +770,7 @@ class AssetsScreenState extends State<AssetsScreen> {
           : RefreshIndicator(
               onRefresh: _loadData,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -1044,7 +1044,7 @@ class AssetDetailsScreen extends StatelessWidget {
         title: Text('Asset Details', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
         children: [
           Container(
             padding: const EdgeInsets.all(14),

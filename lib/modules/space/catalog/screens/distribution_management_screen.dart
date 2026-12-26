@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import '../services/distribution_management_service.dart';
 import '../services/distribution_routing_service.dart';
@@ -72,7 +73,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     await showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
       builder: (sheet) => StatefulBuilder(builder: (context, refresh) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.viewInsetsOf(context).bottom + 20),
+        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, MediaQuery.viewInsetsOf(context).bottom + 20),
         child: Form(key: form, child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(row == null ? (method == 'direct' ? 'Store Integration' : 'Distributor Integration') : 'Edit Integration',
@@ -84,7 +85,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                 final capability = _capability(method, matches.first);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 12),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),

@@ -1091,14 +1091,18 @@ class LoansScreenState extends State<LoansScreen> {
                   ),
                   SizedBox(height: 12),
                   if (_loans.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(28),
-                      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18)),
-                      child: Column(children: [
-                        Icon(Icons.handshake_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
-                        SizedBox(height: 10),
-                        Text(appText(context, 'No loans added yet.', 'ابھی کوئی قرض شامل نہیں کیا گیا۔'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
-                      ]),
+                    Padding(
+                      padding: EdgeInsets.all(30),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.handshake_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
+                            SizedBox(height: 10),
+                            Text(appText(context, 'No loans added yet.', 'ابھی کوئی قرض شامل نہیں کیا گیا۔'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                      ),
                     )
                   else
                     ..._loans.map((loan) {

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:image_picker/image_picker.dart';
@@ -242,7 +243,7 @@ class _ManagePartiesState extends State<ManageParties> {
                   ),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 12),
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Center(child: Column(children: [
@@ -557,7 +558,7 @@ class _ManagePartiesState extends State<ManageParties> {
                 child: loans.isEmpty
                     ? Center(child: Text('No loan history for this party.'))
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
                         itemCount: loans.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 2),
                         itemBuilder: (_, index) {
@@ -749,7 +750,7 @@ class _ManagePartiesState extends State<ManageParties> {
                         ),
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(14, 8, 14, 100),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 100),
                         itemCount: filtered.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {

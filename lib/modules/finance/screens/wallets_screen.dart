@@ -329,16 +329,22 @@ class _WalletsPageState extends State<WalletsPage> {
                 ),
                 Expanded(
                   child: wallets.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.account_balance_wallet_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
-                              SizedBox(height: 10),
-                              Text(appText(context, 'No wallets added yet',
-                                  'ابھی کوئی والٹ شامل نہیں کیا گیا'),
-                                  style: TextStyle(fontWeight: FontWeight.w700)),
-                            ],
+                      ? SizedBox(
+                          height: 260,
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.account_balance_wallet_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
+                                SizedBox(height: 10),
+                                Text(
+                                  appText(context, 'No wallets added yet',
+                                      'ابھی کوئی والٹ شامل نہیں کیا گیا'),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
                           ),
                         )
                       : RefreshIndicator(

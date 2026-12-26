@@ -556,7 +556,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 9, 18, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 9, AppSpacing.pageHorizontal, 8),
             child: Row(
               children: [
                 Text(

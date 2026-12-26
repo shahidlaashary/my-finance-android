@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
@@ -27,7 +28,7 @@ class AgreementModesScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(title: Text(appText(context, "Agreement Modes", "Agreement Modes"))),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 24),
       children: AgreementModeService.modes.map((format) => Card(
         child: ListTile(
           contentPadding: const EdgeInsets.only(left: 16, right: 2),
@@ -1585,7 +1586,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
         if (snapshot.hasError) return Center(child: Text(appText(context, "Unable to load format: ", "Unable to load format: ") + snapshot.error.toString()));
         final fields = _fields;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 28),
           children: [
             const SizedBox(height: 8),
             SizedBox(

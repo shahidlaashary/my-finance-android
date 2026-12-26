@@ -164,7 +164,7 @@ class AppFormSheetHeader extends StatelessWidget {
             tooltip: closeTooltip,
             onPressed: onClose,
             visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            constraints: const BoxConstraints.tightFor(width: 30, height: 30),
             padding: EdgeInsets.zero,
             icon: const Icon(Icons.close_rounded, size: 24),
           ),

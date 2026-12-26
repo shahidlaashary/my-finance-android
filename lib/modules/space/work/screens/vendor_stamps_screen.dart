@@ -149,7 +149,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       (stamp) => stamp['id'] == _selectedDefaultStampId,
     );
     return Card(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      margin: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(

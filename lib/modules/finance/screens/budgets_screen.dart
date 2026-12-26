@@ -376,7 +376,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       _message('Error: $e');
     }
   }
-  Widget _budgetCard(BudgetsModel budget) {
+  Widget _budgetCard(BudgetsModel budget, {bool isLast = false}) {
     final spent = budget.spentAmount;
     final limit = budget.limitAmount;
     final progress = limit <= 0
@@ -390,9 +390,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             ? Theme.of(context).colorScheme.tertiary
             : Theme.of(context).colorScheme.secondary;
     return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
+      margin: EdgeInsets.only(
+        left: 12,
+        right: 12,
+        top: 6,
+        bottom: isLast ? 0 : 6,
       ),
       child: Padding(
         padding: const EdgeInsets.all(15),
@@ -599,7 +601,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           )
                         : ListView(
                             padding: const EdgeInsets.only(bottom: 16),
-                            children: visibleBudgets.map(_budgetCard).toList(),
+                            children: visibleBudgets.asMap().entries
+                                .map((entry) => _budgetCard(
+                                      entry.value,
+                                      isLast: entry.key == visibleBudgets.length - 1,
+                                    ))
+                                .toList(),
                           ),
                   ),
                 ),

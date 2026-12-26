@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
@@ -1035,7 +1036,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                                  padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
                                   child: Center(
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
@@ -1058,7 +1059,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           onRefresh: loadTransactions,
                           child: ListView.builder(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
                             itemCount: displayRows.length + 1,
                             itemBuilder: (context, index) {
                               if (index == displayRows.length) {
@@ -1559,7 +1560,7 @@ class TransactionDetailScreen extends StatelessWidget {
           ];
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 16),
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),

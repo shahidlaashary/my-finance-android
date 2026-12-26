@@ -762,13 +762,9 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
             _buildDateTimeRecurringBox(),
             SizedBox(height: 14),
             if (isTransfer) ...[
-              Row(
-                children: [
-                  Expanded(child: _walletField()),
-                  SizedBox(width: 10),
-                  Expanded(child: _destinationWalletField()),
-                ],
-              ),
+              _walletField(),
+              SizedBox(height: 12),
+              _destinationWalletField(),
               SizedBox(height: 12),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,

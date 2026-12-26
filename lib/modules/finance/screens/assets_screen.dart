@@ -556,7 +556,7 @@ class AssetsScreenState extends State<AssetsScreen> {
     }
 
     return Container(
-      margin: EdgeInsets.only(top: 6, bottom: isLast ? 0 : 6),
+      margin: EdgeInsets.only(top: 6, bottom: isLast ? 4 : 6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),

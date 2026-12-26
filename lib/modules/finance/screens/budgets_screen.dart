@@ -572,9 +572,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     ),
                   ),
                   if (visibleBudgets.isEmpty)
-                    SizedBox(
-                      height: 260,
-                      child: Center(
+                    Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [

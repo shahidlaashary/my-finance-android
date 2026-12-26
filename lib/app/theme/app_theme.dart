@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:flutter/services.dart';
 
 import 'package:my_finance/core/theme/appearance_settings_service.dart';
@@ -245,7 +246,7 @@ class AppTheme {
         ),
       ],
       appBarTheme: AppBarTheme(
-        titleSpacing: 12,
+        titleSpacing: AppSpacing.pageHorizontal,
         backgroundColor: p.surface, foregroundColor: p.text,
         surfaceTintColor: Colors.transparent, elevation: 0,
         centerTitle: false, iconTheme: IconThemeData(color: p.primary),

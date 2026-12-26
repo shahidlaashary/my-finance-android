@@ -1091,9 +1091,7 @@ class LoansScreenState extends State<LoansScreen> {
                   ),
                   SizedBox(height: 12),
                   if (_loans.isEmpty)
-                    SizedBox(
-                      height: 260,
-                      child: Center(
+                    Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [

@@ -143,7 +143,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                 AppFormSheetHeader(
                   title: '${editing ? 'Edit' : 'Add'} $displayKind',
                   onClose: () => Navigator.pop(sheet),
-                  padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+
                   titleStyle: Theme.of(sheet).textTheme.titleLarge,
                 ),
                 Expanded(child: CatalogForms(

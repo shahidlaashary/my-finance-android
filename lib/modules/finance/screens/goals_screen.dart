@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -171,7 +172,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       keyboardHeightFactor: .95,
       cornerRadius: 24,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
-        return Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        return Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AppFormSheetHeader(title: goal == null ? 'New Goal' : 'Edit Goal', onClose: () => Navigator.pop(sheetContext)),
                   const SizedBox(height: 10),
@@ -504,7 +505,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
+          padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 0),
           child: Text(appText(context, "Savings Summary by Currency", "Savings Summary by Currency"),
             style: TextStyle(
               fontSize: 16,
@@ -519,7 +520,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 0),
                 child: Text(
                   currency,
                   style: TextStyle(

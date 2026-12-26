@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -644,7 +645,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),
+          padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -710,7 +711,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     final colors = Theme.of(context).colorScheme;
     final recent = _projects.take(3).toList();
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
       children: [
         GridView.count(
           crossAxisCount: 2,
@@ -839,7 +840,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   Widget _createTab(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 28),
       children: [
         _field('Song title (optional)', hint: 'Name your track', controller: _title),
         const SizedBox(height: 10),

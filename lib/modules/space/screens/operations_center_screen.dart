@@ -21,7 +21,7 @@ class OperationsCenterScreen extends StatelessWidget {
           title: Text(appText(context, 'Operations Center', 'آپریشنز سینٹر')),
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
           children: [
             SpaceManagementCard(
               icon: Icons.business_center_rounded,
@@ -77,7 +77,7 @@ class WorkSectionScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: SpaceAppBar(title: Text(appText(context, 'Work', 'کام'))),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
           children: [
             SpaceManagementCard(
               icon: Icons.description_outlined,

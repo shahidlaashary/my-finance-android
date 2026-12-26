@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/language_settings_service.dart';
 
@@ -66,7 +67,7 @@ class LanguageSettingsScreen extends StatelessWidget {
           body: SafeArea(
             top: false,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 5),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 5),
               children: [
                 for (final language in _languages)
                   Card(

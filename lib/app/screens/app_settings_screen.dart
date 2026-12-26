@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/app/screens/app_modules_settings_screen.dart';
@@ -37,7 +38,7 @@ class AppSettingsScreen extends StatelessWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
         children: [
           const _YourNameSettingsTile(),
           _SettingsInfoTile(

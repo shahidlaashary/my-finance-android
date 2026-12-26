@@ -148,7 +148,7 @@ class _MainScreenState extends State<MainScreen> {
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
-        titleSpacing: 12,
+        titleSpacing: AppSpacing.pageHorizontal,
         toolbarHeight: 56,
         title: selectedIndex == 0
             ? GeneralPreferences.instance.personalizedHeaderTitle(
@@ -207,7 +207,7 @@ class _MainScreenState extends State<MainScreen> {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: AppSpacing.pageHorizontalInsets,
             child: SizedBox(
               height: 66,
               child: Row(

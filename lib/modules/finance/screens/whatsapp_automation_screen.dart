@@ -222,7 +222,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
               children: [
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -407,6 +407,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 4),
               ],
             ),
     );

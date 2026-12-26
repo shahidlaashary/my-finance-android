@@ -1033,9 +1033,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
                             children: [
-                              SizedBox(
-                                height: 260,
-                                child: Center(
+                              Center(
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [

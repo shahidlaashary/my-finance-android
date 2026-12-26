@@ -1039,15 +1039,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(
-                                        Icons.receipt_long_outlined,
-                                        size: 52,
-                                        color: Theme.of(context).colorScheme.primary,
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        appText(context, "No transactions available", "No transactions available"),
-                                        style: TextStyle(fontWeight: FontWeight.w700),
+                                      Container(
+                                        padding: const EdgeInsets.all(28),
+                                        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18)),
+                                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                          Icon(Icons.receipt_long_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
+                                          SizedBox(height: 10),
+                                          Text(appText(context, "No transactions available", "No transactions available"), style: TextStyle(fontWeight: FontWeight.w700)),
+                                        ]),
                                       ),
                                     ],
                                   ),

@@ -727,9 +727,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 children: [
                   _currencySummary(),
                   if (_goals.isEmpty)
-                    SizedBox(
-                      height: 260,
-                      child: Center(
+                    Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [

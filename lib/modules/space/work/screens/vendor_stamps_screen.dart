@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:image_picker/image_picker.dart';
@@ -725,7 +726,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                         child: vendorRows.isEmpty
                             ? Center(child: Text(appText(context, 'No stamps added for this vendor yet.', 'اس وینڈر کے لیے ابھی کوئی اسٹیمپ شامل نہیں کیا گیا۔')))
                             : ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16),
                                 itemCount: vendorRows.length,
                                 separatorBuilder: (_, __) => const SizedBox(height: 8),
                                 itemBuilder: (context, index) {

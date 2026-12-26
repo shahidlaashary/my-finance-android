@@ -540,7 +540,7 @@ class _ManagePartiesState extends State<ManageParties> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 8),
                 child: Row(children: [
                   Expanded(
                     child: Text(

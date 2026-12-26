@@ -474,7 +474,7 @@ class AssetsScreenState extends State<AssetsScreen> {
 
 
   // Naya comparison design hai; original asset card neeche available rehta hai.
-  Widget _redesignedAssetCard(AssetsModel asset) {
+  Widget _redesignedAssetCard(AssetsModel asset, {bool isLast = false}) {
     final currency = asset.currency.toUpperCase();
     final displayedValue = asset.isSold && asset.salePrice != null
         ? asset.salePrice!
@@ -556,7 +556,7 @@ class AssetsScreenState extends State<AssetsScreen> {
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: EdgeInsets.only(top: 6, bottom: isLast ? 0 : 6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
@@ -716,8 +716,8 @@ class AssetsScreenState extends State<AssetsScreen> {
     );
   }
 
-  Widget _assetCard(AssetsModel asset) {
-    return _redesignedAssetCard(asset);
+  Widget _assetCard(AssetsModel asset, {bool isLast = false}) {
+    return _redesignedAssetCard(asset, isLast: isLast);
   }
 
   Widget _assetCardMetric(String label, String value, {Color? valueColor}) {
@@ -919,10 +919,8 @@ class AssetsScreenState extends State<AssetsScreen> {
                       ]),
                     )
                   else
-                    ..._visibleAssets.expand((asset) => [
-                      _assetCard(asset),
-                      const SizedBox(height: 8),
-                    ]),
+                    ..._visibleAssets.asMap().entries.map((entry) =>
+                      _assetCard(entry.value, isLast: entry.key == _visibleAssets.length - 1)),
                 ],
               ),
             ),

@@ -704,7 +704,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
           : RefreshIndicator(
               onRefresh: () => _refreshAll(),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 18),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                 children: [
                   Card(
                     margin: EdgeInsets.zero,
@@ -913,6 +913,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                       Expanded(child: manualColumn()),
                     ],
                   ),
+                  const SizedBox(height: 4),
                 ],
               ),
             ),

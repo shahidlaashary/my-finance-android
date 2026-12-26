@@ -378,27 +378,25 @@ class AssetsScreenState extends State<AssetsScreen> {
                           TextFormField(controller: nameController, decoration: fieldDecoration('Asset Name', Icons.inventory_2_outlined),
                             validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter asset name', 'اثاثے کا نام درج کریں') : null),
                           SizedBox(height: 12),
-                          Row(children: [
-                            Expanded(child: DropdownButtonFormField<String>(
-                              value: categories.contains(selectedCategory) ? selectedCategory : categories.first,
-                              isExpanded: true,
-                              decoration: fieldDecoration('Asset Property', Icons.category_outlined),
-                              items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c, overflow: TextOverflow.ellipsis))).toList(),
-                              onChanged: (v) { if (v != null) setSheetState(() => selectedCategory = v); },
-                            )),
-                            SizedBox(width: 10),
-                            Expanded(child: DropdownButtonFormField<String>(
-                              value: selectedPaymentType,
-                              isExpanded: true,
-                              decoration: fieldDecoration('Payment Type', Icons.payments_outlined),
-                              items: const ['Wallet', 'Loan'].map((type) => DropdownMenuItem(value: type, child: Text(type))).toList(),
-                              onChanged: (v) {
-                                if (v == null) return;
-                                if (asset != null && ((v == 'Loan') != (asset.paymentType.toLowerCase() == 'loan'))) return;
-                                setSheetState(() => selectedPaymentType = v);
-                              },
-                            )),
-                          ]),
+                          DropdownButtonFormField<String>(
+                            value: categories.contains(selectedCategory) ? selectedCategory : categories.first,
+                            isExpanded: true,
+                            decoration: fieldDecoration('Asset Property', Icons.category_outlined),
+                            items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c, overflow: TextOverflow.ellipsis))).toList(),
+                            onChanged: (v) { if (v != null) setSheetState(() => selectedCategory = v); },
+                          ),
+                          SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            value: selectedPaymentType,
+                            isExpanded: true,
+                            decoration: fieldDecoration('Payment Type', Icons.payments_outlined),
+                            items: const ['Wallet', 'Loan'].map((type) => DropdownMenuItem(value: type, child: Text(type))).toList(),
+                            onChanged: (v) {
+                              if (v == null) return;
+                              if (asset != null && ((v == 'Loan') != (asset.paymentType.toLowerCase() == 'loan'))) return;
+                              setSheetState(() => selectedPaymentType = v);
+                            },
+                          ),
                           SizedBox(height: 10),
                           if (selectedPaymentType == 'Loan') ...[
                             DropdownButtonFormField<String>(

@@ -245,6 +245,7 @@ class AppTheme {
         ),
       ],
       appBarTheme: AppBarTheme(
+        titleSpacing: 12,
         backgroundColor: p.surface, foregroundColor: p.text,
         surfaceTintColor: Colors.transparent, elevation: 0,
         centerTitle: false, iconTheme: IconThemeData(color: p.primary),

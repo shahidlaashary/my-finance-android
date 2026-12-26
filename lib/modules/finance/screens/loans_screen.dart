@@ -1091,15 +1091,19 @@ class LoansScreenState extends State<LoansScreen> {
                   ),
                   SizedBox(height: 12),
                   if (_loans.isEmpty)
-                    Padding(
-                      padding: EdgeInsets.all(30),
+                    SizedBox(
+                      height: 260,
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.handshake_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
                             SizedBox(height: 10),
-                            Text(appText(context, 'No loans added yet.', 'ابھی کوئی قرض شامل نہیں کیا گیا۔'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
+                            Text(
+                              appText(context, 'No loans added yet.', 'ابھی کوئی قرض شامل نہیں کیا گیا۔'),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
                           ],
                         ),
                       ),

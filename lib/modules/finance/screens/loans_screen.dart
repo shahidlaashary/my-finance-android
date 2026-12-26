@@ -1110,7 +1110,8 @@ class LoansScreenState extends State<LoansScreen> {
                       ),
                     )
                   else
-                    ..._loans.map((loan) {
+                    ..._loans.asMap().entries.map((entry) {
+                      final loan = entry.value;
                       final progress = loan.amount <= 0 ? 0.0 :
                           (loan.repaidAmount / loan.amount).clamp(0.0, 1.0).toDouble();
                       final statusLabel = loan.isPaid
@@ -1120,7 +1121,9 @@ class LoansScreenState extends State<LoansScreen> {
                               : appText(context, 'Active', 'فعال');
                       return Card(
                         elevation: 2,
-                        margin: const EdgeInsets.only(bottom: 12),
+                        margin: EdgeInsets.only(
+                          bottom: entry.key == _loans.length - 1 ? 0 : 12,
+                        ),
                         color: Theme.of(context).colorScheme.onPrimary,
                         shadowColor: Colors.black.withValues(alpha: 0.10),
                         shape: RoundedRectangleBorder(

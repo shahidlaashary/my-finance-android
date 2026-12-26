@@ -350,7 +350,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       ),
       body: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
           child: TextField(
             controller: _controller, autofocus: true, onChanged: _onQueryChanged,
             textInputAction: TextInputAction.search,

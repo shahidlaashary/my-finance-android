@@ -1044,7 +1044,7 @@ class AssetDetailsScreen extends StatelessWidget {
         title: Text('Asset Details', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         children: [
           Container(
             padding: const EdgeInsets.all(14),
@@ -1109,17 +1109,20 @@ class AssetDetailsScreen extends StatelessWidget {
           const SizedBox(height: 9),
           if (events.isEmpty)
             Container(
+              margin: const EdgeInsets.only(bottom: 4),
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(16)),
               child: Center(child: Text(appText(context, 'No entries found for this asset.', 'اس اثاثے کے لیے کوئی اندراج نہیں ملا۔'))),
             )
           else
-            ...events.map((event) {
+            ...events.asMap().entries.map((entry) {
+              final event = entry.value;
+              final isLast = entry.key == events.length - 1;
               final isCredit = event['type'] == 'credit';
               final amount = event['amount'] as double;
               final date = event['date'] as DateTime;
               return Container(
-                margin: const EdgeInsets.only(bottom: 8),
+                margin: EdgeInsets.only(bottom: isLast ? 4 : 8),
                 padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
                 decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),

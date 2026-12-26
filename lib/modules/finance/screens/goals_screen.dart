@@ -684,7 +684,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
               SizedBox(height: 8),
               Text(
                 goal.notes,
-                style: TextStyle(color: Theme.of(context).hintColor),
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ],
             SizedBox(height: 9),

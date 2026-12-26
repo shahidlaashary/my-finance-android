@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import '../services/catalog_reports_service.dart';
 
 /// Presents Catalog completeness and activity reports from saved Catalog records.
@@ -119,7 +120,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         return RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
             children: [
               _sectionTitle(context, 'Catalog overview'),
               _metric(context, 'Creators', data.creators, Icons.people_outline_rounded),

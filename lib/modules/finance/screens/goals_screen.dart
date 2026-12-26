@@ -727,21 +727,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 children: [
                   _currencySummary(),
                   if (_goals.isEmpty)
-                    Padding(
-                      padding: EdgeInsets.all(40),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.savings_outlined,
-                            size: 55,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          SizedBox(height: 12),
-                          Text(appText(context, "No savings goals yet.", "No savings goals yet."),
-                            style: TextStyle(color: Theme.of(context).hintColor),
-                          ),
-                        ],
-                      ),
+                    Container(
+                      padding: const EdgeInsets.all(28),
+                      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18)),
+                      child: Column(children: [
+                        Icon(Icons.savings_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
+                        SizedBox(height: 10),
+                        Text(appText(context, "No savings goals yet.", "No savings goals yet."), style: TextStyle(fontWeight: FontWeight.w700)),
+                      ]),
                     )
                   else
                     ..._goals.map(_goalCard),

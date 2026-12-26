@@ -547,22 +547,43 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(
-                        value: 'All',
-                        label: Text(appText(context, 'All', 'تمام')),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      style: ButtonStyle(
+                        visualDensity: VisualDensity.compact,
+                        padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                        ),
+                        textStyle: const WidgetStatePropertyAll(
+                          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
                       ),
-                      ButtonSegment(
-                        value: 'Active',
-                        label: Text(appText(context, 'Active', 'فعال')),
-                      ),
-                      ButtonSegment(
-                        value: 'Paused',
-                        label: Text(appText(context, 'Paused', 'روکا گیا')),
-                      ),
-                    ],
-                    selected: {_filter},
+                      segments: [
+                        ButtonSegment(
+                          value: 'All',
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(appText(context, 'All', 'تمام'), maxLines: 1, softWrap: false),
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: 'Active',
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(appText(context, 'Active', 'فعال'), maxLines: 1, softWrap: false),
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: 'Paused',
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(appText(context, 'Paused', 'روکا گیا'), maxLines: 1, softWrap: false),
+                          ),
+                        ),
+                      ],
+                      selected: {_filter},
                     onSelectionChanged: (selection) {
                       setState(() {
                         _filter = selection.first;

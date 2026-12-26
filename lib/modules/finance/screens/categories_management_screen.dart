@@ -313,7 +313,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         ),
                       )
                     : ReorderableListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         itemCount: categories.length,
                         onReorder: reorderCategories,
                         buildDefaultDragHandles: false,
@@ -324,6 +324,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                             key: ValueKey(
                               '${selectedType}_${category['name']}_$index',
                             ),
+                            margin: EdgeInsets.only(bottom: index == categories.length - 1 ? 4 : 0),
                             decoration: BoxDecoration(
                               color: Theme.of(context).colorScheme.surface,
                               border: Border(

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -272,7 +273,7 @@ class _WalletsPageState extends State<WalletsPage> {
           : Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 5, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 0),
                   child: Row(
                     children: [
                       Text(
@@ -350,7 +351,7 @@ class _WalletsPageState extends State<WalletsPage> {
                       : RefreshIndicator(
                           onRefresh: loadWallets,
                           child: GridView.builder(
-                            padding: const EdgeInsets.fromLTRB(12, 7, 12, 16),
+                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 7, AppSpacing.pageHorizontal, 16),
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
@@ -926,7 +927,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 12),
       child: Form(
                 key: formKey,
                 // Sheet ko scroll karne ke bajaye keyboard khulne par upar le jana.

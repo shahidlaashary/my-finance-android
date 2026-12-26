@@ -541,55 +541,66 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
             body: _loading
           ? Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadData,
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 16),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(
-                          value: 'All',
-                          label: Text(appText(context, 'All', 'تمام')),
-                        ),
-                        ButtonSegment(
-                          value: 'Active',
-                          label: Text(appText(context, 'Active', 'فعال')),
-                        ),
-                        ButtonSegment(
-                          value: 'Paused',
-                          label: Text(appText(context, 'Paused', 'روکا گیا')),
-                        ),
-                      ],
-                      selected: {_filter},
-                      onSelectionChanged: (selection) {
-                        setState(() {
-                          _filter = selection.first;
-                        });
-                      },
-                    ),
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SegmentedButton<String>(
+                    segments: [
+                      ButtonSegment(
+                        value: 'All',
+                        label: Text(appText(context, 'All', 'تمام')),
+                      ),
+                      ButtonSegment(
+                        value: 'Active',
+                        label: Text(appText(context, 'Active', 'فعال')),
+                      ),
+                      ButtonSegment(
+                        value: 'Paused',
+                        label: Text(appText(context, 'Paused', 'روکا گیا')),
+                      ),
+                    ],
+                    selected: {_filter},
+                    onSelectionChanged: (selection) {
+                      setState(() {
+                        _filter = selection.first;
+                      });
+                    },
                   ),
-                  if (visibleBudgets.isEmpty)
-                    Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.pie_chart_outline, size: 48, color: Theme.of(context).colorScheme.primary),
-                            SizedBox(height: 10),
-                            Text(
-                              appText(context, "No budgets found.", "No budgets found."),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                          ],
-                        ),
-                      )
-                  else
-                    ...visibleBudgets.map(_budgetCard),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _loadData,
+                    child: visibleBudgets.isEmpty
+                        ? CustomScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            slivers: [
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.pie_chart_outline, size: 48, color: Theme.of(context).colorScheme.primary),
+                                      SizedBox(height: 10),
+                                      Text(
+                                        appText(context, "No budgets found.", "No budgets found."),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(fontWeight: FontWeight.w700),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            children: visibleBudgets.map(_budgetCard).toList(),
+                          ),
+                  ),
+                ),
+              ],
             ),
     );
   }

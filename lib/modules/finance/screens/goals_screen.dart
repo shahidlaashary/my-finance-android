@@ -720,31 +720,42 @@ class _GoalsScreenState extends State<GoalsScreen> {
       ),
             body: _loading
           ? Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadData,
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 16),
-                children: [
-                  _currencySummary(),
-                  if (_goals.isEmpty)
-                    Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.savings_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
-                            SizedBox(height: 10),
-                            Text(
-                              appText(context, "No savings goals yet.", "No savings goals yet."),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                          ],
-                        ),
-                      )
-                  else
-                    ..._goals.map(_goalCard),
-                ],
-              ),
+          : Column(
+              children: [
+                _currencySummary(),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _loadData,
+                    child: _goals.isEmpty
+                        ? CustomScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            slivers: [
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.savings_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
+                                      SizedBox(height: 10),
+                                      Text(
+                                        appText(context, "No savings goals yet.", "No savings goals yet."),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(fontWeight: FontWeight.w700),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            children: _goals.map(_goalCard).toList(),
+                          ),
+                  ),
+                ),
+              ],
             ),
     );
   }

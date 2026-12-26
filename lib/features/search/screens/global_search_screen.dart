@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -526,7 +527,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           SizedBox(
             height: 42,
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: AppSpacing.pageHorizontalInsets,
               scrollDirection: Axis.horizontal,
               itemCount: _filters.length,
               separatorBuilder: (_, __) => const SizedBox(width: 7),
@@ -584,7 +585,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                     : visibleRecords.isEmpty
                         ? _NoSearchResults(filter: _activeFilter)
                         : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 24),
                             itemCount: visibleRecords.length,
                             separatorBuilder: (_, __) => const SizedBox(height: 7),
                             itemBuilder: (context, index) {

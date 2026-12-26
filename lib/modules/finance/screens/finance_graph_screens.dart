@@ -175,7 +175,7 @@ class _DashboardState extends State<_Dashboard> {
       appBar: AppBar(backgroundColor: Theme.of(context).scaffoldBackgroundColor, foregroundColor: Theme.of(context).colorScheme.onSurface, elevation: 0,
         title: Text(widget.title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
       body: all.isEmpty ? const _Empty() : ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
           _Hero(icon: widget.icon, subtitle: widget.subtitle,
             label: widget.assets ? 'PORTFOLIO VALUE' : 'TOTAL OUTSTANDING',
@@ -232,7 +232,7 @@ class _DashboardState extends State<_Dashboard> {
           else for (final c in currencies)
             _CurrencyCard(currency: c, entries: visible.where((e) => e.currency.toUpperCase() == c).toList(),
               value: value, metric: metric, money: money, assets: widget.assets),
-          const SizedBox(height: 5),
+          const SizedBox(height: 4),
           Text('${visible.length} records • ${currencies.length} currencies',
             textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w600)),
         ],

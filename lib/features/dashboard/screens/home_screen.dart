@@ -1116,7 +1116,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
     bool isLast = false,
   }) {
     return Container(
-      margin: EdgeInsets.only(bottom: isLast ? 0 : 10),
+      margin: EdgeInsets.only(bottom: isLast ? 4 : 10),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.onPrimary,

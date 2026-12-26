@@ -1047,10 +1047,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       const SizedBox(height: 12),
                                       Text(
                                         appText(context, "No transactions available", "No transactions available"),
-                                        style: TextStyle(
-                                          color: Theme.of(context).hintColor,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: TextStyle(fontWeight: FontWeight.w700),
                                       ),
                                     ],
                                   ),

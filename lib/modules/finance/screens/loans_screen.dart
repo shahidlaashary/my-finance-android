@@ -882,11 +882,12 @@ class LoansScreenState extends State<LoansScreen> {
       // MainScreen owns the app bar for tab pages; avoid rendering a duplicate header here.
       body: _loading
           ? Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadData,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                children: [
+          : LayoutBuilder(
+              builder: (context, constraints) => RefreshIndicator(
+                onRefresh: _loadData,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: [
                   Container(
                     margin: const EdgeInsets.only(bottom: 2),
                     height: 110,
@@ -1091,7 +1092,9 @@ class LoansScreenState extends State<LoansScreen> {
                   ),
                   SizedBox(height: 12),
                   if (_loans.isEmpty)
-                    Center(
+                    SizedBox(
+                      height: (constraints.maxHeight - 196).clamp(0.0, constraints.maxHeight),
+                      child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -1104,7 +1107,8 @@ class LoansScreenState extends State<LoansScreen> {
                             ),
                           ],
                         ),
-                      )
+                      ),
+                    )
                   else
                     ..._loans.map((loan) {
                       final progress = loan.amount <= 0 ? 0.0 :
@@ -1464,7 +1468,8 @@ class LoansScreenState extends State<LoansScreen> {
                         ),
                       );
                     }),
-                ],
+                  ],
+                ),
               ),
             ),
     );

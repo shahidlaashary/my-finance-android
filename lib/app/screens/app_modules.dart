@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/app/screens/app_settings_screen.dart';
 import 'package:my_finance/core/preferences/app_modules_settings_service.dart';
@@ -67,7 +68,7 @@ class AppModules extends StatelessWidget {
               _alwaysAvailable.last,
             ];
             return ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
               itemCount: enabled.length,
               itemBuilder: (context, index) {
                 final module = enabled[index];

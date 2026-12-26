@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -62,7 +63,7 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
     final visible=_items.where((i)=>(!_lowOnly||i.isLowStock)&&(query.isEmpty||i.name.toLowerCase().contains(query)||i.sku.toLowerCase().contains(query)||i.category.toLowerCase().contains(query))).toList();
     final lowCount=_items.where((i)=>i.isLowStock).length;
     return Scaffold(appBar:AppBar(title:Text(tr('Stock Manager'),style:TextStyle(fontWeight:FontWeight.w800)),actions:[IconButton(tooltip:tr('Add stock item'),onPressed:()=>_edit(),icon:const Icon(Icons.add_box_outlined)),IconButton(onPressed:_load,icon:const Icon(Icons.refresh))]),
-      body:_loading?const Center(child:CircularProgressIndicator()):RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.fromLTRB(14,12,14,100),children:[
+      body:_loading?const Center(child:CircularProgressIndicator()):RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,12,AppSpacing.pageHorizontal,100),children:[
         Row(children:[Expanded(child:_summary(tr('Total Items'),'${_items.length}',Icons.inventory_2_outlined)),const SizedBox(width:10),Expanded(child:_summary(tr('Low Stock'),'$lowCount',Icons.warning_amber_rounded,color:lowCount>0?Theme.of(context).colorScheme.tertiary:null))]),
         const SizedBox(height:12),
         TextField(onChanged:(v)=>setState(()=>_search=v),decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText: tr('Search item, SKU or category'),border:OutlineInputBorder())),

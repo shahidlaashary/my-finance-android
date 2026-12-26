@@ -1559,7 +1559,7 @@ class TransactionDetailScreen extends StatelessWidget {
           ];
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 20),
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -1612,6 +1612,7 @@ class TransactionDetailScreen extends StatelessWidget {
                 allowAdd: false,
                 showManagementMenu: true,
               ),
+              const SizedBox(height: 4),
             ],
           );
         },

@@ -211,6 +211,10 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (widget.asset != null) ...[
+        AppFormSheetHeader(title: 'Edit Asset', onClose: () => Navigator.pop(context, false)),
+        const SizedBox(height: 8),
+      ],
       TextFormField(controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
@@ -320,10 +324,6 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: IconButton(onPressed: _attachments, icon: const Icon(Icons.attach_file_rounded)))),
       if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
       const SizedBox(height: 16),
-      if (widget.asset != null) ...[
-        AppFormSheetHeader(title: 'Edit Asset', onClose: () => Navigator.pop(context, false)),
-        const SizedBox(height: 8),
-      ],
       Row(children: [
         if (widget.asset != null) ...[
           Expanded(child: OutlinedButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: const Text('Cancel'))),

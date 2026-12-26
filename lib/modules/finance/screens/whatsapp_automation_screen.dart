@@ -182,7 +182,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
   }
 
   Widget _sectionTitle(String title) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+        padding: const EdgeInsets.fromLTRB(0, 18, 0, 8),
         child: Text(title,
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
       );
@@ -222,7 +222,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
               children: [
                 Container(
                   padding: const EdgeInsets.all(16),

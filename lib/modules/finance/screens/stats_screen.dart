@@ -749,7 +749,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   onRefresh: _loadData,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     children: [
                       Card(
                         margin: const EdgeInsets.only(bottom: 14),

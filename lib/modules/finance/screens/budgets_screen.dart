@@ -583,7 +583,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           ),
                           SizedBox(height: 12),
                           Text(appText(context, "No budgets found.", "No budgets found."),
-                            style: TextStyle(color: Theme.of(context).hintColor),
+                            style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),

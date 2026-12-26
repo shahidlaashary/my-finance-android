@@ -923,7 +923,6 @@ class _RecurringTransactionDialogState
         AppFormSheetHeader(
           title: widget.existing == null ? 'Add Schedule' : 'Edit Schedule',
           onClose: _saving ? null : () => Navigator.pop(context, false),
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 0),
         ),
         
         Expanded(child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 18, AppSpacing.pageHorizontal, 20), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

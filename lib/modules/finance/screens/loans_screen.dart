@@ -381,7 +381,7 @@ class LoansScreenState extends State<LoansScreen> {
           ),
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               children: [
                 Card(
                   elevation: 2,
@@ -607,7 +607,9 @@ class LoansScreenState extends State<LoansScreen> {
                       );
                     }
                     return Column(
-                      children: repayments.map((repayment) {
+                      children: repayments.asMap().entries.map((entry) {
+                        final repayment = entry.value;
+                        final isLastRepayment = entry.key == repayments.length - 1;
                         final repaymentColor = loan.loanType == 'given'
                             ? Theme.of(context).colorScheme.tertiary
                             : Theme.of(context).colorScheme.error;
@@ -615,7 +617,7 @@ class LoansScreenState extends State<LoansScreen> {
                             ? Icons.south_west_rounded
                             : Icons.north_east_rounded;
                         return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
+                          margin: EdgeInsets.only(bottom: isLastRepayment ? 0 : 10),
                           decoration: BoxDecoration(
                             color: Theme.of(context).colorScheme.onPrimary,
                             borderRadius: BorderRadius.circular(16),
@@ -812,6 +814,7 @@ class LoansScreenState extends State<LoansScreen> {
                     );
                   },
                 ),
+                const SizedBox(height: 4),
               ],
             ),
           ),

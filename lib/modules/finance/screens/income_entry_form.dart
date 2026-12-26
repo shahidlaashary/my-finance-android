@@ -1130,15 +1130,9 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
               SizedBox(height: 12),
               _notesField(),
             ] else ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: foreignIncomeEnabled ? _walletAmountField() : _amountField(),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(child: _walletField()),
-                ],
-              ),
+              foreignIncomeEnabled ? _walletAmountField() : _amountField(),
+              const SizedBox(height: 12),
+              _walletField(),
               const SizedBox(height: 12),
               _categoryAndForeignToggleRow(),
               if (foreignIncomeEnabled) ...[

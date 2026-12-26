@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
@@ -163,7 +164,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
       ]));
     }
     return _withAddRecordController(RefreshIndicator(onRefresh: _load, child: ListView(
-      physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+      physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 24),
       children: [
         Text(appText(context, 'Catalog at a Glance', 'کیٹلاگ ایک نظر میں'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),

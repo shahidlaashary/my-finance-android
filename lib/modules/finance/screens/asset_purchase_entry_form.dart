@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
@@ -210,7 +211,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (widget.asset != null) ...[
         AppFormSheetHeader(title: 'Edit Asset', onClose: () => Navigator.pop(context, false)),
         const SizedBox(height: 8),

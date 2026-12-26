@@ -5,6 +5,7 @@ import 'package:printing/printing.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
@@ -749,7 +750,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   onRefresh: _loadData,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
                     children: [
                       Card(
                         margin: const EdgeInsets.only(bottom: 14),

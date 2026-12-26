@@ -132,7 +132,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
           if (visible.isEmpty) return Center(child: Text('No matching license records.'));
           return RefreshIndicator(onRefresh: _refresh, child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
             itemCount: visible.length, separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final row = visible[index];
@@ -211,7 +211,7 @@ class _LicenseScreenEntryState extends State<_LicenseScreenEntry> {
     return Column(children: [
       AppFormSheetHeader(title: '${editing ? 'Edit' : 'Add'} License',
         onClose: () => Navigator.of(context).pop(),
-        padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
         titleStyle: Theme.of(context).textTheme.titleLarge),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'License', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),

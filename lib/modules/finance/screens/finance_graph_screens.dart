@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
@@ -175,7 +176,7 @@ class _DashboardState extends State<_Dashboard> {
       appBar: AppBar(backgroundColor: Theme.of(context).scaffoldBackgroundColor, foregroundColor: Theme.of(context).colorScheme.onSurface, elevation: 0,
         title: Text(widget.title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
       body: all.isEmpty ? const _Empty() : ListView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
         children: [
           _Hero(icon: widget.icon, subtitle: widget.subtitle,
             label: widget.assets ? 'PORTFOLIO VALUE' : 'TOTAL OUTSTANDING',

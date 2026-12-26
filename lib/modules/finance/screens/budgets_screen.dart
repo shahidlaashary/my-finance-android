@@ -547,47 +547,65 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<String>(
-                      showSelectedIcon: false,
-                      style: ButtonStyle(
-                        visualDensity: VisualDensity.compact,
-                        padding: const WidgetStatePropertyAll(
-                          EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                        ),
-                        textStyle: const WidgetStatePropertyAll(
-                          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      segments: [
-                        ButtonSegment(
-                          value: 'All',
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(appText(context, 'All', 'تمام'), maxLines: 1, softWrap: false),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final segmentLabelWidth = (constraints.maxWidth - 24) / 3;
+                      return SegmentedButton<String>(
+                        showSelectedIcon: false,
+                        style: ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                          padding: const WidgetStatePropertyAll(
+                            EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                          ),
+                          textStyle: const WidgetStatePropertyAll(
+                            TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),
-                        ButtonSegment(
-                          value: 'Active',
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(appText(context, 'Active', 'فعال'), maxLines: 1, softWrap: false),
+                        segments: [
+                          ButtonSegment(
+                            value: 'All',
+                            label: SizedBox(
+                              width: segmentLabelWidth,
+                              child: Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(appText(context, 'All', 'تمام'), maxLines: 1, softWrap: false),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        ButtonSegment(
-                          value: 'Paused',
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(appText(context, 'Paused', 'روکا گیا'), maxLines: 1, softWrap: false),
+                          ButtonSegment(
+                            value: 'Active',
+                            label: SizedBox(
+                              width: segmentLabelWidth,
+                              child: Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(appText(context, 'Active', 'فعال'), maxLines: 1, softWrap: false),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                      selected: {_filter},
-                    onSelectionChanged: (selection) {
-                      setState(() {
-                        _filter = selection.first;
-                      });
+                          ButtonSegment(
+                            value: 'Paused',
+                            label: SizedBox(
+                              width: segmentLabelWidth,
+                              child: Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(appText(context, 'Paused', 'روکا گیا'), maxLines: 1, softWrap: false),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        selected: {_filter},
+                        onSelectionChanged: (selection) {
+                          setState(() {
+                            _filter = selection.first;
+                          });
+                        },
+                      );
                     },
                   ),
                 ),

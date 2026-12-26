@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 
 class CatalogPlusAction {
@@ -68,7 +69,7 @@ class _CatalogPlusSheetState extends State<_CatalogPlusSheet> {
           onClose: () => Navigator.pop(context),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 0),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(

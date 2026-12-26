@@ -329,9 +329,7 @@ class _WalletsPageState extends State<WalletsPage> {
                 ),
                 Expanded(
                   child: wallets.isEmpty
-                      ? SizedBox(
-                          height: 260,
-                          child: Center(
+                      ? Center(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [

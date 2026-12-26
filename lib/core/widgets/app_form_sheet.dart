@@ -68,7 +68,7 @@ class AppFormSheet extends StatelessWidget {
     // only for source compatibility and do not create screen-specific layouts.
     const sheetMaxHeightFactor = .80;
     const sheetKeyboardHeightFactor = .95;
-    const sheetCornerRadius = 24.0;
+    const sheetCornerRadius = 20.0;
     // Keyboard insets are owned by the shared sheet. Legacy forms that still
     // contain their own inset padding receive a zero viewInsets MediaQuery so
     // they cannot apply the same keyboard offset a second time.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/app_modules_settings_service.dart';
 
@@ -38,7 +39,7 @@ class _AppModulesSettingsScreenState extends State<AppModulesSettingsScreen> {
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           final values = snapshot.data!;
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
             itemCount: AppModulesSettingsService.modules.length,
             itemBuilder: (context, index) {
               final module = AppModulesSettingsService.modules[index];

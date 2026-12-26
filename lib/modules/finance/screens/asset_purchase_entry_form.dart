@@ -72,7 +72,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
 
   Future<void> _createParty() async {
     final name = TextEditingController(), phone = TextEditingController();
-    String currency = await CurrencyService.getBaseCurrency();
+    String currency = widget.asset?.currency ?? await CurrencyService.getBaseCurrency();
     if (!CurrencyCatalog.supported.contains(currency.toUpperCase())) currency = 'PKR';
     if (!mounted) { name.dispose(); phone.dispose(); return; }
     final key = GlobalKey<FormState>();

@@ -580,7 +580,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         left: 12,
         right: 12,
         top: 4,
-        bottom: isLast ? 0 : 4,
+        bottom: 4,
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(

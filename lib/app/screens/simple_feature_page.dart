@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 
 import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
@@ -24,7 +25,7 @@ class SimpleFeaturePage extends StatelessWidget {
       ),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(25),
+          padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 25, AppSpacing.pageHorizontal, 25),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

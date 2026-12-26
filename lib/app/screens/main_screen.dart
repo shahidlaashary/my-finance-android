@@ -440,8 +440,7 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
                 ),
                 AppFormSheetHeader(title: _sheetTitle(context), onClose: () => Navigator.pop(context)),
                 Padding(
-                  // Five quick actions share the available width equally.
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  padding: const EdgeInsets.only(top: 8),
                   child: Row(children: [
                     _transactionTab(title: appText(context, 'Income', 'آمدنی'), value: 'Income', icon: Icons.south_west_rounded, color: Theme.of(context).colorScheme.secondary),
                     _transactionTab(title: appText(context, 'Expense', 'اخراجات'), value: 'Expense', icon: Icons.north_east_rounded, color: Theme.of(context).colorScheme.error),

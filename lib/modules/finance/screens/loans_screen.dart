@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -241,7 +242,7 @@ class LoansScreenState extends State<LoansScreen> {
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 20),
           child: SingleChildScrollView(
             child: AttachmentSection(
               ownerType: AttachmentOwnerTypes.repayment,
@@ -287,7 +288,7 @@ class LoansScreenState extends State<LoansScreen> {
         backgroundColor: Colors.transparent,
         manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
-          builder: (context, setSheetState) => Padding(padding: const EdgeInsets.fromLTRB(12, 18, 12, 20), child: SingleChildScrollView(
+          builder: (context, setSheetState) => Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 18, AppSpacing.pageHorizontal, 20), child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,7 +382,7 @@ class LoansScreenState extends State<LoansScreen> {
           ),
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
               children: [
                 Card(
                   elevation: 2,
@@ -889,7 +890,7 @@ class LoansScreenState extends State<LoansScreen> {
               builder: (context, constraints) => RefreshIndicator(
                 onRefresh: _loadData,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
                   children: [
                   Container(
                     margin: const EdgeInsets.only(bottom: 2),

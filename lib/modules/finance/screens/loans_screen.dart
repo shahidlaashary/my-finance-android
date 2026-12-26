@@ -1104,7 +1104,7 @@ class LoansScreenState extends State<LoansScreen> {
                             ),
                           ],
                         ),
-                      ),
+                      )
                   else
                     ..._loans.map((loan) {
                       final progress = loan.amount <= 0 ? 0.0 :

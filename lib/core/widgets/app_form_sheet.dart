@@ -117,7 +117,7 @@ class AppFormSheetHeader extends StatelessWidget {
     this.leading,
     this.actions,
     this.height = 44,
-    this.padding = const EdgeInsets.fromLTRB(20, 0, 8, 0),
+    this.padding = const EdgeInsets.fromLTRB(12, 0, 8, 0),
     this.titleStyle,
     this.closeTooltip = 'Close',
   });
@@ -141,7 +141,7 @@ class AppFormSheetHeader extends StatelessWidget {
         ),
       ),
       height: 44,
-      padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+      padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

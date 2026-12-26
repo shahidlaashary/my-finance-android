@@ -310,7 +310,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       _buildWalletSection(),
                       SizedBox(height: 24),
                       _buildTransactionHistory(),
-                      SizedBox(height: 30),
+                      SizedBox(height: 4),
                         ],
                       ),
                     ),

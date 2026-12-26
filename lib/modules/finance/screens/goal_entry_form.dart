@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -108,7 +109,7 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     return Form(key: _key, child: SingleChildScrollView(
       primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextFormField(controller: _name, decoration: _dec('Goal Name', Icons.flag_outlined),
           validator: (v) => v == null || v.trim().isEmpty ? 'Enter goal name' : null),

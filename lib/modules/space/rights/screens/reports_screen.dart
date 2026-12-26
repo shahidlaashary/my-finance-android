@@ -59,7 +59,7 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
         final data = snapshot.data!;
         return RefreshIndicator(
           onRefresh: _refresh,
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
             Text('Rights overview', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 9),
             _metric(context, 'Rights holders', data.holders, Icons.people_outline_rounded),

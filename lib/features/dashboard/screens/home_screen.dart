@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:intl/intl.dart';
@@ -655,7 +656,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             body: RefreshIndicator(
         onRefresh: loadDashboard,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
           children: [
             // Primary wallet ka balance.
             Container(

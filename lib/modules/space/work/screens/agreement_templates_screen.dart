@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
@@ -197,7 +198,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
           return Center(child: Text(appText(context, "No matching templates.", "No matching templates.")));
         }
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 20),
           itemCount: visibleRows.length,
           separatorBuilder: (_, __) => const SizedBox(height: 1),
           itemBuilder: (context, index) {
@@ -275,7 +276,7 @@ class _AgreementTemplatePreviewPageState extends State<_AgreementTemplatePreview
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(title: Text(widget.title)),
     body: SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal, vertical: 24),
       child: Center(
         child: Container(
           constraints: const BoxConstraints(maxWidth: 760),

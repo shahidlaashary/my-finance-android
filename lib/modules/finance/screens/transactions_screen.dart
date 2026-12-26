@@ -1029,21 +1029,26 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   child: filteredTransactions.isEmpty
                       ? RefreshIndicator(
                           onRefresh: loadTransactions,
-                          child: ListView(
+                          child: CustomScrollView(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
-                            children: [
-                              Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.receipt_long_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
-                                    SizedBox(height: 10),
-                                    Text(
-                                      appText(context, "No transactions available", "No transactions available"),
-                                      style: TextStyle(fontWeight: FontWeight.w700),
+                            slivers: [
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.receipt_long_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
+                                        SizedBox(height: 10),
+                                        Text(
+                                          appText(context, "No transactions available", "No transactions available"),
+                                          style: TextStyle(fontWeight: FontWeight.w700),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 
@@ -172,7 +173,7 @@ class _GeneralAppPreferencesScreenState extends State<GeneralAppPreferencesScree
         ),
       ),
       body: _loading ? Center(child: CircularProgressIndicator()) : ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
         children: [
           _choice('Date Format', 'Choose how dates appear', Icons.calendar_month, _dateFormat,
             const ['dd/MM/yyyy','MM/dd/yyyy','yyyy-MM-dd'], (v) { setState(() => _dateFormat=v); _save(() => _preferences.setDateFormat(v)); }),

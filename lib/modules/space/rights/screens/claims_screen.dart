@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -132,7 +133,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
           if (visible.isEmpty) return Center(child: Text('No matching claim records.'));
           return RefreshIndicator(onRefresh: _refresh, child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 96),
             itemCount: visible.length, separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final row = visible[index];
@@ -211,7 +212,7 @@ class _ClaimsScreenEntryState extends State<_ClaimsScreenEntry> {
     return Column(children: [
       AppFormSheetHeader(title: '${editing ? 'Edit' : 'Add'} Claim',
         onClose: () => Navigator.of(context).pop(),
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 0),
         titleStyle: Theme.of(context).textTheme.titleLarge),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'Claim', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),

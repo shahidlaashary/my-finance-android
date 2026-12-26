@@ -67,16 +67,18 @@ class _CatalogPlusSheetState extends State<_CatalogPlusSheet> {
           title: selected.title ?? widget.title,
           onClose: () => Navigator.pop(context),
         ),
-        const SizedBox(height: 8),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
                 for (var i = 0; i < widget.actions.length; i++)
                   _actionTab(context, i),
               ],
+              ),
             ),
           ),
         ),

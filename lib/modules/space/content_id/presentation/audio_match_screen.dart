@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import '../application/services/audio_match_service.dart';
@@ -225,7 +226,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
 
   Widget _errorState() => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 24, AppSpacing.pageHorizontal, 24),
         children: [
           const SizedBox(height: 90),
           Icon(Icons.error_outline_rounded,
@@ -318,7 +319,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
 
   Widget _musicBody() => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 26),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 14, AppSpacing.pageHorizontal, 26),
         children: [
           _introCard(
             icon: Icons.graphic_eq_rounded,

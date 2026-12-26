@@ -159,7 +159,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
   }) {
     final colors = Theme.of(context).colorScheme;
     return Card(
-      margin: const EdgeInsets.fromLTRB(12, 5, 12, 4),
+      margin: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 4),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),

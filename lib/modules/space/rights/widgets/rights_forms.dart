@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
@@ -623,7 +624,7 @@ class _RightsFormsState extends State<RightsForms> {
   Widget build(BuildContext context) => Form(
     key: _key,
     child: Column(children: [
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 10),
         children: [
           ...<Widget>[
             if (widget.onKindChanged != null) _kindSelector(),
@@ -634,7 +635,7 @@ class _RightsFormsState extends State<RightsForms> {
           )),
         ])),
       const Divider(height: 1),
-      Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))

@@ -1099,7 +1099,7 @@ class LoansScreenState extends State<LoansScreen> {
                           children: [
                             Icon(Icons.handshake_outlined, size: 55, color: Theme.of(context).colorScheme.primary),
                             SizedBox(height: 12),
-                            Text(appText(context, 'No loans added yet.', 'ابھی کوئی قرض شامل نہیں کیا گیا۔'), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
+                            Text(appText(context, 'No loans added yet.', 'ابھی کوئی قرض شامل نہیں کیا گیا۔'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
                           ],
                         ),
                       ),

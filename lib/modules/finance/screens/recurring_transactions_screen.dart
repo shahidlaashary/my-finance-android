@@ -440,7 +440,7 @@ class _RecurringTransactionsScreenState
                         ),
                         SizedBox(height: 12),
                         ..._items.map(_transactionCard),
-                        SizedBox(height: 16),
+                        SizedBox(height: 4),
                       ],
                     ),
             ),

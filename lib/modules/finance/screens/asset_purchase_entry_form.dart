@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
@@ -10,9 +12,11 @@ import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
 
-/// Naya asset aur us ki purchase payment details enter karne ka form.
+/// Naya asset create karne aur existing asset edit karne ka shared form.
 class AssetPurchaseEntryForm extends StatefulWidget {
-  const AssetPurchaseEntryForm({super.key});
+  const AssetPurchaseEntryForm({super.key, this.asset});
+
+  final AssetsModel? asset;
   @override
   State<AssetPurchaseEntryForm> createState() => _AssetPurchaseEntryFormState();
 }
@@ -31,7 +35,24 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   XFile? _image;
 
   @override
-  void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
+  void initState() {
+    super.initState();
+    final asset = widget.asset;
+    if (asset != null) {
+      _name.text = asset.name;
+      _purchase.text = asset.purchasePrice.toString();
+      _current.text = asset.currentValue.toString();
+      _notes.text = asset.notes;
+      _walletId = asset.walletId;
+      _partyId = asset.partyId;
+      _category = asset.category;
+      _payment = asset.paymentType.toLowerCase() == 'loan' ? 'Loan' : 'Wallet';
+      _includeBalance = asset.includeInConsolidatedBalance;
+      _purchaseDate = asset.purchaseDate;
+    }
+    AppRefreshController.revision.addListener(_onAppDataChanged);
+    _load();
+  }
   void _onAppDataChanged() { if (mounted) _load(preserveSelections: true); }
   @override
   void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _name.dispose(); _purchase.dispose(); _current.dispose(); _notes.dispose(); super.dispose(); }
@@ -42,7 +63,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       final wallets = await WalletService.getWallets();
       final parties = await PartyService.getParties();
       if (!mounted) return;
-      setState(() { _wallets = wallets; _parties = parties; if (wallets.isNotEmpty) { _walletId = wallets.any((w) => (w['id'] as num).toInt() == (preserveSelections ? previousWalletId : null)) ? previousWalletId : (wallets.first['id'] as num).toInt(); } _partyId = parties.any((p) => (p['id'] as num).toInt() == (preserveSelections ? previousPartyId : _partyId)) ? (preserveSelections ? previousPartyId : _partyId) : null; _loading = false; });
+      setState(() { _wallets = wallets; _parties = parties; if (wallets.isNotEmpty) { _walletId = wallets.any((w) => (w['id'] as num).toInt() == previousWalletId) ? previousWalletId : (wallets.first['id'] as num).toInt(); } _partyId = parties.any((p) => (p['id'] as num).toInt() == (preserveSelections ? previousPartyId : _partyId)) ? (preserveSelections ? previousPartyId : _partyId) : null; _loading = false; });
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
@@ -106,9 +127,9 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     final party = _partyId == null
         ? null
         : _parties.firstWhere((p) => (p['id'] as num).toInt() == _partyId);
-    final currency = _payment == 'Loan'
+    final currency = widget.asset?.currency.toUpperCase() ?? (_payment == 'Loan'
         ? (party?['currency']?.toString() ?? 'PKR').toUpperCase()
-        : (_wallet?['currency']?.toString() ?? 'PKR').toUpperCase();
+        : (_wallet?['currency']?.toString() ?? 'PKR').toUpperCase());
 
     final attachments = <Map<String, String>>[];
     if (_image != null) {
@@ -124,8 +145,8 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
 
     setState(() => _saving = true);
     try {
-      await _service.addAssetWithAttachments(
-        AssetsModel(
+      final model = AssetsModel(
+          id: widget.asset?.id,
           name: _name.text.trim(),
           category: _category,
           purchasePrice: purchase,
@@ -137,14 +158,46 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           currency: currency,
           notes: _notes.text.trim(),
           includeInConsolidatedBalance: _includeBalance,
-          createdAt: DateTime.now(),
-        ),
-        attachments,
-      );
+          linkedLoanId: widget.asset?.linkedLoanId,
+          isSold: widget.asset?.isSold ?? false,
+          saleDate: widget.asset?.saleDate,
+          salePrice: widget.asset?.salePrice,
+          saleWalletId: widget.asset?.saleWalletId,
+          saleWalletAmount: widget.asset?.saleWalletAmount,
+          saleWalletCurrency: widget.asset?.saleWalletCurrency ?? currency,
+          saleExchangeRate: widget.asset?.saleExchangeRate ?? 1.0,
+          saleIsManualRate: widget.asset?.saleIsManualRate ?? false,
+          saleRateSource: widget.asset?.saleRateSource ?? 'Unknown',
+          saleBaseCurrencyAtTime: widget.asset?.saleBaseCurrencyAtTime,
+          saleBaseExchangeRate: widget.asset?.saleBaseExchangeRate,
+          saleBaseConvertedAmount: widget.asset?.saleBaseConvertedAmount,
+          saleBaseRateSource: widget.asset?.saleBaseRateSource,
+          purchaseBaseCurrencyAtTime: widget.asset?.purchaseBaseCurrencyAtTime,
+          purchaseBaseExchangeRate: widget.asset?.purchaseBaseExchangeRate,
+          purchaseBaseConvertedAmount: widget.asset?.purchaseBaseConvertedAmount,
+          purchaseBaseRateSource: widget.asset?.purchaseBaseRateSource,
+          salePaymentType: widget.asset?.salePaymentType ?? 'Wallet',
+          salePartyId: widget.asset?.salePartyId,
+          saleLinkedLoanId: widget.asset?.saleLinkedLoanId,
+          createdAt: widget.asset?.createdAt ?? DateTime.now(),
+        );
+      if (widget.asset == null) {
+        await _service.addAssetWithAttachments(model, attachments);
+      } else {
+        await _service.updateAsset(model);
+        for (final file in attachments) {
+          await AttachmentService.addAttachment(
+            ownerType: 'asset',
+            ownerId: widget.asset!.id!,
+            sourcePath: file['path']!,
+            originalFileName: file['name'],
+          );
+        }
+      }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Asset and attachments saved successfully.')),
+        SnackBar(content: Text(widget.asset == null ? 'Asset and attachments saved successfully.' : 'Asset updated successfully.')),
       );
       Navigator.pop(context, true);
     } catch (e) {
@@ -267,7 +320,17 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: IconButton(onPressed: _attachments, icon: const Icon(Icons.attach_file_rounded)))),
       if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
       const SizedBox(height: 16),
-      FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save Asset')),
+      if (widget.asset != null) ...[
+        AppFormSheetHeader(title: 'Edit Asset', onClose: () => Navigator.pop(context, false)),
+        const SizedBox(height: 8),
+      ],
+      Row(children: [
+        if (widget.asset != null) ...[
+          Expanded(child: OutlinedButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: const Text('Cancel'))),
+          const SizedBox(width: 10),
+        ],
+        Expanded(child: FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.asset == null ? 'Save Asset' : 'Update Asset'))),
+      ]),
     ])));
   }
 }

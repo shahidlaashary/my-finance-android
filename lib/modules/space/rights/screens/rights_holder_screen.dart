@@ -198,7 +198,7 @@ class _RightsHolderScreenEntryState extends State<_RightsHolderScreenEntry> {
     return Column(children: [
       AppFormSheetHeader(title: '${editing ? 'Edit' : 'Add'} Rights Holder',
         onClose: () => Navigator.of(context).pop(),
-        padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+
         titleStyle: Theme.of(context).textTheme.titleLarge),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'Rights Holder', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),

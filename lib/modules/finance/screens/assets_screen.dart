@@ -1264,7 +1264,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                       padding: const EdgeInsets.all(28),
                       decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18)),
                       child: Column(children: [
-                        Icon(Icons.inventory_2_outlined, size: 48, color: Theme.of(context).hintColor),
+                        Icon(Icons.inventory_2_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
                         SizedBox(height: 10),
                         Text(_selectedCategory == null ? 'No assets added yet' : 'No ${_selectedCategory!} assets found', style: TextStyle(fontWeight: FontWeight.w700)),
                         SizedBox(height: 4),

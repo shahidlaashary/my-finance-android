@@ -1052,8 +1052,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                      const SizedBox(height: 6),
-                                      Text('Pull down to refresh', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
                                     ],
                                   ),
                                 ),

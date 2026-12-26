@@ -595,7 +595,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               ),
               if (entries.isNotEmpty)
                 Container(
-                  margin: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  margin: const EdgeInsets.fromLTRB(0, 8, 0, 16),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(

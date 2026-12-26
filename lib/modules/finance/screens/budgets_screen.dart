@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -142,7 +143,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       keyboardHeightFactor: .95,
       cornerRadius: 24,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
-        return Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
+        return Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AppFormSheetHeader(title: budget == null ? 'Create Budget' : 'Edit Budget', onClose: () => Navigator.pop(sheetContext)),

@@ -461,7 +461,7 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                   child: Row(children: [
                     _transactionTab(title: appText(context, 'Income', 'آمدنی'), value: 'Income', icon: Icons.south_west_rounded, color: Theme.of(context).colorScheme.secondary),
                     const SizedBox(width: 4),

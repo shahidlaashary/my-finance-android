@@ -160,27 +160,21 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TextFormField(controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),
       const SizedBox(height: 12),
-      Row(children: [
-        Expanded(
-          child: DropdownButtonFormField<String>(
-            value: _category,
-            isExpanded: true,
-            decoration: _dec('Category'),
-            items: const ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business'].map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: (v) { if (v != null) setState(() => _category = v); },
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: DropdownButtonFormField<String>(
-            value: _payment,
-            isExpanded: true,
-            decoration: _dec('Payment type'),
-            items: const ['Wallet','Loan'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-            onChanged: (v) => setState(() => _payment = v ?? 'Wallet'),
-          ),
-        ),
-      ]),
+      DropdownButtonFormField<String>(
+        value: _category,
+        isExpanded: true,
+        decoration: _dec('Category'),
+        items: const ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business'].map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
+        onChanged: (v) { if (v != null) setState(() => _category = v); },
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: _payment,
+        isExpanded: true,
+        decoration: _dec('Payment type'),
+        items: const ['Wallet','Loan'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+        onChanged: (v) => setState(() => _payment = v ?? 'Wallet'),
+      ),
       const SizedBox(height: 12),
       if (_payment == 'Loan') ...[
         DropdownButtonFormField<String>(

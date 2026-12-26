@@ -233,6 +233,141 @@ class _RecurringTransactionsScreenState
     }
   }
 
+  bool _scheduleOccursOn(RecurringTransactionModel item, DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+    final start = DateTime(item.startDate.year, item.startDate.month, item.startDate.day);
+    if (day.isBefore(start)) return false;
+    if (item.endDate != null) {
+      final end = DateTime(item.endDate!.year, item.endDate!.month, item.endDate!.day);
+      if (day.isAfter(end)) return false;
+    }
+    if (!item.isActive || item.hasEnded) return false;
+
+    final frequency = item.frequency.toLowerCase();
+    final difference = day.difference(start).inDays;
+    if (frequency == 'daily') return true;
+    if (frequency == 'weekly') return difference % 7 == 0;
+    if (frequency == 'monthly') {
+      final months = (day.year - start.year) * 12 + day.month - start.month;
+      final targetDay = start.day.clamp(1, DateUtils.getDaysInMonth(day.year, day.month));
+      return months >= 0 && day.day == targetDay;
+    }
+    if (frequency == 'yearly') {
+      return day.month == start.month &&
+          day.day == start.day &&
+          day.year >= start.year;
+    }
+    return false;
+  }
+
+  Future<void> _showScheduleCalendar() async {
+    var visibleMonth = DateTime(DateTime.now().year, DateTime.now().month);
+    var selectedDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final firstDay = DateTime(visibleMonth.year, visibleMonth.month, 1);
+          final leading = (firstDay.weekday + 6) % 7;
+          final daysInMonth = DateUtils.getDaysInMonth(visibleMonth.year, visibleMonth.month);
+          final cellCount = ((leading + daysInMonth + 6) ~/ 7) * 7;
+          final selectedItems = _items.where((item) => _scheduleOccursOn(item, selectedDate)).toList();
+          final monthLabel = MaterialLocalizations.of(context).formatMonthYear(visibleMonth);
+          return AlertDialog(
+            titlePadding: const EdgeInsets.fromLTRB(20, 18, 12, 8),
+            contentPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            title: Row(children: [
+              const Expanded(child: Text('Recurring Calendar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+              IconButton(
+                tooltip: 'Previous month',
+                onPressed: () => setDialogState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month - 1)),
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              IconButton(
+                tooltip: 'Next month',
+                onPressed: () => setDialogState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month + 1)),
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ]),
+            content: SizedBox(
+              width: 340,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(monthLabel, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                const SizedBox(height: 12),
+                Row(children: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label) =>
+                  Expanded(child: Center(child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant))))
+                ).toList()),
+                const SizedBox(height: 6),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: cellCount,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 4, crossAxisSpacing: 4),
+                  itemBuilder: (context, index) {
+                    final dayNumber = index - leading + 1;
+                    if (dayNumber < 1 || dayNumber > daysInMonth) return const SizedBox();
+                    final date = DateTime(visibleMonth.year, visibleMonth.month, dayNumber);
+                    final hasSchedules = _items.any((item) => _scheduleOccursOn(item, date));
+                    final isSelected = DateUtils.isSameDay(date, selectedDate);
+                    final isToday = DateUtils.isSameDay(date, DateTime.now());
+                    final scheme = Theme.of(context).colorScheme;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => setDialogState(() => selectedDate = date),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: isSelected ? scheme.primary : null,
+                          borderRadius: BorderRadius.circular(10),
+                          border: isToday && !isSelected ? Border.all(color: scheme.primary) : null,
+                        ),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Text('$dayNumber', style: TextStyle(fontSize: 12, fontWeight: hasSchedules ? FontWeight.w800 : FontWeight.w500, color: isSelected ? scheme.onPrimary : scheme.onSurface)),
+                          const SizedBox(height: 2),
+                          Container(width: 5, height: 5, decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: hasSchedules ? (isSelected ? scheme.onPrimary : scheme.tertiary) : Colors.transparent,
+                          )),
+                        ]),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+                Row(children: [
+                  Expanded(child: Text(
+                    MaterialLocalizations.of(context).formatFullDate(selectedDate),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  )),
+                  Text('${selectedItems.length} scheduled', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                ]),
+                const SizedBox(height: 8),
+                if (selectedItems.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text('No recurring transactions on this date.', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  )
+                else
+                  ...selectedItems.map((item) => ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      item.type.toLowerCase() == 'income' ? Icons.south_west_rounded : item.isTransfer ? Icons.swap_horiz_rounded : Icons.north_east_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    subtitle: Text('${item.frequency[0].toUpperCase()}${item.frequency.substring(1)} · ${_money(item.amount, _currency(item.walletId))}', style: const TextStyle(fontSize: 11)),
+                  )),
+              ]),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close')),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   Widget _emptyState() {
     return Center(
       child: Column(
@@ -342,11 +477,17 @@ class _RecurringTransactionsScreenState
         title: Text(appText(context, 'Recurring Transactions', 'بار بار ہونے والے لین دین')),
         actions: [
           IconButton(
-            tooltip: appText(context, 'Add Schedule', 'شیڈول شامل کریں'),
-            onPressed: _loading ? null : () => _openForm(),
+            tooltip: 'View recurring dates',
+            onPressed: _loading ? null : _showScheduleCalendar,
             icon: const Icon(Icons.calendar_month_rounded),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _loading ? null : () => _openForm(),
+        tooltip: appText(context, 'Add Schedule', 'شیڈول شامل کریں'),
+        mini: true,
+        child: const Icon(Icons.add_rounded),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) => _loading

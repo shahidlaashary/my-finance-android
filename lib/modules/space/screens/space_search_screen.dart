@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/documents/services/documents_service.dart';
@@ -350,7 +351,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       ),
       body: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 10),
           child: TextField(
             controller: _controller, autofocus: true, onChanged: _onQueryChanged,
             textInputAction: TextInputAction.search,

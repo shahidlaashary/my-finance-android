@@ -1122,7 +1122,7 @@ class LoansScreenState extends State<LoansScreen> {
                       return Card(
                         elevation: 2,
                         margin: EdgeInsets.only(
-                          bottom: entry.key == _loans.length - 1 ? 0 : 12,
+                          bottom: entry.key == _loans.length - 1 ? 4 : 12,
                         ),
                         color: Theme.of(context).colorScheme.onPrimary,
                         shadowColor: Colors.black.withValues(alpha: 0.10),

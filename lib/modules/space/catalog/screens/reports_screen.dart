@@ -119,7 +119,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         return RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
             children: [
               _sectionTitle(context, 'Catalog overview'),
               _metric(context, 'Creators', data.creators, Icons.people_outline_rounded),

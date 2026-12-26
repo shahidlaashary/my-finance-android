@@ -862,13 +862,9 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
               SizedBox(height: 12),
               _notesField(),
             ] else ...[
-              Row(
-                children: [
-                  Expanded(child: _amountField()),
-                  SizedBox(width: 10),
-                  Expanded(child: _walletField()),
-                ],
-              ),
+              _amountField(),
+              SizedBox(height: 12),
+              _walletField(),
               SizedBox(height: 12),
               _categoryField(),
               SizedBox(height: 12),

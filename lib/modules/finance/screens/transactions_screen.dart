@@ -1103,7 +1103,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                     ),
                                   );
                                 }
-                                return const SizedBox(height: 8);
+                                return const SizedBox.shrink();
                               }
                               final row = displayRows[index];
                               if (row.containsKey('dateHeader')) {
@@ -1293,7 +1293,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   );
                                 },
                                 child: Container(
-                                margin: const EdgeInsets.only(bottom: 10),
+                                margin: EdgeInsets.only(
+                                  bottom: index == displayRows.length - 1 ? 0 : 10,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(16),

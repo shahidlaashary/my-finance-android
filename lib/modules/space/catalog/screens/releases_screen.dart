@@ -411,7 +411,7 @@ extension ReleaseTakedown on CatalogSectionState {
         builder: (sheetContext, setSheetState) => SizedBox(
           height: MediaQuery.of(sheetContext).size.height * .72,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
             children: [
               Text('Takedown History',
                   style: Theme.of(sheetContext).textTheme.titleLarge),

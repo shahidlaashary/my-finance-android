@@ -275,7 +275,7 @@ class AppTheme {
       iconTheme: IconThemeData(color: p.primary),
       listTileTheme: ListTileThemeData(
         iconColor: p.primary, textColor: p.text,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
         shape: shape,
       ),
       chipTheme: ChipThemeData(

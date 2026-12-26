@@ -394,7 +394,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         left: 12,
         right: 12,
         top: 6,
-        bottom: isLast ? 0 : 6,
+        bottom: isLast ? 4 : 6,
       ),
       child: Padding(
         padding: const EdgeInsets.all(15),

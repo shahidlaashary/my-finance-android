@@ -892,7 +892,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
-        titleSpacing: 16,
+        titleSpacing: AppSpacing.pageHorizontal,
         toolbarHeight: 56,
         title: widget.walletId == null
             ? GeneralPreferences.instance.personalizedHeaderTitle(

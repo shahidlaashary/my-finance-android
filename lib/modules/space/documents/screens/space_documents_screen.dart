@@ -1,6 +1,7 @@
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -602,7 +603,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 100),
                         itemCount: _documents.length,
                         itemBuilder: (_, index) => _documentCard(_documents[index]),
                       ),
@@ -807,7 +808,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                 ),
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 12),
                     child: SingleChildScrollView(
                       primary: false,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -1111,7 +1112,7 @@ class _DocumentDetailsScreen extends StatelessWidget {
         actions: [IconButton(onPressed: onEdit, icon: Icon(Icons.edit_outlined))],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
         children: [
           Card(
             child: Padding(

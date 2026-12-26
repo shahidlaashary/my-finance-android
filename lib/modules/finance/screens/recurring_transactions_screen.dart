@@ -262,106 +262,148 @@ class _RecurringTransactionsScreenState
 
   Future<void> _showScheduleCalendar() async {
     var visibleMonth = DateTime(DateTime.now().year, DateTime.now().month);
-    var selectedDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
           final firstDay = DateTime(visibleMonth.year, visibleMonth.month, 1);
           final leading = (firstDay.weekday + 6) % 7;
-          final daysInMonth = DateUtils.getDaysInMonth(visibleMonth.year, visibleMonth.month);
+          final daysInMonth =
+              DateUtils.getDaysInMonth(visibleMonth.year, visibleMonth.month);
           final cellCount = ((leading + daysInMonth + 6) ~/ 7) * 7;
-          final selectedItems = _items.where((item) => _scheduleOccursOn(item, selectedDate)).toList();
-          final monthLabel = MaterialLocalizations.of(context).formatMonthYear(visibleMonth);
-          return AlertDialog(
-            titlePadding: const EdgeInsets.fromLTRB(20, 18, 12, 8),
-            contentPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            title: Row(children: [
-              const Expanded(child: Text('Recurring Calendar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-              IconButton(
-                tooltip: 'Previous month',
-                onPressed: () => setDialogState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month - 1)),
-                icon: const Icon(Icons.chevron_left_rounded),
-              ),
-              IconButton(
-                tooltip: 'Next month',
-                onPressed: () => setDialogState(() => visibleMonth = DateTime(visibleMonth.year, visibleMonth.month + 1)),
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-            ]),
-            content: SizedBox(
-              width: 340,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(monthLabel, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                const SizedBox(height: 12),
-                Row(children: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label) =>
-                  Expanded(child: Center(child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant))))
-                ).toList()),
-                const SizedBox(height: 6),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: cellCount,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 4, crossAxisSpacing: 4),
-                  itemBuilder: (context, index) {
-                    final dayNumber = index - leading + 1;
-                    if (dayNumber < 1 || dayNumber > daysInMonth) return const SizedBox();
-                    final date = DateTime(visibleMonth.year, visibleMonth.month, dayNumber);
-                    final hasSchedules = _items.any((item) => _scheduleOccursOn(item, date));
-                    final isSelected = DateUtils.isSameDay(date, selectedDate);
-                    final isToday = DateUtils.isSameDay(date, DateTime.now());
-                    final scheme = Theme.of(context).colorScheme;
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => setDialogState(() => selectedDate = date),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isSelected ? scheme.primary : null,
-                          borderRadius: BorderRadius.circular(10),
-                          border: isToday && !isSelected ? Border.all(color: scheme.primary) : null,
-                        ),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Text('$dayNumber', style: TextStyle(fontSize: 12, fontWeight: hasSchedules ? FontWeight.w800 : FontWeight.w500, color: isSelected ? scheme.onPrimary : scheme.onSurface)),
-                          const SizedBox(height: 2),
-                          Container(width: 5, height: 5, decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: hasSchedules ? (isSelected ? scheme.onPrimary : scheme.tertiary) : Colors.transparent,
-                          )),
-                        ]),
+          final monthLabel =
+              MaterialLocalizations.of(context).formatMonthYear(visibleMonth);
+          final scheme = Theme.of(context).colorScheme;
+
+          return Dialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'Previous month',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => setDialogState(() {
+                          visibleMonth =
+                              DateTime(visibleMonth.year, visibleMonth.month - 1);
+                        }),
+                        icon: const Icon(Icons.chevron_left_rounded),
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 14),
-                Row(children: [
-                  Expanded(child: Text(
-                    MaterialLocalizations.of(context).formatFullDate(selectedDate),
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                  )),
-                  Text('${selectedItems.length} scheduled', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                ]),
-                const SizedBox(height: 8),
-                if (selectedItems.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text('No recurring transactions on this date.', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                  )
-                else
-                  ...selectedItems.map((item) => ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      item.type.toLowerCase() == 'income' ? Icons.south_west_rounded : item.isTransfer ? Icons.swap_horiz_rounded : Icons.north_east_rounded,
-                      color: Theme.of(context).colorScheme.primary,
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            monthLabel,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Next month',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => setDialogState(() {
+                          visibleMonth =
+                              DateTime(visibleMonth.year, visibleMonth.month + 1);
+                        }),
+                        icon: const Icon(Icons.chevron_right_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+                        .map((label) => Expanded(
+                              child: Center(
+                                child: Text(
+                                  label,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                  const SizedBox(height: 8),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: cellCount,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 7,
+                      mainAxisSpacing: 6,
+                      crossAxisSpacing: 4,
                     ),
-                    title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                    subtitle: Text('${item.frequency[0].toUpperCase()}${item.frequency.substring(1)} · ${_money(item.amount, _currency(item.walletId))}', style: const TextStyle(fontSize: 11)),
-                  )),
-              ]),
+                    itemBuilder: (context, index) {
+                      final dayNumber = index - leading + 1;
+                      if (dayNumber < 1 || dayNumber > daysInMonth) {
+                        return const SizedBox();
+                      }
+
+                      final date = DateTime(
+                        visibleMonth.year,
+                        visibleMonth.month,
+                        dayNumber,
+                      );
+                      final hasSchedules =
+                          _items.any((item) => _scheduleOccursOn(item, date));
+                      final isToday = DateUtils.isSameDay(date, DateTime.now());
+
+                      return Center(
+                        child: Container(
+                          width: 36,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: hasSchedules ? scheme.primaryContainer : null,
+                            borderRadius: BorderRadius.circular(11),
+                            border: isToday
+                                ? Border.all(color: scheme.primary, width: 1.2)
+                                : null,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                '$dayNumber',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: hasSchedules
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
+                                  color: hasSchedules
+                                      ? scheme.onPrimaryContainer
+                                      : scheme.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Container(
+                                width: 4,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: hasSchedules
+                                      ? scheme.primary
+                                      : Colors.transparent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close')),
-            ],
           );
         },
       ),

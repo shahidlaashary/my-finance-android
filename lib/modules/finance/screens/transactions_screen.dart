@@ -1294,7 +1294,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 },
                                 child: Container(
                                 margin: EdgeInsets.only(
-                                  bottom: index == displayRows.length - 1 ? 0 : 10,
+                                  bottom: index == displayRows.length - 1 ? 4 : 10,
                                 ),
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).colorScheme.surface,

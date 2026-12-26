@@ -329,8 +329,10 @@ class _WalletsPageState extends State<WalletsPage> {
                 ),
                 Expanded(
                   child: wallets.isEmpty
-                      ? Center(
-                          child: Column(
+                      ? Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Center(
+                            child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.account_balance_wallet_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
@@ -341,7 +343,8 @@ class _WalletsPageState extends State<WalletsPage> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontWeight: FontWeight.w700),
                               ),
-                            ],
+                              ],
+                            ),
                           ),
                         )
                       : RefreshIndicator(
@@ -1349,7 +1352,10 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   }
 
   Widget _activeList() {
-    if (_active.isEmpty) return Center(child: Text(appText(context,'No active wallets','کوئی فعال والٹ موجود نہیں')));
+    if (_active.isEmpty) return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Center(child: Text(appText(context,'No active wallets','کوئی فعال والٹ موجود نہیں'))),
+    );
     return ReorderableListView.builder(
       padding: const EdgeInsets.only(top:8,bottom:16),
       itemCount: _active.length,
@@ -1374,7 +1380,10 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   }
 
   Widget _hiddenList() {
-    if (_hidden.isEmpty) return Center(child: Text(appText(context,'No hidden wallets','کوئی پوشیدہ والٹ موجود نہیں')));
+    if (_hidden.isEmpty) return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Center(child: Text(appText(context,'No hidden wallets','کوئی پوشیدہ والٹ موجود نہیں'))),
+    );
     return ListView(padding:const EdgeInsets.only(top:8,bottom:16),
       children:_hidden.map((w)=>_walletTile(w,hidden:true)).toList());
   }

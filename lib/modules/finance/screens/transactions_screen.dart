@@ -1093,7 +1093,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                           child: Text(appText(context, 'Previous', 'پچھلا')),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                                          padding: AppSpacing.pageHorizontalInsets,
                                           child: Text('Page ${safePage + 1} of $pageCount'),
                                         ),
                                         OutlinedButton(

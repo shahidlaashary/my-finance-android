@@ -461,9 +461,13 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: Row(children: [
                     _transactionTab(title: appText(context, 'Income', 'آمدنی'), value: 'Income', icon: Icons.south_west_rounded, color: Theme.of(context).colorScheme.secondary),
+                    const SizedBox(width: 4),
                     _transactionTab(title: appText(context, 'Expense', 'اخراجات'), value: 'Expense', icon: Icons.north_east_rounded, color: Theme.of(context).colorScheme.error),
+                    const SizedBox(width: 4),
                     _transactionTab(title: appText(context, 'Transfer', 'منتقلی'), value: 'Transfer', icon: Icons.swap_horiz_rounded, color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(width: 4),
                     _transactionTab(title: appText(context, 'Loan', 'قرض'), value: 'Loan', icon: Icons.handshake_outlined, color: Theme.of(context).colorScheme.tertiary),
+                    const SizedBox(width: 4),
                     _transactionTab(title: appText(context, 'Asset', 'اثاثہ'), value: 'Asset', icon: Icons.real_estate_agent_outlined, color: Theme.of(context).colorScheme.primary),
                   ]),
                 ),
@@ -487,7 +491,7 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           height: 38,
-          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 0.5),
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 1),
           decoration: BoxDecoration(
             color: selected ? color.withValues(alpha: 0.11) : Theme.of(context).colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),

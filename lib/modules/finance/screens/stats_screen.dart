@@ -640,6 +640,7 @@ class _StatsScreenState extends State<StatsScreen> {
         _overviewLine('Expenses', '$_currency ${_money(_totals['expense'])}'),
         _overviewLine('Net savings', '$_currency ${_money(_totals['net'])}'),
       ]),
+      const SizedBox(height: 4),
     ];
   }
   Widget _buildAdvancedInsights() {

@@ -163,7 +163,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
       ]));
     }
     return _withAddRecordController(RefreshIndicator(onRefresh: _load, child: ListView(
-      physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
       children: [
         Text(appText(context, 'Catalog at a Glance', 'کیٹلاگ ایک نظر میں'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),

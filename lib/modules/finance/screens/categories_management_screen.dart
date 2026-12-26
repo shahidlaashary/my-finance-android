@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
@@ -287,7 +288,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 12),
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -313,7 +314,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         ),
                       )
                     : ReorderableListView.builder(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 16),
                         itemCount: categories.length,
                         onReorder: reorderCategories,
                         buildDefaultDragHandles: false,

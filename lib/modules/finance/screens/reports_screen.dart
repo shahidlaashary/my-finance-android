@@ -1,6 +1,7 @@
 
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart' as pdf;
 import 'package:printing/printing.dart';
@@ -257,7 +258,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           // PDF actions ko top par fixed rakhein taake reports load hote waqt bhi visible rahen.
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 8),
             color: Theme.of(context).scaffoldBackgroundColor,
             child: Card(
               elevation: 2,
@@ -294,7 +295,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     : RefreshIndicator(
                         onRefresh: _loadReports,
                         child: ListView(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
                           children: [
                       const SizedBox(height: 4),
                       _buildFilters(),

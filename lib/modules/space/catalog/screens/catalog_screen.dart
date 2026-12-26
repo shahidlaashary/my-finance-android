@@ -711,7 +711,7 @@ class CatalogScreen extends StatelessWidget {
     return Scaffold(
       appBar: SpaceAppBar(title: const Text('Catalog')),
       body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
         itemCount: _entries.length + 1,
         separatorBuilder: (_, __) => const SizedBox(height: 9),
         itemBuilder: (context, index) {

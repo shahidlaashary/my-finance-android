@@ -306,7 +306,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final iconCode = (wallet['icon_code'] as num?)?.toInt() ??
         Icons.account_balance_wallet_outlined.codePoint;
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+      margin: const EdgeInsets.fromLTRB(0, 8, 0, 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: AppTheme.sectionCardGradient(context),
@@ -914,7 +914,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 _buildWalletSummaryCard(),
                 const SizedBox(height: 8),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Row(
                     children: [
                       ...filters.asMap().entries.map((entry) {
@@ -1035,7 +1035,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
+                                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                                   child: Center(
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
@@ -1058,7 +1058,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           onRefresh: loadTransactions,
                           child: ListView.builder(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                             itemCount: displayRows.length + 1,
                             itemBuilder: (context, index) {
                               if (index == displayRows.length) {
@@ -1559,7 +1559,7 @@ class TransactionDetailScreen extends StatelessWidget {
           ];
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),

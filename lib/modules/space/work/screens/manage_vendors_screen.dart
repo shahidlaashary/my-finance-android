@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -181,7 +182,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                 : _filteredRows.isEmpty
                     ? Center(child: Text(appText(context, 'No matching vendors', 'کوئی مماثل وینڈر نہیں ملا')))
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 24),
                         itemCount: _filteredRows.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 9),
                         itemBuilder: (context, index) {

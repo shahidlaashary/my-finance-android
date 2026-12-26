@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -224,7 +225,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
           const SizedBox(height:6), Text(appText(context, "Create a fixed-turn committee and add its members.", "Create a fixed-turn committee and add its members."),textAlign:TextAlign.center),
           const SizedBox(height:16), FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:Text(appText(context, "Create Committee", "Create Committee"))),
         ]))) :
-        RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.all(16),children:[
+        RefreshIndicator(onRefresh:_load,child:ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,16,AppSpacing.pageHorizontal,16),children:[
           ...committees.map((c) {
             final collected=(c['collected'] as num?)?.toDouble()??0;
             final paid=(c['paid_out'] as num?)?.toDouble()??0;

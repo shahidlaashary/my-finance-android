@@ -171,7 +171,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       keyboardHeightFactor: .95,
       cornerRadius: 24,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
-        return Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        return Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AppFormSheetHeader(title: goal == null ? 'New Goal' : 'Edit Goal', onClose: () => Navigator.pop(sheetContext)),
                   const SizedBox(height: 10),
@@ -504,7 +504,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: Text(appText(context, "Savings Summary by Currency", "Savings Summary by Currency"),
             style: TextStyle(
               fontSize: 16,
@@ -519,7 +519,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                 child: Text(
                   currency,
                   style: TextStyle(

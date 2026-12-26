@@ -287,7 +287,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -313,7 +313,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         ),
                       )
                     : ReorderableListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                         itemCount: categories.length,
                         onReorder: reorderCategories,
                         buildDefaultDragHandles: false,

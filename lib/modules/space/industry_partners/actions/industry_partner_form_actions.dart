@@ -30,7 +30,7 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
         AppFormSheetHeader(
           title: '${existing == null ? 'Add' : 'Edit'} $kind',
           onClose: () => Navigator.pop(sheet),
-          padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+
           titleStyle: Theme.of(sheet).textTheme.titleLarge,
         ),
         Expanded(child: IndustryPartnerForms(

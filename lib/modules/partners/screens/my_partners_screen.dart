@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
@@ -76,7 +77,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 18),
               child: body(context, setS),
             ),
           ),
@@ -199,7 +200,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
             ),
           Expanded(child: RefreshIndicator(
         onRefresh: _load,
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 16), children: [
           Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(gradient: AppTheme.sectionCardGradient(context), borderRadius: BorderRadius.circular(18)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(appText(context, "Partner Overview", "Partner Overview"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -494,7 +495,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
         ]),
       ]),
       floatingActionButton: FloatingActionButton.extended(onPressed: _addTransaction, backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, icon: Icon(Icons.add), label: Text(appText(context, "Add Transaction", "Add Transaction"))),
-      body: _loading ? Center(child: CircularProgressIndicator()) : p == null ? Center(child: Text(appText(context, "Partner not found", "Partner not found"))) : RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(16,12,16,16), children: [
+      body: _loading ? Center(child: CircularProgressIndicator()) : p == null ? Center(child: Text(appText(context, "Partner not found", "Partner not found"))) : RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,12,AppSpacing.pageHorizontal,16), children: [
         Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(17)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(p['type'].toString() + ' Partner', style: TextStyle(color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
           const SizedBox(height: 5),

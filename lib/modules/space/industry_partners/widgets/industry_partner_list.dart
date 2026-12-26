@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 
@@ -19,7 +20,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
         child: SizedBox(
           height: MediaQuery.sizeOf(sheet).height * .72,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
             children: [
               Text(
                 row['name']?.toString() ?? fallbackTitle,

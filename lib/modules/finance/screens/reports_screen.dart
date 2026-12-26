@@ -257,7 +257,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           // PDF actions ko top par fixed rakhein taake reports load hote waqt bhi visible rahen.
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
             color: Theme.of(context).scaffoldBackgroundColor,
             child: Card(
               elevation: 2,
@@ -294,7 +294,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     : RefreshIndicator(
                         onRefresh: _loadReports,
                         child: ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                           children: [
                       const SizedBox(height: 4),
                       _buildFilters(),

@@ -577,8 +577,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             slivers: [
                               SliverFillRemaining(
                                 hasScrollBody: false,
-                                child: Center(
-                                  child: Column(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: Center(
+                                    child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(Icons.pie_chart_outline, size: 48, color: Theme.of(context).colorScheme.primary),
@@ -589,6 +591,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                         style: TextStyle(fontWeight: FontWeight.w700),
                                       ),
                                     ],
+                                    ),
                                   ),
                                 ),
                               ),

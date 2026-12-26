@@ -1351,7 +1351,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   Widget _activeList() {
     if (_active.isEmpty) return Center(child: Text(appText(context,'No active wallets','کوئی فعال والٹ موجود نہیں')));
     return ReorderableListView.builder(
-      padding: const EdgeInsets.only(top:8,bottom:24),
+      padding: const EdgeInsets.only(top:8,bottom:16),
       itemCount: _active.length,
       onReorder: (oldIndex,newIndex) async {
         if(newIndex>oldIndex)newIndex--;
@@ -1375,7 +1375,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
 
   Widget _hiddenList() {
     if (_hidden.isEmpty) return Center(child: Text(appText(context,'No hidden wallets','کوئی پوشیدہ والٹ موجود نہیں')));
-    return ListView(padding:const EdgeInsets.only(top:8,bottom:24),
+    return ListView(padding:const EdgeInsets.only(top:8,bottom:16),
       children:_hidden.map((w)=>_walletTile(w,hidden:true)).toList());
   }
 

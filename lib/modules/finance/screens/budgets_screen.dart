@@ -572,16 +572,21 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     ),
                   ),
                   if (visibleBudgets.isEmpty)
-                    Padding(
-                      padding: EdgeInsets.all(40),
-                      child: Column(
-                        children: [
-                          Icon(Icons.pie_chart_outline, size: 48, color: Theme.of(context).colorScheme.primary),
-                          SizedBox(height: 10),
-                          Text(appText(context, "No budgets found.", "No budgets found."),
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ],
+                    SizedBox(
+                      height: 260,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.pie_chart_outline, size: 48, color: Theme.of(context).colorScheme.primary),
+                            SizedBox(height: 10),
+                            Text(
+                              appText(context, "No budgets found.", "No budgets found."),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
                       ),
                     )
                   else

@@ -741,7 +741,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           ],
                         ),
                       ),
-                    )
                   else
                     ..._goals.map(_goalCard),
                 ],

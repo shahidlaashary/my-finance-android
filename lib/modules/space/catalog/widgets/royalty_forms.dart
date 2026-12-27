@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -283,7 +284,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       if (!mounted) return;
       setState(() => _rightsLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Rights holder data could not be loaded: $error')),
+        SnackBar(content: Text('${appText(context, 'Rights holder data could not be loaded', 'Rights holder data could not be loaded')}: $error')),
       );
     }
   }
@@ -327,7 +328,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           readOnly: true,
           onTap: () => _pickDate(controller),
           decoration: InputDecoration(
-            labelText: hasError ? 'Required' : label,
+            labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
             border: outline, enabledBorder: outline,
@@ -375,7 +376,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         keyboardType: keyboard,
         maxLines: lines,
         decoration: InputDecoration(
-          labelText: hasError ? (controller.text.trim().isEmpty ? 'Required' : 'Invalid') : label,
+          labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'Required') : appText(context, 'Invalid', 'Invalid')) : appText(context, label, label),
           labelStyle: hasError ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
           border: outline,
@@ -413,7 +414,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return InputDecoration(
-      labelText: hasError ? 'Required' : label,
+      labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
       labelStyle: hasError ? TextStyle(color: errorColor) : null,
       floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
       border: outline,
@@ -489,7 +490,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),
           items: sources.map((r) => DropdownMenuItem<String>(
             value: '${r['type']}|${r['name']}',
-            child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})", maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: Text("${r['name']} (${r['type'] == 'publisher' ? appText(context, 'Publisher', 'Publisher') : appText(context, 'Distributor', 'Distributor')})", maxLines: 1, overflow: TextOverflow.ellipsis),
           )).toList(),
           onChanged: (value) => setState(() {
             _partnerSelection = value;
@@ -505,11 +506,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           items: [
             ..._availableCompanies.map((row) => DropdownMenuItem<String>(
               value: 'company|${row['id']}',
-              child: Text('${row['name']} (Company)', maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text('${row['name']} (${appText(context, 'Company', 'Company')})', maxLines: 1, overflow: TextOverflow.ellipsis),
             )),
             ..._availableLabels.map((row) => DropdownMenuItem<String>(
               value: 'label|${row['id']}',
-              child: Text('${row['name']} (Label)', maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text('${row['name']} (${appText(context, 'Label', 'Label')})', maxLines: 1, overflow: TextOverflow.ellipsis),
             )),
           ],
           onChanged: (value) => setState(() => _companyLabelSelection = value),
@@ -545,7 +546,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             ? IconButton(
                 onPressed: _pickStatement,
                 icon: const Icon(Icons.attach_file),
-                tooltip: 'Attach PDF',
+                tooltip: appText(context, 'Attach PDF', 'Attach PDF'),
               )
             : Row(
                 mainAxisSize: MainAxisSize.min,
@@ -561,7 +562,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                   IconButton(
                     onPressed: () => setState(() => _statementPath = null),
                     icon: const Icon(Icons.close, size: 16),
-                    tooltip: 'Remove attached PDF',
+                    tooltip: appText(context, 'Remove attached PDF', 'Remove attached PDF'),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                     visualDensity: VisualDensity.compact,
@@ -585,9 +586,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         isExpanded: true,
         decoration: _validationDropdownDecoration('Paid To', hasError: false),
         items: const [
-          DropdownMenuItem(value: 'artist', child: Text('Artist')),
-          DropdownMenuItem(value: 'label', child: Text('Label')),
-          DropdownMenuItem(value: 'rights_holder', child: Text('Rights Holder')),
+          DropdownMenuItem(value: 'artist', child: Text(appText(context, 'Artist', 'Artist'))),
+          DropdownMenuItem(value: 'label', child: Text(appText(context, 'Label', 'Label'))),
+          DropdownMenuItem(value: 'rights_holder', child: Text(appText(context, 'Rights Holder', 'Rights Holder'))),
         ],
         onChanged: (v) => setState(() { _recipientType = v ?? 'rights_holder'; _recipientId = null; }),
       ),
@@ -625,7 +626,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           final commission = double.tryParse(_CommissionFee.text.trim()) ?? 0;
           return InputDecorator(
             decoration: InputDecoration(
-              labelText: 'Net Paid',
+              labelText: appText(context, 'Net Paid', 'Net Paid'),
               border: _fieldBorder(Theme.of(context).colorScheme.outline),
               enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline),
               focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary),
@@ -657,11 +658,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final commission = double.tryParse(_CommissionFee.text.trim());
     if (_type == 'received') {
       if (gross == null || deductions == null || gross <= 0 || deductions < 0 || deductions >= gross || _walletId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross, deduction and wallet details.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Enter valid gross, deduction and wallet details.', 'Enter valid gross, deduction and wallet details.'))));
         return;
       }
     } else if (amount == null || !amount.isFinite || amount <= 0 || commission == null || !commission.isFinite || commission < 0 || commission >= amount || _walletId == null || _recipientId == null || (_requirePaymentReference && _reference.text.trim().isEmpty) || (_minimumPayout > 0 && amount - commission < _minimumPayout)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid payment details.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Enter valid payment details.', 'Enter valid payment details.'))));
       return;
     }
     setState(() => _saving = true);
@@ -691,7 +692,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             };
       await widget.onSave(values);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save royalty: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not save royalty', 'Could not save royalty')}: $error')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -740,14 +741,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                     value: 'received',
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Royalties Received', maxLines: 1, softWrap: false),
+                      child: Text(appText(context, 'Royalties Received', 'Royalties Received'), maxLines: 1, softWrap: false),
                     ),
                   ),
                   ButtonSegment(
                     value: 'paid',
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Royalties Paid', maxLines: 1, softWrap: false),
+                      child: Text(appText(context, 'Royalties Paid', 'Royalties Paid'), maxLines: 1, softWrap: false),
                     ),
                   ),
                 ],
@@ -783,7 +784,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.save_outlined),
-          label: Text(_saving ? 'Saving…' : widget.isEditing ? 'Save changes' : 'Save royalty'),
+          label: Text(_saving ? appText(context, 'Saving…', 'Saving…') : widget.isEditing ? appText(context, 'Save changes', 'Save changes') : appText(context, 'Save royalty', 'Save royalty')),
         )),
       ),
     ]),

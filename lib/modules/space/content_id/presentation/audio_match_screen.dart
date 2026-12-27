@@ -207,7 +207,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         title: Text(widget.section),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: appText(context, 'Refresh', 'Refresh'),
             onPressed: _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -232,7 +232,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
           Icon(Icons.error_outline_rounded,
               size: 42, color: Theme.of(context).colorScheme.error),
           const SizedBox(height: 12),
-          Text('Content ID Audio Match could not load',
+          Text(appText(context, 'Content ID Audio Match could not load', 'Content ID Audio Match could not load'),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
@@ -243,7 +243,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
               child: OutlinedButton.icon(
                   onPressed: _load,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again'))),
+                  label: Text(appText(context, 'Try again', 'Try again')))),
         ],
       );
 
@@ -323,7 +323,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         children: [
           _introCard(
             icon: Icons.graphic_eq_rounded,
-            title: 'Audio identification',
+            title: appText(context, 'Audio identification', 'Audio identification'),
             description:
                 'Identify audio from imported tracks or audio embedded in videos, then search the local Content ID Media Library.',
           ),
@@ -365,7 +365,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
               child: OutlinedButton.icon(
                 onPressed: () => setState(() => _cancelScan = true),
                 icon: const Icon(Icons.stop_circle_outlined),
-                label: const Text('Stop scan'),
+                label: Text(appText(context, 'Stop scan', 'Stop scan')),
               ),
             ),
           if (_scanSummary != null)
@@ -458,7 +458,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
       children: [
         _introCard(
           icon: Icons.compare_arrows_rounded,
-          title: 'Audio comparison',
+          title: appText(context, 'Audio comparison', 'Audio comparison'),
           description:
               'Compare two managed audio files using their generated fingerprints and review similarity signals.',
         ),
@@ -466,14 +466,14 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         if (_supportedAudioFiles.length < 2)
           _emptyCard(
             icon: Icons.library_add_outlined,
-            title: 'More audio files needed',
-            message: 'Import at least two supported MP3, OGG, WAV, M4A, AAC or FLAC files in Media Library before comparing.',
+            title: appText(context, 'More audio files needed', 'More audio files needed'),
+            message: appText(context, 'Import at least two supported audio files in Media Library before comparing.', 'Import at least two supported audio files in Media Library before comparing.'),
           ),
         DropdownButtonFormField<String>(
           value: _supportedAudioFiles.any((file) => file.id == _first) ? _first : null,
           items: choices,
           decoration: const InputDecoration(
-            labelText: 'First audio file',
+            labelText: appText(context, 'First audio file', 'First audio file'),
             prefixIcon: Icon(Icons.looks_one_outlined),
             border: OutlineInputBorder(),
           ),
@@ -484,7 +484,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
           value: _supportedAudioFiles.any((file) => file.id == _second) ? _second : null,
           items: choices,
           decoration: const InputDecoration(
-            labelText: 'Second audio file',
+            labelText: appText(context, 'Second audio file', 'Second audio file'),
             prefixIcon: Icon(Icons.looks_two_outlined),
             border: OutlineInputBorder(),
           ),
@@ -538,7 +538,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
             child: OutlinedButton.icon(
               onPressed: () => setState(() => _cancelScan = true),
               icon: const Icon(Icons.stop_circle_outlined),
-              label: const Text('Stop comparison'),
+              label: Text(appText(context, 'Stop comparison', 'Stop comparison')),
             ),
           ),
         if (_result != null) _audioComparisonResult(),

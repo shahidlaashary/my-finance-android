@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
@@ -472,7 +473,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         DropdownButtonFormField<String>(
           value: _supportedAudioFiles.any((file) => file.id == _first) ? _first : null,
           items: choices,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: appText(context, 'First audio file', 'First audio file'),
             prefixIcon: Icon(Icons.looks_one_outlined),
             border: OutlineInputBorder(),
@@ -483,7 +484,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         DropdownButtonFormField<String>(
           value: _supportedAudioFiles.any((file) => file.id == _second) ? _second : null,
           items: choices,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: appText(context, 'Second audio file', 'Second audio file'),
             prefixIcon: Icon(Icons.looks_two_outlined),
             border: OutlineInputBorder(),

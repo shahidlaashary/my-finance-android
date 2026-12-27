@@ -285,8 +285,8 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         ),
       ] else ...[
         if (_wallets.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(appText(context, 'No wallet available. Add a wallet or choose Loan payment type.', 'No wallet available. Add a wallet or choose Loan payment type.')),
           ),
         DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined), items: _wallets.map((w) => DropdownMenuItem<int>(value: w['id'] as int, child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setState(() => _walletId = v), validator: (v) => v == null ? appText(context, 'Select a wallet.', 'Select a wallet.') : null),
@@ -327,7 +327,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
               ),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(appText(context, 'Add Asset In Consolidated', 'Add Asset In Consolidated'), style: TextStyle(fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
                   ),
                   Switch(

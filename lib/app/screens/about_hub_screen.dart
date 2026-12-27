@@ -128,7 +128,7 @@ class _AboutEntry{final String title,subtitle;final IconData icon;final VoidCall
 class _InfoPage extends StatelessWidget{
   final String title;final IconData icon;final List<Widget> children;
   const _InfoPage({required this.title,required this.icon,required this.children});
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, title, title))),body:ListView(padding:const EdgeInsets.all(18),children:[Icon(icon,size:38,color:Theme.of(context).colorScheme.primary),const SizedBox(height:14),...children]));
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, title, title))),body:ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,18,AppSpacing.pageHorizontal,18),children:[Icon(icon,size:38,color:Theme.of(context).colorScheme.primary),const SizedBox(height:14),...children]));
 }
 class _AppDetailsPage extends StatelessWidget{
   const _AppDetailsPage();
@@ -197,7 +197,7 @@ class _StoragePageState extends State<_StoragePage>{
   String _size(int n){if(n<1024)return '$n B';if(n<1024*1024)return '${(n/1024).toStringAsFixed(1)} KB';if(n<1024*1024*1024)return '${(n/1024/1024).toStringAsFixed(2)} MB';return '${(n/1024/1024/1024).toStringAsFixed(2)} GB';}
   Future<void> _refresh()async{setState((){_loading=true;_dbBytes=0;_attachmentBytes=0;_attachmentFiles=0;_error=null;});await _load();}
   Future<void> _load()async{try{final dbDir=await getDatabasesPath();final dbPath=p.join(dbDir,'finance.db');final dbFile=File(dbPath);final docs=await getApplicationDocumentsDirectory();final attach=Directory(p.join(docs.path,'my_finance_attachments'));final bytes=await _folderSize(attach);if(mounted)setState(()=>_dbPath=dbPath);if(mounted)setState(()=>_attachmentPath=attach.path);if(await dbFile.exists())_dbBytes=await dbFile.length();_attachmentBytes=bytes;}catch(e){_error=e.toString();}finally{if(mounted)setState(()=>_loading=false);}}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Storage Information", "Storage Information")),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),body:_loading?const Center(child:CircularProgressIndicator()):ListView(padding:const EdgeInsets.all(18),children:[
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Storage Information", "Storage Information")),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),body:_loading?const Center(child:CircularProgressIndicator()):ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,18,AppSpacing.pageHorizontal,18),children:[
     if(_error!=null)Text('Could not read storage information: $_error'),
     _SectionTitle('Storage Summary'),_InfoLine('Database size',_size(_dbBytes)),_InfoLine('Attachments size',_size(_attachmentBytes)),_InfoLine('Attachment files','$_attachmentFiles'),_InfoLine('Total measured size',_size(_dbBytes+_attachmentBytes)),
     const SizedBox(height:16),_SectionTitle('Database Storage'),_BodyText('Financial records are stored in the app’s local SQLite database.'),_PathCard(path:_dbPath??'Not available'),

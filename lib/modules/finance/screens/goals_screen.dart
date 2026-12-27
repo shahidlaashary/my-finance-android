@@ -506,7 +506,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 0),
+          padding: const EdgeInsets.only(top: 8),
           child: Text(appText(context, "Savings Summary by Currency", "Savings Summary by Currency"),
             style: TextStyle(
               fontSize: 16,
@@ -521,7 +521,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 0),
+                padding: const EdgeInsets.only(top: 12),
                 child: Text(
                   currency,
                   style: TextStyle(
@@ -531,7 +531,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: EdgeInsets.zero,
                 child: GridView.count(
                   crossAxisCount: 2,
                   crossAxisSpacing: 8,
@@ -722,7 +722,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
         mini: true,
         child: const Icon(Icons.add_rounded),
       ),
-            body: _loading
+            body: Padding(
+          padding: AppSpacing.pageHorizontalInsets,
+          child: _loading
           ? Center(child: CircularProgressIndicator())
           : Column(
               children: [
@@ -757,7 +759,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             ],
                           )
                         : ListView(
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 16),
+                            padding: const EdgeInsets.only(bottom: 16),
                             children: _goals.asMap().entries
                                 .map((entry) => _goalCard(
                                       entry.value,
@@ -769,6 +771,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 ),
               ],
             ),
+        ),
     );
   }
 }

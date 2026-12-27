@@ -788,7 +788,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
 
   Widget _toolsTab(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
       children: [
         _heading(context, 'Music tools', 'Open the utilities already available in AI Music.'),
         const SizedBox(height: 12),
@@ -1135,7 +1135,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   ]);
 
   Widget _studioTab(BuildContext context) {
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
       _heading(context, 'Production workspace',
           'On-device audio editing tools for your saved song projects.'),
       const SizedBox(height: 12),
@@ -1221,7 +1221,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       Text(appText(context, 'Your song projects will appear here.', 'آپ کے گانوں کے پروجیکٹس یہاں نظر آئیں گے۔')),
       const SizedBox(height: 10), FilledButton(onPressed: () => selectSection(1), child: Text(appText(context, 'Create a song', 'گانا بنائیں'))),
     ])));
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
       _heading(context, 'Your music library', _projects.length.toString() + ' saved projects'),
       const SizedBox(height: 12),
       ..._projects.map((project) => Card(child: Padding(
@@ -1267,7 +1267,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   Widget _voicesTab(BuildContext context) {
     final builtIn = _voices.where((v) => v.isBuiltIn).toList();
     final custom = _voices.where((v) => !v.isBuiltIn).toList();
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
       Row(children: [
         Expanded(child: _heading(context, 'Vocal profiles', 'Original Pakistani and Saraiki style profiles, plus authorized reference recordings.')),
         IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: 'Add authorized voice reference'),

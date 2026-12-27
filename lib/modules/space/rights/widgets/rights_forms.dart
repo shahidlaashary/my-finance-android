@@ -520,7 +520,7 @@ class _RightsFormsState extends State<RightsForms> {
               final start = _parseDateValue(_start.text);
               final end = _parseDateValue(value ?? '');
               return start != null && end != null && end.isBefore(start)
-                  ? 'End date cannot be before start date.' : null;
+                  ? _t('End date cannot be before start date.') : null;
             })),
           ]),
           _field(_notes, _t('Notes'), required: false, lines: 2),

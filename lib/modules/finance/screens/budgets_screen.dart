@@ -392,8 +392,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             : Theme.of(context).colorScheme.secondary;
     return Card(
       margin: EdgeInsets.only(
-        left: 12,
-        right: 12,
         top: 6,
         bottom: isLast ? 4 : 6,
       ),

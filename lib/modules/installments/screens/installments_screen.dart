@@ -172,7 +172,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 14),
                         child: Row(
                           children: [
                             Expanded(

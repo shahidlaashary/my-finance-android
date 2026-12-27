@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
@@ -20,6 +21,8 @@ class RightsForms extends StatefulWidget {
 }
 
 class _RightsFormsState extends State<RightsForms> {
+  String _t(String value) => appText(context, value, value);
+
   final _key = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _contact = TextEditingController();
@@ -97,6 +100,16 @@ class _RightsFormsState extends State<RightsForms> {
         })();
   }
 
+  String _assetTypeLabel(String type) {
+    switch (type) {
+      case 'release_track': return _t('Release Track');
+      case 'release': return _t('Release');
+      case 'video': return _t('Video');
+      case 'composition': return _t('Composition');
+      default: return type.replaceAll('_', ' ').toUpperCase();
+    }
+  }
+
   String _displayDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year.toString().padLeft(4, '0')}';
 
@@ -124,7 +137,7 @@ class _RightsFormsState extends State<RightsForms> {
       {bool required = false, String? Function(String?)? validator}) {
     final currentError = _showValidationErrors
         ? (validator?.call(controller.text) ??
-            (required && controller.text.trim().isEmpty ? 'Required' : null))
+            (required && controller.text.trim().isEmpty ? _t('Required') : null))
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
@@ -136,24 +149,24 @@ class _RightsFormsState extends State<RightsForms> {
       readOnly: true,
       onTap: () => _pickDate(controller),
       decoration: InputDecoration(
-        labelText: hasError ? (controller.text.trim().isEmpty ? 'Required' : 'Invalid') : label,
+        labelText: hasError ? (controller.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         border: outline, enabledBorder: outline,
         focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         errorStyle: const TextStyle(height: 0, fontSize: 0),
-        hintText: 'DD/MM/YYYY',
+        hintText: _t('DD/MM/YYYY'),
         constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         suffixIcon: IconButton(
-          tooltip: 'Choose date',
+          tooltip: _t('Choose date'),
           onPressed: () => _pickDate(controller),
           icon: const Icon(Icons.calendar_today_outlined),
         ),
       ),
       validator: validator ?? (value) =>
-          required && (value == null || value.trim().isEmpty) ? 'Required' : null,
+          required && (value == null || value.trim().isEmpty) ? _t('Required') : null,
     ),
   );
   }
@@ -164,8 +177,8 @@ class _RightsFormsState extends State<RightsForms> {
       onTap: _selectTerritories,
       borderRadius: BorderRadius.circular(4),
       child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Territory',
+        decoration: InputDecoration(
+          labelText: _t('Territory'),
           border: OutlineInputBorder(),
           constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
@@ -173,7 +186,7 @@ class _RightsFormsState extends State<RightsForms> {
           suffixIcon: Icon(Icons.arrow_drop_down),
         ),
         child: Text(
-          _territory.text.trim().isEmpty ? 'Worldwide' : _territory.text,
+          _territory.text.trim().isEmpty ? _t('Worldwide') : _territory.text,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -224,7 +237,7 @@ class _RightsFormsState extends State<RightsForms> {
             }
 
             return AlertDialog(
-              title: const Text('Select Territories'),
+              title: Text(_t('Select Territories')),
               content: SizedBox(
                 width: 420,
                 height: 460,
@@ -232,7 +245,7 @@ class _RightsFormsState extends State<RightsForms> {
                   TextField(
                     controller: searchController,
                     decoration: InputDecoration(
-                      hintText: 'Search continents or countries',
+                      hintText: _t('Search continents or countries'),
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.clear),
@@ -252,7 +265,7 @@ class _RightsFormsState extends State<RightsForms> {
                       CheckboxListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Worldwide', style: TextStyle(fontWeight: FontWeight.w600)),
+                        title: Text(_t('Worldwide'), style: const TextStyle(fontWeight: FontWeight.w600)),
                         value: selected.contains('Worldwide'),
                         onChanged: (value) => toggleCountry('Worldwide', value),
                       ),
@@ -307,17 +320,17 @@ class _RightsFormsState extends State<RightsForms> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      selected.contains('Worldwide') ? 'Worldwide' : selected.length.toString() + ' selected',
+                      selected.contains('Worldwide') ? _t('Worldwide') : selected.length.toString() + ' ' + _t('selected'),
                       style: Theme.of(dialogContext).textTheme.bodySmall,
                     ),
                   ),
                 ]),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+                TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(_t('Cancel'))),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, selected),
-                  child: const Text('Apply'),
+                  child: Text(_t('Apply')),
                 ),
               ],
             );
@@ -337,12 +350,12 @@ class _RightsFormsState extends State<RightsForms> {
     child: DropdownButtonFormField<String>(
       initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
       isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Asset type', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
+      decoration: InputDecoration(labelText: _t('Asset type'), border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
       items: types.map((type) => DropdownMenuItem(
         value: type,
-        child: Text(type.replaceAll('_', ' ').toUpperCase()),
+        child: Text(_assetTypeLabel(type)),
       )).toList(),
       onChanged: (value) {
         if (value != null) setState(() => _assetType.text = value);
@@ -355,7 +368,7 @@ class _RightsFormsState extends State<RightsForms> {
     String? Function(String?)? validator,
   }) {
     final currentError = _showValidationErrors
-        ? (validator?.call(c.text) ?? (required && c.text.trim().isEmpty ? 'Required' : null))
+        ? (validator?.call(c.text) ?? (required && c.text.trim().isEmpty ? _t('Required') : null))
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
@@ -365,7 +378,7 @@ class _RightsFormsState extends State<RightsForms> {
     return Padding(padding: EdgeInsets.zero, child: TextFormField(
       controller: c, maxLines: lines, keyboardType: keyboard,
       decoration: InputDecoration(
-        labelText: hasError ? (c.text.trim().isEmpty ? 'Required' : 'Invalid') : label,
+        labelText: hasError ? (c.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         border: outline, enabledBorder: outline,
@@ -376,7 +389,7 @@ class _RightsFormsState extends State<RightsForms> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       onChanged: (_) { if (_showValidationErrors) setState(() {}); },
-      validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
+      validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? _t('Required') : null,
     ));
   }
 
@@ -390,7 +403,7 @@ class _RightsFormsState extends State<RightsForms> {
     return Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
       decoration: InputDecoration(
-        labelText: hasError ? 'Required' : label,
+        labelText: hasError ? _t('Required') : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         border: outline, enabledBorder: outline,
@@ -404,7 +417,7 @@ class _RightsFormsState extends State<RightsForms> {
       ),
       items: items,
       onChanged: (next) { change(next); if (_showValidationErrors) setState(() {}); },
-      validator: (v) => required && v == null ? 'Required' : null,
+      validator: (v) => required && v == null ? _t('Required') : null,
     ));
   }
 
@@ -413,60 +426,60 @@ class _RightsFormsState extends State<RightsForms> {
       case 'Rights Holder':
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(flex: 4, child: _dropdown<String>('Rights Holder type', _holderType, const [
-              DropdownMenuItem(value: 'individual', child: Text('Individual')),
-              DropdownMenuItem(value: 'business', child: Text('Business')),
+            Expanded(flex: 4, child: _dropdown<String>(_t('Rights Holder type'), _holderType, const [
+              DropdownMenuItem(value: 'individual', child: Text(_t('Individual'))),
+              DropdownMenuItem(value: 'business', child: Text(_t('Business'))),
             ], (v) => setState(() => _holderType = v ?? 'individual'))),
             const SizedBox(width: 10),
-            Expanded(flex: 6, child: _field(_name, 'Rights Holder name')),
+            Expanded(flex: 6, child: _field(_name, _t('Rights Holder name'))),
           ]),
-          _field(_contact, 'Contact details', required: false),
-          _field(_notes, 'Notes', required: false, lines: 2),
+          _field(_contact, _t('Contact details'), required: false),
+          _field(_notes, _t('Notes'), required: false, lines: 2),
         ];
       case 'Ownership':
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dropdown<String>('Rights Holder', _holderId, widget.holders.map((h) =>
+            Expanded(child: _dropdown<String>(_t('Rights Holder'), _holderId, widget.holders.map((h) =>
               DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
               (v) => setState(() => _holderId = v), required: true)),
             const SizedBox(width: 10),
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
           ]),
-          _field(_assetId, 'Catalog asset ID'),
+          _field(_assetId, _t('Catalog asset ID')),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _field(_share, 'Ownership share (%)', keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 || n > 100 ? 'Enter a share above 0 and up to 100%' : null; })),
+            Expanded(child: _field(_share, _t('Ownership share (%)'), keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 || n > 100 ? 'Enter a share above 0 and up to 100%' : null; })),
             const SizedBox(width: 10),
             Expanded(child: _territoryField()),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dateField(_start, 'Start date')),
+            Expanded(child: _dateField(_start, _t('Start date'))),
             const SizedBox(width: 10),
-            Expanded(child: _dateField(_end, 'End date', validator: (value) {
+            Expanded(child: _dateField(_end, _t('End date'), validator: (value) {
               final start = _parseDateValue(_start.text);
               final end = _parseDateValue(value ?? '');
               return start != null && end != null && end.isBefore(start)
                   ? 'End date cannot be before start date.' : null;
             })),
           ]),
-          _field(_notes, 'Notes', required: false, lines: 2),
+          _field(_notes, _t('Notes'), required: false, lines: 2),
         ];
       case 'License':
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
             const SizedBox(width: 10),
-            Expanded(child: _field(_assetId, 'Catalog asset ID')),
+            Expanded(child: _field(_assetId, _t('Catalog asset ID'))),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _field(_licensor, 'Licensor')),
+            Expanded(child: _field(_licensor, _t('Licensor'))),
             const SizedBox(width: 10),
-            Expanded(child: _field(_licensee, 'Licensee')),
+            Expanded(child: _field(_licensee, _t('Licensee'))),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dropdown<String>('License status', _licenseStatus, const [
-              DropdownMenuItem(value: 'active', child: Text('Active')),
-              DropdownMenuItem(value: 'expired', child: Text('Expired')),
-              DropdownMenuItem(value: 'terminated', child: Text('Terminated')),
+            Expanded(child: _dropdown<String>(_t('License status'), _licenseStatus, const [
+              DropdownMenuItem(value: 'active', child: Text(_t('Active'))),
+              DropdownMenuItem(value: 'expired', child: Text(_t('Expired'))),
+              DropdownMenuItem(value: 'terminated', child: Text(_t('Terminated'))),
             ], (v) => setState(() => _licenseStatus = v ?? 'active'))),
             const SizedBox(width: 10),
             Expanded(
@@ -474,9 +487,9 @@ class _RightsFormsState extends State<RightsForms> {
                 height: 52,
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Exclusive\\nLicense',
+                        _t('Exclusive\\nLicense'),
                         maxLines: 2,
                         softWrap: false,
                       ),
@@ -496,52 +509,52 @@ class _RightsFormsState extends State<RightsForms> {
             ),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _field(_usage, 'Usage type')),
+            Expanded(child: _field(_usage, _t('Usage type'))),
             const SizedBox(width: 10),
             Expanded(child: _territoryField()),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dateField(_start, 'Start date')),
+            Expanded(child: _dateField(_start, _t('Start date'))),
             const SizedBox(width: 10),
-            Expanded(child: _dateField(_end, 'End date', validator: (value) {
+            Expanded(child: _dateField(_end, _t('End date'), validator: (value) {
               final start = _parseDateValue(_start.text);
               final end = _parseDateValue(value ?? '');
               return start != null && end != null && end.isBefore(start)
                   ? 'End date cannot be before start date.' : null;
             })),
           ]),
-          _field(_notes, 'Notes', required: false, lines: 2),
+          _field(_notes, _t('Notes'), required: false, lines: 2),
         ];
       default:
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dropdown<String>('Claim type', _claimType, const [
-              DropdownMenuItem(value: 'ownership', child: Text('Ownership')),
-              DropdownMenuItem(value: 'copyright', child: Text('Copyright')),
-              DropdownMenuItem(value: 'license', child: Text('License')),
-              DropdownMenuItem(value: 'content_match', child: Text('Content match')),
-              DropdownMenuItem(value: 'other', child: Text('Other')),
+            Expanded(child: _dropdown<String>(_t('Claim type'), _claimType, const [
+              DropdownMenuItem(value: 'ownership', child: Text(_t('Ownership'))),
+              DropdownMenuItem(value: 'copyright', child: Text(_t('Copyright'))),
+              DropdownMenuItem(value: 'license', child: Text(_t('License'))),
+              DropdownMenuItem(value: 'content_match', child: Text(_t('Content match'))),
+              DropdownMenuItem(value: 'other', child: Text(_t('Other'))),
             ], (v) => setState(() => _claimType = v ?? 'copyright'))),
             const SizedBox(width: 10),
-            Expanded(child: _dropdown<String>('Priority', _priority, const [
-              DropdownMenuItem(value: 'low', child: Text('Low')),
-              DropdownMenuItem(value: 'normal', child: Text('Normal')),
-              DropdownMenuItem(value: 'high', child: Text('High')),
-              DropdownMenuItem(value: 'urgent', child: Text('Urgent')),
+            Expanded(child: _dropdown<String>(_t('Priority'), _priority, const [
+              DropdownMenuItem(value: 'low', child: Text(_t('Low'))),
+              DropdownMenuItem(value: 'normal', child: Text(_t('Normal'))),
+              DropdownMenuItem(value: 'high', child: Text(_t('High'))),
+              DropdownMenuItem(value: 'urgent', child: Text(_t('Urgent'))),
             ], (v) => setState(() => _priority = v ?? 'normal'))),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'video', 'composition'])),
             const SizedBox(width: 10),
-            Expanded(child: _field(_assetId, 'Catalog asset ID')),
+            Expanded(child: _field(_assetId, _t('Catalog asset ID'))),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _field(_claimant, 'Claimant name')),
+            Expanded(child: _field(_claimant, _t('Claimant name'))),
             const SizedBox(width: 10),
-            Expanded(child: _field(_respondent, 'Respondent name', required: false)),
+            Expanded(child: _field(_respondent, _t('Respondent name'), required: false)),
           ]),
-          _field(_title, 'Claim title'),
-          _field(_description, 'Claim description and basis', lines: 4),
+          _field(_title, _t('Claim title')),
+          _field(_description, _t('Claim description and basis'), lines: 4),
         ];
     }
   }
@@ -563,13 +576,13 @@ class _RightsFormsState extends State<RightsForms> {
     setState(() => _showValidationErrors = true);
     if (!_key.currentState!.validate()) return;
     if (widget.kind == 'Ownership' && _holderId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add a rights holder first.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Add a rights holder first.'))));
       return;
     }
     if (widget.kind == 'Ownership') {
       final share = double.tryParse(_share.text.trim());
       if (share == null || !share.isFinite || share <= 0 || share > 100) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ownership share must be greater than 0 and at most 100%.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Ownership share must be greater than 0 and at most 100%.'))));
         return;
       }
     }
@@ -577,7 +590,7 @@ class _RightsFormsState extends State<RightsForms> {
       final start = _parseDateValue(_start.text);
       final end = _parseDateValue(_end.text);
       if (start != null && end != null && end.isBefore(start)) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('End date cannot be before start date.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('End date cannot be before start date.'))));
         return;
       }
     }
@@ -590,7 +603,7 @@ class _RightsFormsState extends State<RightsForms> {
       _assetType.text = 'release_track'; _territory.text = 'Worldwide';
       setState(() {});
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_t('Save failed')}: $error')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -609,7 +622,7 @@ class _RightsFormsState extends State<RightsForms> {
           TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),
-      segments: const [
+      segments: [
         ButtonSegment(value: 'Rights Holder', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Rights Holder', maxLines: 1, softWrap: false))),
         ButtonSegment(value: 'Ownership', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Ownership', maxLines: 1, softWrap: false))),
         ButtonSegment(value: 'License', label: FittedBox(fit: BoxFit.scaleDown, child: Text('License', maxLines: 1, softWrap: false))),
@@ -640,7 +653,7 @@ class _RightsFormsState extends State<RightsForms> {
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.save_outlined),
-          label: Text(_saving ? 'Saving…' : widget.isEditing ? 'Save changes' : 'Save record'),
+          label: Text(_saving ? _t('Saving…') : widget.isEditing ? _t('Save changes') : _t('Save record')),
         ))),
     ]),
   );

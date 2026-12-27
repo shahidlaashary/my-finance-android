@@ -720,7 +720,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                               Icon(Icons.currency_exchange_rounded,
                                   size: 18, color: colors.primary),
                               const SizedBox(width: 7),
-                              const Expanded(
+                              Expanded(
                                 child: Text(appText(context, 'Currency Converter', 'Currency Converter'),
                                     style: TextStyle(
                                         fontSize: 14,
@@ -891,7 +891,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 2),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(appText(context, 'Rate Sources', 'Rate Sources'),
                               style: TextStyle(
                                   fontSize: 15,

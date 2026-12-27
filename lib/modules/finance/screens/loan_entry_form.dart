@@ -144,7 +144,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
             TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
-        segments: const [
+        segments: [
           ButtonSegment(
             value: 'given',
             label: FittedBox(

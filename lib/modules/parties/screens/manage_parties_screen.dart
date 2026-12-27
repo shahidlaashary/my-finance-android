@@ -386,7 +386,7 @@ class _ManagePartiesState extends State<ManageParties> {
     if (saved == true) {
       try {
         final opening = double.tryParse(openingBalance.text.trim()) ?? 0;
-        if (!opening.isFinite || opening < 0) throw Exception('Opening balance must be a valid non-negative amount.')
+        if (!opening.isFinite || opening < 0) throw Exception('Opening balance must be a valid non-negative amount.');
         var storedPhoto = profilePath;
         if (pickedPhoto != null) {
           final docs = await getApplicationDocumentsDirectory();

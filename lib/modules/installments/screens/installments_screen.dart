@@ -250,7 +250,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final paid = (c['paid_amount'] as num).toDouble();
     final remaining = (total - paid).clamp(0.0, total);
     await showModalBottomSheet(context: context, isScrollControlled: true, showDragHandle: true,
-      builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+      builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
         child: SizedBox(height: MediaQuery.of(ctx).size.height * .72, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(c['item_name'].toString(), style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           Text('${c['direction'] == 'sell' ? 'Customer' : 'Seller'}: ${c['party_name']} • ${c['phone'] ?? ''}'),

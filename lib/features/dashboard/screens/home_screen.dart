@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
@@ -903,7 +904,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                 ),
                 if (budgetAlerts.isNotEmpty)
                   TextButton(
-                    onPressed: () => Navigator.push(context,
+                    onPressed: () => financeNavigator(context).push(context,
                         MaterialPageRoute(builder: (_) => const BudgetsScreen())),
                     child: Text(appText(context, 'View Budgets', 'بجٹ دیکھیں')),
                   ),

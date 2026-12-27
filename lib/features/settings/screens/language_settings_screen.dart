@@ -12,11 +12,8 @@ class LanguageSettingsScreen extends StatelessWidget {
     _LanguageOption('ur', 'اردو', 'Urdu', '🇵🇰', true),
     _LanguageOption('ar', 'العربية', 'Arabic', '🇸🇦', true),
     _LanguageOption('hi', 'हिन्दी', 'Hindi', '🇮🇳', false),
-    _LanguageOption('pa', 'پنجابی', 'Punjabi (Shahmukhi)', '🇵🇰', true),
     _LanguageOption('skr', 'سرائیکی', 'Saraiki', '🇵🇰', true),
     _LanguageOption('sd', 'سنڌي', 'Sindhi', '🇵🇰', true),
-    _LanguageOption('bal', 'بلوچی', 'Balochi', '🇵🇰', true),
-    _LanguageOption('ps', 'پښتو', 'Pashto', '🇵🇰', true),
   ];
 
   Future<void> _select(BuildContext context, String code) async {
@@ -43,11 +40,8 @@ class LanguageSettingsScreen extends StatelessWidget {
       case 'ur': return 'زبان اردو میں تبدیل کر دی گئی';
       case 'ar': return 'تم تغيير اللغة إلى العربية';
       case 'hi': return 'भाषा हिंदी में बदल दी गई है';
-      case 'pa': return 'زبان پنجابی وچ تبدیل کر دتی گئی اے';
       case 'skr': return 'ٻولی سرائیکی وچ تبدیل تھی ڳئی اے';
       case 'sd': return 'ٻولي سنڌي ۾ تبديل ڪئي وئي';
-      case 'bal': return 'زبان بلوچیءَ میں تبدیل کرتگ بوت';
-      case 'ps': return 'ژبه پښتو ته بدله شوه';
       default: return 'Language changed to $name';
     }
   }
@@ -58,7 +52,7 @@ class LanguageSettingsScreen extends StatelessWidget {
       valueListenable: LanguageSettingsService.instance.locale,
       builder: (context, selectedLocale, _) {
         final isUrdu = selectedLocale.languageCode == 'ur';
-        final isRtl = const {'ur', 'ar', 'pa', 'skr', 'sd', 'bal', 'ps'}
+        final isRtl = const {'ur', 'ar', 'skr', 'sd'}
             .contains(selectedLocale.languageCode);
         return Scaffold(
           appBar: AppBar(
@@ -172,11 +166,7 @@ class LanguageSettingsScreen extends StatelessWidget {
                     child: Text(
                       isUrdu
                           ? 'زبان تبدیل کرنے سے ایپ کی سمت بھی تبدیل ہو جائے گی۔'
-                          : selectedLocale.languageCode == 'bal'
-                              ? 'زبان بدلگ ءَ ایپ ءِ لکھت ءِ سمت ھم بدل بیت۔'
-                              : selectedLocale.languageCode == 'ps'
-                                  ? 'د ژبې په بدلولو سره د اپ د متن لوری هم بدلېږي.'
-                                  : 'Changing the language also changes the app text direction.',
+                          : 'Changing the language also changes the app text direction.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: isRtl ? TextAlign.right : TextAlign.left,

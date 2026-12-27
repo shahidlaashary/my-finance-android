@@ -964,7 +964,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   if (value == 'camera') takePhoto();
                                   if (value == 'gallery') chooseGallery();
                                 },
-                                itemBuilder: (_) => const [
+                                itemBuilder: (_) => [
                                   PopupMenuItem(value: 'files', child: Text(appText(context, 'Browse Files', 'Browse Files'))),
                                   PopupMenuItem(value: 'camera', child: Text(appText(context, 'Scan / Camera', 'Scan / Camera'))),
                                   PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),

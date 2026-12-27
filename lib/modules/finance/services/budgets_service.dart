@@ -29,6 +29,12 @@ class BudgetsService {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS budget_notes (
+        budget_id INTEGER PRIMARY KEY,
+        notes TEXT NOT NULL DEFAULT ''
+      )
+    ''');
+    await db.execute('''
       CREATE INDEX IF NOT EXISTS idx_budgets_active
       ON budgets(is_active)
     ''');
@@ -80,6 +86,7 @@ class BudgetsService {
       ).toMap()
         ..remove('id'),
     );
+    await _saveBudgetNotes(db, id, budget.notes);
     AppRefreshController.notifyChanged();
     return id;
   }
@@ -149,7 +156,9 @@ class BudgetsService {
       where: 'id = ?',
       whereArgs: [budget.id],
     );
-    return budget.copyWith(spentAmount: spent);
+    final noteRows = await db.query('budget_notes', columns: ['notes'], where: 'budget_id = ?', whereArgs: [budget.id], limit: 1);
+    final notes = noteRows.isEmpty ? '' : (noteRows.first['notes'] ?? '').toString();
+    return budget.copyWith(spentAmount: spent, notes: notes);
   }
   /// Aik budget ki spending ko manually refresh karta hai.
   static Future<BudgetsModel> refreshBudget(int budgetId) async {
@@ -192,7 +201,11 @@ class BudgetsService {
       where: 'id = ?',
       whereArgs: [budget.id],
     );
+    await _saveBudgetNotes(db, budget.id!, budget.notes);
     AppRefreshController.notifyChanged();
+  }
+  static Future<void> _saveBudgetNotes(DatabaseExecutor db, int budgetId, String notes) async {
+    await db.insert('budget_notes', {'budget_id': budgetId, 'notes': notes}, conflictAlgorithm: ConflictAlgorithm.replace);
   }
   /// Budget ko active ya inactive karta hai.
   static Future<void> setBudgetStatus(

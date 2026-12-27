@@ -904,7 +904,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                     Column(children: [
                       Icon(Icons.inventory_2_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
                       SizedBox(height: 10),
-                      Text(_selectedCategory == null ? appText(context, 'No assets added yet.', 'No assets added yet.') : '${appText(context, 'No', 'No')} ${_selectedCategory!} ${appText(context, 'assets found.', 'assets found.')}, style: TextStyle(fontWeight: FontWeight.w700)),
+                      Text(_selectedCategory == null ? appText(context, 'No assets added yet.', 'No assets added yet.') : '${appText(context, 'No', 'No')} ${_selectedCategory!} ${appText(context, 'assets found.', 'assets found.')}', style: TextStyle(fontWeight: FontWeight.w700)),
                     ])
                   else
                     ..._visibleAssets.asMap().entries.map((entry) =>

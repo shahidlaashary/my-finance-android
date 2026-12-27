@@ -204,4 +204,44 @@ class AiMusicDatabaseSchema {
     }
     await batch.commit(noResult: true);
   }
+
+  /// Restores Punjabi built-in voice availability in already-created AI Music
+  /// databases without changing the database schema or user-owned profiles.
+  static Future<void> ensurePunjabiVoiceProfiles(Database db) async {
+    for (final entry in const <String, String>{
+      'builtin-pak-classical': 'Urdu, Punjabi',
+      'builtin-pak-pop-male': 'Urdu, Punjabi, English',
+      'builtin-pak-pop-female': 'Urdu, Punjabi, English',
+      'builtin-qawwali-lead': 'Urdu, Punjabi',
+    }.entries) {
+      await db.update(
+        'ai_voice_profiles',
+        {'language_tags': entry.value},
+        where: "id = ? AND profile_type = 'built_in'",
+        whereArgs: [entry.key],
+      );
+    }
+
+    final now = DateTime.now().toUtc().toIso8601String();
+    await db.insert(
+      'ai_voice_profiles',
+      {
+        'id': 'builtin-punjabi-folk',
+        'display_name': 'Punjabi Folk — Powerful',
+        'profile_type': 'built_in',
+        'category': 'Punjabi Folk',
+        'voice_description':
+            'Original powerful folk vocal profile with rhythmic phrasing and robust projection.',
+        'language_tags': 'Punjabi',
+        'style_tags': 'folk, energetic, rustic',
+        'consent_granted': 0,
+        'consent_scope':
+            'Original synthetic style profile; not a real singer voice clone',
+        'is_enabled': 1,
+        'created_at': now,
+        'updated_at': now,
+      },
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+  }
 }

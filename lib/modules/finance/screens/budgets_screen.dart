@@ -532,7 +532,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
           : Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final segmentLabelWidth = (constraints.maxWidth - 24) / 3;

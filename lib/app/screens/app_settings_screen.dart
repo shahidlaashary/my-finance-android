@@ -158,7 +158,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to save theme: $e')),
+        SnackBar(content: Text('${appText(context, 'Unable to save theme', 'Unable to save theme')}: $e')),
       );
     }
   }
@@ -326,8 +326,8 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           _buildActiveSection(
             context: context,
             icon: Icons.dark_mode_rounded,
-            title: 'App Theme',
-            description: 'Choose a color theme for the entire app',
+            title: appText(context, 'App Theme', 'App Theme'),
+            description: appText(context, 'Choose a color theme for the entire app', 'Choose a color theme for the entire app'),
             children: [_buildThemeOptions()],
           ),
           SizedBox(height: 8),
@@ -424,13 +424,13 @@ class _YourNameSettingsTileState extends State<_YourNameSettingsTile> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Change Your Name'),
+        title: Text(appText(context, 'Change Your Name', 'Change Your Name')),
         content: TextField(controller: controller, autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Your Name', hintText: 'Enter your name')),
+          decoration: InputDecoration(labelText: appText(context, 'Your Name', 'Your Name'), hintText: appText(context, 'Enter your name', 'Enter your name'))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Save', 'Save'))),
         ],
       ),
     );
@@ -470,7 +470,7 @@ class _YourNameSettingsTileState extends State<_YourNameSettingsTile> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Your Name',
+                        Text(appText(context, 'Your Name', 'Your Name'),
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                         const SizedBox(height: 2),
                         Text(

@@ -169,23 +169,18 @@ class _ManagePartiesState extends State<ManageParties> {
     final phone = TextEditingController(text: party?['phone']?.toString() ?? '');
     final email = TextEditingController(text: party?['email']?.toString() ?? '');
     final cnic = TextEditingController(text: party?['cnic']?.toString() ?? '');
-    final referencePerson = TextEditingController(text: party?['reference_person']?.toString() ?? '');
     final country = TextEditingController(text: party?['country']?.toString() ?? '');
     final city = TextEditingController(text: party?['city']?.toString() ?? '');
-    final address = TextEditingController(text: party?['address']?.toString() ?? '');
     final postalCode = TextEditingController(text: party?['postal_code']?.toString() ?? '');
     final openingBalance = TextEditingController(text: (party?['opening_balance'] ?? 0).toString());
-    final creditLimit = TextEditingController(text: (party?['credit_limit'] ?? 0).toString());
     final notes = TextEditingController(text: party?['notes']?.toString() ?? '');
     final baseCurrency = await PartyService.getBaseCurrency();
     String currency = (party?['currency']?.toString() ?? baseCurrency).toUpperCase();
     String partyType = party?['party_type']?.toString() ?? 'Individual';
-    String paymentTerms = party?['payment_terms']?.toString() ?? 'Due on Receipt';
     String profilePath = party?['profile_image_path']?.toString() ?? '';
     XFile? pickedPhoto;
     final List<PlatformFile> pendingNoteAttachments = [];
     final existingPartyAttachments = party == null ? <dynamic>[] : await AttachmentService.getAttachments(ownerType: AttachmentOwnerTypes.party, ownerId: (party['id'] as num).toInt());
-    const terms = ['Due on Receipt', '7 Days', '15 Days', '30 Days'];
     final formKey = GlobalKey<FormState>();
     final picker = ImagePicker();
 
@@ -298,28 +293,20 @@ class _ManagePartiesState extends State<ManageParties> {
                         const SizedBox(height: 7),
                         pair(field(phone, 'Phone Number', Icons.phone_outlined, type: TextInputType.phone), field(email, 'Email Address', Icons.email_outlined, type: TextInputType.emailAddress)),
                         const SizedBox(height: 10),
-                        pair(field(cnic, 'CNIC / ID Number', Icons.credit_card_outlined), field(referencePerson, 'Reference Person', Icons.contacts_outlined)),
                         section('Address Information', Icons.location_on_outlined),
                         pair(field(country, 'Country', Icons.public_outlined), field(city, 'City', Icons.location_city_outlined)),
                         const SizedBox(height: 10),
-                        pair(field(address, 'Complete Address', Icons.home_outlined, lines: 1), field(postalCode, 'Postal Code', Icons.markunread_mailbox_outlined)),
+                        field(postalCode, 'Postal Code', Icons.markunread_mailbox_outlined),
                         section('Financial Settings', Icons.account_balance_wallet_outlined),
-                        pair(
-                          DropdownButtonFormField<String>(
-                            value: CurrencyCatalog.supported.contains(currency) ? currency : 'PKR',
-                            isExpanded: true, decoration: inputDecoration('Currency *', Icons.currency_exchange_rounded),
-                            items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                            onChanged: (v) { if (v != null) setSheetState(() => currency = v); },
-                          ),
-                          DropdownButtonFormField<String>(
-                            value: terms.contains(paymentTerms) ? paymentTerms : terms.first,
-                            isExpanded: true, decoration: inputDecoration('Payment Terms', Icons.event_note_outlined),
-                            items: terms.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                            onChanged: (v) { if (v != null) setSheetState(() => paymentTerms = v); },
-                          ),
+                        DropdownButtonFormField<String>(
+                          value: CurrencyCatalog.supported.contains(currency) ? currency : 'PKR',
+                          isExpanded: true,
+                          decoration: inputDecoration('Currency *', Icons.currency_exchange_rounded),
+                          items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                          onChanged: (v) { if (v != null) setSheetState(() => currency = v); },
                         ),
                         const SizedBox(height: 10),
-                        pair(field(openingBalance, 'Opening Balance', Icons.account_balance_outlined, type: const TextInputType.numberWithOptions(decimal: true)), field(creditLimit, 'Credit Limit', Icons.speed_outlined, type: const TextInputType.numberWithOptions(decimal: true))),
+                        field(openingBalance, 'Opening Balance', Icons.account_balance_outlined, type: const TextInputType.numberWithOptions(decimal: true)),
                         section('Additional Information', Icons.notes_rounded),
                         TextFormField(
                           controller: notes,
@@ -399,8 +386,7 @@ class _ManagePartiesState extends State<ManageParties> {
     if (saved == true) {
       try {
         final opening = double.tryParse(openingBalance.text.trim()) ?? 0;
-        final limit = double.tryParse(creditLimit.text.trim()) ?? 0;
-        if (!opening.isFinite || !limit.isFinite || opening < 0 || limit < 0) throw Exception('Opening balance and credit limit must be valid non-negative amounts.');
+        if (!opening.isFinite || opening < 0) throw Exception('Opening balance must be a valid non-negative amount.')
         var storedPhoto = profilePath;
         if (pickedPhoto != null) {
           final docs = await getApplicationDocumentsDirectory();
@@ -412,20 +398,19 @@ class _ManagePartiesState extends State<ManageParties> {
         }
         int partyId;
         if (party == null) {
-          partyId = await PartyService.addParty(name: name.text, phone: phone.text, address: address.text, currency: currency,
+          partyId = await PartyService.addParty(name: name.text, phone: phone.text, currency: currency,
             email: email.text, partyType: partyType, country: country.text, city: city.text, postalCode: postalCode.text,
-            openingBalance: opening, creditLimit: limit, paymentTerms: paymentTerms, cnic: cnic.text,
-            businessName: '', taxNumber: '', referencePerson: referencePerson.text,
+            openingBalance: opening, cnic: cnic.text,
+            businessName: '', taxNumber: '',
             notes: notes.text, profileImagePath: storedPhoto);
         } else {
           partyId = (party['id'] as num).toInt();
           await PartyService.updateParty(id: partyId, name: name.text, phone: phone.text,
-            address: address.text, currency: currency, email: email.text, partyType: partyType, country: country.text,
-            city: city.text, postalCode: postalCode.text, openingBalance: opening, creditLimit: limit,
-            paymentTerms: paymentTerms, cnic: cnic.text,
+            currency: currency, email: email.text, partyType: partyType, country: country.text,
+            city: city.text, postalCode: postalCode.text, openingBalance: opening, cnic: cnic.text,
             businessName: party['business_name']?.toString() ?? '',
             taxNumber: party['tax_number']?.toString() ?? '',
-            referencePerson: referencePerson.text, notes: notes.text, profileImagePath: storedPhoto);
+            notes: notes.text, profileImagePath: storedPhoto);
         }
         for (final attachment in pendingNoteAttachments) {
           if (attachment.path == null) continue;
@@ -463,7 +448,7 @@ class _ManagePartiesState extends State<ManageParties> {
         }
       }
     }
-    for (final c in [name, phone, email, cnic, referencePerson, country, city, address, postalCode, openingBalance, creditLimit, notes]) {
+    for (final c in [name, phone, email, cnic, country, city, postalCode, openingBalance, notes]) {
       c.dispose();
     }
   }
@@ -769,7 +754,6 @@ class _ManagePartiesState extends State<ManageParties> {
                               final photo = party['profile_image_path']?.toString() ?? '';
                               final hasPhoto = photo.isNotEmpty && File(photo).existsSync();
                               final opening = (party['opening_balance'] as num?)?.toDouble() ?? 0;
-                              final creditLimit = (party['credit_limit'] as num?)?.toDouble() ?? 0;
                               return Container(
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).colorScheme.onPrimary,
@@ -888,13 +872,9 @@ class _ManagePartiesState extends State<ManageParties> {
                                                     }).toList(),
                                                   ),
                                           ),
-                                          if (opening > 0 || creditLimit > 0) ...[
+                                          if (opening > 0) ...[
                                             const SizedBox(height: 9),
-                                            Row(children: [
-                                              if (opening > 0) Expanded(child: _partyMeta('Opening balance', currency + ' ' + _money(opening))),
-                                              if (opening > 0 && creditLimit > 0) const SizedBox(width: 8),
-                                              if (creditLimit > 0) Expanded(child: _partyMeta('Credit limit', currency + ' ' + _money(creditLimit))),
-                                            ]),
+                                            _partyMeta('Opening balance', currency + ' ' + _money(opening)),
                                           ],
                                           const SizedBox(height: 7),
                                           Row(children: [

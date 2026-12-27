@@ -1004,8 +1004,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           onPressed: () {
                             financeNavigator(context).push(
-                              context,
-                              MaterialPageRoute(
+      MaterialPageRoute(
                                 builder: (_) =>
                                     const RecurringTransactionsScreen(),
                               ),
@@ -1070,7 +1069,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(vertical: 16),
                                       child: OutlinedButton.icon(
-                                        onPressed: () => financeNavigator(context).push(context, MaterialPageRoute(
+                                        onPressed: () => financeNavigator(context).push(
+      MaterialPageRoute(
                                           builder: (_) => TransactionsScreen(
                                             walletId: widget.walletId,
                                             walletName: widget.walletName,
@@ -1286,8 +1286,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: isReadOnlySource ? null : () {
                                   financeNavigator(context).push(
-                                    context,
-                                    MaterialPageRoute(
+      MaterialPageRoute(
                                       builder: (_) => TransactionDetailScreen(
                                         transaction: item,
                                       ),

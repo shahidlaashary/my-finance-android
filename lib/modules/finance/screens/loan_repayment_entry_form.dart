@@ -173,7 +173,7 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
         } catch (_) { failures++; }
       }
       if (!mounted) return;
-      if (failures > 0) _message('Repayment saved, but ' + failures.toString() + ' attachment(s) could not be added.');
+      if (failures > 0) _message(appText(context, 'Repayment saved, but some attachments could not be added.', 'Repayment saved, but some attachments could not be added.'));
       Navigator.of(context).pop(true);
     } catch (e) {  if (mounted) { setState(() => _saving = false); _message(e); } }
   }
@@ -210,11 +210,11 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
         ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Repayment Date', 'Repayment Date')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), trailing: const Icon(Icons.calendar_month), onTap: _pickDate),
         TextFormField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: appText(context, 'Notes', 'Notes'))),
         const SizedBox(height: 12),
-        Align(alignment: Alignment.centerLeft, child: Text('Attachments', style: Theme.of(context).textTheme.titleSmall)),
+        Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Attachments', 'Attachments'), style: Theme.of(context).textTheme.titleSmall)),
         Wrap(spacing: 8, children: [
-          OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.camera), icon: const Icon(Icons.camera_alt_outlined), label: const Text('Camera')),
-          OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.gallery), icon: const Icon(Icons.photo_library_outlined), label: const Text('Gallery')),
-          OutlinedButton.icon(onPressed: _pickPdfs, icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('PDF')),
+          OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.camera), icon: const Icon(Icons.camera_alt_outlined), label: Text(appText(context, 'Camera', 'Camera'))),
+          OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.gallery), icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'Gallery'))),
+          OutlinedButton.icon(onPressed: _pickPdfs, icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(appText(context, 'PDF', 'PDF'))),
         ]),
         if (_attachments.isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -222,8 +222,8 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
         ],
       ])))),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existingRepayment == null ? (isGiven ? 'Save Repayment' : 'Save Payment') : 'Update Entry')),
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+        FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Save Repayment', 'Save Repayment') : appText(context, 'Save Payment', 'Save Payment'))  : appText(context, 'Update Entry', 'Update Entry'))),
       ],
     );
   }

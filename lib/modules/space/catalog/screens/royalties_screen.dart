@@ -281,8 +281,8 @@ extension RoyaltiesRead on CatalogSectionState {
                 await editRoyalty(row);
               } else if (action == 'delete') {
                 final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-                  title: const Text(appText(context, 'Delete royalty record?', 'رائلٹی ریکارڈ حذف کریں؟')),
-                  content: const Text(appText(context, 'This record will be permanently deleted.', 'یہ ریکارڈ مستقل طور پر حذف ہو جائے گا۔')),
+                  title: Text(appText(context, 'Delete royalty record?', 'رائلٹی ریکارڈ حذف کریں؟')),
+                  content: Text(appText(context, 'This record will be permanently deleted.', 'یہ ریکارڈ مستقل طور پر حذف ہو جائے گا۔')),
                   actions: [
                     TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
                     FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
@@ -605,7 +605,7 @@ extension RoyaltiesRead on CatalogSectionState {
               const SizedBox(height: 18),
               Text('Totals by currency', style: Theme.of(context).textTheme.titleMedium),
               if (reportTotals.isEmpty)
-                const Card(child: Padding(
+                Card(child: Padding(
                   padding: EdgeInsets.all(14),
                   child: Text(appText(context, 'No royalty records match these filters.', 'ان فلٹرز کے مطابق کوئی رائلٹی ریکارڈ نہیں۔')),
                 ))
@@ -634,7 +634,7 @@ extension RoyaltiesRead on CatalogSectionState {
           if (recordsOnly) const SizedBox(height: 8),
           if (recordsOnly && royaltyRecordsTab == 'received') ...[
             if (visibleReceived.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(child: Text(appText(context, 'No royalties received yet.', 'ابھی کوئی رائلٹی وصول نہیں ہوئی۔'))),
               )
@@ -642,7 +642,7 @@ extension RoyaltiesRead on CatalogSectionState {
               ...visibleReceived.map(royaltyRecordTile),
           ] else if (recordsOnly) ...[
             if (visiblePayments.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(child: Text(appText(context, 'No royalties paid yet.', 'ابھی کوئی رائلٹی ادا نہیں ہوئی۔'))),
               )
@@ -677,8 +677,8 @@ extension RoyaltiesRead on CatalogSectionState {
                               final confirmed = await showDialog<bool>(
                                 context: context,
                                 builder: (dialogContext) => AlertDialog(
-                                  title: const Text(appText(context, 'Delete paid royalty?', 'ادا شدہ رائلٹی حذف کریں؟')),
-                                  content: const Text(appText(context, 'This payment and its linked finance transaction will be deleted.', 'یہ ادائیگی اور اس سے منسلک مالی لین دین حذف ہو جائے گا۔')),
+                                  title: Text(appText(context, 'Delete paid royalty?', 'ادا شدہ رائلٹی حذف کریں؟')),
+                                  content: Text(appText(context, 'This payment and its linked finance transaction will be deleted.', 'یہ ادائیگی اور اس سے منسلک مالی لین دین حذف ہو جائے گا۔')),
                                   actions: [
                                     TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
                                     FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),

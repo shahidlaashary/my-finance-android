@@ -405,7 +405,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 8),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
@@ -456,7 +456,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 10),
             child: Row(
               children: [
                 Expanded(

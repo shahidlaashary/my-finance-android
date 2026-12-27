@@ -72,7 +72,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                   DropdownButtonFormField<String>(
                     value: type,
                     decoration: InputDecoration(labelText: appText(context, 'Type', 'Type')),
-                    items: const [
+                    items: [
                       DropdownMenuItem(value: 'region', child: Text(appText(context, 'Region', 'Region'))),
                       DropdownMenuItem(value: 'country', child: Text(appText(context, 'Country', 'Country'))),
                     ],
@@ -131,7 +131,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
         title: Text(appText(context, 'Delete Territory?', 'Delete Territory?')),
         content: Text('${appText(context, 'Delete', 'Delete')} ${row['name']}? ${appText(context, 'If it is a region, its country entries will also be deleted.', 'If it is a region, its country entries will also be deleted.')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
         ],
       ),
@@ -177,7 +177,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
             tooltip: appText(context, 'Add Territory', 'Add Territory'),
             icon: const Icon(Icons.add),
             onSelected: (type) => _edit(initialType: type),
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'region', child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.add_location_alt_outlined), title: Text(appText(context, 'Add Region', 'Add Region')))),
               PopupMenuItem(value: 'country', child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.flag_outlined), title: Text(appText(context, 'Add Country', 'Add Country')))),
             ],
@@ -215,7 +215,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     subtitle: Text(isRegion ? 'Region' : 'Country • ${row['parent_region'] ?? '—'}'),
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) { if (action == 'edit') _edit(record: row); if (action == 'delete') _delete(row); },
-                      itemBuilder: (_) => const [
+                      itemBuilder: (_) => [
                         PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text(appText(context, 'Edit', 'Edit')))),
                         PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text(appText(context, 'Delete', 'Delete')))),
                       ],

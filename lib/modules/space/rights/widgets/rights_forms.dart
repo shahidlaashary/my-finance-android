@@ -447,7 +447,7 @@ class _RightsFormsState extends State<RightsForms> {
           ]),
           _field(_assetId, _t('Catalog asset ID')),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _field(_share, _t('Ownership share (%)'), keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 || n > 100 ? 'Enter a share above 0 and up to 100%' : null; })),
+            Expanded(child: _field(_share, _t('Ownership share (%)'), keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 || n > 100 ? _t('Ownership share must be greater than 0 and at most 100%.') : null; })),
             const SizedBox(width: 10),
             Expanded(child: _territoryField()),
           ]),
@@ -458,7 +458,7 @@ class _RightsFormsState extends State<RightsForms> {
               final start = _parseDateValue(_start.text);
               final end = _parseDateValue(value ?? '');
               return start != null && end != null && end.isBefore(start)
-                  ? 'End date cannot be before start date.' : null;
+                  ? _t('End date cannot be before start date.') : null;
             })),
           ]),
           _field(_notes, _t('Notes'), required: false, lines: 2),

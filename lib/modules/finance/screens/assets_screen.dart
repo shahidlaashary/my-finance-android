@@ -539,7 +539,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600))),
               const SizedBox(width: 6),
-              Expanded(child: Text('Remaining: $currency ${_money(remaining)}', textAlign: TextAlign.end,
+              Expanded(child: Text('${appText(context, 'Remaining', 'Remaining')}: $currency ${_money(remaining)}', textAlign: TextAlign.end,
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600))),
             ]),
@@ -589,7 +589,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                   color: asset.isSold ? Theme.of(context).colorScheme.errorContainer : Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(asset.isSold ? 'SOLD' : 'ACTIVE',
+                child: Text(asset.isSold ? appText(context, 'SOLD', 'SOLD') : appText(context, 'ACTIVE', 'ACTIVE'),
                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800,
                     color: asset.isSold ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
               ),
@@ -644,7 +644,7 @@ class AssetsScreenState extends State<AssetsScreen> {
             const SizedBox(height: 7),
             if (showPurchaseProgress)
               progressSection(
-                title: 'Credit Purchase Progress',
+                title: appText(context, 'Credit Purchase Progress', 'Credit Purchase Progress'),
                 completedLabel: 'Paid',
                 completed: purchaseLoan!.repaidAmount,
                 total: purchaseLoan.amount,
@@ -656,7 +656,7 @@ class AssetsScreenState extends State<AssetsScreen> {
             if (showPurchaseProgress && showSaleProgress) const SizedBox(height: 6),
             if (showSaleProgress)
               progressSection(
-                title: 'Credit Sale Recovery',
+                title: appText(context, 'Credit Sale Recovery', 'Credit Sale Recovery'),
                 completedLabel: 'Received',
                 completed: saleLoan!.repaidAmount,
                 total: saleLoan.amount,
@@ -678,7 +678,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                   minimumSize: const Size(0, 32),
                 ),
                 icon: const Icon(Icons.payments_outlined, size: 15),
-                label: const Text('Pay Back', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800)),
+                label: Text(appText(context, 'Pay Back', 'Pay Back'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800)),
               ),
             if (saleLoan != null && saleLoan.remainingAmount > 0)
               TextButton.icon(
@@ -690,7 +690,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                   minimumSize: const Size(0, 32),
                 ),
                 icon: const Icon(Icons.call_received_rounded, size: 15),
-                label: const Text('Receive', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800)),
+                label: Text(appText(context, 'Receive', 'Receive'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800)),
               ),
             const Spacer(),
             TextButton.icon(
@@ -701,7 +701,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                 minimumSize: const Size(0, 32),
               ),
               icon: const Icon(Icons.receipt_long_outlined, size: 16),
-              label: const Text('View Entries', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+              label: Text(appText(context, 'View Entries', 'View Entries'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
             ),
           ]),
         ]),
@@ -872,7 +872,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                           children: [
                             Icon(Icons.people_alt_outlined, size: 16),
                             const SizedBox(width: 3),
-                            Text('Parties (${_parties.length})'),
+                            Text('${appText(context, 'Parties', 'Parties')} (${_parties.length})'),
                           ],
                         ),
                       ),
@@ -904,7 +904,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                     Column(children: [
                       Icon(Icons.inventory_2_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
                       SizedBox(height: 10),
-                      Text(_selectedCategory == null ? 'No assets added yet.' : 'No ${_selectedCategory!} assets found.', style: TextStyle(fontWeight: FontWeight.w700)),
+                      Text(_selectedCategory == null ? appText(context, 'No assets added yet.', 'No assets added yet.') : '${appText(context, 'No', 'No')} ${_selectedCategory!} ${appText(context, 'assets found.', 'assets found.')}, style: TextStyle(fontWeight: FontWeight.w700)),
                     ])
                   else
                     ..._visibleAssets.asMap().entries.map((entry) =>
@@ -1029,7 +1029,7 @@ class AssetDetailsScreen extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
-        title: Text('Asset Details', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+        title: Text(appText(context, 'Asset Details', 'Asset Details'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16),
@@ -1065,12 +1065,12 @@ class AssetDetailsScreen extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .16),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(asset.isSold ? 'Sold' : 'Active',
+                    child: Text(asset.isSold ? appText(context, 'Sold', 'Sold') : appText(context, 'Active', 'Active'),
                       style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 10, fontWeight: FontWeight.w700)),
                   ),
                 ]),
                 const SizedBox(height: 10),
-                Text('CURRENT ASSET VALUE', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .5)),
+                Text(appText(context, 'CURRENT ASSET VALUE', 'CURRENT ASSET VALUE'), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .5)),
                 const SizedBox(height: 4),
                 Text('$currency ${_money(currentValue)}', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 24, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 9),
@@ -1091,8 +1091,8 @@ class AssetDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Row(children: [
-            Expanded(child: Text('Related Entries', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
-            Text('${events.length} entries', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
+            Expanded(child: Text(appText(context, 'Related Entries', 'Related Entries'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
+            Text('${events.length} ${appText(context, 'entries', 'entries')}', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
           ]),
           const SizedBox(height: 9),
           if (events.isEmpty)

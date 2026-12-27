@@ -279,7 +279,7 @@ class _WalletsPageState extends State<WalletsPage> {
                     children: [
                       Text(
                         appText(context, 'My Wallets', 'میرے والٹس'),
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
                       ),
                       const SizedBox(width: 7),
                       const Expanded(child: SizedBox()),
@@ -298,8 +298,8 @@ class _WalletsPageState extends State<WalletsPage> {
                         label: Text(
                           appText(context, 'Add Wallet', 'والٹ شامل کریں'),
                           style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -324,7 +324,13 @@ class _WalletsPageState extends State<WalletsPage> {
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.tune_rounded, size: 18),
                           const SizedBox(width: 2),
-                          Text(appText(context, 'Manage', 'انتظام کریں')),
+                          Text(
+                            appText(context, 'Manage', 'انتظام کریں'),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ]),
                       ),
                     ],

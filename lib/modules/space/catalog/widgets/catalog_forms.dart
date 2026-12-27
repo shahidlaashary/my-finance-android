@@ -5,10 +5,10 @@ import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import '../services/catalog_service.dart';
 
@@ -2294,21 +2294,21 @@ class _CatalogFormsState extends State<CatalogForms> {
     child: Column(children: [
       Expanded(child: widget.kind == 'Artist'
           ? ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 10),
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 10),
               children: _fields().map((field) => Padding(
                 padding: const EdgeInsets.only(bottom: _catalogFormFieldVerticalGap),
                 child: field,
               )).toList(),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 10),
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 10),
               children: _fields().map((field) => Padding(
                 padding: const EdgeInsets.only(bottom: _catalogFormFieldVerticalGap),
                 child: field,
               )).toList(),
             )),
       const Divider(height: 1),
-      Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 14),
+      Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18,

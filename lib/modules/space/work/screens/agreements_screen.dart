@@ -6,8 +6,8 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -279,7 +279,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 10),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 10),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -341,7 +341,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 20),
+                    padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 20),
                     itemCount: filteredRows.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
@@ -634,7 +634,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 8),
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 8),
               child: Row(
                 children: [
                   Expanded(
@@ -1815,7 +1815,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               (release['artist_name']?.toString() ?? '').toLowerCase().contains(query)
             ).toList();
             return Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal,
+              padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal,
                 MediaQuery.viewInsetsOf(context).bottom + 16),
               child: SizedBox(
                 height: MediaQuery.sizeOf(context).height * .65,
@@ -2849,10 +2849,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             fontSize: 19,
             fontWeight: FontWeight.w800,
           ),
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 0),
+          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 0),
         ),
         Expanded(
-          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 16), children: [
+          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16), children: [
         if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

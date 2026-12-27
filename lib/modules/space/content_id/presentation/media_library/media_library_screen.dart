@@ -5,8 +5,8 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import '../../application/services/media_import_service.dart';
@@ -257,7 +257,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
         final colors = Theme.of(context).colorScheme;
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 28),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 28),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,7 +405,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 8),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 8),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
@@ -456,7 +456,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 10),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 10),
             child: Row(
               children: [
                 Expanded(
@@ -487,7 +487,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                             onRefresh: _load,
                             child: ListView.builder(
                               physics: const AlwaysScrollableScrollPhysics(),
-                              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 14, AppSpacing.pageHorizontal, 26),
+                              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 26),
                               itemCount: _files.length,
                               itemBuilder: (context, index) {
                                 final file = _files[index];

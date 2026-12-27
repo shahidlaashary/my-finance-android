@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -72,7 +72,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
               onClose: () => Navigator.pop(sheet),
             ),
             Expanded(
-              child: Form(key: key, child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 22), children: [
+              child: Form(key: key, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 22), children: [
                 _field(name, 'Staff Name', Icons.person_outline, requiredField: true),
                 const SizedBox(height: 12), _field(phone, 'Phone', Icons.phone_outlined, keyboard: TextInputType.phone),
                 const SizedBox(height: 12), _field(role, 'Job Title', Icons.work_outline),
@@ -113,7 +113,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       builder: (sheet) => StatefulBuilder(
         builder: (context, refresh) => Form(
           key: key,
-          child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 18, AppSpacing.pageHorizontal, 18), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18), children: [
             AppFormSheetHeader(title: tr('Pay Salary'), onClose: () => Navigator.pop(sheet), padding: EdgeInsets.zero),
             const SizedBox(height: 8), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() { staffId = v; amount.text = _staff.firstWhere((s) => s['id'] == v)['salary'].toString(); }); }),
             const SizedBox(height: 12), TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final parsed = double.tryParse((v ?? '').trim()); return parsed == null || !parsed.isFinite || parsed <= 0 ? tr('Enter a valid amount') : null; }, decoration: InputDecoration(labelText: tr('Amount'), prefixIcon: const Icon(Icons.payments_outlined), border: const OutlineInputBorder())),
@@ -138,7 +138,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       keyboardHeightFactor: .95,
       cornerRadius: 24,
       builder: (sheet) => StatefulBuilder(
-        builder: (context, refresh) => ListView(padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 18, AppSpacing.pageHorizontal, 18), children: [
+        builder: (context, refresh) => ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18), children: [
           AppFormSheetHeader(title: tr('Mark Attendance'), onClose: () => Navigator.pop(sheet), padding: EdgeInsets.zero),
           const SizedBox(height: 8), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => staffId = v); }),
           const SizedBox(height: 12), DropdownButtonFormField<String>(value: status, decoration: InputDecoration(labelText: tr('Status'), border: const OutlineInputBorder()), items: ['Present','Absent','Late','Leave','Half Day'].map((s) => DropdownMenuItem(value: s, child: Text(tr(s)))).toList(), onChanged: (v) { if (v != null) refresh(() => status = v); }),
@@ -159,7 +159,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
   }) {
     final colors = Theme.of(context).colorScheme;
     return Card(
-      margin: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 4),
+      margin: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 4),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),

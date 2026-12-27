@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -98,7 +98,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                       Expanded(
                         child: SingleChildScrollView(
                           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16),
+                          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
                           child: Form(
                             key: formKey,
                             child: Column(
@@ -172,7 +172,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 14),
+                        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 14),
                         child: Row(
                           children: [
                             Expanded(
@@ -250,7 +250,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final paid = (c['paid_amount'] as num).toDouble();
     final remaining = (total - paid).clamp(0.0, total);
     await showModalBottomSheet(context: context, isScrollControlled: true, showDragHandle: true,
-      builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
+      builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
         child: SizedBox(height: MediaQuery.of(ctx).size.height * .72, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(c['item_name'].toString(), style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           Text('${c['direction'] == 'sell' ? 'Customer' : 'Seller'}: ${c['party_name']} • ${c['phone'] ?? ''}'),
@@ -308,7 +308,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
         IconButton(tooltip: appText(context, "Add installment plan", "Add installment plan"), onPressed: _showAddMenu, icon: const Icon(Icons.add_card_rounded)),
       ]),
       body: _loading ? Center(child: CircularProgressIndicator()) : RefreshIndicator(onRefresh: _load,
-        child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16), children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), children: [
           Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
             gradient: AppTheme.sectionCardGradient(context),
             borderRadius: BorderRadius.circular(20)),

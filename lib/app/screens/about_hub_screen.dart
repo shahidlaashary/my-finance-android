@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -18,7 +18,7 @@ class AboutHubScreen extends StatelessWidget {
       _AboutEntry('Terms of Use','Important terms for using My Finance',Icons.gavel_outlined,()=>_open(context,const _TermsPage())),
       _AboutEntry('Storage Information','Local database and attachment storage details',Icons.storage_outlined,()=>_open(context,const _StoragePage())),
     ];
-    return Scaffold(appBar:AppBar(title:Text(appText(context, "About My Finance", "About My Finance"),style:const TextStyle(fontWeight:FontWeight.bold))),body:ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,16,AppSpacing.pageHorizontal,16),children:[
+    return Scaffold(appBar:AppBar(title:Text(appText(context, "About My Finance", "About My Finance"),style:const TextStyle(fontWeight:FontWeight.bold))),body:ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,16,AppPagePadding.defaultHorizontal,16),children:[
       Container(
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
@@ -128,7 +128,7 @@ class _AboutEntry{final String title,subtitle;final IconData icon;final VoidCall
 class _InfoPage extends StatelessWidget{
   final String title;final IconData icon;final List<Widget> children;
   const _InfoPage({required this.title,required this.icon,required this.children});
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, title, title))),body:ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,18,AppSpacing.pageHorizontal,18),children:[Icon(icon,size:38,color:Theme.of(context).colorScheme.primary),const SizedBox(height:14),...children]));
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, title, title))),body:ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,18,AppPagePadding.defaultHorizontal,18),children:[Icon(icon,size:38,color:Theme.of(context).colorScheme.primary),const SizedBox(height:14),...children]));
 }
 class _AppDetailsPage extends StatelessWidget{
   const _AppDetailsPage();
@@ -160,7 +160,7 @@ class _QuickTourPageState extends State<_QuickTourPage>{
   ];
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Quick Tour", "Quick Tour"))),body:Column(children:[
     Expanded(child:PageView.builder(controller:_controller,itemCount:_steps.length,onPageChanged:(v)=>setState(()=>_index=v),itemBuilder:(context,i){final s=_steps[i];return Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(s.$1,size:76,color:Theme.of(context).colorScheme.primary),const SizedBox(height:28),Text(appText(context, s.$2, s.$2),style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w800)),const SizedBox(height:14),Text(appText(context, s.$3, s.$3),textAlign:TextAlign.center,style:Theme.of(context).textTheme.bodyLarge)]));})),
-    Padding(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,8,AppSpacing.pageHorizontal,28),child:Row(children:[Text('${_index+1} / ${_steps.length}'),const Spacer(),TextButton(onPressed:_index==0?null:()=>_controller.previousPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, "Back", "Back"))),const SizedBox(width:8),FilledButton(onPressed:()=>_index==_steps.length-1?Navigator.pop(context):_controller.nextPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, _index==_steps.length-1?'Finish':'Next', _index==_steps.length-1?'Finish':'Next')))])),
+    Padding(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,8,AppPagePadding.defaultHorizontal,28),child:Row(children:[Text('${_index+1} / ${_steps.length}'),const Spacer(),TextButton(onPressed:_index==0?null:()=>_controller.previousPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, "Back", "Back"))),const SizedBox(width:8),FilledButton(onPressed:()=>_index==_steps.length-1?Navigator.pop(context):_controller.nextPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, _index==_steps.length-1?'Finish':'Next', _index==_steps.length-1?'Finish':'Next')))])),
   ]));
 }
 class _PrivacyPage extends StatelessWidget{
@@ -197,7 +197,7 @@ class _StoragePageState extends State<_StoragePage>{
   String _size(int n){if(n<1024)return '$n B';if(n<1024*1024)return '${(n/1024).toStringAsFixed(1)} KB';if(n<1024*1024*1024)return '${(n/1024/1024).toStringAsFixed(2)} MB';return '${(n/1024/1024/1024).toStringAsFixed(2)} GB';}
   Future<void> _refresh()async{setState((){_loading=true;_dbBytes=0;_attachmentBytes=0;_attachmentFiles=0;_error=null;});await _load();}
   Future<void> _load()async{try{final dbDir=await getDatabasesPath();final dbPath=p.join(dbDir,'finance.db');final dbFile=File(dbPath);final docs=await getApplicationDocumentsDirectory();final attach=Directory(p.join(docs.path,'my_finance_attachments'));final bytes=await _folderSize(attach);if(mounted)setState(()=>_dbPath=dbPath);if(mounted)setState(()=>_attachmentPath=attach.path);if(await dbFile.exists())_dbBytes=await dbFile.length();_attachmentBytes=bytes;}catch(e){_error=e.toString();}finally{if(mounted)setState(()=>_loading=false);}}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Storage Information", "Storage Information")),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),body:_loading?const Center(child:CircularProgressIndicator()):ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,18,AppSpacing.pageHorizontal,18),children:[
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Storage Information", "Storage Information")),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),body:_loading?const Center(child:CircularProgressIndicator()):ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,18,AppPagePadding.defaultHorizontal,18),children:[
     if(_error!=null)Text('Could not read storage information: $_error'),
     _SectionTitle('Storage Summary'),_InfoLine('Database size',_size(_dbBytes)),_InfoLine('Attachments size',_size(_attachmentBytes)),_InfoLine('Attachment files','$_attachmentFiles'),_InfoLine('Total measured size',_size(_dbBytes+_attachmentBytes)),
     const SizedBox(height:16),_SectionTitle('Database Storage'),_BodyText('Financial records are stored in the app’s local SQLite database.'),_PathCard(path:_dbPath??'Not available'),

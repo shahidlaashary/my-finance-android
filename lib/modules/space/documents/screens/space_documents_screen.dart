@@ -1,7 +1,7 @@
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -516,7 +516,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
         children: [
           if (_documents.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 10),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 10),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -603,7 +603,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 100),
+                        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 100),
                         itemCount: _documents.length,
                         itemBuilder: (_, index) => _documentCard(_documents[index]),
                       ),
@@ -808,7 +808,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                 ),
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 12),
+                    padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12),
                     child: SingleChildScrollView(
                       primary: false,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -1112,7 +1112,7 @@ class _DocumentDetailsScreen extends StatelessWidget {
         actions: [IconButton(onPressed: onEdit, icon: Icon(Icons.edit_outlined))],
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+        padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
         children: [
           Card(
             child: Padding(

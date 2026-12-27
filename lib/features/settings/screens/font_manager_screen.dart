@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -422,7 +422,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           child: _deletedFonts.isEmpty
               ? Center(child: Text(appText(context, "Recently Deleted is empty.", "Recently Deleted is empty.")))
               : ListView(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+                  padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
                   children: [
                     Text(appText(context, "Recently Deleted", "Recently Deleted"), style: Theme.of(sheetContext).textTheme.titleLarge),
                     const SizedBox(height: 8),
@@ -462,7 +462,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         isScrollControlled: true,
         builder: (sheetContext) => SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -494,7 +494,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
+          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -609,7 +609,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     final hasFonts = showingBuiltIn ? builtInFonts.isNotEmpty : visibleFonts.isNotEmpty;
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+      padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
       children: [
         if (_loading)
           Padding(
@@ -802,7 +802,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
 
   Widget _buildCategories() {
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+      padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
       children: [
         _FontManagerHeader(
           icon: Icons.category_outlined,
@@ -882,7 +882,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         : '${(totalBytes / (1024 * 1024)).toStringAsFixed(2)} MB';
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+      padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
       children: [
         _FontManagerHeader(
           icon: Icons.settings_outlined,

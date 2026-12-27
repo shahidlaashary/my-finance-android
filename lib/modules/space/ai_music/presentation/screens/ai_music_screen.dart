@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:path/path.dart' as p;
@@ -645,7 +645,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),
+          padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -711,7 +711,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     final colors = Theme.of(context).colorScheme;
     final recent = _projects.take(3).toList();
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+      padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
       children: [
         GridView.count(
           crossAxisCount: 2,
@@ -788,7 +788,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
 
   Widget _toolsTab(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
       children: [
         _heading(context, 'Music tools', 'Open the utilities already available in AI Music.'),
         const SizedBox(height: 12),
@@ -840,7 +840,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   Widget _createTab(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 28),
+      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 28),
       children: [
         _field('Song title (optional)', hint: 'Name your track', controller: _title),
         const SizedBox(height: 10),
@@ -1135,7 +1135,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   ]);
 
   Widget _studioTab(BuildContext context) {
-    return ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
       _heading(context, 'Production workspace',
           'On-device audio editing tools for your saved song projects.'),
       const SizedBox(height: 12),
@@ -1221,7 +1221,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       Text(appText(context, 'Your song projects will appear here.', 'آپ کے گانوں کے پروجیکٹس یہاں نظر آئیں گے۔')),
       const SizedBox(height: 10), FilledButton(onPressed: () => selectSection(1), child: Text(appText(context, 'Create a song', 'گانا بنائیں'))),
     ])));
-    return ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
       _heading(context, 'Your music library', _projects.length.toString() + ' saved projects'),
       const SizedBox(height: 12),
       ..._projects.map((project) => Card(child: Padding(
@@ -1267,7 +1267,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   Widget _voicesTab(BuildContext context) {
     final builtIn = _voices.where((v) => v.isBuiltIn).toList();
     final custom = _voices.where((v) => !v.isBuiltIn).toList();
-    return ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
       Row(children: [
         Expanded(child: _heading(context, 'Vocal profiles', 'Original Pakistani and Saraiki style profiles, plus authorized reference recordings.')),
         IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: 'Add authorized voice reference'),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -143,7 +143,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       keyboardHeightFactor: .95,
       cornerRadius: 24,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
-        return Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
+        return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AppFormSheetHeader(title: budget == null ? 'Create Budget' : 'Edit Budget', onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero),
@@ -640,7 +640,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             ],
                           )
                         : ListView(
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 16),
+                            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 16),
                             children: visibleBudgets.asMap().entries
                                 .map((entry) => _budgetCard(
                                       entry.value,

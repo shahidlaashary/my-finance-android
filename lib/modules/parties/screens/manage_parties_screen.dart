@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
@@ -243,7 +243,7 @@ class _ManagePartiesState extends State<ManageParties> {
                   ),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 12),
+                      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 12),
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Center(child: Column(children: [
@@ -382,7 +382,7 @@ class _ManagePartiesState extends State<ManageParties> {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 7, AppSpacing.pageHorizontal, 9 + MediaQuery.paddingOf(context).bottom),
+                    padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 7, AppPagePadding.defaultHorizontal, 9 + MediaQuery.paddingOf(context).bottom),
                     child: SizedBox(width: double.infinity, child: FilledButton.icon(
                       style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
                       onPressed: () { if (formKey.currentState!.validate()) Navigator.pop(sheetContext, true); },
@@ -540,7 +540,7 @@ class _ManagePartiesState extends State<ManageParties> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 8),
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 8),
                 child: Row(children: [
                   Expanded(
                     child: Text(
@@ -558,7 +558,7 @@ class _ManagePartiesState extends State<ManageParties> {
                 child: loans.isEmpty
                     ? Center(child: Text('No loan history for this party.'))
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
+                        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                         itemCount: loans.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 2),
                         itemBuilder: (_, index) {
@@ -694,7 +694,7 @@ class _ManagePartiesState extends State<ManageParties> {
         children: [
           if (_searchVisible)
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 8),
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 8),
               child: TextField(
                 autofocus: true,
                 onChanged: (value) => setState(() => _search = value),
@@ -750,7 +750,7 @@ class _ManagePartiesState extends State<ManageParties> {
                         ),
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 100),
+                        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 100),
                         itemCount: filtered.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {

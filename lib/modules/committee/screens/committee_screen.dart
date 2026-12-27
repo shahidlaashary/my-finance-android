@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
@@ -58,7 +58,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
-          return Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 16), child: Column(
+          return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16), child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Center(
@@ -225,7 +225,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
           const SizedBox(height:6), Text(appText(context, "Create a fixed-turn committee and add its members.", "Create a fixed-turn committee and add its members."),textAlign:TextAlign.center),
           const SizedBox(height:16), FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:Text(appText(context, "Create Committee", "Create Committee"))),
         ]))) :
-        RefreshIndicator(onRefresh:_load,child:ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,16,AppSpacing.pageHorizontal,16),children:[
+        RefreshIndicator(onRefresh:_load,child:ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,16,AppPagePadding.defaultHorizontal,16),children:[
           ...committees.map((c) {
             final collected=(c['collected'] as num?)?.toDouble()??0;
             final paid=(c['paid_out'] as num?)?.toDouble()??0;
@@ -400,7 +400,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final dueTotal=(c['installment_amount'] as num).toDouble()*dueCycles*members.length;
     final pending=(dueTotal-collected).clamp(0.0,double.infinity).toDouble();
     final next=members.where((m)=>(m['received'] as num).toDouble()<(c['installment_amount'] as num).toDouble()*members.length-0.000001).toList();
-    return ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,16,AppSpacing.pageHorizontal,16),children:[
+    return ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,16,AppPagePadding.defaultHorizontal,16),children:[
       Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(c['status'].toString().toUpperCase(),style:TextStyle(fontWeight:FontWeight.bold,color:Theme.of(context).colorScheme.secondary)),
         const SizedBox(height:8),Text('${c['frequency']} • ${members.length} members'),
@@ -461,7 +461,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final paid=rows.where((e)=>e['entry_type']=='Installment').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
     final received=rows.where((e)=>e['entry_type']=='Payout').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
     await showModalBottomSheet<void>(context:context,isScrollControlled:true,showDragHandle:true,
-      builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,0,AppSpacing.pageHorizontal,20),child:SizedBox(
+      builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,0,AppPagePadding.defaultHorizontal,20),child:SizedBox(
         height:MediaQuery.of(ctx).size.height*0.72,
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(member['name'].toString(),style:Theme.of(ctx).textTheme.titleLarge),

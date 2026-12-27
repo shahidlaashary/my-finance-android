@@ -302,7 +302,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         style: const TextStyle(fontWeight: FontWeight.bold))),
       body: Stack(children: [
         SafeArea(child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 10),
           child: Column(children: [
             _buildHeader(context),
             const SizedBox(height: 9),

@@ -159,7 +159,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
   }) {
     final colors = Theme.of(context).colorScheme;
     return Card(
-      margin: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 4),
+      margin: const EdgeInsets.only(top: 5, bottom: 4),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -228,7 +228,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       bottom: TabBar(controller: _tabs, tabs: [Tab(text: tr('Staff')), Tab(text: tr('Salary')), Tab(text: tr('Attendance'))]),
     ),
     body: _loading ? const Center(child: CircularProgressIndicator()) : TabBarView(controller: _tabs, children: [
-      _filteredStaff.isEmpty ? _empty(_staff.isEmpty ? 'No staff added yet' : 'No matching staff found') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _filteredStaff.length, itemBuilder: (context, i) { final s = _filteredStaff[i]; return _compactRecordCard(
+      _filteredStaff.isEmpty ? _empty(_staff.isEmpty ? 'No staff added yet' : 'No matching staff found') : ListView.builder(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 16), itemCount: _filteredStaff.length, itemBuilder: (context, i) { final s = _filteredStaff[i]; return _compactRecordCard(
         icon: Icons.person_outline_rounded,
         title: s['name'].toString(),
         subtitle: [s['role'], s['phone']].where((v) => v != null && v.toString().isNotEmpty).join(' • '),
@@ -256,8 +256,8 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
           ],
         ),
       ); }),
-      _salaries.isEmpty ? _empty('No salary payments yet') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _salaries.length, itemBuilder: (context, i) { final s = _salaries[i]; return _compactRecordCard(icon: Icons.payments_outlined, title: _staffName(s['staff_id'] as int), subtitle: DateFormat.yMMMd().format(DateTime.parse(s['paid_at'].toString())), trailing: Text(s['amount'].toString(), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))); }),
-      _attendance.isEmpty ? _empty('No attendance records yet') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _attendance.length, itemBuilder: (context, i) { final a = _attendance[i]; return _compactRecordCard(icon: Icons.event_available_outlined, title: _staffName(a['staff_id'] as int), subtitle: DateFormat.yMMMd().format(DateTime.parse(a['attendance_date'].toString())), trailing: Chip(label: Text(tr(a['status'].toString())))); }),
+      _salaries.isEmpty ? _empty('No salary payments yet') : ListView.builder(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 16), itemCount: _salaries.length, itemBuilder: (context, i) { final s = _salaries[i]; return _compactRecordCard(icon: Icons.payments_outlined, title: _staffName(s['staff_id'] as int), subtitle: DateFormat.yMMMd().format(DateTime.parse(s['paid_at'].toString())), trailing: Text(s['amount'].toString(), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))); }),
+      _attendance.isEmpty ? _empty('No attendance records yet') : ListView.builder(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 16), itemCount: _attendance.length, itemBuilder: (context, i) { final a = _attendance[i]; return _compactRecordCard(icon: Icons.event_available_outlined, title: _staffName(a['staff_id'] as int), subtitle: DateFormat.yMMMd().format(DateTime.parse(a['attendance_date'].toString())), trailing: Chip(label: Text(tr(a['status'].toString())))); }),
     ]),
   );
 }

@@ -127,7 +127,7 @@ extension CatalogSharedLists on CatalogSectionState {
     final query = tabSearchQueries[tab] ?? '';
     final filterMode = filterModeFor(tab);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -417,14 +417,14 @@ extension CatalogSharedLists on CatalogSectionState {
             child: listLayout
                 ? ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(12, listTopPadding, 12, 20),
+                    padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, listTopPadding, AppPagePadding.defaultHorizontal, 20),
                     itemCount: rows.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 6),
                     itemBuilder: (context, index) => itemBuilder(rows[index]),
                   )
                 : GridView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
+                    padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 20),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 10,

@@ -599,7 +599,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   Widget _dashboard() {
     final due = _dueReminders();
     final distance = _vehicles.fold<double>(0, (sum, v) => sum + _distanceFor(v['id'] as int));
-    return RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 100), children: [
+    return RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 100), children: [
       Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
         gradient: LinearGradient(colors: [_green, Theme.of(context).colorScheme.primaryContainer], begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.circular(18)),
@@ -689,7 +689,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     ]),
   );
 
-  Widget _vehiclesTab() => RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 100), children: [
+  Widget _vehiclesTab() => RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 100), children: [
     if (_vehicles.isEmpty) _empty('No vehicles yet', 'Use Add Vehicle to create your first vehicle profile.', Icons.directions_car_outlined)
     else ..._vehicles.map(_vehicleCard),
   ]));

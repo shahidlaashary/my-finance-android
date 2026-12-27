@@ -113,7 +113,7 @@ class _ManagePartiesState extends State<ManageParties> {
     final individuals = activeParties.where((p) => (p['party_type']?.toString() ?? 'Individual').toLowerCase() != 'business').length;
     final businesses = activeParties.length - individuals;
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+      margin: const EdgeInsets.only(top: 12, bottom: 4),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: AppTheme.sectionCardGradient(context),
@@ -715,10 +715,10 @@ class _ManagePartiesState extends State<ManageParties> {
                 ),
               ),
             ),
-          if (!_loading && _parties.isNotEmpty) _partyOverviewCard(),
+          if (!_loading && _parties.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: AppPagePadding.defaultHorizontal), child: _partyOverviewCard()),
           if (!_loading)
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 4),
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary, borderRadius: BorderRadius.circular(14),

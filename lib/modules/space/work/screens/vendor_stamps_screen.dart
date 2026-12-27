@@ -149,7 +149,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       (stamp) => stamp['id'] == _selectedDefaultStampId,
     );
     return Card(
-      margin: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 8),
+      margin: const EdgeInsets.symmetric(vertical: 12),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -721,7 +721,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                   ).toList();
                   return Column(
                     children: [
-                      _stampSettings(rows),
+                      Padding(padding: const EdgeInsets.symmetric(horizontal: AppPagePadding.defaultHorizontal), child: _stampSettings(rows)),
                       Expanded(
                         child: vendorRows.isEmpty
                             ? Center(child: Text(appText(context, 'No stamps added for this vendor yet.', 'اس وینڈر کے لیے ابھی کوئی اسٹیمپ شامل نہیں کیا گیا۔')))

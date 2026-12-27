@@ -1079,12 +1079,14 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         ],
       ),
       body: SafeArea(
-        child: Column(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppPagePadding.defaultHorizontal),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
           if (MediaQuery.of(context).viewInsets.bottom == 0 || _titleFocus.hasFocus)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: TextField(
                 controller: _title,
                 focusNode: _titleFocus,
@@ -1102,7 +1104,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           Expanded(
             child: Container(
               width: double.infinity,
-              margin: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 12),
+              margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
                 color: colors.surface,
                 border: Border.all(color: colors.outlineVariant),
@@ -1130,7 +1132,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               ]),
             ),
           ),
-        ]),
+          ]),
+        ),
       ),
     );
   }

@@ -755,7 +755,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
               _pickNotePdfs();
             }
           },
-          itemBuilder: (context) => const [
+          itemBuilder: (context) => [
             PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
             PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
             PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),

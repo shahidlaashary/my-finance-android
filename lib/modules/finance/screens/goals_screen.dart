@@ -464,6 +464,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     Color color,
   ) {
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -533,6 +534,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: GridView.count(
                   crossAxisCount: 2,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   childAspectRatio: 1.65,

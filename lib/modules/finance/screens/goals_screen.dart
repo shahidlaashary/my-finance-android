@@ -139,21 +139,19 @@ class _GoalsScreenState extends State<GoalsScreen> {
       setSheetState(() => pendingAttachments.add({'path': path, 'name': name}));
     }
 
-    Future<void> pickGoalPhoto(StateSetter setSheetState) async {
-      final photo = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 85);
-      if (photo != null) await addPendingFile(photo.path, photo.name, setSheetState);
-    }
-
-    Future<void> pickGoalGallery(StateSetter setSheetState) async {
-      final photos = await ImagePicker().pickMultiImage(imageQuality: 85);
-      for (final photo in photos) {
-        await addPendingFile(photo.path, photo.name, setSheetState);
+    Future<void> pickGoalAttachment(String type, StateSetter setSheetState) async {
+      if (type == 'camera' || type == 'gallery') {
+        final photo = await ImagePicker().pickImage(
+          source: type == 'camera' ? ImageSource.camera : ImageSource.gallery,
+          imageQuality: 85,
+        );
+        if (photo != null) await addPendingFile(photo.path, photo.name, setSheetState);
+        return;
       }
-    }
-
-    Future<void> pickGoalPdfs(StateSetter setSheetState) async {
       final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom, allowedExtensions: ['pdf'], allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        allowMultiple: true,
       );
       if (result == null) return;
       for (final file in result.files) {
@@ -232,45 +230,34 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     )),
                   ]),
                   SizedBox(height: 12),
-                  TextFormField(controller: notesController, maxLines: 2, decoration: decoration('Notes (optional)', Icons.notes_outlined)),
-                  const SizedBox(height: 10),
-                  if (goal == null) ...[
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Row(children: [
-                            const Icon(Icons.attach_file, size: 19),
-                            const SizedBox(width: 8),
-                            const Expanded(child: Text('Attachments', style: TextStyle(fontWeight: FontWeight.w700))),
-                            Text('${pendingAttachments.length}'),
-                          ]),
-                          const SizedBox(height: 10),
-                          Wrap(spacing: 8, runSpacing: 8, children: [
-                            OutlinedButton.icon(onPressed: () => pickGoalPhoto(setSheetState),
-                              icon: const Icon(Icons.camera_alt_outlined), label: Text(appText(context, 'Camera', 'کیمرہ'))),
-                            OutlinedButton.icon(onPressed: () => pickGoalGallery(setSheetState),
-                              icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'گیلری'))),
-                            OutlinedButton.icon(onPressed: () => pickGoalPdfs(setSheetState),
-                              icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
-                          ]),
-                          if (pendingAttachments.isNotEmpty) ...[
-                            const Divider(height: 18),
-                            ...pendingAttachments.asMap().entries.map((entry) => ListTile(
-                              dense: true, contentPadding: EdgeInsets.zero,
-                              leading: Icon(entry.value['name']!.toLowerCase().endsWith('.pdf')
-                                ? Icons.picture_as_pdf_outlined : Icons.image_outlined),
-                              title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis),
-                              trailing: IconButton(icon: const Icon(Icons.close_rounded, size: 19),
-                                onPressed: () => setSheetState(() => pendingAttachments.removeAt(entry.key))),
-                            )),
-                          ],
-                        ]),
+                  TextFormField(
+                    controller: notesController,
+                    maxLines: 2,
+                    decoration: decoration('Notes (optional)', Icons.notes_outlined).copyWith(
+                      suffixIcon: PopupMenuButton<String>(
+                        tooltip: 'Add attachment',
+                        icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
+                        onSelected: (value) => pickGoalAttachment(value, setSheetState),
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(value: 'camera', child: Text('Camera')),
+                          PopupMenuItem(value: 'gallery', child: Text('Gallery')),
+                          PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+                        ],
                       ),
                     ),
-                  ] else
+                  ),
+                  if (pendingAttachments.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        '${pendingAttachments.length} attachment(s) selected',
+                        style: TextStyle(color: Theme.of(context).colorScheme.primary),
+                      ),
+                    ),
+                  if (goal != null) ...[
+                    const SizedBox(height: 8),
                     AttachmentSection(ownerType: 'goal', ownerId: attachmentGoalId!),
+                  ],
                   SizedBox(height: 16),
                   Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: 10),
                     Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(goal == null ? 'Create Goal' : 'Update Goal'),
@@ -286,25 +273,25 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             savedAmount: goal?.savedAmount ?? 0, startDate: startDate, targetDate: targetDate, walletId: walletId, notes: notesController.text.trim(),
                             isCompleted: goal?.isCompleted ?? false, createdAt: goal?.createdAt ?? DateTime.now());
                           if (attachmentGoalId == null) {
-                            final newId = await GoalsService.addGoal(model);
-                            var failedAttachments = 0;
-                            for (final attachment in pendingAttachments) {
-                              try {
-                                await AttachmentService.addAttachment(
-                                  ownerType: 'goal',
-                                  ownerId: newId,
-                                  sourcePath: attachment['path']!,
-                                  originalFileName: attachment['name'],
-                                );
-                              } catch (_) {
-                                failedAttachments++;
-                              }
-                            }
-                            if (failedAttachments > 0) {
-                              _message('$failedAttachments attachment(s) could not be saved. You can add them from Edit Goal.');
-                            }
+                            attachmentGoalId = await GoalsService.addGoal(model);
                           } else {
                             await GoalsService.updateGoal(model);
+                          }
+                          var failedAttachments = 0;
+                          for (final attachment in pendingAttachments) {
+                            try {
+                              await AttachmentService.addAttachment(
+                                ownerType: 'goal',
+                                ownerId: attachmentGoalId!,
+                                sourcePath: attachment['path']!,
+                                originalFileName: attachment['name'],
+                              );
+                            } catch (_) {
+                              failedAttachments++;
+                            }
+                          }
+                          if (failedAttachments > 0) {
+                            _message('$failedAttachments attachment(s) could not be saved.');
                           }
                           if (!sheetContext.mounted) return;
                           Navigator.pop(sheetContext);

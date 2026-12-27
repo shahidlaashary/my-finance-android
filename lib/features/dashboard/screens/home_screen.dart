@@ -184,7 +184,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
         goalCurrencies = {
           for (final goal in activeGoals.take(2))
             if (goal.walletId != null)
-              goal.id!: (walletCurrencyMap[goal.walletId] ?? baseCurrency).toString(),
+              goal.id!: walletCurrencyMap[goal.walletId!] ?? baseCurrency,
         };
         recentTransactions = recent;
         loading = false;

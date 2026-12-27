@@ -187,7 +187,6 @@ class AiMusicDatabaseSchema {
       {'id':'builtin-pak-classical','display_name':'Pakistani Classical — Ornamented','category':'Pakistani Classical','voice_description':'Original classical-inspired voice profile with melismatic phrasing and controlled pitch movement.','language_tags':'Urdu','style_tags':'classical, semi-classical, ornamented'},
       {'id':'builtin-pak-pop-male','display_name':'Pakistani Pop — Contemporary Male','category':'Pakistani Pop','voice_description':'Original contemporary pop tenor with clean articulation and dynamic chorus delivery.','language_tags':'Urdu, English','style_tags':'pop, contemporary, radio'},
       {'id':'builtin-pak-pop-female','display_name':'Pakistani Pop — Contemporary Female','category':'Pakistani Pop','voice_description':'Original contemporary pop mezzo with clear tone, expressive dynamics and modern phrasing.','language_tags':'Urdu, English','style_tags':'pop, contemporary, melodic'},
-      {'id':'builtin-punjabi-folk','display_name':'Punjabi Folk — Powerful','category':'Punjabi Folk','voice_description':'Original powerful folk vocal profile with rhythmic phrasing and robust projection.','language_tags':'Punjabi','style_tags':'folk, energetic, rustic'},
       {'id':'builtin-qawwali-lead','display_name':'Qawwali — Lead Vocal','category':'Qawwali','voice_description':'Original qawwali lead profile with emphatic phrasing, sustained projection and call-response awareness.','language_tags':'Urdu','style_tags':'qawwali, devotional, powerful'},
     ];
     final batch = db.batch();

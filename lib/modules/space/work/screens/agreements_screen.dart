@@ -634,7 +634,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 8, 8),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 8),
               child: Row(
                 children: [
                   Expanded(
@@ -1815,7 +1815,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               (release['artist_name']?.toString() ?? '').toLowerCase().contains(query)
             ).toList();
             return Padding(
-              padding: EdgeInsets.fromLTRB(16, 12, 16,
+              padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal,
                 MediaQuery.viewInsetsOf(context).bottom + 16),
               child: SizedBox(
                 height: MediaQuery.sizeOf(context).height * .65,

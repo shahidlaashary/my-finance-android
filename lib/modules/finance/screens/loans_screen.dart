@@ -294,30 +294,30 @@ class LoansScreenState extends State<LoansScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppFormSheetHeader(
-                      title: 'Edit Loan',
+                      title: appText(context, 'Edit Loan', 'Edit Loan'),
                       onClose: () => Navigator.pop(sheetContext, false),
                       padding: EdgeInsets.zero,
                       showDragHandle: true,
                     ),
                     const SizedBox(height: 8),
-                    TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Loan Amount (${loan.currency})')),
+                    TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${appText(context, 'Loan Amount', 'Loan Amount')} (${loan.currency})')),
                     const SizedBox(height: 12),
                     Row(children: [
                       Expanded(child: OutlinedButton.icon(
                         onPressed: () async { final date = await _pickDate(lendingDate); if (date != null) setSheetState(() => lendingDate = date); },
                         icon: Icon(Icons.calendar_month_outlined, size: 18),
-                        label: Text('Start: ${_dateString(lendingDate)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        label: Text('${appText(context, 'Start', 'Start')}: ${_dateString(lendingDate)}', maxLines: 1, overflow: TextOverflow.ellipsis),
                       )),
                       const SizedBox(width: 8),
                       Expanded(child: OutlinedButton.icon(
                         onPressed: () async { final date = await _pickDate(dueDate ?? lendingDate); if (date != null) setSheetState(() => dueDate = date); },
                         icon: Icon(Icons.event_outlined, size: 18),
-                        label: Text(dueDate == null ? 'Set Due Date' : 'Due: ${_dateString(dueDate!)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        label: Text(dueDate == null ? appText(context, 'Set Due Date', 'Set Due Date') : '${appText(context, 'Due', 'Due')}: ${_dateString(dueDate!)}', maxLines: 1, overflow: TextOverflow.ellipsis),
                       )),
                     ]),
                     if (dueDate != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setSheetState(() => dueDate = null), child: Text(appText(context, 'Clear Due Date', 'مقررہ تاریخ صاف کریں')))),
                     const SizedBox(height: 8),
-                    TextField(controller: notesController, maxLines: 3, decoration: InputDecoration(labelText: 'Notes')),
+                    TextField(controller: notesController, maxLines: 3, decoration: InputDecoration(labelText: appText(context, 'Notes', 'Notes'))),
                     const SizedBox(height: 10),
                     AttachmentSection(
                       ownerType: AttachmentOwnerTypes.loan,
@@ -475,7 +475,7 @@ class LoansScreenState extends State<LoansScreen> {
                           style: TextStyle(fontSize: 25,
                             fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                         const SizedBox(height: 4),
-                        Text('Total Loan Amount',
+                        Text(appText(context, 'Total Loan Amount', 'Total Loan Amount'),
                           style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
                         const SizedBox(height: 3),
                         Row(children: [
@@ -487,7 +487,7 @@ class LoansScreenState extends State<LoansScreen> {
                         ]),
                         const SizedBox(height: 3),
                         Row(children: [
-                          Expanded(child: Text('Repayment Progress',
+                          Expanded(child: Text(appText(context, 'Repayment Progress', 'Repayment Progress'),
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
                           Text('${(progress * 100).round()}%',
                             style: TextStyle(fontSize: 12, color: statusColor,
@@ -515,7 +515,7 @@ class LoansScreenState extends State<LoansScreen> {
                         ]),
                         if (loan.notes.isNotEmpty) ...[
                           const SizedBox(height: 8),
-                          Text('Notes', style: TextStyle(fontSize: 11,
+                          Text(appText(context, 'Notes', 'Notes'), style: TextStyle(fontSize: 11,
                             color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 3),
                           Text(loan.notes),
@@ -589,7 +589,7 @@ class LoansScreenState extends State<LoansScreen> {
                       );
                     }
                     if (snapshot.hasError) {
-                      return Text('Could not load payment entries: ${snapshot.error}');
+                      return Text('${appText(context, 'Could not load payment entries', 'Could not load payment entries')}: ${snapshot.error}');
                     }
                     final repayments = snapshot.data ?? [];
                     if (repayments.isEmpty) {
@@ -603,7 +603,7 @@ class LoansScreenState extends State<LoansScreen> {
                             Icon(Icons.receipt_long_outlined,
                               size: 32, color: Theme.of(context).hintColor),
                             const SizedBox(height: 8),
-                            Text('No payment entries yet',
+                            Text(appText(context, 'No payment entries yet', 'No payment entries yet'),
                               style: TextStyle(fontWeight: FontWeight.w600)),
                           ]),
                         ),
@@ -1039,7 +1039,7 @@ class LoansScreenState extends State<LoansScreen> {
                                     Icon(Icons.receipt_long_rounded, color: Theme.of(context).colorScheme.onTertiaryContainer, size: 13),
                                     const SizedBox(width: 4),
                                     Flexible(
-                                      child: Text('Total Loans  ${_loans.length}',
+                                      child: Text('${appText(context, 'Total Loans', 'Total Loans')}  ${_loans.length}',
                                         maxLines: 1, overflow: TextOverflow.ellipsis,
                                         style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 9, fontWeight: FontWeight.w700)),
                                     ),
@@ -1054,7 +1054,7 @@ class LoansScreenState extends State<LoansScreen> {
                                     Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.onTertiaryContainer, size: 13),
                                     const SizedBox(width: 3),
                                     Flexible(
-                                      child: Text('Overdue  $overdueCount',
+                                      child: Text('${appText(context, 'Overdue', 'Overdue')}  $overdueCount',
                                         maxLines: 1, overflow: TextOverflow.ellipsis,
                                         style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
                                     ),

@@ -228,7 +228,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: stage,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: appText(context, 'Stage', 'Stage'),
                     border: OutlineInputBorder(),
                   ),
@@ -429,7 +429,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           value: selected,
           isExpanded: true,
           isDense: true,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             border: OutlineInputBorder(),
             isDense: true,
             contentPadding: const EdgeInsets.only(left: 6, right: 6, top: 8, bottom: 8),
@@ -684,7 +684,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                   minLines: 3,
                                   maxLines: 5,
                                   textAlignVertical: TextAlignVertical.top,
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     labelText: appText(context, 'English Declaration', 'English Declaration'),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(),
@@ -699,7 +699,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                       ? _config['declarationUrduFont']?.toString()
                                       : 'urdu',
                                   isExpanded: true,
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     labelText: appText(context, 'Urdu Declaration Font', 'Urdu Declaration Font'),
                                     border: OutlineInputBorder(),
                                     isDense: true,
@@ -733,7 +733,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                     fontFamily: _urduPreviewFontFamily,
                                   ),
                                   textAlignVertical: TextAlignVertical.top,
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     labelText: appText(context, 'Urdu Declaration', 'Urdu Declaration'),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(),
@@ -1594,7 +1594,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
               child: DropdownButtonFormField<String>(
                 value: const ['A3', 'A4', 'A5', 'Legal', 'Letter', 'Custom Size'].contains(_config['pageSize']?.toString()) ? _config['pageSize']?.toString() : 'A4',
                 isDense: true,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: appText(context, 'Page Size', 'Page Size'),
                   border: OutlineInputBorder(),
                   isDense: true,

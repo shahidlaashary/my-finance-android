@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:flutter/services.dart';
@@ -311,7 +312,7 @@ class _WalletsPageState extends State<WalletsPage> {
                           visualDensity: VisualDensity.compact,
                         ),
                         onPressed: () async {
-                          await Navigator.push(context, MaterialPageRoute(
+                          await financeNavigator(context).push(context, MaterialPageRoute(
                             builder: (_) => WalletManagementPage(
                               hideBalances: hideBalances,
                               numberFormat: numberFormat,
@@ -383,7 +384,7 @@ class _WalletsPageState extends State<WalletsPage> {
                         ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(16),
-                          onTap: () => Navigator.push(context, MaterialPageRoute(
+                          onTap: () => financeNavigator(context).push(context, MaterialPageRoute(
                             builder: (_) => TransactionsScreen(
                               walletId: wallet['id'] as int,
                               walletName: wallet['name'] as String,

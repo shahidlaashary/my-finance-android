@@ -703,12 +703,12 @@ class _StatsScreenState extends State<StatsScreen> {
       pw.Text('$pdfCurrency: $_currency'),
       if (!statementOnly) ...[
         pw.SizedBox(height: 14),
-        pw.Text(appText(context, 'Financial Summary', 'Financial Summary'), style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+        pw.Text(pdfFinancialSummary, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
         pw.TableHelper.fromTextArray(headers: ['Income', 'Expenses', 'Net'],
           data: [[_numberFormat.format(_totals['income']), _numberFormat.format(_totals['expense']), _numberFormat.format(_totals['net'])]]),
       ],
       pw.SizedBox(height: 14),
-      pw.Text(appText(context, 'Transaction Details', 'Transaction Details'), style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+      pw.Text(pdfTransactionDetails, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
       if (rows.isEmpty) pw.Text(pdfNoTransactions),
       if (rows.isNotEmpty) pw.TableHelper.fromTextArray(
         headers: ['Date', 'Type', 'Description', 'Wallet', 'Amount'],

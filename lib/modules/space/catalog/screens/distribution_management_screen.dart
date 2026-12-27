@@ -302,9 +302,9 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                                     const SizedBox(height: 8),
                                     DropdownButtonFormField<String>(
                                       value: method,
-                                      decoration: const InputDecoration(
+                                      decoration: InputDecoration(
                                         labelText: appText(context, 'Delivery Method', 'Delivery Method')),
-                                      items: const [
+                                      items: [
                                         DropdownMenuItem(value: 'direct', child: Text(appText(context, 'Direct Store Integration', 'Direct Store Integration'))),
                                         DropdownMenuItem(value: 'distributor', child: Text(appText(context, 'Distributor / Aggregator', 'Distributor / Aggregator'))),
                                       ],

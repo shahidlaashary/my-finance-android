@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -63,7 +64,7 @@ class AssetsScreenState extends State<AssetsScreen> {
   }
 
   Future<void> _showParties() async {
-    await Navigator.push<void>(
+    await financeNavigator(context).push<void>(
       context,
       MaterialPageRoute(
         builder: (_) => ManageParties(
@@ -439,7 +440,7 @@ class AssetsScreenState extends State<AssetsScreen> {
         ? <RepaymentModel>[]
         : await LoansService.getRepayments(saleLoan!.id!);
     if (!mounted) return;
-    await Navigator.push(
+    await financeNavigator(context).push(
       context,
       MaterialPageRoute(
         builder: (_) => AssetDetailsScreen(
@@ -793,7 +794,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                               visualDensity: VisualDensity.compact,
                               constraints: const BoxConstraints.tightFor(width: 36, height: 36),
                               padding: EdgeInsets.zero,
-                              onPressed: () => Navigator.push<void>(
+                              onPressed: () => financeNavigator(context).push<void>(
                                 context,
                                 MaterialPageRoute(builder: (_) => AssetGraphScreen(hideBalances: _hideBalances)),
                               ),

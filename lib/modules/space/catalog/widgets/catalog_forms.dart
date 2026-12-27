@@ -864,7 +864,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       initialValue: _availablePublishers.any((publisher) => publisher['id']?.toString() == _publisherId)
           ? _publisherId : null,
       isExpanded: true,
-      decoration: const InputDecoration(
+      decoration: InputDecoration(
         labelText: appText(context, 'Publisher / Publishing Company', 'Publisher / Publishing Company'),
         border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
         constraints: BoxConstraints.tightFor(height: 48),
@@ -1030,7 +1030,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           ),
           const SizedBox(height: _catalogFormFieldVerticalGap),
           InputDecorator(
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: appText(context, 'AI Content', 'AI Content'),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(4)),
@@ -1066,7 +1066,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 (value) => setState(() => _releaseTrackArtistIds[i] = value)),
           ] else
             InputDecorator(
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: appText(context, 'Track Artist', 'Track Artist'), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                 constraints: BoxConstraints.tightFor(height: 48), isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1213,7 +1213,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           const SizedBox(width: _catalogFormFieldHorizontalGap),
           Expanded(flex: 4, child: TextFormField(
             controller: _medleyCompositions[i]['composer'],
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: appText(context, 'Composer', 'Composer'),
               border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
               constraints: BoxConstraints.tightFor(height: 48),
@@ -1523,7 +1523,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 contentPadding: inputPadding,
                               ),
                               items: [
-                                const DropdownMenuItem<String?>(
+                                DropdownMenuItem<String?>(
                                   value: null,
                                   child: Text(appText(context, 'No distributor', 'No distributor')),
                                 ),
@@ -1710,7 +1710,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       borderRadius: BorderRadius.all(Radius.circular(4)),
       onTap: _availableTerritories.isEmpty ? null : _selectPlatformTerritories,
       child: InputDecorator(
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           labelText: appText(context, 'Territories', 'Territories'),
           helperText: 'Select regions or individual countries.',
           border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
@@ -2046,7 +2046,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                           DropdownButtonFormField<String>(
                             initialValue: scope,
                             isExpanded: true,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: appText(context, 'Distribution Territory', 'Distribution Territory'),
                               border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                               constraints: BoxConstraints.tightFor(height: _catalogFormFieldHeight),
@@ -2131,9 +2131,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               ),
             ),
           ] else
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: Text(appText(context, 'No active platforms added yet.', 'No active platforms added yet.')),
+            Padding(padding: const EdgeInsets.all(12), child: Text(appText(context, 'No active platforms added yet.', 'No active platforms added yet.')),
             ),
         ],
       ),
@@ -2220,12 +2218,12 @@ class _CatalogFormsState extends State<CatalogForms> {
     setState(() => _showValidationErrors = true);
     if (!_formKey.currentState!.validate()) return;
     if (widget.kind == 'Label' && (_labelCompanyId == null || _labelCompanyId!.trim().isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(appText(context, 'Select a Company for this Label.', 'Select a Company for this Label.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Select a Company for this Label.', 'Select a Company for this Label.'))));
       return;
     }
         if (widget.kind == 'Royalty') {
       if (double.tryParse(_gross.text.trim()) == null || double.tryParse(_deductions.text.trim()) == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(appText(context, 'Enter valid royalty amounts.', 'Enter valid royalty amounts.'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Enter valid royalty amounts.', 'Enter valid royalty amounts.'))));
         return;
       }
     }

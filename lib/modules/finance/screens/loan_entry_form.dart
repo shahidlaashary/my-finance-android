@@ -174,7 +174,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
             value: (p['id'] as num).toInt().toString(),
             child: Text(p['name'].toString()),
           )),
-          const DropdownMenuItem<String>(
+          DropdownMenuItem<String>(
             value: '__create_party__',
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.person_add_alt_1, size: 18),

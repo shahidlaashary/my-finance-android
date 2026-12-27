@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RoyaltyReport extends StatefulWidget {
@@ -89,7 +90,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
     return ListView(
         shrinkWrap: widget.embedded,
         physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
-        padding: widget.embedded ? EdgeInsets.zero : const EdgeInsets.all(16),
+        padding: widget.embedded ? EdgeInsets.zero : EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
         children: [
           Text('Filters', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),

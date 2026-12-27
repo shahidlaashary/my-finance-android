@@ -32,19 +32,14 @@ class MyFinanceApp extends StatelessWidget {
               final managedLanguageFont = fontSnapshot.data;
               return MaterialApp(
             title: 'My Finance',
-            locale: locale.languageCode == 'pa'
-                ? const Locale.fromSubtags(languageCode: 'pa', scriptCode: 'Arab')
-                : locale,
+            locale: locale,
             supportedLocales: const [
               Locale('en'),
               Locale('ur'),
               Locale('ar'),
               Locale('hi'),
-              Locale.fromSubtags(languageCode: 'pa', scriptCode: 'Arab'),
               Locale('skr'),
               Locale('sd'),
-              Locale('bal'),
-              Locale('ps'),
             ],
             localizationsDelegates: [
               ...GlobalMaterialLocalizations.delegates,
@@ -58,7 +53,7 @@ class MyFinanceApp extends StatelessWidget {
             themeMode: ThemeMode.light,
             routes: routes,
             builder: (context, child) => Directionality(
-              textDirection: const {'ur', 'ar', 'pa', 'skr', 'sd', 'bal', 'ps'}
+              textDirection: const {'ur', 'ar', 'skr', 'sd'}
                       .contains(locale.languageCode)
                   ? TextDirection.rtl
                   : TextDirection.ltr,

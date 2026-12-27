@@ -883,6 +883,14 @@ class _RecurringTransactionDialogState
         await RecurringTransactionService().updateRecurringTransaction(
           model,
         );
+        for (final attachment in _pendingAttachments) {
+          await AttachmentService.addAttachment(
+            ownerType: 'recurring',
+            ownerId: widget.existing!.id!,
+            sourcePath: attachment['path']!,
+            originalFileName: attachment['name'],
+          );
+        }
       }
 
       if (!mounted) return;
@@ -977,13 +985,8 @@ class _RecurringTransactionDialogState
               Expanded(child: DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _decoration('Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _walletId = value), validator: (value) => value == null ? 'Select wallet' : null)),
             ]),
             SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: DropdownButtonFormField<String>(value: categories.any((item) => item['name'] == _category) ? _category : null, isExpanded: true, decoration: _decoration('Category', icon: Icons.category_outlined), hint: Text(appText(context, 'Optional', 'اختیاری')), items: categories.map((item) => DropdownMenuItem<String>(value: item['name'].toString(), child: Text(item['name'].toString(), overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _category = value))),
-              SizedBox(width: 10),
-              Expanded(child: TextFormField(controller: _noteController, decoration: _decoration('Notes (Optional)', icon: Icons.notes_rounded))),
-            ]),
+            DropdownButtonFormField<String>(value: categories.any((item) => item['name'] == _category) ? _category : null, isExpanded: true, decoration: _decoration('Category', icon: Icons.category_outlined), hint: Text(appText(context, 'Optional', 'اختیاری')), items: categories.map((item) => DropdownMenuItem<String>(value: item['name'].toString(), child: Text(item['name'].toString(), overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _category = value)),
           ],
-          if (_isTransfer) ...[SizedBox(height: 12), TextFormField(controller: _noteController, maxLines: 2, decoration: _decoration('Notes (Optional)', icon: Icons.notes_rounded))],
           SizedBox(height: 16),
           DropdownButtonFormField<String>(value: _frequency, isExpanded: true, decoration: _decoration('Repeat Schedule', icon: Icons.repeat_rounded), items: [DropdownMenuItem(value: 'daily', child: Text(appText(context, 'Daily', 'روزانہ'))), DropdownMenuItem(value: 'weekly', child: Text(appText(context, 'Weekly', 'ہفتہ وار'))), DropdownMenuItem(value: 'monthly', child: Text(appText(context, 'Monthly', 'ماہانہ'))), DropdownMenuItem(value: 'yearly', child: Text(appText(context, 'Yearly', 'سالانہ')))], onChanged: (value) { if (value != null) setState(() => _frequency = value); }),
           SizedBox(height: 12),
@@ -992,25 +995,47 @@ class _RecurringTransactionDialogState
             SizedBox(width: 10),
             Expanded(child: InkWell(onTap: () => _pickDate(isEndDate: true), borderRadius: BorderRadius.circular(12), child: InputDecorator(decoration: _decoration('End Date (Optional)', icon: Icons.event_outlined).copyWith(suffixIcon: _endDate == null ? null : IconButton(onPressed: () => setState(() => _endDate = null), icon: Icon(Icons.close))), child: Text(_endDate == null ? 'No end date' : _formatDate(_endDate!))))),
           ]),
-          if (widget.existing?.id != null) ...[
-            SizedBox(height: 14),
-            AttachmentSection(ownerType: 'recurring', ownerId: widget.existing!.id!, compact: false),
-          ] else ...[
-            SizedBox(height: 14),
-            Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.attach_file), SizedBox(width: 8), Expanded(child: Text('Attachments', style: TextStyle(fontWeight: FontWeight.bold))), Text('${_pendingAttachments.length}')]),
-              SizedBox(height: 10),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                if (PlatformInfo.current.isMobile) OutlinedButton.icon(onPressed: _saving ? null : () => _stagePhotos(camera: true), icon: Icon(Icons.camera_alt), label: Text(appText(context, 'Camera', 'کیمرہ'))),
-                OutlinedButton.icon(onPressed: _saving ? null : () => _stagePhotos(), icon: Icon(Icons.photo_library), label: Text(appText(context, 'Gallery', 'گیلری'))),
-                OutlinedButton.icon(onPressed: _saving ? null : _stagePdfs, icon: Icon(Icons.picture_as_pdf), label: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
-              ]),
-              if (_pendingAttachments.isNotEmpty) ...[
-                SizedBox(height: 8),
-                ..._pendingAttachments.asMap().entries.map((entry) => ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(entry.value['name']!.toLowerCase().endsWith('.pdf') ? Icons.picture_as_pdf : Icons.image_outlined), title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis), trailing: IconButton(onPressed: _saving ? null : () => setState(() => _pendingAttachments.removeAt(entry.key)), icon: Icon(Icons.close))))
-              ]
-            ]))),
+          SizedBox(height: 12),
+          TextFormField(
+            controller: _noteController,
+            maxLines: 2,
+            decoration: _decoration('Notes (Optional)', icon: Icons.notes_rounded).copyWith(
+              suffixIcon: PopupMenuButton<String>(
+                tooltip: 'Add attachment',
+                icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
+                onSelected: (value) {
+                  if (value == 'camera') {
+                    _stagePhotos(camera: true);
+                  } else if (value == 'gallery') {
+                    _stagePhotos();
+                  } else if (value == 'pdf') {
+                    _stagePdfs();
+                  }
+                },
+                itemBuilder: (context) => [
+                  if (PlatformInfo.current.isMobile)
+                    const PopupMenuItem(value: 'camera', child: Text('Camera')),
+                  const PopupMenuItem(value: 'gallery', child: Text('Gallery')),
+                  const PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+                ],
+              ),
+            ),
+          ),
+          if (_pendingAttachments.isNotEmpty) ...[
+            SizedBox(height: 8),
+            ..._pendingAttachments.asMap().entries.map((entry) => ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(entry.value['name']!.toLowerCase().endsWith('.pdf') ? Icons.picture_as_pdf : Icons.image_outlined),
+              title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis),
+              trailing: IconButton(
+                onPressed: _saving ? null : () => setState(() => _pendingAttachments.removeAt(entry.key)),
+                icon: Icon(Icons.close),
+              ),
+            )),
           ],
+          if (widget.existing?.id != null)
+            AttachmentSection(ownerType: 'recurring', ownerId: widget.existing!.id!, compact: true),
         ])))),
         Padding(padding: EdgeInsets.fromLTRB(12, 10, 12, 14 + MediaQuery.of(context).padding.bottom), child: Row(children: [
           Expanded(child: OutlinedButton(onPressed: _saving ? null : () => Navigator.pop(context, false), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))),

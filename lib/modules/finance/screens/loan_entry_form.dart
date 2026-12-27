@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
@@ -120,7 +120,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_wallets.isEmpty) return const Center(child: Text('Add a wallet first.'));
-    return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SegmentedButton<String>(
         showSelectedIcon: false,
         style: ButtonStyle(

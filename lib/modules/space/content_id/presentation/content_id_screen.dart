@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 import 'audio_match_screen.dart';
 import 'composition_match_screen.dart';
@@ -92,7 +92,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     );
   }
 
-  Widget _body() => ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 20), children: [
+  Widget _body() => ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 20), children: [
     _toolCard(title: 'Media Library', description: 'Import and manage media files for fingerprinting.', icon: Icons.perm_media_outlined, onTap: () => _open('Media Library')),
     const SizedBox(height: 9),
     _toolCard(title: 'Audio Match', description: 'Generate audio fingerprints and search for matching audio in your library.', icon: Icons.graphic_eq_rounded, onTap: () => _open('Audio Match')),

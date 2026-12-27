@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/finance/screens/categories_management_screen.dart';
@@ -490,7 +490,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 10),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 10),
             child: TextField(
               controller: _controller,
               autofocus: true,
@@ -527,7 +527,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           SizedBox(
             height: 42,
             child: ListView.separated(
-              padding: AppSpacing.pageHorizontalInsets,
+              padding: AppPagePadding.horizontalInsets,
               scrollDirection: Axis.horizontal,
               itemCount: _filters.length,
               separatorBuilder: (_, __) => const SizedBox(width: 7),
@@ -556,7 +556,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 9, AppSpacing.pageHorizontal, 8),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 9, AppPagePadding.defaultHorizontal, 8),
             child: Row(
               children: [
                 Text(
@@ -585,7 +585,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                     : visibleRecords.isEmpty
                         ? _NoSearchResults(filter: _activeFilter)
                         : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 24),
+                            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 24),
                             itemCount: visibleRecords.length,
                             separatorBuilder: (_, __) => const SizedBox(height: 7),
                             itemBuilder: (context, index) {
@@ -768,7 +768,7 @@ class _SearchRecordDetailScreen extends StatelessWidget {
         ),
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+        padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
         children: [
           Card(
             elevation: 0,

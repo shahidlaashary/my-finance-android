@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 import '../application/services/composition_match_service.dart';
 import '../domain/entities/media_file.dart';
@@ -97,7 +97,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
 
   Widget _errorState() => ListView(
     physics: const AlwaysScrollableScrollPhysics(),
-    padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 24, AppSpacing.pageHorizontal, 24),
+    padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 24, AppPagePadding.defaultHorizontal, 24),
     children: [
       const SizedBox(height: 90),
       Icon(Icons.error_outline_rounded, size: 42, color: Theme.of(context).colorScheme.error),
@@ -112,7 +112,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
 
   Widget _body() => ListView(
     physics: const AlwaysScrollableScrollPhysics(),
-    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 14, AppSpacing.pageHorizontal, 26),
+    padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 26),
     children: [
       _intro(),
       const SizedBox(height: 16),

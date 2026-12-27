@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:flutter/services.dart';
 
 import 'package:my_finance/core/theme/appearance_settings_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 /// Material ColorScheme ke ilawa finance widgets ke semantic colors provide karta hai.
 /// Inhein Theme.of(context).extension<FinanceThemeColors>() se hasil karein.
@@ -246,7 +246,7 @@ class AppTheme {
         ),
       ],
       appBarTheme: AppBarTheme(
-        titleSpacing: AppSpacing.pageHorizontal,
+        titleSpacing: AppPagePadding.defaultHorizontal,
         backgroundColor: p.surface, foregroundColor: p.text,
         surfaceTintColor: Colors.transparent, elevation: 0,
         centerTitle: false, iconTheme: IconThemeData(color: p.primary),

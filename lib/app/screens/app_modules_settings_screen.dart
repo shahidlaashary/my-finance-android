@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/preferences/app_modules_settings_service.dart';
 
 /// Lets the user enable or disable supported top-level app modules.
@@ -39,7 +39,7 @@ class _AppModulesSettingsScreenState extends State<AppModulesSettingsScreen> {
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           final values = snapshot.data!;
           return ListView.builder(
-            padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+            padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
             itemCount: AppModulesSettingsService.modules.length,
             itemBuilder: (context, index) {
               final module = AppModulesSettingsService.modules[index];

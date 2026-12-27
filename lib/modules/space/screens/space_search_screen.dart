@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/documents/services/documents_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -173,7 +173,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
           };
           return SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,7 +351,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       ),
       body: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 10),
+          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 10),
           child: TextField(
             controller: _controller, autofocus: true, onChanged: _onQueryChanged,
             textInputAction: TextInputAction.search,

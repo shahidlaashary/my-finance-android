@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
@@ -36,7 +36,7 @@ class RightsScreen extends StatelessWidget {
     return Scaffold(
       appBar: SpaceAppBar(title: const Text('Rights')),
       body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 24),
+        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 24),
         itemCount: _recordTypes.length + 1,
         separatorBuilder: (_, __) => const SizedBox(height: 9),
         itemBuilder: (context, index) {

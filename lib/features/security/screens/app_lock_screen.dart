@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:local_auth/local_auth.dart';
 
 import 'package:my_finance/core/security/app_lock_service.dart';
@@ -274,7 +274,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
         ),
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+        padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
         children: [
           _settingCard(
             context,

@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
@@ -325,7 +325,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+              padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
               children: [
                 Card(
                   child: Padding(

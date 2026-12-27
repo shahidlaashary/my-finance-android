@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -771,7 +771,7 @@ class AssetsScreenState extends State<AssetsScreen> {
           : RefreshIndicator(
               onRefresh: _loadData,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -1045,7 +1045,7 @@ class AssetDetailsScreen extends StatelessWidget {
         title: Text('Asset Details', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 16),
+        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16),
         children: [
           Container(
             padding: const EdgeInsets.all(14),

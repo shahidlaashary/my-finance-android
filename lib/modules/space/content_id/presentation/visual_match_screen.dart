@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 import '../application/services/visual_match_service.dart';
 import '../application/services/processing_queue_service.dart';
@@ -79,7 +79,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen> {
       : RefreshIndicator(onRefresh: _load, child: _body()),
   );
 
-  Widget _body() => ListView(padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
+  Widget _body() => ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
     Text('Video fingerprint library', style: Theme.of(context).textTheme.titleMedium),
     const SizedBox(height: 4),
     Text('Generate persistent video fingerprints with the fingerprint icon, then scan an imported video against the library.', style: Theme.of(context).textTheme.bodySmall),

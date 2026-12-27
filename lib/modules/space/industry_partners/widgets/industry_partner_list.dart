@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 
 /// Shared detail-sheet and list actions for Industry Partner section records.
@@ -20,7 +20,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
         child: SizedBox(
           height: MediaQuery.sizeOf(sheet).height * .72,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
             children: [
               Text(
                 row['name']?.toString() ?? fallbackTitle,

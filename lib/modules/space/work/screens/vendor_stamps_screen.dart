@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/modules/space/work/services/vendor_stamp_service.dart';
@@ -149,7 +149,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       (stamp) => stamp['id'] == _selectedDefaultStampId,
     );
     return Card(
-      margin: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 8),
+      margin: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -726,7 +726,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                         child: vendorRows.isEmpty
                             ? Center(child: Text(appText(context, 'No stamps added for this vendor yet.', 'اس وینڈر کے لیے ابھی کوئی اسٹیمپ شامل نہیں کیا گیا۔')))
                             : ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16),
+                                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
                                 itemCount: vendorRows.length,
                                 separatorBuilder: (_, __) => const SizedBox(height: 8),
                                 itemBuilder: (context, index) {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 import '../application/services/media_comparison_service.dart';
 import '../application/services/comparison_history_service.dart';
@@ -99,7 +99,7 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
       appBar: SpaceAppBar(title: const Text('Media Comparison'), actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
         onRefresh: _load,
-        child: ListView(padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
+        child: ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
           Text('Compare two imported files without generating permanent fingerprints or Reference Library entries.', style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 16),
           SegmentedButton<MediaType>(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
@@ -16,7 +16,7 @@ class IndustryPartnersScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: SpaceAppBar(title: const Text('Industry Partners')),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
+          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
           children: [
             SpaceManagementCard(
               icon: Icons.business_outlined,

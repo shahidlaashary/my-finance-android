@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 
 /// One shared shell for modal form sheets across app modules.
 /// Shared modal shell for add/edit forms across feature modules.
@@ -119,7 +118,7 @@ class AppFormSheetHeader extends StatelessWidget {
     this.actions,
     this.height = 44,
     this.titleStyle,
-    this.padding = const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 0),
+    this.padding = const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 0),
     this.closeTooltip = 'Close',
   });
 

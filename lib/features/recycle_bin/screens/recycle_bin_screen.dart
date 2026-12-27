@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dart';
@@ -153,7 +153,7 @@ class RecycleBinDetailScreen extends StatelessWidget {
     final fields = record.entries.where((e) => !e.key.startsWith('_') && e.key != 'id' && e.value != null).toList();
     return Scaffold(
       appBar: AppBar(title: Text(tr('Deleted Item Details'))),
-      body: ListView(padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
         Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(18), border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2))), child: Column(children: [
           CircleAvatar(radius: 25, backgroundColor: Theme.of(context).colorScheme.primaryContainer, child: Icon(Icons.delete_outline_rounded, color: Theme.of(context).colorScheme.onPrimaryContainer)),
           const SizedBox(height: 10),

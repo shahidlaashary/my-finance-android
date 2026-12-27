@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 typedef IndustryPartnerCompaniesLoader = Future<List<Map<String, Object?>>> Function();
 
@@ -85,7 +85,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
   Widget build(BuildContext context) => Form(
     key:_formKey,
     child:Column(children:[
-      Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,16,AppSpacing.pageHorizontal,20),children:[
+      Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,16,AppPagePadding.defaultHorizontal,20),children:[
         for(final spec in _specs) ...[
           TextFormField(
             controller:_fields[spec.$1],
@@ -113,7 +113,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
         ],
       ])),
       const Divider(height:1),
-      Padding(padding:const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,12,AppSpacing.pageHorizontal,16),child:SizedBox(width:double.infinity,child:FilledButton.icon(
+      Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,12,AppPagePadding.defaultHorizontal,16),child:SizedBox(width:double.infinity,child:FilledButton.icon(
         onPressed:_saving?null:_submit,
         icon:_saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save_outlined),
         label:Text(_saving?'Saving…':'Save ${widget.kind}'),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/documents/screens/import_export_screen.dart';
@@ -22,7 +22,7 @@ class OperationsCenterScreen extends StatelessWidget {
           title: Text(appText(context, 'Operations Center', 'آپریشنز سینٹر')),
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
+          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
           children: [
             SpaceManagementCard(
               icon: Icons.business_center_rounded,
@@ -78,7 +78,7 @@ class WorkSectionScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: SpaceAppBar(title: Text(appText(context, 'Work', 'کام'))),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24),
+          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
           children: [
             SpaceManagementCard(
               icon: Icons.description_outlined,

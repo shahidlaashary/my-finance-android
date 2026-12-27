@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:flutter/services.dart';
 
 /// Shared AppBar used throughout Workspace.
@@ -102,7 +101,7 @@ class SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
       primary: primary ?? true,
       centerTitle: centerTitle,
       excludeHeaderSemantics: excludeHeaderSemantics ?? false,
-      titleSpacing: titleSpacing ?? (hasBackControl ? 6 : AppSpacing.pageHorizontal),
+      titleSpacing: titleSpacing ?? (hasBackControl ? 6 : AppPagePadding.defaultHorizontal),
       toolbarOpacity: toolbarOpacity ?? 1.0,
       bottomOpacity: bottomOpacity ?? 1.0,
       toolbarHeight: toolbarHeight,

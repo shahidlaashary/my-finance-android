@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import '../services/rights_management_service.dart';
@@ -133,7 +133,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
           if (visible.isEmpty) return Center(child: Text('No matching claim records.'));
           return RefreshIndicator(onRefresh: _refresh, child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 96),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 96),
             itemCount: visible.length, separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final row = visible[index];

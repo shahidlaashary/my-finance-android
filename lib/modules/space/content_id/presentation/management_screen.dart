@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -449,7 +449,7 @@ class _ManagementScreenState extends State<ManagementScreen>
         return RefreshIndicator(
           onRefresh: _refreshDiagnostics,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 16),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16),
             children: [
               Text('System health',
                   style: Theme.of(context).textTheme.titleMedium),
@@ -705,7 +705,7 @@ class _ManagementScreenState extends State<ManagementScreen>
         return RefreshIndicator(
           onRefresh: _refreshJobs,
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 24),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 24),
             itemCount: visibleJobs.length,
             separatorBuilder: (_, __) => const SizedBox(height: 9),
             itemBuilder: (context, index) {

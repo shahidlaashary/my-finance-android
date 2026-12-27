@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/rights/services/rights_reports_service.dart';
 
 /// Presents summary reports for rights holders, ownership, licenses, claims and evidence.
@@ -60,7 +60,7 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
         final data = snapshot.data!;
         return RefreshIndicator(
           onRefresh: _refresh,
-          child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 24), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24), children: [
             Text('Rights overview', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 9),
             _metric(context, 'Rights holders', data.holders, Icons.people_outline_rounded),

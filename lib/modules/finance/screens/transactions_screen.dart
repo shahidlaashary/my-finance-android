@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:flutter/services.dart';
@@ -892,7 +892,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
-        titleSpacing: AppSpacing.pageHorizontal,
+        titleSpacing: AppPagePadding.defaultHorizontal,
         toolbarHeight: 56,
         title: widget.walletId == null
             ? GeneralPreferences.instance.personalizedHeaderTitle(
@@ -1036,7 +1036,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
+                                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                                   child: Center(
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
@@ -1059,7 +1059,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           onRefresh: loadTransactions,
                           child: ListView.builder(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
+                            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                             itemCount: displayRows.length + 1,
                             itemBuilder: (context, index) {
                               if (index == displayRows.length) {
@@ -1093,7 +1093,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                           child: Text(appText(context, 'Previous', 'پچھلا')),
                                         ),
                                         Padding(
-                                          padding: AppSpacing.pageHorizontalInsets,
+                                          padding: AppPagePadding.horizontalInsets,
                                           child: Text('Page ${safePage + 1} of $pageCount'),
                                         ),
                                         OutlinedButton(
@@ -1560,7 +1560,7 @@ class TransactionDetailScreen extends StatelessWidget {
           ];
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 16),
+            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16),
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),

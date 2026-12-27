@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -705,7 +705,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
           : RefreshIndicator(
               onRefresh: () => _refreshAll(),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 16),
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                 children: [
                   Card(
                     margin: EdgeInsets.zero,

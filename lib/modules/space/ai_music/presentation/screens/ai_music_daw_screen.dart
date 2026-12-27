@@ -7,8 +7,8 @@ import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:flutter_midi_pro/flutter_midi_pro.dart';
 
@@ -939,7 +939,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     appBar: SpaceAppBar(title: Text(widget.projectTitle, maxLines: 1, overflow: TextOverflow.ellipsis)),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
-        : ListView(padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16), children: [
+        : ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
             Row(children: [
               const Expanded(child: Text('Multitrack timeline',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),

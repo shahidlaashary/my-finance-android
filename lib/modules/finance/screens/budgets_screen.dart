@@ -640,7 +640,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             ],
                           )
                         : ListView(
-                            padding: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 16),
                             children: visibleBudgets.asMap().entries
                                 .map((entry) => _budgetCard(
                                       entry.value,

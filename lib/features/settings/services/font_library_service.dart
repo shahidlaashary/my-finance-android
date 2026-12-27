@@ -39,11 +39,8 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
     BuiltInFontOption(name: 'Saraiki', family: 'Saraiki', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki.ttf'),
     BuiltInFontOption(name: 'Sindhi', family: 'Sindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Sindhi.ttf'),
-    BuiltInFontOption(name: 'Pashto', family: 'Pashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/Pashto.ttf'),
-    BuiltInFontOption(name: 'Balochi', family: 'Balochi', category: 'App Languages', assetPath: 'assets/fonts/languages/balochi/Balochi.ttf'),
     BuiltInFontOption(name: 'Arabic', family: 'Arabic', category: 'App Languages', assetPath: 'assets/fonts/languages/arabic/Arabic.ttf'),
     BuiltInFontOption(name: 'Hindi', family: 'Hindi', category: 'App Languages', assetPath: 'assets/fonts/languages/hindi/Hindi.ttf'),
-    BuiltInFontOption(name: 'Punjabi', family: 'Punjabi', category: 'App Languages', assetPath: 'assets/fonts/languages/punjabi/Punjabi.ttf'),
     BuiltInFontOption(name: 'Allura', family: 'AgreementSignatureFont0', category: 'Signatures', assetPath: 'assets/fonts/signatures/allura.json', jsonKey: 'allura'),
     BuiltInFontOption(name: 'Alex Brush', family: 'AgreementSignatureFont1', category: 'Signatures', assetPath: 'assets/fonts/signatures/alexbrush.json', jsonKey: 'alexbrush'),
     BuiltInFontOption(name: 'Caveat', family: 'AgreementSignatureFont2', category: 'Signatures', assetPath: 'assets/fonts/signatures/caveat.json', jsonKey: 'caveat'),
@@ -105,11 +102,8 @@ class FontLibraryService {
       'ur' => 'Urdu',
       'skr' => 'Saraiki',
       'sd' => 'Sindhi',
-      'bal' => 'Balochi',
-      'ps' => 'Pashto',
       'ar' => 'Arabic',
       'hi' => 'Hindi',
-      'pa' => 'Punjabi',
       _ => 'Nafees',
     };
     final font = builtInFonts.firstWhere(

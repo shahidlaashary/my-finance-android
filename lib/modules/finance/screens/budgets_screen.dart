@@ -193,7 +193,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  AppFormSheetHeader(title: budget == null ? 'Create Budget' : 'Edit Budget', onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero),
+                  AppFormSheetHeader(title: budget == null ? 'Create Budget' : 'Edit Budget', onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
                   const SizedBox(height: 10),
                   TextFormField(controller: nameController, decoration: decoration('Budget Name', Icons.pie_chart_outline),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter budget name', 'بجٹ کا نام درج کریں') : null),

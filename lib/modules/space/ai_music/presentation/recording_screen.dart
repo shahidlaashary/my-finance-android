@@ -692,7 +692,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     onPressed: (_recordingPage + 1) * _recordingPageSize < _recordingTotal
                         ? () => _changeRecordingPage(_recordingPage + 1)
                         : null,
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(_t('Next')),

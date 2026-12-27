@@ -481,20 +481,20 @@ extension ReleaseTakedown on CatalogSectionState {
                                   },
                                   itemBuilder: (_) => [
                                     if (status == 'requested')
-                                      const PopupMenuItem(
+                                      PopupMenuItem(
                                         value: 'in_progress',
                                         child: Text(appText(context, 'Mark In Progress', 'Mark In Progress')),
                                       ),
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'completed',
                                       child: Text(appText(context, 'Mark Completed', 'Mark Completed')),
                                     ),
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'rejected',
                                       child: Text(appText(context, 'Mark Rejected', 'Mark Rejected')),
                                     ),
                                     if (status == 'requested')
-                                      const PopupMenuItem(
+                                      PopupMenuItem(
                                         value: 'cancel',
                                         child: Text(appText(context, 'Cancel Request', 'Cancel Request')),
                                       ),

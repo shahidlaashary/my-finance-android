@@ -612,7 +612,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   Future<void> _revokeVoice(AiVoiceProfile voice) async {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text(_t('Revoke voice permission?')),
-      content: Text(_t('Disable voice profile and detach it from saved projects?').replace('voice profile', voice.displayName)),
+      content: Text(_t('Disable') + ' ' + voice.displayName + ' ' + _t('and detach it from saved projects?')),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_t('Cancel'))),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_t('Revoke'))),
@@ -1017,7 +1017,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               initialValue: _model,
               isExpanded: true,
               decoration: InputDecoration(labelText: _t('AI model')),
-              items: const [
+              items: [
                 DropdownMenuItem(value: 'acestep-v15-turbo', child: Text(_t('ACE-Step Turbo Q4 · Fast / Low RAM'))),
                 DropdownMenuItem(value: 'acestep-v15-turbo-q8', child: Text(_t('ACE-Step Turbo Q8 · Higher precision'))),
                 DropdownMenuItem(value: 'acestep-v15-sft-q8', child: Text(_t('ACE-Step SFT Q8 · Quality profile'))),
@@ -1175,8 +1175,8 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         ),
       )),
       const SizedBox(height: 8),
-      const Card(child: Padding(
-        padding: EdgeInsets.all(14),
+      Card(child: Padding(
+        padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_t('Available in this workspace'), style: TextStyle(fontWeight: FontWeight.w900)),
           SizedBox(height: 6),

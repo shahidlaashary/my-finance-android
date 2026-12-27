@@ -9,6 +9,7 @@ class BudgetsModel {
   final DateTime startDate;
   final DateTime endDate;
   final String currency;
+  final String notes;
   final bool isActive;
   final DateTime? createdAt;
 
@@ -22,6 +23,7 @@ class BudgetsModel {
     required this.startDate,
     required this.endDate,
     this.currency = 'PKR',
+    this.notes = '',
     this.isActive = true,
     this.createdAt,
   });
@@ -68,6 +70,7 @@ class BudgetsModel {
           ) ??
           DateTime.now(),
       currency: (map['currency'] ?? 'PKR').toString(),
+      notes: (map['notes'] ?? '').toString(),
       isActive: (map['is_active'] as num?)?.toInt() != 0,
       createdAt: map['created_at'] == null
           ? null
@@ -101,6 +104,7 @@ class BudgetsModel {
     DateTime? startDate,
     DateTime? endDate,
     String? currency,
+    String? notes,
     bool? isActive,
     DateTime? createdAt,
   }) {
@@ -114,6 +118,7 @@ class BudgetsModel {
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       currency: currency ?? this.currency,
+      notes: notes ?? this.notes,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
     );

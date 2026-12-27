@@ -24,8 +24,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
   final NumberFormat _numberFormat = NumberFormat('#,##0.00');
   List<GoalsModel> _goals = [];
   List<Map<String, dynamic>> _wallets = [];
-  Map<String, double> _savedByCurrency = {};
-  Map<String, double> _targetByCurrency = {};
   bool _loading = true;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
@@ -86,15 +84,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
       final hideBalances = await GeneralPreferences.instance.hideBalances;
       final wallets = await WalletService.getWallets(orderBy: 'name ASC');
       final goals = await GoalsService.getGoals();
-      final saved = await GoalsService.getTotalSavedByCurrency();
-      final target = await GoalsService.getTotalTargetByCurrency();
       if (!mounted) return;
       setState(() {
         _hideBalances = hideBalances;
         _wallets = wallets;
         _goals = goals;
-        _savedByCurrency = saved;
-        _targetByCurrency = target;
         _loading = false;
       });
     } catch (e) {
@@ -444,110 +438,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
       _message('Error deleting goal: $e');
     }
   }
-  Widget _summaryCard(
-    String title,
-    double amount,
-    IconData icon,
-    Color color,
-  ) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color, size: 25),
-            SizedBox(height: 9),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).hintColor,
-              ),
-            ),
-            SizedBox(height: 5),
-            Text(
-              _money(amount),
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-  Widget _currencySummary() {
-    final currencies = <String>{
-      ..._savedByCurrency.keys,
-      ..._targetByCurrency.keys,
-    }.toList()
-      ..sort();
-    if (currencies.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(appText(context, "Savings Summary by Currency", "Savings Summary by Currency"),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        ...currencies.map((currency) {
-          final saved = _savedByCurrency[currency] ?? 0;
-          final target = _targetByCurrency[currency] ?? 0;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  currency,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).hintColor,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.zero,
-                child: GridView.count(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 8,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  childAspectRatio: 1.65,
-                  children: [
-                    _summaryCard(
-                      'Total Saved ($currency)',
-                      saved,
-                      Icons.savings,
-                      Theme.of(context).colorScheme.secondary,
-                    ),
-                    _summaryCard(
-                      'Total Target ($currency)',
-                      target,
-                      Icons.flag,
-                      Theme.of(context).colorScheme.primary,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        }),
-      ],
-    );
-  }
   Widget _goalCard(GoalsModel goal, {bool isLast = false}) {
     final progress = goal.targetAmount <= 0
         ? 0.0
@@ -715,7 +605,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ? Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                _currencySummary(),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: _loadData,

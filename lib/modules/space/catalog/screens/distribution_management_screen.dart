@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import '../services/distribution_management_service.dart';
@@ -109,7 +110,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
             ),
             if (method == 'distributor') ...[
               const SizedBox(height: 12),
-              const Text('Stores Supported by This Distributor'),
+              Text(appText(context, 'Stores Supported by This Distributor', 'Stores Supported by This Distributor')),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
@@ -134,24 +135,24 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                   }).toList(),
               ),
             ],
-            TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Integration Name'),
+            TextFormField(controller: name, decoration: const InputDecoration(labelText: appText(context, 'Integration Name', 'Integration Name')),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null),
-            TextFormField(controller: account, decoration: const InputDecoration(labelText: 'Account / Partner Name')),
-            TextFormField(controller: url, decoration: const InputDecoration(labelText: 'API Base URL'), keyboardType: TextInputType.url),
+            TextFormField(controller: account, decoration: const InputDecoration(labelText: appText(context, 'Account / Partner Name', 'Account / Partner Name'))),
+            TextFormField(controller: url, decoration: const InputDecoration(labelText: appText(context, 'API Base URL', 'API Base URL')), keyboardType: TextInputType.url),
             DropdownButtonFormField<String>(
-              value: auth, decoration: const InputDecoration(labelText: 'Authentication Type'),
+              value: auth, decoration: const InputDecoration(labelText: appText(context, 'Authentication Type', 'Authentication Type')),
               items: const [
-                DropdownMenuItem(value: 'api_key', child: Text('API Key')),
-                DropdownMenuItem(value: 'oauth2', child: Text('OAuth 2.0')),
-                DropdownMenuItem(value: 'basic', child: Text('Basic Authentication')),
-                DropdownMenuItem(value: 'custom', child: Text('Provider-specific')),
+                DropdownMenuItem(value: 'api_key', child: Text(appText(context, 'API Key', 'API Key'))),
+                DropdownMenuItem(value: 'oauth2', child: Text(appText(context, 'OAuth 2.0', 'OAuth 2.0'))),
+                DropdownMenuItem(value: 'basic', child: Text(appText(context, 'Basic Authentication', 'Basic Authentication'))),
+                DropdownMenuItem(value: 'custom', child: Text(appText(context, 'Provider-specific', 'Provider-specific'))),
               ],
               onChanged: (v) => refresh(() => auth = v ?? 'api_key'),
             ),
             TextFormField(controller: client, decoration: const InputDecoration(labelText: 'Client ID / Public Key')),
             TextFormField(controller: scopes, decoration: const InputDecoration(labelText: 'OAuth Scopes', hintText: 'Separate multiple scopes with spaces')),
             const Divider(height: 24),
-            Text('Authorization & API Credentials', style: Theme.of(context).textTheme.titleSmall),
+            Text(appText(context, 'Authorization & API Credentials', 'Authorization & API Credentials'), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 6),
             if (auth == 'oauth2') ...[
               TextFormField(controller: authorizationUrl, decoration: const InputDecoration(labelText: 'Authorization URL'), keyboardType: TextInputType.url),
@@ -171,7 +172,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               TextFormField(controller: tokenUrl, decoration: const InputDecoration(labelText: 'Token Endpoint (if required)'), keyboardType: TextInputType.url),
               TextFormField(controller: redirectUri, decoration: const InputDecoration(labelText: 'Callback URI (if required)'), keyboardType: TextInputType.url),
             ],
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Enable connection'), value: enabled, onChanged: (v) => refresh(() => enabled = v)),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Enable connection', 'Enable connection')), value: enabled, onChanged: (v) => refresh(() => enabled = v)),
             const Text('API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.', style: TextStyle(fontSize: 12)),
             const SizedBox(height: 12),
             FilledButton(onPressed: providers.isEmpty ? null : () async {
@@ -185,7 +186,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                 supportedPlatformIds: supportedPlatformIds.toList());
               if (sheet.mounted) Navigator.pop(sheet);
               await _load();
-            }, child: const Text('Save Integration')),
+            }, child: Text(appText(context, 'Save Integration', 'Save Integration'))),
           ],
         ))),
       )),
@@ -200,8 +201,8 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Icon(icon), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: Theme.of(context).textTheme.titleMedium), Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-      ])), IconButton(tooltip: 'Add Integration', onPressed: () => _edit(method), icon: const Icon(Icons.add))]),
-      if (rows.isEmpty) const Text('No integrations added yet.'),
+      ])), IconButton(tooltip: appText(context, 'Add Integration', 'Add Integration'), onPressed: () => _edit(method), icon: const Icon(Icons.add))]),
+      if (rows.isEmpty) Text(appText(context, 'No integrations added yet.', 'No integrations added yet.')),
       ...rows.map((r) => ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.hub_outlined),
         title: Text(r['name'].toString()),
         subtitle: Text('Integration Pending • ${r['is_enabled'] == 1 ? 'Enabled' : 'Disabled'}'),
@@ -253,14 +254,14 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Distribution Routes',
+                Text(appText(context, 'Distribution Routes', 'Distribution Routes'),
                     style: Theme.of(context).textTheme.titleLarge),
                 Text(release['title']?.toString() ?? 'Release',
                     style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 12),
                 Expanded(
                   child: platformIds.isEmpty
-                      ? const Center(child: Text('No stores/platforms selected for this release.'))
+                      ? Center(child: Text(appText(context, 'No stores/platforms selected for this release.', 'No stores/platforms selected for this release.')))
                       : ListView(
                           children: platformIds.map((platformId) {
                             final platformMatches = widget.platforms
@@ -302,10 +303,10 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                                     DropdownButtonFormField<String>(
                                       value: method,
                                       decoration: const InputDecoration(
-                                        labelText: 'Delivery Method'),
+                                        labelText: appText(context, 'Delivery Method', 'Delivery Method')),
                                       items: const [
-                                        DropdownMenuItem(value: 'direct', child: Text('Direct Store Integration')),
-                                        DropdownMenuItem(value: 'distributor', child: Text('Distributor / Aggregator')),
+                                        DropdownMenuItem(value: 'direct', child: Text(appText(context, 'Direct Store Integration', 'Direct Store Integration'))),
+                                        DropdownMenuItem(value: 'distributor', child: Text(appText(context, 'Distributor / Aggregator', 'Distributor / Aggregator'))),
                                       ],
                                       onChanged: (value) => refresh(() {
                                         methods[platformId] = value ?? 'direct';
@@ -422,7 +423,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Delivery Queue & Status',
+            Text(appText(context, 'Delivery Queue & Status', 'Delivery Queue & Status'),
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
@@ -440,7 +441,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
             ),
             const Divider(height: 20),
             if (_deliveryRows.isEmpty)
-              const Text('No delivery routes have been configured yet.')
+              Text(appText(context, 'No delivery routes have been configured yet.', 'No delivery routes have been configured yet.'))
             else
               ..._deliveryRows.map((row) {
                 final status = statuses[row['delivery_status']] ?? 'Unknown';
@@ -518,7 +519,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         ).canReceiveReleaseDelivery).toList();
     return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
       crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Provider Types & Capabilities',
+        Text(appText(context, 'Provider Types & Capabilities', 'Provider Types & Capabilities'),
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
         Text('$eligible release destinations are eligible for delivery routing. Direct API availability is not assumed; each provider must be verified.',
@@ -554,7 +555,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: const Text('Distribution Integrations')),
+    appBar: SpaceAppBar(title: Text(appText(context, 'Distribution Integrations', 'Distribution Integrations'))),
     body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
       onRefresh: _load, child: ListView(padding: const EdgeInsets.all(12), children: [
         const Text('Set up how releases will be delivered. Both methods remain available for selection.'),

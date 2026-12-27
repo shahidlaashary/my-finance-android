@@ -110,7 +110,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(existing == null ? 'Add Manual Currency Pair' : 'Edit Manual Currency Pair'),
+          title: Text(existing == null ? appText(context, 'Add Manual Currency Pair', 'Add Manual Currency Pair') : appText(context, 'Edit Manual Currency Pair', 'Edit Manual Currency Pair')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -141,14 +141,14 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel')),
+                child: Text(appText(context, 'Cancel', 'Cancel'))),
             FilledButton(
               onPressed: () {
                 final rate = double.tryParse(rateController.text.trim());
                 if (from == to || rate == null || !rate.isFinite || rate <= 0) return;
                 Navigator.pop(dialogContext, {'from': from, 'to': to, 'rate': rate});
               },
-              child: const Text('Save'),
+              child: Text(appText(context, 'Save', 'Save')),
             ),
           ],
         ),
@@ -335,14 +335,14 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
     final value = await showDialog<double>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('1 $currency ki $_baseCurrency value'),
+        title: Text('1 $currency ${appText(context, 'equals', 'equals')} $_baseCurrency ${appText(context, 'value', 'value')}'),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: '$_baseCurrency exchange rate',
-            hintText: 'Enter rate in $_baseCurrency',
+            labelText: '$_baseCurrency ${appText(context, 'exchange rate', 'exchange rate')}',
+            hintText: '${appText(context, 'Enter rate in', 'Enter rate in')} $_baseCurrency',
           ),
         ),
         actions: [
@@ -574,7 +574,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                         Icon(Icons.swap_horiz_rounded,
                             size: 21, color: muted),
                         const SizedBox(height: 5),
-                        Text('No pairs added',
+                        Text(appText(context, 'No pairs added', 'No pairs added'),
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 8, color: muted)),
                       ],
@@ -653,7 +653,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                                 children: [
                                   Icon(Icons.edit_outlined, size: 18),
                                   SizedBox(width: 10),
-                                  Text('Edit'),
+                                  Text(appText(context, 'Edit', 'Edit')),
                                 ],
                               ),
                             ),
@@ -663,7 +663,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                                 children: [
                                   Icon(Icons.delete_outline_rounded, size: 18),
                                   SizedBox(width: 10),
-                                  Text('Delete'),
+                                  Text(appText(context, 'Delete', 'Delete')),
                                 ],
                               ),
                             ),
@@ -721,7 +721,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                                   size: 18, color: colors.primary),
                               const SizedBox(width: 7),
                               const Expanded(
-                                child: Text('Currency Converter',
+                                child: Text(appText(context, 'Currency Converter', 'Currency Converter'),
                                     style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w800)),
@@ -832,7 +832,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text('RESULT',
+                                        Text(appText(context, 'RESULT', 'RESULT'),
                                             style: TextStyle(
                                                 fontSize: 9,
                                                 letterSpacing: .5,
@@ -892,12 +892,12 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                     child: Row(
                       children: [
                         const Expanded(
-                          child: Text('Rate Sources',
+                          child: Text(appText(context, 'Rate Sources', 'Rate Sources'),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w900)),
                         ),
-                        Text('Base: $_baseCurrency',
+                        Text('${appText(context, 'Base', 'Base')}: $_baseCurrency',
                             style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,

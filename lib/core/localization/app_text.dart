@@ -2648,7 +2648,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Your latest rights activity will appear here.": "آپ کی تازہ حقوق سے متعلق سرگرمی یہاں نظر آئے گی۔",
     "Rights Reports": "حقوق کی رپورٹس",
     "Refresh": "ریفریش کریں",
-    "Retry": "دوبارہ کوشش کریں",
 
     "Create Party": "پارٹی بنائیں",
     "＋ Create Party": "＋ پارٹی بنائیں",
@@ -10010,7 +10009,6 @@ const Map<String, Map<String, String>> _additionalTranslations = {
     "Search...": "تلاش کریں...",
     "Edit Wallet": "والٹ میں ترمیم کریں",
     "Delete Wallet": "والٹ حذف کریں",
-    "Retry": "دوبارہ کوشش کریں",
     "Please enter your name to continue.": "جاری رکھنے کے لیے اپنا نام درج کریں۔",
     "Setup could not be saved": "سیٹ اپ محفوظ نہیں ہو سکا",
     "Choose base currency": "بنیادی کرنسی منتخب کریں",

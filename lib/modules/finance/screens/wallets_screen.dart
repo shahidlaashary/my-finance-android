@@ -794,17 +794,17 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     borderRadius: BorderRadius.circular(4),
                   ))),
                   const SizedBox(height: 14),
-                  Text('Choose currency', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  Text(appText(context, 'Choose currency', 'Choose currency'), maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text('Search by name or code', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  Text(appText(context, 'Search by name or code', 'Search by name or code'), maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 12),
                   TextField(
                     autofocus: true,
                     onChanged: (v) => setDialogState(() => query = v),
                     decoration: InputDecoration(
-                      hintText: 'Search...',
+                      hintText: appText(context, 'Search...', 'Search...'),
                       prefixIcon: const Icon(Icons.search_rounded, size: 19),
                       prefixIconConstraints: const BoxConstraints(minWidth: 36),
                       filled: true,
@@ -1324,13 +1324,13 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       subtitle: Text(_money(w),style: const TextStyle(fontSize:11)),
       trailing: Row(mainAxisSize:MainAxisSize.min,children:[
         IconButton(
-          tooltip: 'Edit Wallet',
+          tooltip: appText(context, 'Edit Wallet', 'Edit Wallet'),
           visualDensity: VisualDensity.compact,
           onPressed: () => _edit(w),
           icon: const Icon(Icons.edit_outlined),
         ),
         IconButton(
-          tooltip: 'Delete Wallet',
+          tooltip: appText(context, 'Delete Wallet', 'Delete Wallet'),
           visualDensity: VisualDensity.compact,
           onPressed: () => _delete(w),
           icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
@@ -1407,7 +1407,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         ? Center(child:Padding(padding:const EdgeInsets.all(20),child:Column(
             mainAxisSize:MainAxisSize.min,children:[
               Text('Wallets could not be loaded: $_loadError',textAlign:TextAlign.center),
-              const SizedBox(height:12),FilledButton(onPressed:_load,child:const Text('Retry')),
+              const SizedBox(height:12),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'Retry'))),
             ])))
         : TabBarView(controller:_tabs,children:[_activeList(),_hiddenList()]),
   );

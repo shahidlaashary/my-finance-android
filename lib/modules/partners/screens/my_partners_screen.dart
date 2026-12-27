@@ -82,7 +82,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 14),
             child: Row(
               children: [
                 Expanded(
@@ -178,7 +178,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
         children: [
           if (_searchVisible)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 8),
               child: TextField(
                 autofocus: true,
                 onChanged: (value) => setState(() => _search = value),
@@ -314,7 +314,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 10, 10, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 8),
             child: Row(
               children: [
                 Expanded(
@@ -333,12 +333,12 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 18),
               child: body(context, setS),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 14),
             child: Row(
               children: [
                 Expanded(

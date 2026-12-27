@@ -758,11 +758,36 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
                     color: Theme.of(context).colorScheme.onSurface)),
             SizedBox(height: 10),
-            _metricCard(
-              title: appText(context, 'My Assets', 'میرے اثاثے'),
-              value: currentAssetsPKR,
-              icon: Icons.real_estate_agent_outlined,
-              color: Theme.of(context).colorScheme.tertiary,
+            Container(
+              height: 57,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.onPrimary,
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: Theme.of(context).dividerColor),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.real_estate_agent_outlined,
+                      color: Theme.of(context).colorScheme.tertiary, size: 25),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(appText(context, 'My Assets', 'میرے اثاثے'),
+                        style: TextStyle(fontWeight: FontWeight.w700,
+                            color: Theme.of(context).colorScheme.onSurface, fontSize: 13)),
+                  ),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        loading ? '...' : money(currentAssetsPKR),
+                        style: TextStyle(fontWeight: FontWeight.w800,
+                            color: Theme.of(context).colorScheme.tertiary, fontSize: 17),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             SizedBox(height: 8),
             Row(

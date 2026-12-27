@@ -3299,7 +3299,6 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "Vehicle Expense": "گاڑی کا خرچ",
     "No linked account": "کوئی منسلک اکاؤنٹ نہیں",
     "Present": "حاضر",
-    "अपने पक्षों और संपर्क रिकॉर्ड का प्रबंधन करें": "اپنے فریقین اور رابطوں کے ریکارڈ کا انتظام کریں",
    'ar': {
     "Assets": "الأصول",
     "Loans": "القروض",
@@ -4870,7 +4869,6 @@ const Map<String, Map<String, String>> _screenTranslations = {
     "My Partners": "मेरे साझेदार",
     "Manage partners details and shared records": "साझेदारों का विवरण और साझा रिकॉर्ड प्रबंधित करें",
     "Manage Parties": "पक्ष प्रबंधन",
-    "अपने पक्षों और संपर्क रिकॉर्ड का प्रबंधन करें": "अपने पक्षों और संपर्क रिकॉर्ड का प्रबंधन करें",
 
     "Expiry unavailable": "समाप्ति जानकारी उपलब्ध नहीं",
     "Expires soon": "जल्द समाप्त होगा",

@@ -849,7 +849,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget _iswcField() => TextFormField(
     controller: _iswc,
     textCapitalization: TextCapitalization.characters,
-    decoration: const InputDecoration(
+    decoration: InputDecoration(
       labelText: appText(context, 'ISWC', 'ISWC'),
       border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
       constraints: BoxConstraints.tightFor(height: 48),
@@ -1147,7 +1147,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
-        segments: const [
+        segments: [
           ButtonSegment(value: 'original', label: FittedBox(
             fit: BoxFit.scaleDown, child: Text(appText(context, 'Original', 'Original'), maxLines: 1, softWrap: false))),
           ButtonSegment(value: 'adaptation', label: FittedBox(
@@ -1169,8 +1169,8 @@ class _CatalogFormsState extends State<CatalogForms> {
   );
 
   List<Widget> _medleyCompositionFields() => [
-    const Padding(
-      padding: EdgeInsets.only(top: 4, bottom: 8),
+    Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 8),
       child: Text(appText(context, 'Included Compositions', 'Included Compositions'), style: TextStyle(fontWeight: FontWeight.w600)),
     ),
     for (var i = 0; i < _medleyCompositions.length; i++)
@@ -1365,7 +1365,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       case 'Platform':
         return [
           _field(_name, 'Platform name', required: true),
-          _dropdown<String>('Platform type', _platformType, const [
+          _dropdown<String>('Platform type', _platformType, [
             DropdownMenuItem(value: 'streaming', child: Text(appText(context, 'Streaming', 'Streaming'))),
             DropdownMenuItem(value: 'download_store', child: Text(appText(context, 'Download Store', 'Download Store'))),
             DropdownMenuItem(value: 'video_platform', child: Text(appText(context, 'Video Platform', 'Video Platform'))),

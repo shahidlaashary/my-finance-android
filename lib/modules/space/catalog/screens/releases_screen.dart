@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -139,13 +140,13 @@ Future<void> showRelease(Map<String, Object?> release) async {
               const SizedBox(height: 10),
               Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
               const SizedBox(height: 6),
-              Text('$displayReleaseType • Release No. ${release['release_number']}'),
+              Text('$displayReleaseType • ${appText(sheetContext, 'Release No.', 'Release No.')} ${release['release_number']}'),
               if ((release['upc']?.toString() ?? '').isNotEmpty) Text('UPC/EAN: ${release['upc']}'),
-              Text('Label: ${release['label_name'] ?? '—'}'),
-              Text('Company: ${release['company_name'] ?? '—'}'),
-              Text('Distributor: ${release['distributor_name'] ?? '—'}'),
+              Text('${appText(sheetContext, 'Label', 'Label')}: ${release['label_name'] ?? '—'}'),
+              Text('${appText(sheetContext, 'Company', 'Company')}: ${release['company_name'] ?? '—'}'),
+              Text('${appText(sheetContext, 'Distributor', 'Distributor')}: ${release['distributor_name'] ?? '—'}'),
               const SizedBox(height: 12),
-              Text('Tracks', style: Theme.of(sheetContext).textTheme.titleMedium),
+              Text(appText(sheetContext, 'Tracks', 'Tracks'), style: Theme.of(sheetContext).textTheme.titleMedium),
               ...tracks.map((track) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -154,7 +155,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.music_note_outlined),
                     title: Text(track['title'].toString()),
-                    subtitle: Text('ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+                    subtitle: Text('ISRC: ${track['isrc'] ?? appText(sheetContext, 'Not assigned', 'Not assigned')}'),
                   ),
                 ]),
               )),
@@ -163,7 +164,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.remove_circle_outline),
-                  title: const Text('Takedown status'),
+                  title: Text(appText(context, 'Takedown status', 'Takedown status')),
                   subtitle: Text(takedownStatusLabel(release['takedown_status'].toString())),
                 ),
               TextButton.icon(
@@ -172,7 +173,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
                   this.showReleaseTakedownHistory(release);
                 },
                 icon: const Icon(Icons.history),
-                label: const Text('Takedown History'),
+                label: Text(appText(context, 'Takedown History', 'Takedown History')),
               ),
             ],
           ),
@@ -292,7 +293,7 @@ extension ReleaseTakedown on CatalogSectionState {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Request Release Takedown'),
+          title: Text(appText(context, 'Request Release Takedown', 'Request Release Takedown')),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -300,7 +301,7 @@ extension ReleaseTakedown on CatalogSectionState {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Reason'),
+                  Text(appText(context, 'Reason', 'Reason')),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     value: selectedReason,
@@ -323,13 +324,13 @@ extension ReleaseTakedown on CatalogSectionState {
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => setDialogState(() {}),
                     decoration: const InputDecoration(
-                      labelText: 'Additional details',
-                      hintText: 'Optional details about this request',
+                      labelText: appText(context, 'Additional details', 'Additional details'),
+                      hintText: appText(context, 'Optional details about this request', 'Optional details about this request'),
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Stores / Platforms'),
+                  Text(appText(context, 'Stores / Platforms', 'Stores / Platforms')),
                   const SizedBox(height: 4),
                   ...availablePlatforms.map((platform) {
                     final id = platform['id'].toString();
@@ -360,7 +361,7 @@ extension ReleaseTakedown on CatalogSectionState {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(appText(context, 'Cancel', 'Cancel')),
             ),
             FilledButton(
               onPressed: selectedPlatformIds.isEmpty ||
@@ -368,7 +369,7 @@ extension ReleaseTakedown on CatalogSectionState {
                           detailsController.text.trim().isEmpty)
                   ? null
                   : () => Navigator.pop(dialogContext, true),
-              child: const Text('Request Takedown'),
+              child: Text(appText(context, 'Request Takedown', 'Request Takedown')),
             ),
           ],
         ),
@@ -413,13 +414,13 @@ extension ReleaseTakedown on CatalogSectionState {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
             children: [
-              Text('Takedown History',
+              Text(appText(context, 'Takedown History', 'Takedown History'),
                   style: Theme.of(sheetContext).textTheme.titleLarge),
               const SizedBox(height: 4),
               Text(release['title']?.toString() ?? 'Release'),
               const SizedBox(height: 14),
               if (requests.isEmpty)
-                const Text('No takedown requests yet.')
+                Text(appText(context, 'No takedown requests yet.', 'No takedown requests yet.'))
               else
                 ...requests.map((request) {
                   final status = request['status']?.toString() ?? 'requested';
@@ -453,7 +454,7 @@ extension ReleaseTakedown on CatalogSectionState {
                               ),
                               if (canUpdate)
                                 PopupMenuButton<String>(
-                                  tooltip: 'Update request',
+                                  tooltip: appText(context, 'Update request', 'Update request'),
                                   onSelected: (action) async {
                                     try {
                                       if (action == 'cancel') {
@@ -482,33 +483,33 @@ extension ReleaseTakedown on CatalogSectionState {
                                     if (status == 'requested')
                                       const PopupMenuItem(
                                         value: 'in_progress',
-                                        child: Text('Mark In Progress'),
+                                        child: Text(appText(context, 'Mark In Progress', 'Mark In Progress')),
                                       ),
                                     const PopupMenuItem(
                                       value: 'completed',
-                                      child: Text('Mark Completed'),
+                                      child: Text(appText(context, 'Mark Completed', 'Mark Completed')),
                                     ),
                                     const PopupMenuItem(
                                       value: 'rejected',
-                                      child: Text('Mark Rejected'),
+                                      child: Text(appText(context, 'Mark Rejected', 'Mark Rejected')),
                                     ),
                                     if (status == 'requested')
                                       const PopupMenuItem(
                                         value: 'cancel',
-                                        child: Text('Cancel Request'),
+                                        child: Text(appText(context, 'Cancel Request', 'Cancel Request')),
                                       ),
                                   ],
                                 ),
                             ],
                           ),
-                          Text('Reason: ${request['reason'] ?? '—'}'),
+                          Text('${appText(context, 'Reason', 'Reason')}: ${request['reason'] ?? '—'}'),
                           if ((request['reason_details']?.toString() ?? '')
                               .isNotEmpty)
-                            Text('Details: ${request['reason_details']}'),
+                            Text('${appText(context, 'Details', 'Details')}: ${request['reason_details']}'),
                           if (platformNames.isNotEmpty)
-                            Text('Platforms: $platformNames'),
+                            Text('${appText(context, 'Platforms', 'Platforms')}: $platformNames'),
                           if (date != null)
-                            Text('Requested: ${date.toLocal().toString().split(' ').first}'),
+                            Text('${appText(context, 'Requested', 'Requested')}: ${date.toLocal().toString().split(' ').first}'),
                         ],
                       ),
                     ),

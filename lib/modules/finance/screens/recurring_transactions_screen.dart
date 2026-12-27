@@ -286,7 +286,7 @@ class _RecurringTransactionsScreenState
                   Row(
                     children: [
                       IconButton(
-                        tooltip: 'Previous month',
+                        tooltip: appText(context, 'Previous month', 'Previous month'),
                         visualDensity: VisualDensity.compact,
                         onPressed: () => setDialogState(() {
                           visibleMonth =
@@ -306,7 +306,7 @@ class _RecurringTransactionsScreenState
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Next month',
+                        tooltip: appText(context, 'Next month', 'Next month'),
                         visualDensity: VisualDensity.compact,
                         onPressed: () => setDialogState(() {
                           visibleMonth =
@@ -462,7 +462,7 @@ class _RecurringTransactionsScreenState
               Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
               const SizedBox(height: 3),
-              Text('${item.type.toUpperCase()} · ${item.frequency.toUpperCase()}',
+              Text('${appText(context, item.type, item.type)} · ${appText(context, item.frequency, item.frequency)}',
                 style: TextStyle(fontSize: 10, letterSpacing: .3, fontWeight: FontWeight.w700, color: scheme.onSurfaceVariant)),
             ])),
             const SizedBox(width: 4),
@@ -489,14 +489,14 @@ class _RecurringTransactionsScreenState
           Row(children: [
             Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(color: item.isActive ? scheme.secondaryContainer : scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)),
-              child: Text(item.isActive ? 'ACTIVE' : 'PAUSED', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800,
+              child: Text(item.isActive ? appText(context, 'ACTIVE', 'ACTIVE') : appText(context, 'PAUSED', 'PAUSED'), style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800,
                 color: item.isActive ? scheme.onSecondaryContainer : scheme.onSurfaceVariant))),
             const Spacer(),
-            IconButton(tooltip: 'Edit', visualDensity: VisualDensity.compact, onPressed: () => _openForm(existing: item),
+            IconButton(tooltip: appText(context, 'Edit', 'Edit'), visualDensity: VisualDensity.compact, onPressed: () => _openForm(existing: item),
               icon: Icon(Icons.edit_outlined, size: 18, color: scheme.primary)),
-            IconButton(tooltip: item.isActive ? 'Pause' : 'Resume', visualDensity: VisualDensity.compact, onPressed: () => _toggleStatus(item),
+            IconButton(tooltip: item.isActive ? appText(context, 'Pause', 'Pause') : appText(context, 'Resume', 'Resume'), visualDensity: VisualDensity.compact, onPressed: () => _toggleStatus(item),
               icon: Icon(item.isActive ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 19, color: scheme.onSurfaceVariant)),
-            IconButton(tooltip: 'Delete', visualDensity: VisualDensity.compact, onPressed: () => _deleteItem(item),
+            IconButton(tooltip: appText(context, 'Delete', 'Delete'), visualDensity: VisualDensity.compact, onPressed: () => _deleteItem(item),
               icon: Icon(Icons.delete_outline_rounded, size: 19, color: scheme.error)),
           ]),
         ]),
@@ -520,7 +520,7 @@ class _RecurringTransactionsScreenState
         title: Text(appText(context, 'Recurring Transactions', 'بار بار ہونے والے لین دین')),
         actions: [
           IconButton(
-            tooltip: 'View recurring dates',
+            tooltip: appText(context, 'View recurring dates', 'View recurring dates'),
             onPressed: _loading ? null : _showScheduleCalendar,
             icon: const Icon(Icons.calendar_month_rounded),
           ),
@@ -586,7 +586,7 @@ class _RecurringTransactionsScreenState
                                   Text(appText(context, "Recurring Schedule", "Recurring Schedule"),
                                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
                                   const SizedBox(height: 3),
-                                  Text('${_items.length} total schedules',
+                                  Text('${_items.length} ${appText(context, 'total schedules', 'total schedules')}',
                                     style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                 ],
                               )),
@@ -921,7 +921,7 @@ class _RecurringTransactionDialogState
   }
 
   InputDecoration _decoration(String label, {IconData? icon}) {
-    return InputDecoration(labelText: label, prefixIcon: icon == null ? null : Icon(icon), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13));
+    return InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13));
   }
 
   @override
@@ -929,7 +929,7 @@ class _RecurringTransactionDialogState
     final categories = _availableCategories;
     return Column(children: [
         AppFormSheetHeader(
-          title: widget.existing == null ? 'Add Schedule' : 'Edit Schedule',
+          title: widget.existing == null ? appText(context, 'Add Schedule', 'Add Schedule') : appText(context, 'Edit Schedule', 'Edit Schedule'),
           onClose: _saving ? null : () => Navigator.pop(context, false),
           showDragHandle: true,
         ),
@@ -943,9 +943,9 @@ class _RecurringTransactionDialogState
             Row(children: [
               Expanded(child: TextFormField(controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
               SizedBox(width: 8),
-              Expanded(child: DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _decoration('From Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() { _walletId = value; if (_toWalletId == value) _toWalletId = null; }), validator: (value) => value == null ? 'Select wallet' : null)),
+              Expanded(child: DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _decoration('From Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() { _walletId = value; if (_toWalletId == value) _toWalletId = null; }), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
               SizedBox(width: 8),
-              Expanded(child: DropdownButtonFormField<int>(value: _toWalletId, isExpanded: true, decoration: _decoration('To Wallet', icon: Icons.account_balance_outlined), items: widget.wallets.where((a) => a['id'] != _walletId).map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _toWalletId = value), validator: (value) => value == null ? 'Select wallet' : null)),
+              Expanded(child: DropdownButtonFormField<int>(value: _toWalletId, isExpanded: true, decoration: _decoration('To Wallet', icon: Icons.account_balance_outlined), items: widget.wallets.where((a) => a['id'] != _walletId).map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _toWalletId = value), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
             ]),
             SizedBox(height: 12),
             Container(
@@ -957,8 +957,8 @@ class _RecurringTransactionDialogState
               ),
               child: SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: Text('Transfer Fee', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                subtitle: Text('Add an optional fee to this recurring transfer', style: TextStyle(fontSize: 11)),
+                title: Text(appText(context, 'Transfer Fee', 'Transfer Fee'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                subtitle: Text(appText(context, 'Add an optional fee to this recurring transfer', 'Add an optional fee to this recurring transfer'), style: TextStyle(fontSize: 11)),
                 value: _transferFeeEnabled,
                 onChanged: _saving ? null : (value) => setState(() {
                   _transferFeeEnabled = value;
@@ -983,7 +983,7 @@ class _RecurringTransactionDialogState
             Row(children: [
               Expanded(child: TextFormField(controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
               SizedBox(width: 10),
-              Expanded(child: DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _decoration('Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _walletId = value), validator: (value) => value == null ? 'Select wallet' : null)),
+              Expanded(child: DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _decoration('Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _walletId = value), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
             ]),
             SizedBox(height: 12),
             DropdownButtonFormField<String>(value: categories.any((item) => item['name'] == _category) ? _category : null, isExpanded: true, decoration: _decoration('Category', icon: Icons.category_outlined), hint: Text(appText(context, 'Optional', 'اختیاری')), items: categories.map((item) => DropdownMenuItem<String>(value: item['name'].toString(), child: Text(item['name'].toString(), overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _category = value)),
@@ -992,9 +992,9 @@ class _RecurringTransactionDialogState
           DropdownButtonFormField<String>(value: _frequency, isExpanded: true, decoration: _decoration('Repeat Schedule', icon: Icons.repeat_rounded), items: [DropdownMenuItem(value: 'daily', child: Text(appText(context, 'Daily', 'روزانہ'))), DropdownMenuItem(value: 'weekly', child: Text(appText(context, 'Weekly', 'ہفتہ وار'))), DropdownMenuItem(value: 'monthly', child: Text(appText(context, 'Monthly', 'ماہانہ'))), DropdownMenuItem(value: 'yearly', child: Text(appText(context, 'Yearly', 'سالانہ')))], onChanged: (value) { if (value != null) setState(() => _frequency = value); }),
           SizedBox(height: 12),
           Row(children: [
-            Expanded(child: InkWell(onTap: () => _pickDate(isEndDate: false), borderRadius: BorderRadius.circular(12), child: InputDecorator(decoration: _decoration('Start Date', icon: Icons.calendar_month_outlined), child: Text(_formatDate(_startDate))))),
+            Expanded(child: InkWell(onTap: () => _pickDate(isEndDate: false), borderRadius: BorderRadius.circular(12), child: InputDecorator(decoration: _decoration(appText(context, 'Start Date', 'Start Date'), icon: Icons.calendar_month_outlined), child: Text(_formatDate(_startDate))))),
             SizedBox(width: 10),
-            Expanded(child: InkWell(onTap: () => _pickDate(isEndDate: true), borderRadius: BorderRadius.circular(12), child: InputDecorator(decoration: _decoration('End Date (Optional)', icon: Icons.event_outlined).copyWith(suffixIcon: _endDate == null ? null : IconButton(onPressed: () => setState(() => _endDate = null), icon: Icon(Icons.close))), child: Text(_endDate == null ? 'No end date' : _formatDate(_endDate!))))),
+            Expanded(child: InkWell(onTap: () => _pickDate(isEndDate: true), borderRadius: BorderRadius.circular(12), child: InputDecorator(decoration: _decoration(appText(context, 'End Date (Optional)', 'End Date (Optional)'), icon: Icons.event_outlined).copyWith(suffixIcon: _endDate == null ? null : IconButton(onPressed: () => setState(() => _endDate = null), icon: Icon(Icons.close))), child: Text(_endDate == null ? appText(context, 'No end date', 'No end date') : _formatDate(_endDate!))))),
           ]),
           SizedBox(height: 12),
           TextFormField(
@@ -1002,7 +1002,7 @@ class _RecurringTransactionDialogState
             maxLines: 2,
             decoration: _decoration('Notes (Optional)', icon: Icons.notes_rounded).copyWith(
               suffixIcon: PopupMenuButton<String>(
-                tooltip: 'Add attachment',
+                tooltip: appText(context, 'Add attachment', 'Add attachment'),
                 icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
                 onSelected: (value) {
                   if (value == 'camera') {
@@ -1015,9 +1015,9 @@ class _RecurringTransactionDialogState
                 },
                 itemBuilder: (context) => [
                   if (PlatformInfo.current.isMobile)
-                    const PopupMenuItem(value: 'camera', child: Text('Camera')),
-                  const PopupMenuItem(value: 'gallery', child: Text('Gallery')),
-                  const PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+                    PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
+                  PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
+                  PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
                 ],
               ),
             ),
@@ -1041,7 +1041,7 @@ class _RecurringTransactionDialogState
         Padding(padding: EdgeInsets.fromLTRB(12, 10, 12, 14 + MediaQuery.of(context).padding.bottom), child: Row(children: [
           Expanded(child: OutlinedButton(onPressed: _saving ? null : () => Navigator.pop(context, false), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))),
           SizedBox(width: 12),
-          Expanded(child: FilledButton(onPressed: _saving ? null : _save, style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: _saving ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existing == null ? 'Save Schedule' : 'Update Schedule'))),
+          Expanded(child: FilledButton(onPressed: _saving ? null : _save, style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: _saving ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existing == null ? appText(context, 'Save Schedule', 'Save Schedule') : appText(context, 'Update Schedule', 'Update Schedule')))),
         ])),
       ]);;
   }}

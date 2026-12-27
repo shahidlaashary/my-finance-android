@@ -50,7 +50,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon}) => InputDecoration(labelText: label, prefixIcon: icon == null ? null : Icon(icon), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13));
+  InputDecoration _dec(String label, {IconData? icon}) => InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13));
   Map<String, dynamic>? get _wallet { for (final w in _wallets) { if (w['id'] == _walletId) return w; } return null; }
 
   Future<void> _createParty() async {
@@ -167,7 +167,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       DropdownButtonFormField<String>(
         value: _partyId?.toString(),
         isExpanded: true,
-        decoration: _dec('Party *', icon: Icons.person_outline),
+        decoration: _dec(appText(context, 'Party *', 'Party *'), icon: Icons.person_outline),
         hint: Text(_parties.isEmpty ? appText(context, 'Create Party', 'Create Party') : appText(context, 'Select Party', 'Select Party')),
         items: [
           ..._parties.map((p) => DropdownMenuItem<String>(
@@ -201,23 +201,23 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
             }
           });
         },
-        validator: (_) => _partyId == null ? 'Select a party.' : null,
+        validator: (_) => _partyId == null ? appText(context, 'Select a party.', 'Select a party.') : null,
       ),
       const SizedBox(height: 12),
       TextFormField(
         controller: _amount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: _dec('Amount', icon: Icons.payments_outlined),
+        decoration: _dec(appText(context, 'Amount', 'Amount'), icon: Icons.payments_outlined),
         validator: (v) {
           final n = double.tryParse(v?.trim() ?? '');
-          return n == null || !n.isFinite || n <= 0 ? 'Enter a valid amount.' : null;
+          return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'Enter a valid amount.') : null;
         },
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<int>(
         value: _walletId,
         isExpanded: true,
-        decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined),
+        decoration: _dec(appText(context, 'Wallet', 'Wallet'), icon: Icons.account_balance_wallet_outlined),
         items: _wallets.map((w) => DropdownMenuItem<int>(
           value: w['id'] as int,
           child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis),

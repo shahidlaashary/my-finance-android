@@ -63,7 +63,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
       if (mounted) {
         setState(_refresh);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(isNew ? 'Agreement template added.' : 'Agreement template updated.')),
+          SnackBar(content: Text(isNew ? appText(context, 'Agreement template added.', 'Agreement template added.') : appText(context, 'Agreement template updated.', 'Agreement template updated.'))),
         );
       }
     } catch (error) {
@@ -79,7 +79,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => _AgreementTemplatePreviewPage(
-          title: item['title']?.toString() ?? 'Agreement Template',
+          title: item['title']?.toString() ?? appText(context, 'Agreement Template', 'Agreement Template'),
           body: item['body']?.toString() ?? '',
         ),
       ),
@@ -92,7 +92,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(appText(context, "Delete Agreement Template?", "Delete Agreement Template?")),
-        content: Text('“$title” will be removed from Agreement Templates and the Reason list.'),
+        content: Text('“$title” ${appText(context, 'will be removed from Agreement Templates and the Reason list.', 'will be removed from Agreement Templates and the Reason list.')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "Cancel"))),
           FilledButton(
@@ -126,12 +126,12 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
               autofocus: true,
               onChanged: (value) => setState(() => _searchQuery = value),
               decoration: InputDecoration(
-                hintText: 'Search $_selectedLanguage templates',
+                hintText: '${appText(context, 'Search', 'Search')} $_selectedLanguage ${appText(context, 'templates', 'templates')}',
                 border: InputBorder.none,
                 suffixIcon: _searchQuery.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: appText(context, 'Clear search', 'Clear search'),
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () {
                           _searchController.clear();
@@ -156,7 +156,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
       ),
       actions: [
         IconButton(
-          tooltip: _searchOpen ? 'Close search' : 'Search $_selectedLanguage templates',
+          tooltip: _searchOpen ? appText(context, 'Close search', 'Close search') : '${appText(context, 'Search', 'Search')} $_selectedLanguage ${appText(context, 'templates', 'templates')}',
           icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded),
           onPressed: () {
             setState(() {
@@ -169,7 +169,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
           },
         ),
         IconButton(
-          tooltip: 'Add Agreement Template',
+          tooltip: appText(context, 'Add Agreement Template', 'Add Agreement Template'),
           icon: const Icon(Icons.add),
           onPressed: () => _edit(null),
         ),
@@ -211,12 +211,12 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                   child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined),
                 ),
                 title: Text(row['title']?.toString() ?? ''),
-                subtitle: Text(configured ? 'Template content added' : 'No template content added'),
+                subtitle: Text(configured ? appText(context, 'Template content added', 'Template content added') : appText(context, 'No template content added', 'No template content added')),
                 onTap: () => _preview(row),
                 trailing: PopupMenuButton<String>(
                   position: PopupMenuPosition.under,
                   padding: EdgeInsets.zero,
-                  tooltip: 'Template options',
+                  tooltip: appText(context, 'Template options', 'Template options'),
                   onSelected: (value) {
                     if (value == 'edit') _edit(row);
                     if (value == 'delete') _delete(row);
@@ -328,7 +328,7 @@ class _TemplatePreviewEmbedBuilder extends quill.EmbedBuilder {
           children: [
             Chip(
               avatar: const Icon(Icons.rule_folder_outlined, size: 16),
-              label: Text('If $label is provided'),
+              label: Text('${appText(context, 'If this field is provided', 'If this field is provided')}'),
               visualDensity: VisualDensity.compact,
             ),
             Padding(
@@ -342,7 +342,7 @@ class _TemplatePreviewEmbedBuilder extends quill.EmbedBuilder {
     if (payload['kind'] == 'field') {
       return Chip(
         avatar: const Icon(Icons.data_object, size: 16),
-        label: Text('[${payload['label'] ?? 'Field'}]'),
+        label: Text('[${payload['label'] ?? appText(context, 'Field', 'Field')}]'),
         visualDensity: VisualDensity.compact,
       );
     }

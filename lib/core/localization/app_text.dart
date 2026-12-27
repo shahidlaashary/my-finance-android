@@ -179,6 +179,10 @@ const Map<String, String> _urduTranslations = {
   "CNIC / ID Number": "شناختی کارڈ / آئی ڈی نمبر",
   "Issue Date": "اجراء کی تاریخ",
   "Manage Vendors & Cities": "وینڈر اور شہروں کا انتظام",
+
+  "Unlock with your PIN or biometrics": "اپنے پن یا بایومیٹرکس سے ان لاک کریں",
+  "Biometric unlock with PIN backup": "پن کے متبادل کے ساتھ بایومیٹرک ان لاک",
+  "New Current Value": "نئی موجودہ قدر",
 };
 
 const Map<String, Map<String, String>> _translations = {
@@ -3271,7 +3275,11 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Update Asset": "اثاثہ اپ ڈیٹ کریں",
     "Monthly Trend": "ماہانہ رجحان",
     "Expense by Category": "زمرے کے لحاظ سے اخراجات",
-  },
+  
+    "Unlock with your PIN or biometrics": "اپنے پن یا بایومیٹرکس سے ان لاک کریں",
+    "Biometric unlock with PIN backup": "پن کے متبادل کے ساتھ بایومیٹرک ان لاک",
+    "New Current Value": "نئی موجودہ قدر",
+},
   'ar': {
     "Assets": "الأصول",
     "Loans": "القروض",
@@ -4217,6 +4225,10 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Financial Summary": "الملخص المالي",
     "Monthly Income & Expense Trend": "اتجاه الدخل والمصروفات الشهري",
     "Add fee (Optional)": "إضافة رسوم (اختياري)",
+
+    "Unlock with your PIN or biometrics": "افتح باستخدام PIN أو القياسات الحيوية",
+    "Biometric unlock with PIN backup": "فتح بالبصمة مع PIN احتياطي",
+    "New Current Value": "القيمة الحالية الجديدة",
 },
   'hi': {
     "Assets": "संपत्तियाँ",
@@ -5166,6 +5178,10 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Financial Summary": "वित्तीय सारांश",
     "Monthly Income & Expense Trend": "मासिक आय और खर्च का रुझान",
     "Add fee (Optional)": "शुल्क जोड़ें (वैकल्पिक)",
+
+    "Unlock with your PIN or biometrics": "अपने PIN या बायोमेट्रिक्स से अनलॉक करें",
+    "Biometric unlock with PIN backup": "PIN बैकअप के साथ बायोमेट्रिक अनलॉक",
+    "New Current Value": "नया वर्तमान मूल्य",
 },
   'pa': {
     "Assets": "اثاثے",
@@ -7037,6 +7053,10 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Financial Summary": "مالی خلاصہ",
     "Monthly Income & Expense Trend": "ماہانہ آمدن تے خرچ دا رجحان",
     "Add fee (Optional)": "فیس شامل کرو (اختیاری)",
+
+    "Unlock with your PIN or biometrics": "اپݨے پن یا بایومیٹرک نال کھولو",
+    "Biometric unlock with PIN backup": "پن دے متبادل نال بایومیٹرک ان لاک",
+    "New Current Value": "نواں موجودہ مُل",
 },
   'sd': {
     "Assets": "اثاثا",
@@ -7988,6 +8008,10 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Financial Summary": "مالي خلاصو",
     "Monthly Income & Expense Trend": "ماهواري آمدني ۽ خرچ جو رجحان",
     "Add fee (Optional)": "فيس شامل ڪريو (اختياري)",
+
+    "Unlock with your PIN or biometrics": "پن يا بايوميٽرڪس سان کوليو",
+    "Biometric unlock with PIN backup": "پن جي متبادل سان بايوميٽرڪ ان لاڪ",
+    "New Current Value": "نئون موجوده قدر",
 },
   'bal': {
     "Assets": "اثاثہ",

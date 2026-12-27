@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -161,14 +162,14 @@ Future<void> showComposition(Map<String, Object?> composition) async {
             ),
             if (credits.isNotEmpty) ...[
               const Divider(height: 24),
-              Text('Credits', style: Theme.of(sheetContext).textTheme.titleMedium),
+              Text(appText(sheetContext, 'Credits', 'Credits'), style: Theme.of(sheetContext).textTheme.titleMedium),
               const SizedBox(height: 8),
               ...credits.map((credit) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
                 leading: const Icon(Icons.person_outline),
-                title: Text(credit['display_name']?.toString() ?? 'Artist'),
-                subtitle: Text(credit['credit_role']?.toString() ?? 'Credit'),
+                title: Text(credit['display_name']?.toString() ?? appText(context, 'Artist', 'Artist')),
+                subtitle: Text(credit['credit_role']?.toString() ?? appText(context, 'Credit', 'Credit')),
               )),
             ],
           ],
@@ -221,7 +222,7 @@ extension CompositionsRead on CatalogSectionState {
               row: composition,
               kind: 'Composition',
               title: composition['title'].toString(),
-              subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
+              subtitle: 'ISWC: ${composition['iswc'] ?? appText(context, 'Not assigned', 'Not assigned')} • Publisher: ${composition['publisher_name'] ?? '—'}',
               icon: Icons.library_music_outlined,
               onTap: () => showComposition(composition),
               onEdit: () => openForm('Composition', existing: composition),

@@ -994,7 +994,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               ),
                             )),
                             if (_releaseTrackMediaIds[i] != null)
-                              const PopupMenuItem<String?>(
+                              PopupMenuItem<String?>(
                                 value: '__unlink_audio__',
                                 child: Row(
                                   children: [
@@ -1403,7 +1403,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                     TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: 'single',
                     label: FittedBox(
@@ -2053,7 +2053,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               isDense: true,
                               contentPadding: _catalogFormFieldContentPadding,
                             ),
-                            items: const [
+                            items: [
                               DropdownMenuItem(
                                 value: 'worldwide', child: Text(appText(context, 'Worldwide', 'Worldwide'))),
                               DropdownMenuItem(

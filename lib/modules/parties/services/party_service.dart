@@ -9,7 +9,7 @@ import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 
 /// Finance, Assets, Loans aur future modules ke shared party records ka owner hai.
-/// Shared party table schema ko maintain karta hai aur retired fields remove karta hai.
+/// Shared party table ko fresh schema ke sath create karta hai.
 /// Maintains shared parties used by loans, transactions and other Finance records.
 /// Party deletion/update checks linked records before changing shared identities.
 class PartyService {
@@ -37,14 +37,6 @@ class PartyService {
         created_at TEXT NOT NULL
       )
     ''');
-    // Physically remove retired columns from existing party databases as well.
-    final columns = await db.rawQuery("PRAGMA table_info(loan_parties)");
-    final existingColumns = columns.map((column) => column['name']?.toString()).toSet();
-    for (final column in ['reference_person', 'address', 'payment_terms', 'credit_limit']) {
-      if (existingColumns.contains(column)) {
-        await db.execute('ALTER TABLE loan_parties DROP COLUMN $column');
-      }
-    }
   }
 
   /// Caller ki transaction ke andar owning service ke zariye party record read karta hai.

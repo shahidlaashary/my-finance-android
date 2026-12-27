@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -24,6 +25,7 @@ class RecordingScreen extends StatefulWidget {
 }
 
 class _RecordingScreenState extends State<RecordingScreen> {
+  String _t(String value) => appText(context, value, value);
   final AudioRecorder _recorder = AudioRecorder();
   final AudioPlayer _audioPlayer = AudioPlayer();
   StreamSubscription<void>? _playbackCompleteSubscription;
@@ -119,7 +121,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       if (mounted) {
         setState(() => _playingRecordingId = null);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not play recording: $error')),
+          SnackBar(content: Text('${_t('Could not play recording')}: $error')),
         );
       }
     }
@@ -129,7 +131,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete recording?'),
+        title: Text(_t('Delete recording?')),
         content: Text(
           recording.contentIdMediaFileId == null
               ? 'Delete "${recording.originalName}" from AI Music?'
@@ -138,13 +140,13 @@ class _RecordingScreenState extends State<RecordingScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep'),
+            child: Text(_t('Keep')),
           ),
           FilledButton(
             onPressed: recording.contentIdMediaFileId == null
                 ? () => Navigator.pop(dialogContext, true)
                 : null,
-            child: const Text('Delete'),
+            child: Text(_t('Delete')),
           ),
         ],
       ),
@@ -162,13 +164,13 @@ class _RecordingScreenState extends State<RecordingScreen> {
           if (_recordings.isEmpty) _elapsed = Duration.zero;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Recording deleted.')),
+          SnackBar(content: Text(_t('Recording deleted.'))),
         );
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete recording: $error')),
+          SnackBar(content: Text('${_t('Could not delete recording')}: $error')),
         );
       }
     }
@@ -348,7 +350,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       await _loadRecordings();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Recording linked to Content ID without copying the audio.')),
+          SnackBar(content: Text(_t('Recording linked to Content ID without copying the audio.'))),
         );
       }
     } catch (error) {
@@ -362,7 +364,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not send recording to Content ID: $error')),
+          SnackBar(content: Text('${_t('Could not send recording to Content ID')}: $error')),
         );
       }
     } finally {
@@ -415,7 +417,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       final action = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(_saving ? 'Recording is being saved' : 'Unsaved recording'),
+          title: Text(_saving ? _t('Recording is being saved') : _t('Unsaved recording')),
           content: Text(_saving
               ? 'Please wait until the current save operation finishes.'
               : 'Leave this screen only after saving or discarding the current recording.'),
@@ -423,16 +425,16 @@ class _RecordingScreenState extends State<RecordingScreen> {
             if (!_saving)
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, 'discard'),
-                child: const Text('Discard & Leave'),
+                child: Text(_t('Discard & Leave')),
               ),
             if (!_saving)
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, 'save'),
-                child: const Text('Stop, Save & Leave'),
+                child: Text(_t('Stop, Save & Leave')),
               ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, 'stay'),
-              child: const Text('Stay'),
+              child: Text(_t('Stay')),
             ),
           ],
         ),
@@ -459,7 +461,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
         if (!didPop) _handleBlockedPop();
       },
       child: Scaffold(
-      appBar: widget.embedded ? null : SpaceAppBar(title: const Text('Recording Workspace')),
+      appBar: widget.embedded ? null : SpaceAppBar(title: Text(_t('Recording Workspace'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 28),
         children: [
@@ -544,7 +546,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                       ),
                       onPressed: _saving ? null : _startRecording,
                       icon: const Icon(Icons.fiber_manual_record_rounded),
-                      label: const Text('Start Recording'),
+                      label: Text(_t('Start Recording')),
                     ),
                   )
                 else
@@ -556,21 +558,21 @@ class _RecordingScreenState extends State<RecordingScreen> {
                           style: OutlinedButton.styleFrom(foregroundColor: colors.onPrimaryContainer, side: BorderSide(color: colors.outline.withValues(alpha: .55)), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
                           onPressed: _saving ? null : _togglePause,
                           icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 18),
-                          label: Text(_paused ? 'Resume' : 'Pause', maxLines: 1, overflow: TextOverflow.ellipsis),
+                          label: Text(_paused ? _t('Resume') : _t('Pause'), maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
                         const SizedBox(width: 6),
                         Expanded(child: FilledButton.icon(
                           style: FilledButton.styleFrom(backgroundColor: colors.primary, foregroundColor: colors.onPrimary, minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
                           onPressed: _saving ? null : _stopAndSave,
                           icon: const Icon(Icons.stop_rounded, size: 18),
-                          label: const Text('Stop & Save', maxLines: 1, overflow: TextOverflow.ellipsis),
+                          label: Text(_t('Stop & Save'), maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
                       ] else
                         Expanded(child: FilledButton.icon(
                           style: FilledButton.styleFrom(backgroundColor: colors.primary, foregroundColor: colors.onPrimary, minimumSize: const Size.fromHeight(44)),
                           onPressed: _saving ? null : _stopAndSave,
                           icon: const Icon(Icons.save_rounded),
-                          label: const Text('Retry Save'),
+                          label: Text(_t('Retry Save')),
                         )),
                     ],
                   ),
@@ -665,7 +667,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                                 : Icons.cloud_done_rounded),
                       ),
                       IconButton(
-                        tooltip: 'Delete recording',
+                        tooltip: _t('Delete recording'),
                         onPressed: _saving || _sendingRecordingId != null
                             ? null
                             : () => _deleteRecording(recording),
@@ -683,7 +685,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                         ? () => _changeRecordingPage(_recordingPage - 1)
                         : null,
                     icon: const Icon(Icons.chevron_left_rounded),
-                    label: const Text('Previous'),
+                    label: Text(_t('Previous')),
                   ),
                   const Spacer(),
                   OutlinedButton(
@@ -693,7 +695,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Next'),
+                        Text(_t('Next')),
                         SizedBox(width: 4),
                         Icon(Icons.chevron_right_rounded),
                       ],

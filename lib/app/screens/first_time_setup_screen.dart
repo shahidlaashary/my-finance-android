@@ -394,7 +394,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _finish(),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: appText(context, 'Enter username', 'Enter username'),
                       prefixIcon: Icon(Icons.person_outline_rounded),
                       border: OutlineInputBorder(),

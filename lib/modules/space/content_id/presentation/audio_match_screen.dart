@@ -454,7 +454,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         .toList();
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 26),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 14, AppSpacing.pageHorizontal, 26),
       children: [
         _introCard(
           icon: Icons.compare_arrows_rounded,

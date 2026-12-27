@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
@@ -60,17 +61,17 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     final key = GlobalKey<FormState>();
     final result = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(
       builder: (dialogContext, setDialogState) => AlertDialog(
-        title: const Text('Create Party'),
+        title: Text(appText(context, 'Create Party', 'Create Party')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Party name *'), validator: (v) => v == null || v.trim().isEmpty ? 'Enter party name.' : null),
-          TextFormField(controller: phone, decoration: const InputDecoration(labelText: 'Phone'), keyboardType: TextInputType.phone),
-          DropdownButtonFormField<String>(value: currency, decoration: const InputDecoration(labelText: 'Currency'),
+          TextFormField(controller: name, decoration: InputDecoration(labelText: appText(context, 'Party name *', 'Party name *')), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'Enter party name.') : null),
+          TextFormField(controller: phone, decoration: InputDecoration(labelText: appText(context, 'Phone', 'Phone')), keyboardType: TextInputType.phone),
+          DropdownButtonFormField<String>(value: currency, decoration: InputDecoration(labelText: appText(context, 'Currency', 'Currency')),
             items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(dialogContext, true); }, child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+          FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(dialogContext, true); }, child: Text(appText(context, 'Save', 'Save'))),
         ],
       ),
     ));
@@ -122,7 +123,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       if (_image != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: _image!.path, originalFileName: _image!.name);
       for (final f in _pdfs) { if (f.path != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: f.path!, originalFileName: f.name); }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Loan saved successfully.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Loan saved successfully.', 'Loan saved successfully.'))));
       Navigator.pop(context, true);
     } catch (e) {  if (mounted) { _msg(e); setState(() => _saving = false); } }
   }
@@ -130,7 +131,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_wallets.isEmpty) return const Center(child: Text('Add a wallet first.'));
+    if (_wallets.isEmpty) return Center(child: Text(appText(context, 'Add a wallet first.', 'Add a wallet first.')));
     return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SegmentedButton<String>(
         showSelectedIcon: false,
@@ -148,14 +149,14 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
             value: 'given',
             label: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text('Given', maxLines: 1, softWrap: false),
+              child: Text(appText(context, 'Given', 'Given'), maxLines: 1, softWrap: false),
             ),
           ),
           ButtonSegment(
             value: 'taken',
             label: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text('Taken', maxLines: 1, softWrap: false),
+              child: Text(appText(context, 'Taken', 'Taken'), maxLines: 1, softWrap: false),
             ),
           ),
         ],
@@ -167,7 +168,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         value: _partyId?.toString(),
         isExpanded: true,
         decoration: _dec('Party *', icon: Icons.person_outline),
-        hint: Text(_parties.isEmpty ? 'Create Party' : 'Select Party'),
+        hint: Text(_parties.isEmpty ? appText(context, 'Create Party', 'Create Party') : appText(context, 'Select Party', 'Select Party')),
         items: [
           ..._parties.map((p) => DropdownMenuItem<String>(
             value: (p['id'] as num).toInt().toString(),
@@ -178,7 +179,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.person_add_alt_1, size: 18),
               SizedBox(width: 8),
-              Text('Create Party'),
+              Text(appText(context, 'Create Party', 'Create Party')),
             ]),
           ),
         ],

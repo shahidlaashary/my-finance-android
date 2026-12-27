@@ -736,7 +736,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                     TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: 'received',
                     label: FittedBox(

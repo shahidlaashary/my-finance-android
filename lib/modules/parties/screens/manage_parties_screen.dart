@@ -179,7 +179,8 @@ class _ManagePartiesState extends State<ManageParties> {
     String partyType = party?['party_type']?.toString() ?? 'Individual';
     String profilePath = party?['profile_image_path']?.toString() ?? '';
     XFile? pickedPhoto;
-    final List<PlatformFile> pendingNoteAttachments = [];
+    XFile? selectedNoteImage;
+    final List<PlatformFile> selectedNotePdfs = [];
     final existingPartyAttachments = party == null ? <dynamic>[] : await AttachmentService.getAttachments(ownerType: AttachmentOwnerTypes.party, ownerId: (party['id'] as num).toInt());
     final formKey = GlobalKey<FormState>();
     final picker = ImagePicker();
@@ -226,6 +227,24 @@ class _ManagePartiesState extends State<ManageParties> {
               if (selected != null) setSheetState(() => pickedPhoto = selected);
             } catch (e) {
               if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Photo select error: $e')));
+            }
+          }
+          Future<void> chooseNoteImage(ImageSource source) async {
+            try {
+              final selected = await picker.pickImage(source: source, imageQuality: 85);
+              if (selected != null) setSheetState(() => selectedNoteImage = selected);
+            } catch (e) {
+              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Image select nahi ho saki: $e')));
+            }
+          }
+          Future<void> chooseNotePdfs() async {
+            try {
+              final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf'], allowMultiple: true);
+              if (result != null) {
+                setSheetState(() => selectedNotePdfs.addAll(result.files.where((file) => file.path != null)));
+              }
+            } catch (e) {
+              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('PDF select nahi ho saki: $e')));
             }
           }
           return Form(
@@ -312,25 +331,28 @@ class _ManagePartiesState extends State<ManageParties> {
                           controller: notes,
                           maxLines: 2,
                           decoration: inputDecoration('Notes', Icons.sticky_note_2_outlined).copyWith(
-                            suffixIcon: IconButton(
-                              tooltip: 'Attach Files',
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.attach_file_rounded, size: 19),
-                              onPressed: () async {
-                                try {
-                                  final result = await FilePicker.platform.pickFiles(type: FileType.any, allowMultiple: true, withData: false);
-                                  if (result != null) {
-                                    setSheetState(() => pendingNoteAttachments.addAll(result.files.where((file) => file.path != null)));
-                                  }
-                                } catch (error) {
-                                  if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Attachment select error: $error')));
+                            suffixIcon: PopupMenuButton<String>(
+                              tooltip: 'Add attachment',
+                              icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
+                              onSelected: (value) {
+                                if (value == 'camera') {
+                                  chooseNoteImage(ImageSource.camera);
+                                } else if (value == 'gallery') {
+                                  chooseNoteImage(ImageSource.gallery);
+                                } else if (value == 'pdf') {
+                                  chooseNotePdfs();
                                 }
                               },
+                              itemBuilder: (context) => const [
+                                PopupMenuItem(value: 'camera', child: Text('Camera')),
+                                PopupMenuItem(value: 'gallery', child: Text('Gallery')),
+                                PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+                              ],
                             ),
                             suffixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 40),
                           ),
                         ),
-                        if (existingPartyAttachments.isNotEmpty || pendingNoteAttachments.isNotEmpty)
+                        if (existingPartyAttachments.isNotEmpty || selectedNoteImage != null || selectedNotePdfs.isNotEmpty)
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(9),
@@ -347,7 +369,18 @@ class _ManagePartiesState extends State<ManageParties> {
                                     Text('Saved', style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary)),
                                   ]),
                                 )),
-                                ...pendingNoteAttachments.asMap().entries.map((entry) => Padding(
+                                if (selectedNoteImage != null) Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 3),
+                                  child: Row(children: [
+                                    const Icon(Icons.image_outlined, size: 15),
+                                    const SizedBox(width: 6),
+                                    Expanded(child: Text(selectedNoteImage!.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                                    IconButton(visualDensity: VisualDensity.compact, constraints: const BoxConstraints.tightFor(width: 28, height: 28), padding: EdgeInsets.zero,
+                                      onPressed: () => setSheetState(() => selectedNoteImage = null),
+                                      icon: const Icon(Icons.close_rounded, size: 16)),
+                                  ]),
+                                ),
+                                ...selectedNotePdfs.asMap().entries.map((entry) => Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 3),
                                   child: Row(children: [
                                     Icon(Icons.insert_drive_file_outlined, size: 15),
@@ -357,7 +390,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                       visualDensity: VisualDensity.compact,
                                       constraints: const BoxConstraints.tightFor(width: 28, height: 28),
                                       padding: EdgeInsets.zero,
-                                      onPressed: () => setSheetState(() => pendingNoteAttachments.removeAt(entry.key)),
+                                      onPressed: () => setSheetState(() => selectedNotePdfs.removeAt(entry.key)),
                                       icon: Icon(Icons.close_rounded, size: 16),
                                     ),
                                   ]),
@@ -412,12 +445,18 @@ class _ManagePartiesState extends State<ManageParties> {
             taxNumber: party['tax_number']?.toString() ?? '',
             notes: notes.text, profileImagePath: storedPhoto);
         }
-        for (final attachment in pendingNoteAttachments) {
-          if (attachment.path == null) continue;
+        final noteAttachments = <({String path, String name})>[];
+        if (selectedNoteImage?.path != null) {
+          noteAttachments.add((path: selectedNoteImage!.path, name: selectedNoteImage!.name));
+        }
+        for (final pdf in selectedNotePdfs) {
+          if (pdf.path != null) noteAttachments.add((path: pdf.path!, name: pdf.name));
+        }
+        for (final attachment in noteAttachments) {
           await AttachmentService.addAttachment(
             ownerType: AttachmentOwnerTypes.party,
             ownerId: partyId,
-            sourcePath: attachment.path!,
+            sourcePath: attachment.path,
             originalFileName: attachment.name,
           );
         }

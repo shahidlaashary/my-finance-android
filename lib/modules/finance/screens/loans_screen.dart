@@ -158,7 +158,6 @@ class LoansScreenState extends State<LoansScreen> {
   }
   Future<void> _showParties() async {
     await financeNavigator(context).push<void>(
-      context,
       MaterialPageRoute(
         builder: (_) => ManageParties(
           hideBalances: _hideBalances,
@@ -956,8 +955,7 @@ class LoansScreenState extends State<LoansScreen> {
                               constraints: const BoxConstraints.tightFor(width: 38, height: 38),
                               padding: EdgeInsets.zero,
                               onPressed: () => financeNavigator(context).push<void>(
-                                context,
-                                MaterialPageRoute(builder: (_) => LoanGraphScreen(hideBalances: _hideBalances)),
+      MaterialPageRoute(builder: (_) => LoanGraphScreen(hideBalances: _hideBalances)),
                               ),
                               icon: Icon(Icons.trending_up_rounded,
                                 color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8), size: 22),

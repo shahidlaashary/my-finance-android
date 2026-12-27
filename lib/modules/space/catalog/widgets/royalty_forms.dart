@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
@@ -718,7 +719,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     key: _formKey,
     child: Column(children: [
       Expanded(child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 10),
         children: [
           ...<Widget>[
           SizedBox(
@@ -777,7 +778,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       )),
       const Divider(height: 1),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))

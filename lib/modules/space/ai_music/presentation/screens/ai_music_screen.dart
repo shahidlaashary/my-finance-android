@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
-import 'package:my_finance/core/localization/app_text.dart';
 import 'package:path/path.dart' as p;
 
 import '../../application/services/ai_music_service.dart';
@@ -26,6 +25,7 @@ class AiMusicScreen extends StatefulWidget {
 }
 
 class AiMusicScreenState extends State<AiMusicScreen> {
+  String _t(String value) => appText(context, value, value);
   final _service = AiMusicService();
   final _storage = StorageManager();
   final _previewPlayer = AudioPlayer();
@@ -221,10 +221,10 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         Row(children: [
           const Icon(Icons.storage_rounded, size: 20),
           const SizedBox(width: 8),
-          const Expanded(child: Text('Downloaded AI models', style: TextStyle(fontWeight: FontWeight.w800))),
+          Expanded(child: Text(_t('Downloaded AI models'), style: const TextStyle(fontWeight: FontWeight.w800))),
           IconButton(
             visualDensity: VisualDensity.compact,
-            tooltip: 'Refresh model storage',
+            tooltip: _t('Refresh model storage'),
             onPressed: _loadingModelStorage ? null : _refreshModelStorage,
             icon: _loadingModelStorage
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
@@ -268,7 +268,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
         ),
         const SizedBox(height: 4),
-        const Text('Downloaded model files are preserved. This screen does not delete them.',
+        Text(_t('Downloaded model files are preserved. This screen does not delete them.'),
           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
       ]),
     );
@@ -568,23 +568,23 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
-        title: const Text('Add authorized voice reference'),
+        title: Text(_t('Add authorized voice reference')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(labelText: 'Voice profile name')),
+          TextField(controller: name, onChanged: (_) => setDialogState(() {}), decoration: InputDecoration(labelText: _t('Voice profile name'))),
           const SizedBox(height: 10),
-          TextField(controller: owner, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(labelText: 'Voice owner name')),
+          TextField(controller: owner, onChanged: (_) => setDialogState(() {}), decoration: InputDecoration(labelText: _t('Voice owner name'))),
           const SizedBox(height: 10),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero, value: consent,
             onChanged: (v) => setDialogState(() => consent = v ?? false),
             controlAffinity: ListTileControlAffinity.leading,
-            title: const Text('I own this recording or have explicit permission to use it as an AI singing reference.', style: TextStyle(fontSize: 13)),
+            title: Text(_t('I own this recording or have explicit permission to use it as an AI singing reference.'), style: TextStyle(fontSize: 13)),
           ),
           const Text('The sample guides generated vocal timbre and style; it does not train an exact voice clone. Use only recordings you are authorized to use. Permission can be revoked later.', style: TextStyle(fontSize: 12)),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: consent && name.text.trim().isNotEmpty && owner.text.trim().isNotEmpty ? () => Navigator.pop(dialogContext, true) : null, child: const Text('Save voice')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
+          FilledButton(onPressed: consent && name.text.trim().isNotEmpty && owner.text.trim().isNotEmpty ? () => Navigator.pop(dialogContext, true) : null, child: Text(_t('Save voice'))),
         ],
       )),
     );
@@ -611,11 +611,11 @@ class AiMusicScreenState extends State<AiMusicScreen> {
 
   Future<void> _revokeVoice(AiVoiceProfile voice) async {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Revoke voice permission?'),
-      content: Text('Disable ' + voice.displayName + ' and detach it from saved projects?'),
+      title: Text(_t('Revoke voice permission?')),
+      content: Text(_t('Disable voice profile and detach it from saved projects?').replace('voice profile', voice.displayName)),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Revoke')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_t('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_t('Revoke'))),
       ],
     ));
     if (yes != true) return;
@@ -809,7 +809,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.fingerprint_rounded)),
           title: Text(appText(context, 'Content ID & originality', 'کانٹینٹ آئی ڈی اور اصلیت')),
-          subtitle: Text('Import a finished master, create its fingerprint and review reports'),
+          subtitle: Text(_t('Import a finished master, create its fingerprint and review reports')),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => selectSection(4),
         )),
@@ -930,11 +930,11 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text('Traditional Pakistani instruments',
+              child: Text(_t('Traditional Pakistani instruments'),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
             ),
             const SizedBox(height: 4),
-            Text('Choose the folk instruments you want the song model to emphasize.',
+            Text(_t('Choose the folk instruments you want the song model to emphasize.'),
               style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
             const SizedBox(height: 6),
             Wrap(
@@ -956,9 +956,9 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             DropdownButtonFormField<String>(
               initialValue: _voiceId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Vocal profile / voice reference'),
+              decoration: InputDecoration(labelText: _t('Vocal profile / voice reference')),
               items: [
-                const DropdownMenuItem(value: '', child: Text('Original default voice')),
+                DropdownMenuItem(value: '', child: Text(_t('Original default voice'))),
                 ..._voices.map((voice) => DropdownMenuItem(
                   value: voice.id,
                   child: Text(voice.displayName, overflow: TextOverflow.ellipsis),
@@ -1016,11 +1016,11 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             DropdownButtonFormField<String>(
               initialValue: _model,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'AI model'),
+              decoration: InputDecoration(labelText: _t('AI model')),
               items: const [
-                DropdownMenuItem(value: 'acestep-v15-turbo', child: Text('ACE-Step Turbo Q4 · Fast / Low RAM')),
-                DropdownMenuItem(value: 'acestep-v15-turbo-q8', child: Text('ACE-Step Turbo Q8 · Higher precision')),
-                DropdownMenuItem(value: 'acestep-v15-sft-q8', child: Text('ACE-Step SFT Q8 · Quality profile')),
+                DropdownMenuItem(value: 'acestep-v15-turbo', child: Text(_t('ACE-Step Turbo Q4 · Fast / Low RAM'))),
+                DropdownMenuItem(value: 'acestep-v15-turbo-q8', child: Text(_t('ACE-Step Turbo Q8 · Higher precision'))),
+                DropdownMenuItem(value: 'acestep-v15-sft-q8', child: Text(_t('ACE-Step SFT Q8 · Quality profile'))),
               ],
               onChanged: (value) {
                 setState(() {
@@ -1049,7 +1049,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             icon: _generating
                 ? const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.auto_awesome_rounded),
-            label: Text(_generating ? 'Creating your song...' : 'Create song'),
+            label: Text(_generating ? _t('Creating your song...') : _t('Create song')),
           ),
         ),
         if (_generating || _generatingLyrics || _preparingModel) ...[
@@ -1059,7 +1059,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             child: TextButton.icon(
               onPressed: _cancelEngineTask,
               icon: const Icon(Icons.stop_circle_outlined, size: 18),
-              label: Text(_preparingModel ? 'Pause model download' : 'Cancel current task'),
+              label: Text(_preparingModel ? _t('Pause model download') : _t('Cancel current task')),
             ),
           ),
         ],
@@ -1068,7 +1068,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           Expanded(child: OutlinedButton.icon(
             onPressed: _saving ? null : _saveDraft,
             icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-            label: Text(_saving ? 'Saving...' : 'Save project'),
+            label: Text(_saving ? _t('Saving...') : _t('Save project')),
           )),
           const SizedBox(width: 8),
           if (_requiredModelsReady != true)
@@ -1143,12 +1143,12 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         Card(child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Create or save a song project first to open its production workspace.'),
+            Text(_t('Create or save a song project first to open its production workspace.')),
             const SizedBox(height: 10),
             FilledButton.icon(
               onPressed: () => selectSection(1),
               icon: const Icon(Icons.add),
-              label: const Text('Create a song project'),
+              label: Text(_t('Create a song project')),
             ),
           ]),
         )),
@@ -1169,7 +1169,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
                 ),
               )),
               icon: const Icon(Icons.multitrack_audio_rounded),
-              label: const Text('Open production workspace'),
+              label: Text(_t('Open production workspace')),
             )),
           ]),
         ),
@@ -1178,11 +1178,11 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       const Card(child: Padding(
         padding: EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Available in this workspace', style: TextStyle(fontWeight: FontWeight.w900)),
+          Text(_t('Available in this workspace'), style: TextStyle(fontWeight: FontWeight.w900)),
           SizedBox(height: 6),
           Text('Multitrack audio import, volume, pan, mute/solo, track offset, EQ filters, delay, reverb, compression, WAV mixdown and Standard MIDI note creation/export.'),
           SizedBox(height: 10),
-          Text('Stem separation note', style: TextStyle(fontWeight: FontWeight.w800)),
+          Text(_t('Stem separation note'), style: TextStyle(fontWeight: FontWeight.w800)),
           SizedBox(height: 4),
           Text('True vocal / drums / bass AI separation still requires a dedicated offline separation model. The current ACE-Step generation model does not provide stem separation, so this is not presented as an active AI stem tool.'),
         ]),
@@ -1201,17 +1201,17 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     final audioMatches = report['audioMatches'] as List? ?? const [];
     final lyricMatches = report['exactLyricsMatches'] as List? ?? const [];
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Originality report'),
+      title: Text(_t('Originality report')),
       content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text('Status: ' + (result['overall_risk']?.toString() ?? 'not checked').replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        Text('Audio fingerprint matches: ' + audioMatches.length.toString()),
-        Text('Exact lyric duplicates: ' + lyricMatches.length.toString()),
-        Text('Compared audio files: ' + (report['comparedAudioCount']?.toString() ?? '0')),
+        Text(_t('Audio fingerprint matches') + ': ' + audioMatches.length.toString()),
+        Text(_t('Exact lyric duplicates') + ': ' + lyricMatches.length.toString()),
+        Text(_t('Compared audio files') + ': ' + (report['comparedAudioCount']?.toString() ?? '0')),
         const SizedBox(height: 12),
         Text(report['scopeNote']?.toString() ?? 'No analysis scope details are available.', style: const TextStyle(fontSize: 12)),
       ])),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Close'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(_t('Close')))],
     ));
   }
 
@@ -1257,7 +1257,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           SizedBox(width: double.infinity, child: TextButton.icon(
             onPressed: () => _showOriginalityReport(project),
             icon: const Icon(Icons.fact_check_outlined),
-            label: const Text('View originality report'),
+            label: Text(_t('View originality report')),
           )),
         ]),
       ))),
@@ -1270,7 +1270,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     return ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
       Row(children: [
         Expanded(child: _heading(context, 'Vocal profiles', 'Original Pakistani and Saraiki style profiles, plus authorized reference recordings.')),
-        IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: 'Add authorized voice reference'),
+        IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: _t('Add authorized voice reference')),
       ]),
       const SizedBox(height: 10),
       Text('PAKISTANI & SARAIKI STYLE LIBRARY', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7)),
@@ -1279,7 +1279,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       const SizedBox(height: 18),
       Row(children: [
         Expanded(child: Text('AUTHORIZED VOICE REFERENCES', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7))),
-        TextButton.icon(onPressed: _addVoiceProfile, icon: const Icon(Icons.add, size: 17), label: const Text('Add')),
+        TextButton.icon(onPressed: _addVoiceProfile, icon: const Icon(Icons.add, size: 17), label: Text(_t('Add'))),
       ]),
       if (custom.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('No voice references yet. Add a recording only when you own it or have explicit permission from its owner.'))),
       ...custom.map((v) => _voiceCard(v)),
@@ -1308,7 +1308,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               const Icon(Icons.error_outline_rounded, size: 42),
               const SizedBox(height: 10),
               Text(_error!, textAlign: TextAlign.center),
-              TextButton(onPressed: _load, child: const Text('Retry')),
+              TextButton(onPressed: _load, child: Text(_t('Retry'))),
             ])))
           : IndexedStack(index: _selectedSectionIndex, children: [
               _homeTab(context),

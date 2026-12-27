@@ -58,7 +58,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
-          return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 16), child: Column(
+          return Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 16), child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Center(
@@ -461,7 +461,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final paid=rows.where((e)=>e['entry_type']=='Installment').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
     final received=rows.where((e)=>e['entry_type']=='Payout').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
     await showModalBottomSheet<void>(context:context,isScrollControlled:true,showDragHandle:true,
-      builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,20),child:SizedBox(
+      builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,0,AppSpacing.pageHorizontal,20),child:SizedBox(
         height:MediaQuery.of(ctx).size.height*0.72,
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(member['name'].toString(),style:Theme.of(ctx).textTheme.titleLarge),

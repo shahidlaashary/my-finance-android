@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
@@ -64,16 +65,16 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     controller: nameController,
                     autofocus: true,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Name'),
+                    decoration: InputDecoration(labelText: appText(context, 'Name', 'Name')),
                     validator: (value) => value == null || value.trim().isEmpty ? 'Name is required' : null,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: type,
-                    decoration: const InputDecoration(labelText: 'Type'),
+                    decoration: InputDecoration(labelText: appText(context, 'Type', 'Type')),
                     items: const [
-                      DropdownMenuItem(value: 'region', child: Text('Region')),
-                      DropdownMenuItem(value: 'country', child: Text('Country')),
+                      DropdownMenuItem(value: 'region', child: Text(appText(context, 'Region', 'Region'))),
+                      DropdownMenuItem(value: 'country', child: Text(appText(context, 'Country', 'Country'))),
                     ],
                     onChanged: (value) => setDialogState(() {
                       type = value ?? 'country';
@@ -85,7 +86,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: regions.contains(parent) ? parent : null,
-                      decoration: const InputDecoration(labelText: 'Region'),
+                      decoration: InputDecoration(labelText: appText(context, 'Region', 'Region')),
                       items: regions.map((region) => DropdownMenuItem(value: region, child: Text(region))).toList(),
                       onChanged: (value) => setDialogState(() => parent = value),
                       validator: (value) => value == null ? 'Select a region' : null,
@@ -95,7 +96,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, 'Cancel', 'Cancel'))),
               FilledButton(
                 onPressed: () async {
                   if (!formKey.currentState!.validate()) return;
@@ -109,10 +110,10 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     if (dialogContext.mounted) Navigator.pop(dialogContext);
                     await _refresh();
                   } catch (error) {
-                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unable to save territory: $error')));
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Unable to save territory', 'Unable to save territory')}: $error')));
                   }
                 },
-                child: const Text('Save'),
+                child: Text(appText(context, 'Save', 'Save')),
               ),
             ],
           ),
@@ -127,11 +128,11 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Territory?'),
-        content: Text('Delete ${row['name']}? If it is a region, its country entries will also be deleted.'),
+        title: Text(appText(context, 'Delete Territory?', 'Delete Territory?')),
+        content: Text('${appText(context, 'Delete', 'Delete')} ${row['name']}? ${appText(context, 'If it is a region, its country entries will also be deleted.', 'If it is a region, its country entries will also be deleted.')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
         ],
       ),
     );
@@ -140,7 +141,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
       await _service.deleteTerritory(row['id'].toString());
       await _refresh();
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unable to delete territory: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Unable to delete territory', 'Unable to delete territory')}: $error')));
     }
   }
 
@@ -160,9 +161,9 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                 controller: _searchController,
                 autofocus: true,
                 onChanged: (value) => setState(() => _searchQuery = value),
-                decoration: const InputDecoration(hintText: 'Search Territories', border: InputBorder.none),
+                decoration: InputDecoration(hintText: appText(context, 'Search Territories', 'Search Territories'), border: InputBorder.none),
               )
-            : const Text('Territories'),
+            : Text(appText(context, 'Territories', 'Territories')),
         actions: [
           IconButton(
             tooltip: _searchOpen ? 'Close search' : 'Search Territories',
@@ -173,12 +174,12 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
             }),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Add Territory',
+            tooltip: appText(context, 'Add Territory', 'Add Territory'),
             icon: const Icon(Icons.add),
             onSelected: (type) => _edit(initialType: type),
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'region', child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.add_location_alt_outlined), title: Text('Add Region'))),
-              PopupMenuItem(value: 'country', child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.flag_outlined), title: Text('Add Country'))),
+              PopupMenuItem(value: 'region', child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.add_location_alt_outlined), title: Text(appText(context, 'Add Region', 'Add Region')))),
+              PopupMenuItem(value: 'country', child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.flag_outlined), title: Text(appText(context, 'Add Country', 'Add Country')))),
             ],
           ),
         ],
@@ -188,8 +189,8 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
           if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Territories could not be loaded.'),
-            TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+            Text(appText(context, 'Territories could not be loaded.', 'Territories could not be loaded.')),
+            TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: Text(appText(context, 'Retry', 'Retry'))),
           ]));
           final rows = snapshot.data ?? const <Map<String, Object?>>[];
           final query = _searchQuery.trim().toLowerCase();
@@ -215,8 +216,8 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) { if (action == 'edit') _edit(record: row); if (action == 'delete') _delete(row); },
                       itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
-                        PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text('Delete'))),
+                        PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text(appText(context, 'Edit', 'Edit')))),
+                        PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text(appText(context, 'Delete', 'Delete')))),
                       ],
                     ),
                   ),

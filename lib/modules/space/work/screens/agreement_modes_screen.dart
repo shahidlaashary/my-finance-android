@@ -40,7 +40,7 @@ class AgreementModesScreen extends StatelessWidget {
           trailing: PopupMenuButton<String>(
             position: PopupMenuPosition.under,
             padding: EdgeInsets.zero,
-            tooltip: 'Format options',
+            tooltip: appText(context, 'Format options', 'Format options'),
             onSelected: (value) => _open(context, format, value),
             itemBuilder: (_) => [
               PopupMenuItem(value: 'edit', child: ListTile(
@@ -221,7 +221,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                   controller: labelController,
                   autofocus: true,
                   decoration: const InputDecoration(
-                    labelText: 'Field Title',
+                    labelText: appText(context, 'Field Title', 'Field Title'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -229,7 +229,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 DropdownButtonFormField<String>(
                   value: stage,
                   decoration: const InputDecoration(
-                    labelText: 'Stage',
+                    labelText: appText(context, 'Stage', 'Stage'),
                     border: OutlineInputBorder(),
                   ),
                   items: const ['Stage 1', 'Stage 2'].map((value) =>
@@ -320,7 +320,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: 'Description',
+              labelText: appText(context, 'Description', 'Description'),
               border: OutlineInputBorder(),
             ),
           ),
@@ -360,7 +360,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: 'Description',
+              labelText: appText(context, 'Description', 'Description'),
               border: OutlineInputBorder(),
             ),
           ),
@@ -397,7 +397,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(appText(context, "Delete Description?", "Delete Description?")),
-        content: Text('Deleting “$selected” will not affect existing agreements.'),
+        content: Text('${appText(context, 'Deleting this custom format will not affect existing agreements.', 'Deleting this custom format will not affect existing agreements.')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, "Cancel", "Cancel"))),
           FilledButton(
@@ -465,7 +465,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                           width: 32,
                           height: 32,
                           child: PopupMenuButton<String>(
-                            tooltip: 'More options',
+                            tooltip: appText(context, 'More options', 'More options'),
                             useRootNavigator: true,
                             position: PopupMenuPosition.under,
                             padding: EdgeInsets.zero,
@@ -594,7 +594,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                     : 'standard',
                                 isExpanded: true,
                                 decoration: InputDecoration(
-                                  labelText: 'Declaration',
+                                  labelText: appText(context, 'Declaration', 'Declaration'),
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -662,7 +662,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                 value: declarationLanguage,
                                 isExpanded: true,
                                 decoration: InputDecoration(
-                                  labelText: 'Language',
+                                  labelText: appText(context, 'Language', 'Language'),
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -685,7 +685,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                   maxLines: 5,
                                   textAlignVertical: TextAlignVertical.top,
                                   decoration: const InputDecoration(
-                                    labelText: 'English Declaration',
+                                    labelText: appText(context, 'English Declaration', 'English Declaration'),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(),
                                   ),
@@ -700,7 +700,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                       : 'urdu',
                                   isExpanded: true,
                                   decoration: const InputDecoration(
-                                    labelText: 'Urdu Declaration Font',
+                                    labelText: appText(context, 'Urdu Declaration Font', 'Urdu Declaration Font'),
                                     border: OutlineInputBorder(),
                                     isDense: true,
                                   ),
@@ -734,7 +734,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                   ),
                                   textAlignVertical: TextAlignVertical.top,
                                   decoration: const InputDecoration(
-                                    labelText: 'Urdu Declaration',
+                                    labelText: appText(context, 'Urdu Declaration', 'Urdu Declaration'),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(),
                                   ),
@@ -965,7 +965,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                               width: 20,
                               height: 28,
                               child: IconButton(
-                                tooltip: 'Delete custom field',
+                                tooltip: appText(context, 'Delete custom field', 'Delete custom field'),
                                 visualDensity: VisualDensity.compact,
                                 constraints: const BoxConstraints.tightFor(width: 20, height: 28),
                                 padding: EdgeInsets.zero,
@@ -1065,7 +1065,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         IconButton(
-                          tooltip: 'Move QR Code left',
+                          tooltip: appText(context, 'Move QR Code left', 'Move QR Code left'),
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(
                             width: 35,
@@ -1079,7 +1079,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                           icon: const Icon(Icons.arrow_left),
                         ),
                         IconButton(
-                          tooltip: 'Move QR Code right',
+                          tooltip: appText(context, 'Move QR Code right', 'Move QR Code right'),
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(
                             width: 35,
@@ -1595,7 +1595,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 value: const ['A3', 'A4', 'A5', 'Legal', 'Letter', 'Custom Size'].contains(_config['pageSize']?.toString()) ? _config['pageSize']?.toString() : 'A4',
                 isDense: true,
                 decoration: const InputDecoration(
-                  labelText: 'Page Size',
+                  labelText: appText(context, 'Page Size', 'Page Size'),
                   border: OutlineInputBorder(),
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1612,14 +1612,14 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 Expanded(child: TextFormField(
                   initialValue: (_config['customPageWidthMm'] as num? ?? 210).toString(),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Custom Width (mm)', border: OutlineInputBorder(), isDense: true),
+                  decoration: InputDecoration(labelText: appText(context, 'Custom Width (mm)', 'Custom Width (mm)'), border: OutlineInputBorder(), isDense: true),
                   onChanged: (value) => _config['customPageWidthMm'] = double.tryParse(value) ?? _config['customPageWidthMm'] ?? 210,
                 )),
                 const SizedBox(width: 8),
                 Expanded(child: TextFormField(
                   initialValue: (_config['customPageHeightMm'] as num? ?? 297).toString(),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Custom Height (mm)', border: OutlineInputBorder(), isDense: true),
+                  decoration: InputDecoration(labelText: appText(context, 'Custom Height (mm)', 'Custom Height (mm)'), border: OutlineInputBorder(), isDense: true),
                   onChanged: (value) => _config['customPageHeightMm'] = double.tryParse(value) ?? _config['customPageHeightMm'] ?? 297,
                 )),
               ]),
@@ -1637,7 +1637,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 value: _config['fontFamily']?.toString() ?? 'Helvetica',
                 isDense: true,
                 decoration: InputDecoration(
-                  labelText: 'Font Family',
+                  labelText: appText(context, 'Font Family', 'Font Family'),
                   border: OutlineInputBorder(),
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),

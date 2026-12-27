@@ -580,7 +580,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(_t('I own this recording or have explicit permission to use it as an AI singing reference.'), style: TextStyle(fontSize: 13)),
           ),
-          const Text('The sample guides generated vocal timbre and style; it does not train an exact voice clone. Use only recordings you are authorized to use. Permission can be revoked later.', style: TextStyle(fontSize: 12)),
+          Text(_t('The sample guides generated vocal timbre and style; it does not train an exact voice clone. Use only recordings you are authorized to use.'), style: const TextStyle(fontSize: 12)),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),

@@ -1028,15 +1028,15 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             const SizedBox(height: 20),
             Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
               crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('AI stem separation • Demucs v4.1', style: TextStyle(fontWeight: FontWeight.w900)),
+                Text(_t('AI stem separation • Demucs v4.1'), style: TextStyle(fontWeight: FontWeight.w900)),
                 const SizedBox(height: 6),
-                const Text('Separates a selected recording into real vocals, drums, bass and other stems entirely on this phone. First use downloads a verified 55 MB model; it stays in Documents/MyFinance/AIModels and is not bundled into the APK.', style: TextStyle(fontSize: 12)),
+                Text(_t('Separates a selected recording into real vocals, drums, bass and other stems entirely on this phone. First use downloads a verified 55 MB model; it stays in Documents/MyFinance/AIModels and is not bundled into the APK.'), style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 10),
                 DropdownButton<String>(
                   isExpanded: true,
                   value: _tracks.any((row) => row['id']?.toString() == _stemSourceTrackId)
                       ? _stemSourceTrackId : null,
-                  hint: const Text('Select source audio track'),
+                  hint: Text(_t('Select source audio track')),
                   items: _tracks.map((row) => DropdownMenuItem<String>(
                     value: row['id']?.toString(),
                     child: Text(row['display_name']?.toString() ?? _t('Audio track'), overflow: TextOverflow.ellipsis),

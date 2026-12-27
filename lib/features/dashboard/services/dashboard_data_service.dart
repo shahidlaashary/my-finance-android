@@ -87,6 +87,20 @@ class DashboardDataService {
     ]);
   }
 
+  static Future<List<Map<String, dynamic>>> getRecentTransactions({int limit = 5}) async {
+    return _db.rawQuery('''
+      SELECT t.*,
+        COALESCE(t.wallet_currency, source.currency, 'PKR') AS wallet_currency,
+        source.name AS source_wallet_name,
+        destination.name AS destination_wallet_name
+      FROM transactions t
+      LEFT JOIN wallets source ON source.id = t.wallet_id
+      LEFT JOIN wallets destination ON destination.id = t.to_wallet_id
+      ORDER BY datetime(t.date) DESC, t.id DESC
+      LIMIT ?
+    ''', [limit]);
+  }
+
   static Future<Map<String, double>> getWalletTotalsByCurrency() async {
     final rows = await _db.rawQuery('''
       SELECT UPPER(currency) AS currency, COALESCE(SUM(balance), 0) AS total

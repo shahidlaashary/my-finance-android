@@ -382,7 +382,7 @@ class _ManagePartiesState extends State<ManageParties> {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16, 7, 16, 9 + MediaQuery.paddingOf(context).bottom),
+                    padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 7, AppSpacing.pageHorizontal, 9 + MediaQuery.paddingOf(context).bottom),
                     child: SizedBox(width: double.infinity, child: FilledButton.icon(
                       style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
                       onPressed: () { if (formKey.currentState!.validate()) Navigator.pop(sheetContext, true); },

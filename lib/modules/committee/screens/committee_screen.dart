@@ -400,7 +400,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final dueTotal=(c['installment_amount'] as num).toDouble()*dueCycles*members.length;
     final pending=(dueTotal-collected).clamp(0.0,double.infinity).toDouble();
     final next=members.where((m)=>(m['received'] as num).toDouble()<(c['installment_amount'] as num).toDouble()*members.length-0.000001).toList();
-    return ListView(padding:const EdgeInsets.all(16),children:[
+    return ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,16,AppSpacing.pageHorizontal,16),children:[
       Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(c['status'].toString().toUpperCase(),style:TextStyle(fontWeight:FontWeight.bold,color:Theme.of(context).colorScheme.secondary)),
         const SizedBox(height:8),Text('${c['frequency']} • ${members.length} members'),

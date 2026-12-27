@@ -15,7 +15,7 @@ class IndustryPartnersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: SpaceAppBar(title: const Text(appText(context, 'Industry Partners', 'صنعتی شراکت دار'))),
+        appBar: SpaceAppBar(title: Text(appText(context, 'Industry Partners', 'صنعتی شراکت دار'))),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
           children: [

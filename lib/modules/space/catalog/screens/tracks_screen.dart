@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
@@ -20,7 +21,7 @@ extension TracksRead on CatalogSectionState {
       final saved = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Edit Track'),
+          title: Text(appText(context, 'Edit Track', 'Edit Track')),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -31,7 +32,7 @@ extension TracksRead on CatalogSectionState {
                     controller: title,
                     autofocus: true,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(labelText: 'Track Title'),
+                    decoration: const InputDecoration(labelText: appText(context, 'Track Title', 'Track Title')),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Track title is required.'
                         : null,
@@ -40,7 +41,7 @@ extension TracksRead on CatalogSectionState {
                   TextFormField(
                     controller: isrc,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(labelText: 'ISRC'),
+                    decoration: const InputDecoration(labelText: appText(context, 'ISRC', 'ISRC')),
                     validator: (value) {
                       final code = value?.trim() ?? '';
                       if (code.isNotEmpty &&
@@ -56,7 +57,7 @@ extension TracksRead on CatalogSectionState {
                     controller: notes,
                     minLines: 2,
                     maxLines: 4,
-                    decoration: const InputDecoration(labelText: 'Notes'),
+                    decoration: const InputDecoration(labelText: appText(context, 'Notes', 'Notes')),
                   ),
                 ],
               ),
@@ -65,7 +66,7 @@ extension TracksRead on CatalogSectionState {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(appText(context, 'Cancel', 'Cancel')),
             ),
             FilledButton(
               onPressed: () {
@@ -73,7 +74,7 @@ extension TracksRead on CatalogSectionState {
                   Navigator.pop(dialogContext, true);
                 }
               },
-              child: const Text('Save'),
+              child: Text(appText(context, 'Save', 'Save')),
             ),
           ],
         ),
@@ -107,12 +108,12 @@ extension TracksRead on CatalogSectionState {
         leading: const CircleAvatar(
           child: Icon(Icons.audiotrack_outlined),
         ),
-        title: Text(track['title']?.toString() ?? 'Untitled track'),
+        title: Text(track['title']?.toString() ?? appText(context, 'Untitled track', 'Untitled track')),
         subtitle: Text(
           '${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}',
         ),
         trailing: PopupMenuButton<String>(
-          tooltip: 'Track actions',
+          tooltip: appText(context, 'Track actions', 'Track actions'),
           onSelected: (action) {
             if (action == 'edit') {
               editReleaseTrack(track);
@@ -121,8 +122,8 @@ extension TracksRead on CatalogSectionState {
             }
           },
           itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('Edit')),
-            PopupMenuItem(value: 'delete', child: Text('Delete')),
+            PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
+            PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
           ],
         ),
       ),

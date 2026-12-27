@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
@@ -112,33 +113,33 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
           const SizedBox(width: 10),
           Expanded(child: DropdownButtonFormField<String>(value: _currency, isExpanded: true,
             decoration: _dec('Currency', Icons.payments_outlined),
-            items: _currencies.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            items: _currencies.map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
             onChanged: (v) { if (v != null) setState(() => _currency = v); })),
         ]),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: DropdownButtonFormField<String?>(value: _category, isExpanded: true,
             decoration: _dec('Category', Icons.category_outlined),
-            items: [const DropdownMenuItem<String?>(value: null, child: Text('All Categories')),
+            items: [DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'All Categories', 'All Categories'))),
               ..._categories.map((c) => DropdownMenuItem<String?>(value: c, child: Text(c, overflow: TextOverflow.ellipsis)))],
             onChanged: (v) => setState(() => _category = v))),
           const SizedBox(width: 10),
           Expanded(child: DropdownButtonFormField<String>(value: _period, isExpanded: true,
             decoration: _dec('Budget Period', Icons.calendar_view_month),
-            items: ['Daily','Weekly','Monthly','Yearly','Custom'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            items: ['Daily','Weekly','Monthly','Yearly','Custom'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
             onChanged: (v) { if (v != null) setState(() => _period = v); })),
         ]),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: InkWell(onTap: () => _pickDate(true), borderRadius: BorderRadius.circular(12),
             child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), const Text('Start Date', style: TextStyle(fontWeight: FontWeight.w600))]),
+              Row(children: [Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'Start Date', 'Start Date'), style: const TextStyle(fontWeight: FontWeight.w600))]),
               const SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(_start), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
             ])))),
           const SizedBox(width: 12),
           Expanded(child: InkWell(onTap: () => _pickDate(false), borderRadius: BorderRadius.circular(12),
             child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), const Text('End Date', style: TextStyle(fontWeight: FontWeight.w600))]),
+              Row(children: [Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'End Date', 'End Date'), style: const TextStyle(fontWeight: FontWeight.w600))]),
               const SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(_end), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
             ])))),
         ]),
@@ -147,12 +148,12 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
           AttachmentSection(ownerType: 'budget', ownerId: _savedBudgetId!),
           const SizedBox(height: 12),
           FilledButton(onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: const Text('Done')),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: Text(appText(context, 'Done', 'Done'))),
         ] else ...[
           const SizedBox(height: 16),
           FilledButton(onPressed: _saving ? null : _save,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Create Budget')),
+            child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Create Budget', 'Create Budget'))),
         ],
       ]),
     ));

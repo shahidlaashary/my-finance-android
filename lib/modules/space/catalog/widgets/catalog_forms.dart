@@ -1054,7 +1054,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           ),
           const SizedBox(height: _catalogFormFieldVerticalGap),
           if (_releaseType == 'compilation') ...[
-            _dropdown<String>('Track Artist', _releaseTrackArtistModes[i], const [
+            _dropdown<String>('Track Artist', _releaseTrackArtistModes[i], [
               DropdownMenuItem(value: 'release', child: Text(appText(context, 'Release Artist', 'Release Artist'))),
               DropdownMenuItem(value: 'other', child: Text(appText(context, 'Other Artist', 'Other Artist'))),
             ], (value) => setState(() {

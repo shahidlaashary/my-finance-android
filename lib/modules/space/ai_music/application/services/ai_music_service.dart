@@ -497,7 +497,7 @@ class AiMusicService {
       'Mood: ${project['mood']}.',
       'Vocal language: ${project['language']}.',
       if ((project['language']?.toString().toLowerCase().contains('saraiki') ?? false))
-        'Use native Saraiki from South Punjab. Preserve the user lyrics and Shahmukhi script; pronounce Saraiki letters and phonemes such as ٻ، ڄ، ݙ، ݨ and ڳ clearly. Do not translate into Urdu, Punjabi or Hindi, and do not switch scripts.',
+        'Use native Saraiki from South Punjab. Preserve the user lyrics and Shahmukhi script; pronounce Saraiki letters and phonemes such as ٻ، ڄ، ݙ، ݨ and ڳ clearly. Do not translate into another language or switch scripts.',
       'Vocal direction: ${project['vocal_gender']}.',
       if (instrumental) 'Create instrumental music only; do not include vocals.',
       if (structureItems.isNotEmpty) 'Song structure: ${structureItems.join(' → ')}.',
@@ -837,7 +837,7 @@ class AiMusicService {
       'Generate only the musical section named $title.',
       'Genre: ${project['genre']}. Mood: ${project['mood']}. Language: ${project['language']}.',
       if ((project['language']?.toString().toLowerCase().contains('saraiki') ?? false))
-        'Keep this section in native Saraiki from South Punjab, preserve Shahmukhi lyrics and Saraiki phonemes, and do not substitute Urdu/Punjabi/Hindi wording.',
+        'Keep this section in native Saraiki from South Punjab, preserve Shahmukhi lyrics and Saraiki phonemes, and do not substitute wording from another language.',
       'Vocal direction: ${project['vocal_gender']}.',
       if (voiceDescription.isNotEmpty) 'Original vocal style: $voiceDescription.',
       if (direction.trim().isNotEmpty) 'Section direction: ${direction.trim()}.',

@@ -436,7 +436,7 @@ extension RoyaltiesRead on CatalogSectionState {
                                       );
                                     }
                                     if (snapshot.hasError || !snapshot.hasData) {
-                                      return const Padding(
+                                      return Padding(
                                         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                         child: Text(appText(context, 'Base currency totals unavailable.', 'بنیادی کرنسی کے مجموعے دستیاب نہیں۔')),
                                       );

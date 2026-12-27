@@ -196,7 +196,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
             ),
             if (linkedAgreements.isEmpty)
               const Padding(
-                padding: EdgeInsets.fromLTRB(16, 8, 16, 18),
+                padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 18),
                 child: Text('No agreements linked to this Artist'),
               )
             else

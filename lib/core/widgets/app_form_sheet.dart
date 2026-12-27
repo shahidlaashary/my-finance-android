@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 /// One shared shell for modal form sheets across app modules.
 /// Shared modal shell for add/edit forms across feature modules.

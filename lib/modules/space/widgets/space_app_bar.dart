@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 /// Shared AppBar used throughout Workspace.
 ///

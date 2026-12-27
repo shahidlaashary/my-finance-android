@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/theme/app_spacing.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -29,6 +28,7 @@ import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 extension RoyaltyCrud on CatalogSectionState {
   Future<void> saveRoyaltyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
@@ -222,11 +222,11 @@ extension RoyaltiesRead on CatalogSectionState {
         builder: (_) => Scaffold(
           appBar: AppBar(title: Text(paid ? 'Payment Details' : 'Royalty Details')),
           body: ListView(
-            padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+            padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
             children: [
               Card(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+                  padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -711,7 +711,7 @@ extension RoyaltiesRead on CatalogSectionState {
           recordsSelector,
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16),
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
               children: recordsChildren,
             ),
           ),
@@ -720,7 +720,7 @@ extension RoyaltiesRead on CatalogSectionState {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
+      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
       children: recordsChildren,
     );
   }

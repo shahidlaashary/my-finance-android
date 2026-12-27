@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/catalog_reports_service.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 /// Presents Catalog completeness and activity reports from saved Catalog records.
 class ReportsScreen extends StatefulWidget {

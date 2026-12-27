@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -280,8 +281,8 @@ extension RoyaltiesRead on CatalogSectionState {
                 await editRoyalty(row);
               } else if (action == 'delete') {
                 final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-                  title: const Text('Delete royalty record?'),
-                  content: const Text('This record will be permanently deleted.'),
+                  title: const Text(appText(context, 'Delete royalty record?', 'رائلٹی ریکارڈ حذف کریں؟')),
+                  content: const Text(appText(context, 'This record will be permanently deleted.', 'یہ ریکارڈ مستقل طور پر حذف ہو جائے گا۔')),
                   actions: [
                     TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
                     FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
@@ -437,7 +438,7 @@ extension RoyaltiesRead on CatalogSectionState {
                                     if (snapshot.hasError || !snapshot.hasData) {
                                       return const Padding(
                                         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                        child: Text('Base currency totals unavailable.'),
+                                        child: Text(appText(context, 'Base currency totals unavailable.', 'بنیادی کرنسی کے مجموعے دستیاب نہیں۔')),
                                       );
                                     }
                                     final data = snapshot.data!;
@@ -606,7 +607,7 @@ extension RoyaltiesRead on CatalogSectionState {
               if (reportTotals.isEmpty)
                 const Card(child: Padding(
                   padding: EdgeInsets.all(14),
-                  child: Text('No royalty records match these filters.'),
+                  child: Text(appText(context, 'No royalty records match these filters.', 'ان فلٹرز کے مطابق کوئی رائلٹی ریکارڈ نہیں۔')),
                 ))
               else
                 Wrap(
@@ -635,7 +636,7 @@ extension RoyaltiesRead on CatalogSectionState {
             if (visibleReceived.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('No royalties received yet.')),
+                child: Center(child: Text(appText(context, 'No royalties received yet.', 'ابھی کوئی رائلٹی وصول نہیں ہوئی۔'))),
               )
             else
               ...visibleReceived.map(royaltyRecordTile),
@@ -643,7 +644,7 @@ extension RoyaltiesRead on CatalogSectionState {
             if (visiblePayments.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('No royalties paid yet.')),
+                child: Center(child: Text(appText(context, 'No royalties paid yet.', 'ابھی کوئی رائلٹی ادا نہیں ہوئی۔'))),
               )
             else
               ...visiblePayments.map((payment) {
@@ -676,8 +677,8 @@ extension RoyaltiesRead on CatalogSectionState {
                               final confirmed = await showDialog<bool>(
                                 context: context,
                                 builder: (dialogContext) => AlertDialog(
-                                  title: const Text('Delete paid royalty?'),
-                                  content: const Text('This payment and its linked finance transaction will be deleted.'),
+                                  title: const Text(appText(context, 'Delete paid royalty?', 'ادا شدہ رائلٹی حذف کریں؟')),
+                                  content: const Text(appText(context, 'This payment and its linked finance transaction will be deleted.', 'یہ ادائیگی اور اس سے منسلک مالی لین دین حذف ہو جائے گا۔')),
                                   actions: [
                                     TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
                                     FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),

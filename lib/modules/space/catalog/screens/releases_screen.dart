@@ -323,7 +323,7 @@ extension ReleaseTakedown on CatalogSectionState {
                     maxLines: 4,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => setDialogState(() {}),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: appText(context, 'Additional details', 'Additional details'),
                       hintText: appText(context, 'Optional details about this request', 'Optional details about this request'),
                       border: OutlineInputBorder(),

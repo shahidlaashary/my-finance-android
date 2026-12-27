@@ -12,11 +12,8 @@ class LanguageSettingsService {
     'ur': 'اردو',
     'ar': 'العربية',
     'hi': 'हिन्दी',
-    'pa': 'پنجابی',
     'skr': 'سرائیکی',
     'sd': 'سنڌي',
-    'bal': 'بلوچی',
-    'ps': 'پښتو',
   };
 
   static final supportedLanguageCodes = languageNames.keys.toSet();
@@ -25,16 +22,18 @@ class LanguageSettingsService {
 
   final ValueNotifier<Locale> locale = ValueNotifier<Locale>(const Locale('en'));
 
-  bool get isRightToLeft => const {'ur', 'ar', 'pa', 'skr', 'sd', 'bal', 'ps'}
+  bool get isRightToLeft => const {'ur', 'ar', 'skr', 'sd'}
       .contains(locale.value.languageCode);
 
   /// Saved language code load karke active locale set karta hai.
   Future<void> load() async {
     final preferences = await SharedPreferences.getInstance();
     final code = preferences.getString(_key) ?? 'en';
-    locale.value = Locale(
-      supportedLanguageCodes.contains(code) ? code : 'en',
-    );
+    final supportedCode = supportedLanguageCodes.contains(code) ? code : 'en';
+    locale.value = Locale(supportedCode);
+    if (code != supportedCode) {
+      await preferences.setString(_key, supportedCode);
+    }
   }
 
   /// Supported language set karta hai; save fail ho to pehli locale restore karta hai.

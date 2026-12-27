@@ -931,6 +931,7 @@ class _RecurringTransactionDialogState
         AppFormSheetHeader(
           title: widget.existing == null ? 'Add Schedule' : 'Edit Schedule',
           onClose: _saving ? null : () => Navigator.pop(context, false),
+          showDragHandle: true,
         ),
         
         Expanded(child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 20), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

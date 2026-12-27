@@ -17,13 +17,17 @@ import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/finance/screens/budgets_screen.dart';
+import 'package:my_finance/modules/finance/models/goals_model.dart';
+import 'package:my_finance/modules/finance/services/goals_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
 
 /// Finance dashboard combining account totals, trends and actionable summaries.
 /// Data is read from Finance services and refreshed in place without replacing the active page.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.featurePageBuilder});
+  const HomePage({super.key, required this.featurePageBuilder, required this.onSelectTab});
 
   final Widget Function(String title) featurePageBuilder;
+  final ValueChanged<int> onSelectTab;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -43,6 +47,9 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
   double consolidatedIncludedAssetsPKR = 0;
   String baseCurrency = 'PKR';
   List<BudgetsModel> budgetAlerts = [];
+  List<GoalsModel> goalPreviews = [];
+  Map<int, String> goalCurrencies = {};
+  List<Map<String, dynamic>> recentTransactions = [];
   bool loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
@@ -139,6 +146,14 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       final payableValue =
           await _convertValuesToPKR(payableByCurrency, baseRate);
       final budgets = await BudgetsService.getBudgets(activeOnly: true);
+      final goals = await GoalsService.getGoals(includeCompleted: false);
+      final walletCurrencyMap = await WalletService.getWalletCurrencyMap();
+      final activeGoals = goals
+          .where((goal) => !goal.isCompleted && goal.targetAmount > goal.savedAmount)
+          .toList()
+        ..sort((a, b) => (b.createdAt ?? DateTime(2000))
+            .compareTo(a.createdAt ?? DateTime(2000)));
+      final recent = await DashboardDataService.getRecentTransactions(limit: 5);
       final newBudgetNotifications = await _checkBudgetThresholds(budgets);
       final alerts = budgets
           .where((budget) =>
@@ -165,6 +180,13 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
         loansPayablePKR = payableValue;
         consolidatedIncludedAssetsPKR = includedAssetsInBaseCurrency;
         budgetAlerts = alerts;
+        goalPreviews = activeGoals.take(2).toList();
+        goalCurrencies = {
+          for (final goal in activeGoals.take(2))
+            if (goal.walletId != null)
+              goal.id!: (walletCurrencyMap[goal.walletId] ?? baseCurrency).toString(),
+        };
+        recentTransactions = recent;
         loading = false;
       });
       if (newBudgetNotifications.isNotEmpty && mounted) {
@@ -918,9 +940,231 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             else
               ...budgetAlerts.take(4).map(_budgetAlertCard),
             SizedBox(height: 22),
+            _sectionHeading(
+              title: appText(context, 'Goals Progress', 'اہداف کی پیش رفت'),
+              actionLabel: appText(context, 'View All', 'سب دیکھیں'),
+              onTap: () => widget.onSelectTab(3),
+            ),
+            SizedBox(height: 10),
+            _buildGoalsPreview(),
+            SizedBox(height: 20),
+            _sectionHeading(
+              title: appText(context, 'Recent Transactions', 'حالیہ لین دین'),
+              actionLabel: appText(context, 'View All', 'سب دیکھیں'),
+              onTap: () => widget.onSelectTab(6),
+            ),
+            SizedBox(height: 10),
+            _buildRecentTransactions(),
+            SizedBox(height: 22),
           ],
         ),
       ),
+    );
+  }
+
+
+  Widget _sectionHeading({
+    required String title,
+    required String actionLabel,
+    required VoidCallback onTap,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(title, style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: Theme.of(context).colorScheme.onSurface,
+          )),
+        ),
+        TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(actionLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGoalsPreview() {
+    if (loading) {
+      return _previewLoading();
+    }
+    if (goalPreviews.isEmpty) {
+      return _emptyPreview(
+        icon: Icons.flag_outlined,
+        message: appText(context, 'No active goals.', 'Koi active goal mojood nahi.'),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.onPrimary,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Column(
+        children: goalPreviews.map((goal) {
+          final progress = goal.progress;
+          final currency = goalCurrencies[goal.id] ?? baseCurrency;
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Expanded(child: Text(goal.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
+                      color: Theme.of(context).colorScheme.onSurface))),
+                  Text('${(progress * 100).toStringAsFixed(0)}%',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
+                      color: Theme.of(context).colorScheme.primary)),
+                ]),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 6,
+                    backgroundColor: Theme.of(context).dividerColor,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Row(children: [
+                  Expanded(child: Text(
+                    '${money(goal.savedAmount)} / ${money(goal.targetAmount)} $currency',
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700,
+                      color: Theme.of(context).hintColor))),
+                  Text(appText(context, 'Saved', 'محفوظ'),
+                    style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
+                ]),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildRecentTransactions() {
+    if (loading) return _previewLoading();
+    if (recentTransactions.isEmpty) {
+      return _emptyPreview(
+        icon: Icons.receipt_long_outlined,
+        message: appText(context, 'No transactions yet.', 'Abhi koi transaction nahi.'),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.onPrimary,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Column(
+        children: recentTransactions.asMap().entries.map((entry) {
+          final item = entry.value;
+          final type = (item['type'] ?? '').toString().toLowerCase();
+          final amount = (item['amount'] as num?)?.toDouble() ?? 0;
+          final delta = (item['balance_delta'] as num?)?.toDouble();
+          final isIncome = type == 'income';
+          final isExpense = type == 'expense';
+          final isAdjustment = type == 'adjustment';
+          final color = isIncome
+              ? Theme.of(context).colorScheme.secondary
+              : isExpense
+                  ? Theme.of(context).colorScheme.error
+                  : Theme.of(context).colorScheme.primary;
+          final icon = isIncome
+              ? Icons.south_west_rounded
+              : isExpense
+                  ? Icons.north_east_rounded
+                  : type == 'transfer'
+                      ? Icons.swap_horiz_rounded
+                      : Icons.tune_rounded;
+          final title = (item['note']?.toString().trim().isNotEmpty ?? false)
+              ? item['note'].toString().trim()
+              : (item['category']?.toString().trim().isNotEmpty ?? false)
+                  ? item['category'].toString().trim()
+                  : appText(context, 'Transaction', 'لین دین');
+          final date = DateTime.tryParse(item['date']?.toString() ?? '');
+          final dateLabel = date == null ? '' : DateFormat('dd MMM yyyy').format(date);
+          final currency = item['wallet_currency']?.toString() ?? baseCurrency;
+          final amountText = isAdjustment && delta != null
+              ? '${delta >= 0 ? '+' : '−'}${_currencyAmount(currency, delta.abs())}'
+              : '${isIncome ? '+' : isExpense ? '−' : ''}${_currencyAmount(currency, amount)}';
+          return Column(children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: Row(children: [
+                Container(
+                  width: 34, height: 34,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(icon, size: 18, color: color),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface)),
+                    const SizedBox(height: 2),
+                    Text('${type.isEmpty ? '' : type[0].toUpperCase() + type.substring(1)}${dateLabel.isEmpty ? '' : ' • $dateLabel'}',
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
+                  ],
+                )),
+                const SizedBox(width: 8),
+                Flexible(child: Text(amountText, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color))),
+              ]),
+            ),
+            if (entry.key != recentTransactions.length - 1)
+              Divider(height: 1, color: Theme.of(context).dividerColor),
+          ]);
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _previewLoading() => Container(
+    height: 66,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.onPrimary,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Theme.of(context).dividerColor),
+    ),
+    child: const SizedBox(width: 20, height: 20,
+      child: CircularProgressIndicator(strokeWidth: 2)),
+  );
+
+  Widget _emptyPreview({required IconData icon, required String message}) {
+    return Container(
+      height: 58,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.onPrimary,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Row(children: [
+        Icon(icon, size: 20, color: Theme.of(context).hintColor),
+        const SizedBox(width: 9),
+        Expanded(child: Text(message, style: TextStyle(
+          fontSize: 11, color: Theme.of(context).hintColor))),
+      ]),
     );
   }
 

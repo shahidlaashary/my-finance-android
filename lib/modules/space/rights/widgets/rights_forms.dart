@@ -426,7 +426,7 @@ class _RightsFormsState extends State<RightsForms> {
       case 'Rights Holder':
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(flex: 4, child: _dropdown<String>(_t('Rights Holder type'), _holderType, const [
+            Expanded(flex: 4, child: _dropdown<String>(_t('Rights Holder type'), _holderType, [
               DropdownMenuItem(value: 'individual', child: Text(_t('Individual'))),
               DropdownMenuItem(value: 'business', child: Text(_t('Business'))),
             ], (v) => setState(() => _holderType = v ?? 'individual'))),
@@ -476,7 +476,7 @@ class _RightsFormsState extends State<RightsForms> {
             Expanded(child: _field(_licensee, _t('Licensee'))),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dropdown<String>(_t('License status'), _licenseStatus, const [
+            Expanded(child: _dropdown<String>(_t('License status'), _licenseStatus, [
               DropdownMenuItem(value: 'active', child: Text(_t('Active'))),
               DropdownMenuItem(value: 'expired', child: Text(_t('Expired'))),
               DropdownMenuItem(value: 'terminated', child: Text(_t('Terminated'))),
@@ -528,7 +528,7 @@ class _RightsFormsState extends State<RightsForms> {
       default:
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dropdown<String>(_t('Claim type'), _claimType, const [
+            Expanded(child: _dropdown<String>(_t('Claim type'), _claimType, [
               DropdownMenuItem(value: 'ownership', child: Text(_t('Ownership'))),
               DropdownMenuItem(value: 'copyright', child: Text(_t('Copyright'))),
               DropdownMenuItem(value: 'license', child: Text(_t('License'))),
@@ -536,7 +536,7 @@ class _RightsFormsState extends State<RightsForms> {
               DropdownMenuItem(value: 'other', child: Text(_t('Other'))),
             ], (v) => setState(() => _claimType = v ?? 'copyright'))),
             const SizedBox(width: 10),
-            Expanded(child: _dropdown<String>(_t('Priority'), _priority, const [
+            Expanded(child: _dropdown<String>(_t('Priority'), _priority, [
               DropdownMenuItem(value: 'low', child: Text(_t('Low'))),
               DropdownMenuItem(value: 'normal', child: Text(_t('Normal'))),
               DropdownMenuItem(value: 'high', child: Text(_t('High'))),

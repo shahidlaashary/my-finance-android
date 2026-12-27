@@ -2293,21 +2293,21 @@ class _CatalogFormsState extends State<CatalogForms> {
     child: Column(children: [
       Expanded(child: widget.kind == 'Artist'
           ? ListView(
-              padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 10),
               children: _fields().map((field) => Padding(
                 padding: const EdgeInsets.only(bottom: _catalogFormFieldVerticalGap),
                 child: field,
               )).toList(),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 5, AppSpacing.pageHorizontal, 10),
               children: _fields().map((field) => Padding(
                 padding: const EdgeInsets.only(bottom: _catalogFormFieldVerticalGap),
                 child: field,
               )).toList(),
             )),
       const Divider(height: 1),
-      Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18,

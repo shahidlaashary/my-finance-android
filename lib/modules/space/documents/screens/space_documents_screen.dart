@@ -516,7 +516,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
         children: [
           if (_documents.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 10),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [

@@ -422,7 +422,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           child: _deletedFonts.isEmpty
               ? Center(child: Text(appText(context, "Recently Deleted is empty.", "Recently Deleted is empty.")))
               : ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
                   children: [
                     Text(appText(context, "Recently Deleted", "Recently Deleted"), style: Theme.of(sheetContext).textTheme.titleLarge),
                     const SizedBox(height: 8),
@@ -609,7 +609,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     final hasFonts = showingBuiltIn ? builtInFonts.isNotEmpty : visibleFonts.isNotEmpty;
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
       children: [
         if (_loading)
           Padding(
@@ -802,7 +802,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
 
   Widget _buildCategories() {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
       children: [
         _FontManagerHeader(
           icon: Icons.category_outlined,
@@ -882,7 +882,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         : '${(totalBytes / (1024 * 1024)).toStringAsFixed(2)} MB';
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
       children: [
         _FontManagerHeader(
           icon: Icons.settings_outlined,

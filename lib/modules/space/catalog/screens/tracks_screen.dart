@@ -32,7 +32,7 @@ extension TracksRead on CatalogSectionState {
                     controller: title,
                     autofocus: true,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(labelText: appText(context, 'Track Title', 'Track Title')),
+                    decoration: InputDecoration(labelText: appText(context, 'Track Title', 'Track Title')),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Track title is required.'
                         : null,
@@ -41,7 +41,7 @@ extension TracksRead on CatalogSectionState {
                   TextFormField(
                     controller: isrc,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(labelText: appText(context, 'ISRC', 'ISRC')),
+                    decoration: InputDecoration(labelText: appText(context, 'ISRC', 'ISRC')),
                     validator: (value) {
                       final code = value?.trim() ?? '';
                       if (code.isNotEmpty &&
@@ -57,7 +57,7 @@ extension TracksRead on CatalogSectionState {
                     controller: notes,
                     minLines: 2,
                     maxLines: 4,
-                    decoration: const InputDecoration(labelText: appText(context, 'Notes', 'Notes')),
+                    decoration: InputDecoration(labelText: appText(context, 'Notes', 'Notes')),
                   ),
                 ],
               ),
@@ -121,7 +121,7 @@ extension TracksRead on CatalogSectionState {
               deleteCatalogRecord('Track', track);
             }
           },
-          itemBuilder: (_) => const [
+          itemBuilder: (_) => [
             PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
             PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
           ],

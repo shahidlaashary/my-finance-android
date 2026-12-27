@@ -193,7 +193,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  AppFormSheetHeader(title: budget == null ? 'Create Budget' : 'Edit Budget', onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
+                  AppFormSheetHeader(title: budget == null ? appText(context, 'Create Budget', 'Create Budget') : appText(context, 'Edit Budget', 'Edit Budget'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
                   const SizedBox(height: 10),
                   TextFormField(controller: nameController, decoration: decoration('Budget Name', Icons.pie_chart_outline),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter budget name', 'بجٹ کا نام درج کریں') : null),
@@ -209,7 +209,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     Expanded(child: DropdownButtonFormField<String>(
                       value: currency, isExpanded: true,
                       decoration: decoration('Currency', Icons.payments_outlined),
-                      items: _currencies.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                      items: _currencies.map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
                       onChanged: (v) { if (v != null) setSheetState(() => currency = v); },
                     )),
                   ]),
@@ -226,7 +226,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     Expanded(child: DropdownButtonFormField<String>(
                       value: period, isExpanded: true,
                       decoration: decoration('Budget Period', Icons.calendar_view_month),
-                      items: ['Daily','Weekly','Monthly','Yearly','Custom'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                      items: ['Daily','Weekly','Monthly','Yearly','Custom'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
                       onChanged: (v) { if (v != null) setSheetState(() => period = v); },
                     )),
                   ]),
@@ -262,13 +262,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     maxLines: 2,
                     decoration: decoration('Notes (Optional)', Icons.notes_outlined).copyWith(
                       suffixIcon: PopupMenuButton<String>(
-                        tooltip: 'Add attachment',
+                        tooltip: appText(context, 'Add attachment', 'Add attachment'),
                         icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
                         onSelected: (value) => pickBudgetAttachment(value, setSheetState),
                         itemBuilder: (context) => const [
-                          PopupMenuItem(value: 'camera', child: Text('Camera')),
-                          PopupMenuItem(value: 'gallery', child: Text('Gallery')),
-                          PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+                          PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
+                          PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
+                          PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
                         ],
                       ),
                     ),
@@ -283,7 +283,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     ),
                   SizedBox(height: 12),
                   Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: 10),
-                    Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(budget == null ? 'Create Budget' : 'Update Budget'),
+                    Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(budget == null ? appText(context, 'Create Budget', 'Create Budget') : appText(context, 'Update Budget', 'Update Budget')),
                       style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, padding: const EdgeInsets.symmetric(vertical: 13)),
                       onPressed: () async {
                         if (!formKey.currentState!.validate()) return;

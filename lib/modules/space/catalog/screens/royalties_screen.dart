@@ -221,11 +221,11 @@ extension RoyaltiesRead on CatalogSectionState {
         builder: (_) => Scaffold(
           appBar: AppBar(title: Text(paid ? 'Payment Details' : 'Royalty Details')),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
             children: [
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -710,7 +710,7 @@ extension RoyaltiesRead on CatalogSectionState {
           recordsSelector,
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 4, AppSpacing.pageHorizontal, 16),
               children: recordsChildren,
             ),
           ),
@@ -719,7 +719,7 @@ extension RoyaltiesRead on CatalogSectionState {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
       children: recordsChildren,
     );
   }

@@ -88,14 +88,25 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     final picked = await showDatePicker(context: context, initialDate: initial, firstDate: DateTime(2000), lastDate: DateTime(2100));
     if (picked != null && mounted) setState(() { if (due) { _due = picked; } else { _date = picked; } });
   }
-  Future<void> _attachments() async {
-    final choice = await showModalBottomSheet<String>(context: context, builder: (ctx) => SafeArea(child: Wrap(children: [
-      ListTile(title: const Text('Camera'), leading: const Icon(Icons.camera_alt_outlined), onTap: () => Navigator.pop(ctx, 'camera')),
-      ListTile(title: const Text('Gallery'), leading: const Icon(Icons.image_outlined), onTap: () => Navigator.pop(ctx, 'image')),
-      ListTile(title: const Text('Add PDFs'), leading: const Icon(Icons.picture_as_pdf_outlined), onTap: () => Navigator.pop(ctx, 'pdf')),
-    ])));
-    if (choice == 'image' || choice == 'camera') { final f = await _picker.pickImage(source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery, imageQuality: 85); if (f != null && mounted) setState(() => _image = f); }
-    if (choice == 'pdf') { final f = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf'], allowMultiple: true); if (f != null && mounted) setState(() => _pdfs.addAll(f.files.where((x) => x.path != null))); }
+  Future<void> _attachments(String choice) async {
+    if (choice == 'gallery' || choice == 'camera') {
+      final file = await _picker.pickImage(
+        source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
+        imageQuality: 85,
+      );
+      if (file != null && mounted) setState(() => _image = file);
+      return;
+    }
+    if (choice == 'pdf') {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        allowMultiple: true,
+      );
+      if (result != null && mounted) {
+        setState(() => _pdfs.addAll(result.files.where((file) => file.path != null)));
+      }
+    }
   }
 
   Future<void> _save() async {
@@ -217,7 +228,16 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         const SizedBox(width:12),
         Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: const Text('Due date'), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
       ]),
-      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: IconButton(onPressed: _attachments, icon: const Icon(Icons.attach_file_rounded)))),
+      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: PopupMenuButton<String>(
+          tooltip: 'Add attachment',
+          icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
+          onSelected: _attachments,
+          itemBuilder: (context) => const [
+            PopupMenuItem(value: 'camera', child: Text('Camera')),
+            PopupMenuItem(value: 'gallery', child: Text('Gallery')),
+            PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+          ],
+        ))),
       if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
       const SizedBox(height: 16),
       FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save Loan')),

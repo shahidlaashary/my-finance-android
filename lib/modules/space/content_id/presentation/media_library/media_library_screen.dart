@@ -348,7 +348,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: SpaceAppBar(
-        title: const Text(appText(context, 'Media Library', 'میڈیا لائبریری')),
+        title: Text(appText(context, 'Media Library', 'میڈیا لائبریری')),
         actions: [
           PopupMenuButton<MediaType>(
                     tooltip: 'Import media',
@@ -624,14 +624,14 @@ class _ErrorState extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline_rounded, size: 42),
             const SizedBox(height: 12),
-            const Text(appText(context, 'Could not load the Content ID Media Library', 'Content ID میڈیا لائبریری لوڈ نہیں ہو سکی')),
+            Text(appText(context, 'Could not load the Content ID Media Library', 'Content ID میڈیا لائبریری لوڈ نہیں ہو سکی')),
             const SizedBox(height: 6),
             Text(message, textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
             FilledButton.tonal(
               onPressed: onRetry,
-              child: const Text(appText(context, 'Retry', 'دوبارہ کوشش کریں')),
+              child: Text(appText(context, 'Retry', 'دوبارہ کوشش کریں')),
             ),
           ],
         ),

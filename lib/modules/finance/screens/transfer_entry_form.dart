@@ -203,7 +203,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         return Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 12, AppSpacing.pageHorizontal, 18),
           decoration: BoxDecoration(
             color: Theme.of(sheetContext).colorScheme.surface,
             borderRadius: const BorderRadius.vertical(

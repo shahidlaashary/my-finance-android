@@ -138,7 +138,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       keyboardHeightFactor: .95,
       cornerRadius: 24,
       builder: (sheet) => StatefulBuilder(
-        builder: (context, refresh) => ListView(padding: const EdgeInsets.all(18), children: [
+        builder: (context, refresh) => ListView(padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 18, AppSpacing.pageHorizontal, 18), children: [
           AppFormSheetHeader(title: tr('Mark Attendance'), onClose: () => Navigator.pop(sheet)),
           const SizedBox(height: 8), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => staffId = v); }),
           const SizedBox(height: 12), DropdownButtonFormField<String>(value: status, decoration: InputDecoration(labelText: tr('Status'), border: const OutlineInputBorder()), items: ['Present','Absent','Late','Leave','Half Day'].map((s) => DropdownMenuItem(value: s, child: Text(tr(s)))).toList(), onChanged: (v) { if (v != null) refresh(() => status = v); }),

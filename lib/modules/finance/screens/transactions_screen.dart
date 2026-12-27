@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
@@ -1002,7 +1003,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           labelPadding: EdgeInsets.zero,
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           onPressed: () {
-                            Navigator.push(
+                            financeNavigator(context).push(
                               context,
                               MaterialPageRoute(
                                 builder: (_) =>
@@ -1069,7 +1070,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(vertical: 16),
                                       child: OutlinedButton.icon(
-                                        onPressed: () => Navigator.push(context, MaterialPageRoute(
+                                        onPressed: () => financeNavigator(context).push(context, MaterialPageRoute(
                                           builder: (_) => TransactionsScreen(
                                             walletId: widget.walletId,
                                             walletName: widget.walletName,
@@ -1284,7 +1285,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               return InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: isReadOnlySource ? null : () {
-                                  Navigator.push(
+                                  financeNavigator(context).push(
                                     context,
                                     MaterialPageRoute(
                                       builder: (_) => TransactionDetailScreen(

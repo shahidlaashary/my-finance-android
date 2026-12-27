@@ -21,7 +21,6 @@ class PartyService {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         phone TEXT,
-        address TEXT NOT NULL DEFAULT '',
         currency TEXT NOT NULL DEFAULT 'PKR',
         notes TEXT NOT NULL DEFAULT '',
         email TEXT NOT NULL DEFAULT '',
@@ -30,17 +29,22 @@ class PartyService {
         city TEXT NOT NULL DEFAULT '',
         postal_code TEXT NOT NULL DEFAULT '',
         opening_balance REAL NOT NULL DEFAULT 0,
-        credit_limit REAL NOT NULL DEFAULT 0,
-        payment_terms TEXT NOT NULL DEFAULT 'Due on Receipt',
         cnic TEXT NOT NULL DEFAULT '',
         business_name TEXT NOT NULL DEFAULT '',
         tax_number TEXT NOT NULL DEFAULT '',
-        reference_person TEXT NOT NULL DEFAULT '',
         profile_image_path TEXT NOT NULL DEFAULT '',
         is_archived INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL
       )
     ''');
+    // Physically remove retired columns from existing party databases as well.
+    final columns = await db.rawQuery("PRAGMA table_info(loan_parties)");
+    final existingColumns = columns.map((column) => column['name']?.toString()).toSet();
+    for (final column in ['reference_person', 'address', 'payment_terms', 'credit_limit']) {
+      if (existingColumns.contains(column)) {
+        await db.execute('ALTER TABLE loan_parties DROP COLUMN $column');
+      }
+    }
   }
 
   /// Caller ki transaction ke andar owning service ke zariye party record read karta hai.
@@ -88,7 +92,6 @@ class PartyService {
   static Future<int> addParty({
     required String name,
     String? phone,
-    String address = '',
     String notes = '',
     String currency = 'PKR',
     String email = '',
@@ -97,12 +100,9 @@ class PartyService {
     String city = '',
     String postalCode = '',
     double openingBalance = 0,
-    double creditLimit = 0,
-    String paymentTerms = 'Due on Receipt',
     String cnic = '',
     String businessName = '',
     String taxNumber = '',
-    String referencePerson = '',
     String profileImagePath = '',
   }) async {
     await ensureTables();
@@ -130,7 +130,6 @@ class PartyService {
       return txn.insert('loan_parties', {
         'name': normalizedName,
         'phone': normalizedPhone.isEmpty ? null : normalizedPhone,
-        'address': address.trim(),
         'currency': normalizedCurrency,
         'notes': notes.trim(),
         'email': email.trim(),
@@ -139,12 +138,9 @@ class PartyService {
         'city': city.trim(),
         'postal_code': postalCode.trim(),
         'opening_balance': openingBalance,
-        'credit_limit': creditLimit,
-        'payment_terms': paymentTerms,
         'cnic': cnic.trim(),
         'business_name': businessName.trim(),
         'tax_number': taxNumber.trim(),
-        'reference_person': referencePerson.trim(),
         'profile_image_path': profileImagePath,
         'created_at': DateTime.now().toIso8601String(),
       });
@@ -157,7 +153,6 @@ class PartyService {
     required int id,
     required String name,
     String? phone,
-    String address = '',
     String currency = 'PKR',
     String notes = '',
     String email = '',
@@ -166,12 +161,9 @@ class PartyService {
     String city = '',
     String postalCode = '',
     double openingBalance = 0,
-    double creditLimit = 0,
-    String paymentTerms = 'Due on Receipt',
     String cnic = '',
     String businessName = '',
     String taxNumber = '',
-    String referencePerson = '',
     String profileImagePath = '',
   }) async {
     final db = DatabaseManager.instance.database;
@@ -220,7 +212,6 @@ class PartyService {
         {
           'name': normalizedName,
           'phone': normalizedPhone.isEmpty ? null : normalizedPhone,
-          'address': address.trim(),
           'currency': normalizedCurrency,
           'notes': notes.trim(),
           'email': email.trim(),
@@ -229,12 +220,9 @@ class PartyService {
           'city': city.trim(),
           'postal_code': postalCode.trim(),
           'opening_balance': openingBalance,
-          'credit_limit': creditLimit,
-          'payment_terms': paymentTerms,
           'cnic': cnic.trim(),
           'business_name': businessName.trim(),
           'tax_number': taxNumber.trim(),
-          'reference_person': referencePerson.trim(),
           'profile_image_path': profileImagePath,
         },
         where: 'id = ?',

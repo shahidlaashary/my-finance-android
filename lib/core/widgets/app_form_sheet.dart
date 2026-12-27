@@ -121,6 +121,7 @@ class AppFormSheetHeader extends StatelessWidget {
     this.titleStyle,
     this.padding = const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 0),
     this.closeTooltip = 'Close',
+    this.showDragHandle = false,
   });
 
   final String title;
@@ -131,6 +132,7 @@ class AppFormSheetHeader extends StatelessWidget {
   final TextStyle? titleStyle;
   final EdgeInsetsGeometry padding;
   final String closeTooltip;
+  final bool showDragHandle;
 
   @override
   Widget build(BuildContext context) {
@@ -143,32 +145,52 @@ class AppFormSheetHeader extends StatelessWidget {
       ),
       height: height,
       padding: padding,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Stack(
         children: [
-          if (leading != null) ...[leading!, const SizedBox(width: 4)],
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 4)],
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              if (actions != null) ...actions!,
+              IconButton(
+                tooltip: closeTooltip,
+                onPressed: onClose,
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.close_rounded, size: 24),
+              ),
+            ],
+          ),
+          if (showDragHandle)
+            Positioned(
+              top: 6,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  width: 36,
+                  height: 2,
+                  decoration: BoxDecoration(
+                    color: theme.dividerColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
-          ),
-          if (actions != null) ...actions!,
-          IconButton(
-            tooltip: closeTooltip,
-            onPressed: onClose,
-            visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 30, height: 30),
-            padding: EdgeInsets.zero,
-            icon: const Icon(Icons.close_rounded, size: 24),
-          ),
         ],
       ),
     );

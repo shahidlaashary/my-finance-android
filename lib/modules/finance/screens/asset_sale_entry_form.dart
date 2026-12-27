@@ -164,7 +164,7 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
     final created = await widget.onCreateParty(initialCurrency: widget.asset.currency, lockCurrency: true);
     if (created == null || !mounted) return;
     if ((created['currency']?.toString() ?? 'PKR').toUpperCase() != _assetCurrency) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Buyer party currency must match $_assetCurrency.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Buyer party currency must match', 'Buyer party currency must match')} $_assetCurrency.')));
       return;
     }
     setState(() {
@@ -182,20 +182,20 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
   void _confirm() {
     final price = double.tryParse(_price.text.trim());
     if (price == null || !price.isFinite || price < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid sale price.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Enter a valid sale price.', 'Enter a valid sale price.'))));
       return;
     }
     if (_paymentType == 'Loan' && _partyId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Select a buyer party with $_assetCurrency currency.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Select a buyer party with', 'Select a buyer party with')} $_assetCurrency ${appText(context, 'currency.', 'currency.')}')));
       return;
     }
     if (_paymentType == 'Wallet' && _walletId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a receiving wallet.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Select a receiving wallet.', 'Select a receiving wallet.'))));
       return;
     }
     final walletCredit = _paymentType == 'Wallet' ? _walletCredit : null;
     if (_paymentType == 'Wallet' && walletCredit == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_manualAmount ? 'Enter a valid amount received in $_walletCurrency.' : 'Exchange rate is unavailable for the selected currencies.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_manualAmount ? '${appText(context, 'Enter a valid amount received in', 'Enter a valid amount received in')} $_walletCurrency.' : appText(context, 'Exchange rate is unavailable for the selected currencies.', 'Exchange rate is unavailable for the selected currencies.'))));
       return;
     }
     Navigator.pop(context, {
@@ -211,38 +211,38 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
   Widget build(BuildContext context) => AlertDialog(
     title: Text(appText(context, 'Sell Asset', 'اثاثہ فروخت کریں')),
     content: SizedBox(width: 440, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      TextField(controller: _price, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: 'Sale Price ($_assetCurrency)')),
+      TextField(controller: _price, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: '${appText(context, 'Sale Price', 'Sale Price')} ($_assetCurrency)')),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
-        value: _paymentType, isExpanded: true, decoration: const InputDecoration(labelText: 'Payment Type'),
-        items: const ['Wallet', 'Loan'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+        value: _paymentType, isExpanded: true, decoration: InputDecoration(labelText: appText(context, 'Payment Type', 'Payment Type')),
+        items: ['Wallet', 'Loan'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
         onChanged: (v) => setState(() => _paymentType = v ?? 'Wallet'),
       ),
       const SizedBox(height: 8),
       if (_paymentType == 'Loan') ...[
         DropdownButtonFormField<int>(
-          value: _partyId, isExpanded: true, decoration: const InputDecoration(labelText: 'Buyer Party *'),
+          value: _partyId, isExpanded: true, decoration: InputDecoration(labelText: appText(context, 'Buyer Party *', 'Buyer Party *')),
           items: _matchingParties.map((p) => DropdownMenuItem<int>(value: (p['id'] as num).toInt(), child: Text('${p['name']} • ${p['currency'] ?? 'PKR'}', overflow: TextOverflow.ellipsis))).toList(),
           onChanged: (v) => setState(() => _partyId = v),
         ),
-        Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: _createParty, icon: const Icon(Icons.person_add_alt_1, size: 18), label: const Text('Create Party'))),
+        Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: _createParty, icon: const Icon(Icons.person_add_alt_1, size: 18), label: Text(appText(context, 'Create Party', 'Create Party')))),
       ] else ...[
         DropdownButtonFormField<int>(
-          value: _walletId, isExpanded: true, decoration: const InputDecoration(labelText: 'Receiving Wallet'),
+          value: _walletId, isExpanded: true, decoration: InputDecoration(labelText: appText(context, 'Receiving Wallet', 'Receiving Wallet')),
           items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text('${w['name']} (${w['currency'] ?? 'PKR'})'))).toList(),
           onChanged: (v) { setState(() { _walletId = v; _manualAmount = false; _manualWalletAmount.clear(); }); _loadRates(); },
         ),
         if (_walletCurrency != _assetCurrency) ...[
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Manual Wallet Amount'), subtitle: const Text('Enter the exact amount received in the selected wallet'), value: _manualAmount, onChanged: (v) => setState(() => _manualAmount = v)),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Manual Wallet Amount', 'Manual Wallet Amount')), subtitle: Text(appText(context, 'Enter the exact amount received in the selected wallet', 'Enter the exact amount received in the selected wallet')), value: _manualAmount, onChanged: (v) => setState(() => _manualAmount = v)),
           if (_manualAmount)
-            TextField(controller: _manualWalletAmount, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: 'Amount Received ($_walletCurrency)', suffixText: _walletCurrency)),
+            TextField(controller: _manualWalletAmount, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: '${appText(context, 'Amount Received', 'Amount Received')} ($_walletCurrency)', suffixText: _walletCurrency)),
           if (!_manualAmount && (_assetRate == null || _walletRate == null))
-            Align(alignment: Alignment.centerLeft, child: Text('Exchange rate unavailable. Set rates or enter a manual wallet amount.', style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
+            Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Exchange rate unavailable. Set rates or enter a manual wallet amount.', 'Exchange rate unavailable. Set rates or enter a manual wallet amount.'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
           if (_manualAmount && _assetRate != null && _walletRate != null)
-            Align(alignment: Alignment.centerLeft, child: Text('Automatic reference: ${_walletCurrency} ${(_assetRate! / _walletRate!).toStringAsFixed(4)} per $_assetCurrency', style: const TextStyle(fontSize: 11))),
+            Align(alignment: Alignment.centerLeft, child: Text('${appText(context, 'Automatic reference', 'Automatic reference')}: ${_walletCurrency} ${(_assetRate! / _walletRate!).toStringAsFixed(4)} per $_assetCurrency', style: const TextStyle(fontSize: 11))),
         ],
         if (_walletCredit != null)
-          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('Wallet credit: $_walletCurrency ${_walletCredit!.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)))),
+          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('${appText(context, 'Wallet credit', 'Wallet credit')}: $_walletCurrency ${_walletCredit!.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)))),
         if (_loadingRate) const LinearProgressIndicator(),
       ],
       ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Sale Date', 'فروخت کی تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), trailing: const Icon(Icons.calendar_month), onTap: _pickDate),

@@ -7,6 +7,7 @@ import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:open_filex/open_filex.dart';
@@ -34,6 +35,7 @@ class AiMusicDawScreen extends StatefulWidget {
 }
 
 class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
+  String _t(String value) => appText(context, value, value);
   final _daw = AiMusicDawService();
   final _musicService = AiMusicService();
   final _player = AudioPlayer();
@@ -409,27 +411,27 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('Effects • ${row['display_name']}'),
+          title: Text('${_t('Effects')} • ${row['display_name']}'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: high, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'High-pass Hz (0 = off)')),
+              decoration: InputDecoration(labelText: _t('High-pass Hz (0 = off)'))),
             TextField(controller: low, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Low-pass Hz (0 = off)')),
+              decoration: InputDecoration(labelText: _t('Low-pass Hz (0 = off)'))),
             TextField(controller: delay, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Delay milliseconds (0 = off)')),
+              decoration: InputDecoration(labelText: _t('Delay milliseconds (0 = off)'))),
             TextField(controller: reverb, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Reverb amount 0–100')),
+              decoration: InputDecoration(labelText: _t('Reverb amount 0–100'))),
             SwitchListTile(
               contentPadding: EdgeInsets.zero, value: compressor,
-              title: const Text('Compressor'),
+              title: Text(_t('Compressor')),
               onChanged: (value) => setDialogState(() => compressor=value),
             ),
-            const Text('Effects are rendered destructively into the exported mix; source tracks remain unchanged.',
+            Text(_t('Effects are rendered destructively into the exported mix; source tracks remain unchanged.'),
               style: const TextStyle(fontSize: 12)),
           ])),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Apply')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(_t('Apply'))),
           ],
         ),
       ),
@@ -464,17 +466,17 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
           : existing.map((point) => '${point['time']},${point['gain']}').join('\\n'),
     );
     final save = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-      title: Text('Volume automation • ${row['display_name']}'),
+      title: Text('${_t('Volume automation')} • ${row['display_name']}'),
       content: SizedBox(width: 360, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('One time,gain pair per line. Gain: 0 = silent, 1 = normal, 2 = double. The first point must start at 0 seconds.'),
+        Text(_t('One time,gain pair per line. Gain: 0 = silent, 1 = normal, 2 = double. The first point must start at 0 seconds.')),
         const SizedBox(height: 10),
         TextField(controller: controller, minLines: 3, maxLines: 8,
           keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: false),
-          decoration: const InputDecoration(border: OutlineInputBorder(), hintText: '0,1.0\\n10,0.5\\n20,1.0')),
+          decoration: InputDecoration(border: OutlineInputBorder(), hintText: _t('Enter time,gain pairs'))),
       ])),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save automation')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(_t('Save automation'))),
       ],
     ));
     if (save == true) {
@@ -504,18 +506,18 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     final start = TextEditingController(text: '${row['trim_start_ms'] ?? 0}');
     final end = TextEditingController(text: '${row['trim_end_ms'] ?? 0}');
     final save = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-      title: Text('Trim • ${row['display_name']}'),
+      title: Text('${_t('Trim')} • ${row['display_name']}'),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: start, keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Start (milliseconds)')),
+          decoration: InputDecoration(labelText: _t('Start (milliseconds)'))),
         TextField(controller: end, keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'End (milliseconds, 0 = full tail)')),
+          decoration: InputDecoration(labelText: _t('End (milliseconds, 0 = full tail)'))),
         const SizedBox(height: 8),
-        const Text('Non-destructive: original audio remains unchanged.', style: TextStyle(fontSize: 12)),
+        Text(_t('Non-destructive: original audio remains unchanged.'), style: TextStyle(fontSize: 12)),
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save trim')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(_t('Save trim'))),
       ],
     ));
     if (save == true) {
@@ -533,13 +535,13 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     final row = _tracks[index];
     final controller = TextEditingController(text: '30000');
     final split = await showDialog<int>(context: context, builder: (dialogContext) => AlertDialog(
-      title: Text('Split • ${row['display_name']}'),
+      title: Text('${_t('Split')} • ${row['display_name']}'),
       content: TextField(controller: controller, keyboardType: TextInputType.number,
-        decoration: const InputDecoration(labelText: 'Split position (milliseconds)')),
+        decoration: InputDecoration(labelText: _t('Split position (milliseconds)'))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(_t('Cancel'))),
         FilledButton(onPressed: () => Navigator.pop(dialogContext, int.tryParse(controller.text)),
-          child: const Text('Split track')),
+          child: Text(_t('Split track'))),
       ],
     ));
     controller.dispose();
@@ -564,26 +566,26 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     var duration = 30;
     final request = await showDialog<bool>(context: context, builder: (dialogContext) => StatefulBuilder(
       builder: (context, setDialogState) => AlertDialog(
-        title: const Text('Generate replacement section'),
+        title: Text(_t('Generate replacement section')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: title, decoration: const InputDecoration(labelText: 'Section name')),
+          TextField(controller: title, decoration: InputDecoration(labelText: _t('Section name'))),
           TextField(controller: lyrics, minLines: 3, maxLines: 6,
-            decoration: const InputDecoration(labelText: 'Section lyrics (required for vocal projects)')),
+            decoration: InputDecoration(labelText: _t('Section lyrics (required for vocal projects)'))),
           TextField(controller: direction, minLines: 2, maxLines: 4,
-            decoration: const InputDecoration(labelText: 'Musical direction')),
+            decoration: InputDecoration(labelText: _t('Musical direction'))),
           const SizedBox(height: 8),
           Row(children: [
-            const Expanded(child: Text('Clip duration')),
+            Expanded(child: Text(_t('Clip duration'))),
             DropdownButton<int>(value: duration,
               items: [15, 20, 30, 45, 60, 90, 120].map((v) => DropdownMenuItem(value: v, child: Text('${v}s'))).toList(),
               onChanged: (value) => setDialogState(() => duration = value ?? 30)),
           ]),
-          const Text('A new editable clip is added to the timeline. Your original master and existing tracks stay untouched.',
+          Text(_t('A new editable clip is added to the timeline. Your original master and existing tracks stay untouched.'),
             style: TextStyle(fontSize: 12)),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Generate clip')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(_t('Generate clip'))),
         ],
       ),
     ));
@@ -738,7 +740,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
           Row(children: [
             CircleAvatar(child: Text('${index + 1}')),
             const SizedBox(width: 10),
-            Expanded(child: Text(row['display_name']?.toString() ?? 'Audio track',
+            Expanded(child: Text(row['display_name']?.toString() ?? _t('Audio track'),
               maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w800))),
             IconButton(tooltip: 'Preview track', onPressed: () async {
@@ -1037,7 +1039,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
                   hint: const Text('Select source audio track'),
                   items: _tracks.map((row) => DropdownMenuItem<String>(
                     value: row['id']?.toString(),
-                    child: Text(row['display_name']?.toString() ?? 'Audio track', overflow: TextOverflow.ellipsis),
+                    child: Text(row['display_name']?.toString() ?? _t('Audio track'), overflow: TextOverflow.ellipsis),
                   )).toList(),
                   onChanged: _stemBusy ? null : (value) => setState(() => _stemSourceTrackId = value),
                 ),

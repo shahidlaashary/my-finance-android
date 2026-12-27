@@ -694,7 +694,7 @@ class _ManagePartiesState extends State<ManageParties> {
         children: [
           if (_searchVisible)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 8),
               child: TextField(
                 autofocus: true,
                 onChanged: (value) => setState(() => _search = value),

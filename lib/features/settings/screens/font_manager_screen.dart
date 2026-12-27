@@ -685,11 +685,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       (language: 'Urdu', sample: 'معاہدہ برائے خرید و فروخت', rtl: true),
       (language: 'Arabic', sample: 'هذا نموذج لمعاينة الخط باللغة العربية', rtl: true),
       (language: 'Hindi', sample: 'यह फ़ॉन्ट का एक नमूना है', rtl: false),
-      (language: 'Punjabi', sample: 'ایہہ فونٹ دا نمونہ اے', rtl: true),
       (language: 'Saraiki', sample: 'ایہہ سرائیکی لکھائی دا نمونہ ہے۔ ٻ، ڄ، ݙ، ڳ، ݨ', rtl: true),
       (language: 'Sindhi', sample: 'هي فونٽ جو نمونو آهي', rtl: true),
-      (language: 'Balochi', sample: 'اے فونٹ ءِ نمونگ اَنت', rtl: true),
-      (language: 'Pashto', sample: 'دا د لیکبڼې یوه بېلګه ده', rtl: true),
     ];
 
     return Column(

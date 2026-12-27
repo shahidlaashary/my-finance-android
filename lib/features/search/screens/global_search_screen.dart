@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
@@ -414,7 +415,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
   void _openRecord(_SearchRecord record) {
     if (record.type == 'Transactions') {
-      Navigator.push(
+      financeNavigator(context).push(
         context,
         MaterialPageRoute(
           builder: (_) => TransactionDetailScreen(transaction: record.data),
@@ -430,7 +431,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       if (walletId != null) {
         relatedLabel = 'View wallet transactions';
         relatedAction = () {
-          Navigator.push(
+          financeNavigator(context).push(
             context,
             MaterialPageRoute(
               builder: (_) => TransactionsScreen(
@@ -444,7 +445,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     } else if (record.type == 'Categories') {
       relatedLabel = 'Open category manager';
       relatedAction = () {
-        Navigator.push(
+        financeNavigator(context).push(
           context,
           MaterialPageRoute(
             builder: (_) => CategoriesPage(
@@ -455,7 +456,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       };
     }
 
-    Navigator.push(
+    financeNavigator(context).push(
       context,
       MaterialPageRoute(
         builder: (_) => _SearchRecordDetailScreen(

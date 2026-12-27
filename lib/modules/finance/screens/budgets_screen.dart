@@ -265,7 +265,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         tooltip: appText(context, 'Add attachment', 'Add attachment'),
                         icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
                         onSelected: (value) => pickBudgetAttachment(value, setSheetState),
-                        itemBuilder: (context) => const [
+                        itemBuilder: (context) => [
                           PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
                           PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
                           PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),

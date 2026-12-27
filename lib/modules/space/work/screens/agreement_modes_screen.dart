@@ -220,7 +220,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 TextField(
                   controller: labelController,
                   autofocus: true,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: appText(context, 'Field Title', 'Field Title'),
                     border: OutlineInputBorder(),
                   ),

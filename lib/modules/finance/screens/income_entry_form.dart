@@ -744,7 +744,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
       maxLines: 2,
       decoration: decoration('Notes (Optional)', icon: Icons.notes_rounded).copyWith(
         suffixIcon: PopupMenuButton<String>(
-          tooltip: 'Add attachment',
+          tooltip: appText(context, 'Add attachment', 'Add attachment'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: (value) {
             if (value == 'camera') {
@@ -756,9 +756,9 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
             }
           },
           itemBuilder: (context) => const [
-            PopupMenuItem(value: 'camera', child: Text('Camera')),
-            PopupMenuItem(value: 'gallery', child: Text('Gallery')),
-            PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
+            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
+            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
           ],
         ),
       ),
@@ -777,7 +777,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Image select nahi ho saki: $e')),
+        SnackBar(content: Text('${appText(context, 'Image could not be selected', 'Image could not be selected')}: $e')),
       );
     }
   }
@@ -795,7 +795,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('PDF select nahi ho saki: $e')),
+        SnackBar(content: Text('${appText(context, 'PDF could not be selected', 'PDF could not be selected')}: $e')),
       );
     }
   }

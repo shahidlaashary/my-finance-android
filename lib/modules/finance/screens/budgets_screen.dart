@@ -12,7 +12,6 @@ import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
-import 'package:my_finance/shared/widgets/attachment_section.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 /// Budget limits, spending progress aur budget alerts ki screen hai.
 class BudgetsScreen extends StatefulWidget {
@@ -129,7 +128,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     String currency = budget?.currency ?? _currencies.first;
     String period = budget?.period ?? 'Monthly';
     int? attachmentBudgetId = budget?.id;
-    bool savedInThisSession = false;
     final List<PlatformFile> pendingPdfs = [];
     String? pendingImagePath;
     String? pendingImageName;
@@ -283,47 +281,32 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         style: TextStyle(color: Theme.of(context).colorScheme.primary),
                       ),
                     ),
-                  if (budget != null) ...[
-                    const SizedBox(height: 8),
-                    AttachmentSection(ownerType: 'budget', ownerId: attachmentBudgetId!),
-                  ],
                   SizedBox(height: 12),
                   Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: 10),
-                    Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(savedInThisSession ? 'Done' : budget == null ? 'Create Budget' : 'Update Budget'),
+                    Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(budget == null ? 'Create Budget' : 'Update Budget'),
                       style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, padding: const EdgeInsets.symmetric(vertical: 13)),
                       onPressed: () async {
-                        if (savedInThisSession) {
-                          Navigator.pop(sheetContext);
-                          await _loadData(showLoading: false);
-                          return;
-                        }
                         if (!formKey.currentState!.validate()) return;
                         if (endDate.isBefore(startDate)) { _message('End date cannot be before start date.'); return; }
                         try {
                           final model = BudgetsModel(id: attachmentBudgetId, name: nameController.text.trim(), category: category,
                             limitAmount: double.parse(amountController.text), spentAmount: budget?.spentAmount ?? 0, period: period,
                             startDate: startDate, endDate: endDate, currency: currency, notes: notesController.text.trim(), isActive: budget?.isActive ?? true, createdAt: budget?.createdAt ?? DateTime.now());
-                          if (attachmentBudgetId == null) {
+                          final isNewBudget = attachmentBudgetId == null;
+                          if (isNewBudget) {
                             attachmentBudgetId = await BudgetsService.addBudget(model);
-                            final failedAttachments = await saveBudgetAttachments(attachmentBudgetId!);
-                            if (!sheetContext.mounted) return;
-                            Navigator.pop(sheetContext);
-                            await _loadData(showLoading: false);
-                            _message(failedAttachments == 0
-                                ? 'Budget created successfully.'
-                                : 'Budget created, but $failedAttachments attachment(s) could not be added.');
-                            return;
                           } else {
                             await BudgetsService.updateBudget(model);
-                            final failedAttachments = await saveBudgetAttachments(attachmentBudgetId!);
-                            if (failedAttachments > 0) {
-                              _message('Budget updated, but $failedAttachments attachment(s) could not be added.');
-                            }
                           }
+                          final failedAttachments = await saveBudgetAttachments(attachmentBudgetId!);
                           if (!sheetContext.mounted) return;
-                          setSheetState(() => savedInThisSession = true);
+                          Navigator.pop(sheetContext);
                           await _loadData(showLoading: false);
-                          _message('Budget updated successfully. You can manage attachments below.');
+                          _message(
+                            failedAttachments == 0
+                                ? (isNewBudget ? 'Budget created successfully.' : 'Budget updated successfully.')
+                                : '${isNewBudget ? 'Budget created' : 'Budget updated'}, but $failedAttachments attachment(s) could not be added.',
+                          );
                         } catch (e) { _message('Error: $e'); }
                       }))]),
                 ]))));;

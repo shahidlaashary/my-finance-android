@@ -297,6 +297,7 @@ class LoansScreenState extends State<LoansScreen> {
                       title: 'Edit Loan',
                       onClose: () => Navigator.pop(sheetContext, false),
                       padding: EdgeInsets.zero,
+                      showDragHandle: true,
                     ),
                     const SizedBox(height: 8),
                     TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Loan Amount (${loan.currency})')),

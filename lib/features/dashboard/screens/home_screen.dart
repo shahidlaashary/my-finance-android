@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -17,8 +16,6 @@ import 'package:my_finance/modules/finance/models/budgets_model.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
-import 'package:my_finance/modules/finance/services/goals_service.dart';
-import 'package:my_finance/modules/finance/services/recurring_transaction_service.dart';
 import 'package:my_finance/modules/finance/screens/budgets_screen.dart';
 
 /// Finance dashboard combining account totals, trends and actionable summaries.
@@ -46,14 +43,6 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
   double consolidatedIncludedAssetsPKR = 0;
   String baseCurrency = 'PKR';
   List<BudgetsModel> budgetAlerts = [];
-  int overviewAssetCount = 0;
-  int overviewLoanCount = 0;
-  int overviewOverdueLoanCount = 0;
-  int overviewBudgetCount = 0;
-  int overviewGoalCount = 0;
-  int overviewCompletedGoalCount = 0;
-  int overviewRecurringCount = 0;
-  int overviewActiveRecurringCount = 0;
   bool loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
@@ -150,10 +139,6 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       final payableValue =
           await _convertValuesToPKR(payableByCurrency, baseRate);
       final budgets = await BudgetsService.getBudgets(activeOnly: true);
-      final assets = await AssetsService().getAssets(includeSold: false);
-      final loans = await LoansService.getLoans();
-      final goals = await GoalsService.getGoals();
-      final recurring = await RecurringTransactionService().getRecurringTransactions();
       final newBudgetNotifications = await _checkBudgetThresholds(budgets);
       final alerts = budgets
           .where((budget) =>
@@ -180,14 +165,6 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
         loansPayablePKR = payableValue;
         consolidatedIncludedAssetsPKR = includedAssetsInBaseCurrency;
         budgetAlerts = alerts;
-        overviewAssetCount = assets.length;
-        overviewLoanCount = loans.where((loan) => !loan.isPaid).length;
-        overviewBudgetCount = budgets.length;
-        overviewOverdueLoanCount = loans.where((loan) => loan.isOverdue).length;
-        overviewGoalCount = goals.where((goal) => !goal.isCompleted).length;
-        overviewCompletedGoalCount = goals.where((goal) => goal.isCompleted).length;
-        overviewRecurringCount = recurring.length;
-        overviewActiveRecurringCount = recurring.where((item) => item.isActive).length;
         loading = false;
       });
       if (newBudgetNotifications.isNotEmpty && mounted) {
@@ -943,46 +920,6 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             else
               ...budgetAlerts.take(4).map(_budgetAlertCard),
             SizedBox(height: 22),
-            Text(appText(context, 'Overview', 'جائزہ'),
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
-                    color: Theme.of(context).colorScheme.onSurface)),
-            SizedBox(height: 10),
-            _overviewCard(
-              icon: Icons.real_estate_agent_outlined,
-              title: appText(context, 'Assets Overview', 'اثاثوں کا جائزہ'),
-              summary: loading ? 'Loading asset summary...' : '$overviewAssetCount active asset(s)',
-              detail: 'Currently owned assets',
-              color: Theme.of(context).colorScheme.tertiary,
-            ),
-            _overviewCard(
-              icon: Icons.handshake_outlined,
-              title: appText(context, 'Loans Overview', 'قرضوں کا جائزہ'),
-              summary: loading ? 'Loading loan summary...' : '$overviewLoanCount outstanding loan(s)',
-              detail: '$overviewOverdueLoanCount overdue',
-              color: Theme.of(context).colorScheme.secondary,
-            ),
-            _overviewCard(
-              icon: Icons.account_balance_wallet_outlined,
-              title: appText(context, 'Budgets Overview', 'بجٹ کا جائزہ'),
-              summary: loading ? 'Loading budget summary...' : '$overviewBudgetCount active budget(s)',
-              detail: budgetAlerts.isEmpty ? 'No budget alerts' : '${budgetAlerts.length} budget(s) need attention',
-              color: Theme.of(context).colorScheme.tertiary,
-            ),
-            _overviewCard(
-              icon: Icons.flag_outlined,
-              title: appText(context, 'Goals Overview', 'اہداف کا جائزہ'),
-              summary: loading ? 'Loading goals summary...' : '$overviewGoalCount active goal(s)',
-              detail: '$overviewCompletedGoalCount completed',
-              color: Theme.of(context).colorScheme.secondary,
-            ),
-            _overviewCard(
-              icon: Icons.repeat_rounded,
-              title: appText(context, 'Recurring Txns', 'مقررہ لین دین'),
-              summary: loading ? 'Loading schedules...' : '$overviewActiveRecurringCount active schedule(s)',
-              detail: '$overviewRecurringCount total schedule(s)',
-              color: Theme.of(context).colorScheme.primary,
-              isLast: true,
-            ),
           ],
         ),
       ),
@@ -1108,51 +1045,4 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
     );
   }
 
-  Widget _overviewCard({
-    required IconData icon,
-    required String title,
-    required String summary,
-    required String detail,
-    required Color color,
-    bool isLast = false,
-  }) {
-    return Container(
-      margin: EdgeInsets.only(bottom: isLast ? 4 : 10),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onPrimary,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: Theme.of(context).dividerColor),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 43,
-            height: 43,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.11),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Icon(icon, color: color, size: 23),
-          ),
-          SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 14)),
-                SizedBox(height: 4),
-                Text(summary, style: TextStyle(
-                    color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-                SizedBox(height: 2),
-                Text(detail, style: TextStyle(
-                    color: Theme.of(context).hintColor, fontSize: 11)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

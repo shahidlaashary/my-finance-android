@@ -9,7 +9,7 @@ import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 
 /// Finance, Assets, Loans aur future modules ke shared party records ka owner hai.
-/// Existing loan database aur party table ko schema change kiye baghair use karta hai.
+/// Shared party table schema ko maintain karta hai aur retired fields remove karta hai.
 /// Maintains shared parties used by loans, transactions and other Finance records.
 /// Party deletion/update checks linked records before changing shared identities.
 class PartyService {

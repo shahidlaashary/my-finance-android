@@ -416,8 +416,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   void _openRecord(_SearchRecord record) {
     if (record.type == 'Transactions') {
       financeNavigator(context).push(
-        context,
-        MaterialPageRoute(
+      MaterialPageRoute(
           builder: (_) => TransactionDetailScreen(transaction: record.data),
         ),
       );
@@ -432,8 +431,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         relatedLabel = 'View wallet transactions';
         relatedAction = () {
           financeNavigator(context).push(
-            context,
-            MaterialPageRoute(
+      MaterialPageRoute(
               builder: (_) => TransactionsScreen(
                 walletId: walletId,
                 walletName: record.title,
@@ -446,8 +444,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       relatedLabel = 'Open category manager';
       relatedAction = () {
         financeNavigator(context).push(
-          context,
-          MaterialPageRoute(
+      MaterialPageRoute(
             builder: (_) => CategoriesPage(
               initialType: record.data['type']?.toString() ?? 'Income',
             ),
@@ -457,7 +454,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     }
 
     financeNavigator(context).push(
-      context,
       MaterialPageRoute(
         builder: (_) => _SearchRecordDetailScreen(
           record: record,

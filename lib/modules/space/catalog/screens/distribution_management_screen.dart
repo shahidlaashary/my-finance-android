@@ -135,13 +135,13 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                   }).toList(),
               ),
             ],
-            TextFormField(controller: name, decoration: const InputDecoration(labelText: appText(context, 'Integration Name', 'Integration Name')),
+            TextFormField(controller: name, decoration: InputDecoration(labelText: appText(context, 'Integration Name', 'Integration Name')),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null),
-            TextFormField(controller: account, decoration: const InputDecoration(labelText: appText(context, 'Account / Partner Name', 'Account / Partner Name'))),
-            TextFormField(controller: url, decoration: const InputDecoration(labelText: appText(context, 'API Base URL', 'API Base URL')), keyboardType: TextInputType.url),
+            TextFormField(controller: account, decoration: InputDecoration(labelText: appText(context, 'Account / Partner Name', 'Account / Partner Name'))),
+            TextFormField(controller: url, decoration: InputDecoration(labelText: appText(context, 'API Base URL', 'API Base URL')), keyboardType: TextInputType.url),
             DropdownButtonFormField<String>(
-              value: auth, decoration: const InputDecoration(labelText: appText(context, 'Authentication Type', 'Authentication Type')),
-              items: const [
+              value: auth, decoration: InputDecoration(labelText: appText(context, 'Authentication Type', 'Authentication Type')),
+              items: [
                 DropdownMenuItem(value: 'api_key', child: Text(appText(context, 'API Key', 'API Key'))),
                 DropdownMenuItem(value: 'oauth2', child: Text(appText(context, 'OAuth 2.0', 'OAuth 2.0'))),
                 DropdownMenuItem(value: 'basic', child: Text(appText(context, 'Basic Authentication', 'Basic Authentication'))),

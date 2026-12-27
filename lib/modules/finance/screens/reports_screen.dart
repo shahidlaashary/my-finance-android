@@ -324,6 +324,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Future<Uint8List> _buildPdf({required bool statementOnly}) async {
     final document = pw.Document();
+    final pdfWalletStatement = appText(context, 'Wallet Statement', 'Wallet Statement');
+    final pdfFinancialReport = appText(context, 'Financial Report', 'Financial Report');
+    final pdfPeriod = appText(context, 'Period', 'Period');
+    final pdfFinancialSummary = $pdfFinancialSummary;
+    final pdfTransactionDetails = $pdfTransactionDetails;
+    final pdfNoTransactions = $pdfNoTransactions;
+    final pdfGeneratedBy = $pdfGeneratedBy;
     final dateRange = '${DateFormat('dd MMM yyyy').format(_startDate)} - ${DateFormat('dd MMM yyyy').format(_endDate)}';
     final rows = <List<String>>[];
     for (final item in _history) {
@@ -339,10 +346,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
     document.addPage(pw.MultiPage(
       build: (context) => [
-        pw.Text(statementOnly ? 'My Finance - ${appText(context, 'Wallet Statement', 'Wallet Statement')}' : 'My Finance - ${appText(context, 'Financial Report', 'Financial Report')}',
+        pw.Text(statementOnly ? 'My Finance - ${$pdfWalletStatement}' : 'My Finance - $pdfFinancialReport',
           style: pw.TextStyle(fontSize: 21, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 6),
-        pw.Text('${appText(context, 'Period', 'Period')}: $dateRange'),
+        pw.Text('${$pdfPeriod}: $dateRange'),
         pw.SizedBox(height: 16),
         if (!statementOnly) ...[
           pw.Text(appText(context, 'Financial Summary', 'Financial Summary'), style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),

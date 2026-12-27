@@ -412,7 +412,7 @@ class _StatsScreenState extends State<StatsScreen> {
             TextButton(
               onPressed: () => setState(() => _showAllCategories = !_showAllCategories),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
-              child: Text(_showAllCategories ? 'Show top 5' : 'View all'),
+              child: Text(_showAllCategories ? appText(context, 'Show top 5', 'Show top 5') : appText(context, 'View all', 'View all')),
             ),
           ],
         ),
@@ -503,7 +503,7 @@ class _StatsScreenState extends State<StatsScreen> {
         painter: _DonutChartPainter(values: [income, expense], colors: [Theme.of(context).colorScheme.secondary, Theme.of(context).colorScheme.error]),
         child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(total > 0 ? '100%' : '0%', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-          Text('Total', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
+          Text(appText(context, 'Total', 'Total'), style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
         ])),
       )),
       const SizedBox(width: 18),
@@ -556,7 +556,7 @@ class _StatsScreenState extends State<StatsScreen> {
             Text(row['currency'].toString(), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 5),
             Text(_money(row['total_balance']), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            Text('${row['wallet_count']} wallet(s)', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
+            Text('${row['wallet_count']} ${appText(context, 'wallet(s)', 'wallet(s)')}', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
           ]),
         );
       }).toList(),
@@ -688,19 +688,19 @@ class _StatsScreenState extends State<StatsScreen> {
       '${item['currency'] ?? _currency} ${_numberFormat.format((item['amount'] as num?)?.toDouble() ?? 0)}',
     ]).toList();
     document.addPage(pw.MultiPage(build: (context) => [
-      pw.Text(statementOnly ? 'My Finance - Wallet Statement' : 'My Finance - Financial Report',
+      pw.Text(statementOnly ? 'My Finance - ${appText(context, 'Wallet Statement', 'Wallet Statement')}' : 'My Finance - ${appText(context, 'Financial Report', 'Financial Report')}',
         style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 8),
-      pw.Text('Period: ${DateFormat('dd MMM yyyy').format(_startDate)} - ${DateFormat('dd MMM yyyy').format(_endDate)}'),
-      pw.Text('Currency: $_currency'),
+      pw.Text('${appText(context, 'Period', 'Period')}: ${DateFormat('dd MMM yyyy').format(_startDate)} - ${DateFormat('dd MMM yyyy').format(_endDate)}'),
+      pw.Text('${appText(context, 'Currency', 'Currency')}: $_currency'),
       if (!statementOnly) ...[
         pw.SizedBox(height: 14),
-        pw.Text('Financial Summary', style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+        pw.Text(appText(context, 'Financial Summary', 'Financial Summary'), style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
         pw.TableHelper.fromTextArray(headers: ['Income', 'Expenses', 'Net'],
           data: [[_numberFormat.format(_totals['income']), _numberFormat.format(_totals['expense']), _numberFormat.format(_totals['net'])]]),
       ],
       pw.SizedBox(height: 14),
-      pw.Text('Transaction Details', style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+      pw.Text(appText(context, 'Transaction Details', 'Transaction Details'), style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
       if (rows.isEmpty) pw.Text('No transactions found for this period.'),
       if (rows.isNotEmpty) pw.TableHelper.fromTextArray(
         headers: ['Date', 'Type', 'Description', 'Wallet', 'Amount'],

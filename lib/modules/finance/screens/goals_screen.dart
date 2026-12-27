@@ -754,7 +754,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             ],
                           )
                         : ListView(
-                            padding: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 16),
                             children: _goals.asMap().entries
                                 .map((entry) => _goalCard(
                                       entry.value,

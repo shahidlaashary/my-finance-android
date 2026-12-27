@@ -230,7 +230,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
       if (showLoading) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text('${appText(context, 'Error', 'Error')}: $e')),
         );
       }
     }
@@ -260,7 +260,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text('Cancel'),
+            child: Text(appText(context, 'Cancel', 'Cancel')),
           ),
           FilledButton(
             onPressed: () {
@@ -268,7 +268,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               if (value == null || !value.isFinite) return;
               Navigator.pop(dialogContext, value);
             },
-            child: Text('Save'),
+            child: Text(appText(context, 'Save', 'Save')),
           ),
         ],
       ),
@@ -332,7 +332,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(wallet['name']?.toString() ?? 'Wallet',
+                Text(wallet['name']?.toString() ?? appText(context, 'Wallet', 'Wallet'),
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onPrimary)),
                 const SizedBox(height: 4),
@@ -351,7 +351,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
               visualDensity: VisualDensity.compact,
             ),
-            child: Text('Adjust Balance', style: TextStyle(fontSize: 11.5)),
+            child: Text(appText(context, 'Adjust Balance', 'Adjust Balance'), style: TextStyle(fontSize: 11.5)),
           ),
         ],
       ),
@@ -403,7 +403,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               const SizedBox(height: 8),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text('Transaction Date'),
+                title: Text(appText(context, 'Transaction Date', 'Transaction Date')),
                 subtitle: Text(DateFormat(dateFormat).format(selectedDate)),
                 trailing: Icon(Icons.calendar_month),
                 onTap: () async {
@@ -420,7 +420,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
             FilledButton(
               onPressed: () async {
                 final delta = double.tryParse(controller.text.trim());
@@ -444,7 +444,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   }
                 }
               },
-              child: Text('Save Changes'),
+              child: Text(appText(context, 'Save Changes', 'Save Changes')),
             ),
           ],
         ),
@@ -1417,7 +1417,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                              Container(
                                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                                                decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(8)),
-                                               child: Text('Scheduled', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                                               child: Text(appText(context, 'Scheduled', 'Scheduled'), style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 9.5, fontWeight: FontWeight.w800)),
                                              )
                                            else if (isSourceRecord)
                                             Padding(padding: const EdgeInsets.all(6), child: Icon(Icons.lock_outline_rounded, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant))

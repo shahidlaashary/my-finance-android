@@ -280,7 +280,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   Widget _sheetFrame(BuildContext context, Widget child) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 10, AppSpacing.pageHorizontal, 12),
       child: child,
     );
   }
@@ -658,7 +658,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         title: Text(v['name'].toString(), style: TextStyle(fontWeight: FontWeight.w800, color: _ink)),
         subtitle: Text('${v['model'] ?? ''} • ${v['registration'] ?? 'No registration'} • ${v['fuel_type']}'),
         children: [
-          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, runSpacing: 8, children: [
               _smallStat('Odometer', '${_amount(_latestOdometer(id))} km'),
               _smallStat('Distance', '${_amount(_distanceFor(id))} km'),

@@ -312,7 +312,8 @@ class _WalletsPageState extends State<WalletsPage> {
                           visualDensity: VisualDensity.compact,
                         ),
                         onPressed: () async {
-                          await financeNavigator(context).push(context, MaterialPageRoute(
+                          await financeNavigator(context).push(
+      MaterialPageRoute(
                             builder: (_) => WalletManagementPage(
                               hideBalances: hideBalances,
                               numberFormat: numberFormat,
@@ -384,7 +385,8 @@ class _WalletsPageState extends State<WalletsPage> {
                         ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(16),
-                          onTap: () => financeNavigator(context).push(context, MaterialPageRoute(
+                          onTap: () => financeNavigator(context).push(
+      MaterialPageRoute(
                             builder: (_) => TransactionsScreen(
                               walletId: wallet['id'] as int,
                               walletName: wallet['name'] as String,

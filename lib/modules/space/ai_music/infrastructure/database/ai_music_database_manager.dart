@@ -36,6 +36,7 @@ class AiMusicDatabaseManager {
       version: AiMusicDatabaseSchema.version,
       onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: AiMusicDatabaseSchema.create,
+      onOpen: AiMusicDatabaseSchema.ensurePunjabiVoiceProfiles,
     );
   }
 

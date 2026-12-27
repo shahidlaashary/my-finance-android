@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
@@ -123,12 +124,15 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: budget?.name ?? '');
     final amountController = TextEditingController(text: budget?.limitAmount.toString() ?? '');
+    final notesController = TextEditingController(text: budget?.notes ?? '');
     String? category = budget?.category;
     String currency = budget?.currency ?? _currencies.first;
     String period = budget?.period ?? 'Monthly';
     int? attachmentBudgetId = budget?.id;
     bool savedInThisSession = false;
-    final List<PlatformFile> pendingAttachments = [];
+    final List<PlatformFile> pendingPdfs = [];
+    String? pendingImagePath;
+    String? pendingImageName;
     DateTime startDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month, 1) : budget.startDate;
     DateTime endDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month + 1, 0) : budget.endDate;
     InputDecoration decoration(String label, IconData icon) => InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),
@@ -136,6 +140,51 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13), isDense: true);
+
+    Future<void> pickBudgetAttachment(String type, StateSetter setSheetState) async {
+      if (type == 'camera' || type == 'gallery') {
+        final file = await ImagePicker().pickImage(
+          source: type == 'camera' ? ImageSource.camera : ImageSource.gallery,
+          imageQuality: 85,
+        );
+        if (file != null) {
+          setSheetState(() {
+            pendingImagePath = file.path;
+            pendingImageName = file.name;
+          });
+        }
+        return;
+      }
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        allowMultiple: true,
+      );
+      if (result != null) {
+        setSheetState(() => pendingPdfs.addAll(result.files.where((file) => file.path != null)));
+      }
+    }
+
+    Future<int> saveBudgetAttachments(int budgetId) async {
+      var failed = 0;
+      if (pendingImagePath != null) {
+        try {
+          await AttachmentService.addAttachment(
+            ownerType: 'budget', ownerId: budgetId,
+            sourcePath: pendingImagePath!, originalFileName: pendingImageName,
+          );
+        } catch (_) { failed++; }
+      }
+      for (final file in pendingPdfs) {
+        try {
+          await AttachmentService.addAttachment(
+            ownerType: 'budget', ownerId: budgetId,
+            sourcePath: file.path!, originalFileName: file.name,
+          );
+        } catch (_) { failed++; }
+      }
+      return failed;
+    }
 
     await AppFormSheet.show<void>(
       context: context,
@@ -209,64 +258,32 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       ])),
                     )),
                   ]),
-                  if (budget == null) ...[
-                    const SizedBox(height: 8),
-                    Card(
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(children: [
-                              const Icon(Icons.attach_file),
-                              const SizedBox(width: 8),
-                              const Expanded(child: Text('Attachments',
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-                              Text('${pendingAttachments.length}'),
-                            ]),
-                            const SizedBox(height: 10),
-                            OutlinedButton.icon(
-                              onPressed: () async {
-                                final result = await FilePicker.platform.pickFiles(
-                                  type: FileType.custom,
-                                  allowedExtensions: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf'],
-                                  allowMultiple: true,
-                                );
-                                if (result == null) return;
-                                final validFiles = result.files.where((file) => file.path != null).toList();
-                                setSheetState(() => pendingAttachments.addAll(validFiles));
-                              },
-                              icon: const Icon(Icons.add),
-                              label: Text(appText(context, 'Add Attachments', 'منسلک فائلیں شامل کریں')),
-                            ),
-                            if (pendingAttachments.isNotEmpty) ...[
-                              const Divider(height: 20),
-                              ...List.generate(pendingAttachments.length, (index) {
-                                final file = pendingAttachments[index];
-                                return ListTile(
-                                  dense: true,
-                                  contentPadding: EdgeInsets.zero,
-                                  leading: Icon(file.extension?.toLowerCase() == 'pdf'
-                                      ? Icons.picture_as_pdf_outlined : Icons.image_outlined),
-                                  title: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                                  trailing: IconButton(
-                                    tooltip: 'Remove',
-                                    onPressed: () => setSheetState(() => pendingAttachments.removeAt(index)),
-                                    icon: const Icon(Icons.close),
-                                  ),
-                                );
-                              }),
-                            ] else
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 8),
-                                child: Text(appText(context, 'No attachments selected yet.', 'ابھی کوئی منسلک فائل منتخب نہیں کی گئی۔')),
-                              ),
-                          ],
-                        ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: notesController,
+                    maxLines: 2,
+                    decoration: decoration('Notes (Optional)', Icons.notes_outlined).copyWith(
+                      suffixIcon: PopupMenuButton<String>(
+                        tooltip: 'Add attachment',
+                        icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
+                        onSelected: (value) => pickBudgetAttachment(value, setSheetState),
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(value: 'camera', child: Text('Camera')),
+                          PopupMenuItem(value: 'gallery', child: Text('Gallery')),
+                          PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+                        ],
                       ),
                     ),
-                  ] else ...[
+                  ),
+                  if (pendingImagePath != null || pendingPdfs.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        '${pendingImagePath == null ? '' : '1 image, '}${pendingPdfs.length} PDF(s)',
+                        style: TextStyle(color: Theme.of(context).colorScheme.primary),
+                      ),
+                    ),
+                  if (budget != null) ...[
                     const SizedBox(height: 8),
                     AttachmentSection(ownerType: 'budget', ownerId: attachmentBudgetId!),
                   ],
@@ -285,27 +302,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         try {
                           final model = BudgetsModel(id: attachmentBudgetId, name: nameController.text.trim(), category: category,
                             limitAmount: double.parse(amountController.text), spentAmount: budget?.spentAmount ?? 0, period: period,
-                            startDate: startDate, endDate: endDate, currency: currency, isActive: budget?.isActive ?? true, createdAt: budget?.createdAt ?? DateTime.now());
+                            startDate: startDate, endDate: endDate, currency: currency, notes: notesController.text.trim(), isActive: budget?.isActive ?? true, createdAt: budget?.createdAt ?? DateTime.now());
                           if (attachmentBudgetId == null) {
                             attachmentBudgetId = await BudgetsService.addBudget(model);
-                            var failedAttachments = 0;
-                            for (final file in pendingAttachments) {
-                              final path = file.path;
-                              if (path == null) {
-                                failedAttachments++;
-                                continue;
-                              }
-                              try {
-                                await AttachmentService.addAttachment(
-                                  ownerType: 'budget',
-                                  ownerId: attachmentBudgetId!,
-                                  sourcePath: path,
-                                  originalFileName: file.name,
-                                );
-                              } catch (_) {
-                                failedAttachments++;
-                              }
-                            }
+                            final failedAttachments = await saveBudgetAttachments(attachmentBudgetId!);
                             if (!sheetContext.mounted) return;
                             Navigator.pop(sheetContext);
                             await _loadData(showLoading: false);
@@ -315,6 +315,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             return;
                           } else {
                             await BudgetsService.updateBudget(model);
+                            final failedAttachments = await saveBudgetAttachments(attachmentBudgetId!);
+                            if (failedAttachments > 0) {
+                              _message('Budget updated, but $failedAttachments attachment(s) could not be added.');
+                            }
                           }
                           if (!sheetContext.mounted) return;
                           setSheetState(() => savedInThisSession = true);
@@ -325,7 +329,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 ]))));;
       }),
     );
-    nameController.dispose(); amountController.dispose();
+    nameController.dispose(); amountController.dispose(); notesController.dispose();
   }
   Future<void> _toggleBudget(BudgetsModel budget) async {
     if (budget.id == null) return;

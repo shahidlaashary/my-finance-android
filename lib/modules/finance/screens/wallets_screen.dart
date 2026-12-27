@@ -949,27 +949,11 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Sheet ko kheenchne ke liye chhota handle.
-                      Center(
-                        child: Container(
-                          width: 38,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFD9E0DC),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 12),
                       AppFormSheetHeader(
                         title: isEditing ? 'Edit Wallet' : 'Add Wallet',
                         onClose: saving ? null : () => Navigator.pop(context, false),
-                        titleStyle: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
+                        padding: EdgeInsets.zero,
+                        showDragHandle: true,
                       ),
                       SizedBox(height: 10),
 

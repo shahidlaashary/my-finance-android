@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
@@ -121,7 +122,7 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
           const SizedBox(width: 10),
           Expanded(child: DropdownButtonFormField<int?>(value: _walletId, isExpanded: true,
             decoration: _dec('Linked Wallet', Icons.account_balance_wallet_outlined),
-            items: [const DropdownMenuItem<int?>(value: null, child: Text('No linked wallet')),
+            items: [DropdownMenuItem<int?>(value: null, child: Text(appText(context, 'No linked wallet', 'No linked wallet'))),
               ..._wallets.map((w) => DropdownMenuItem<int?>(value: (w['id'] as num).toInt(), child: Text('${w['name']} (${w['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis)))],
             onChanged: (v) => setState(() => _walletId = v))),
         ]),
@@ -139,12 +140,12 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
         TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (optional)', Icons.notes_outlined)),
         const SizedBox(height: 10),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [const Icon(Icons.attach_file, size: 19), const SizedBox(width: 8), const Expanded(child: Text('Attachments', style: TextStyle(fontWeight: FontWeight.w700))), Text('${_attachments.length}')]),
+          Row(children: [const Icon(Icons.attach_file, size: 19), const SizedBox(width: 8), Expanded(child: Text(appText(context, 'Attachments', 'Attachments'), style: const TextStyle(fontWeight: FontWeight.w700))), Text('${_attachments.length}')]),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            OutlinedButton.icon(onPressed: () => _pickAttachments('camera'), icon: const Icon(Icons.camera_alt_outlined), label: const Text('Camera')),
-            OutlinedButton.icon(onPressed: () => _pickAttachments('gallery'), icon: const Icon(Icons.photo_library_outlined), label: const Text('Gallery')),
-            OutlinedButton.icon(onPressed: () => _pickAttachments('pdf'), icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('Add PDFs')),
+            OutlinedButton.icon(onPressed: () => _pickAttachments('camera'), icon: const Icon(Icons.camera_alt_outlined), label: Text(appText(context, 'Camera', 'Camera'))),
+            OutlinedButton.icon(onPressed: () => _pickAttachments('gallery'), icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'Gallery'))),
+            OutlinedButton.icon(onPressed: () => _pickAttachments('pdf'), icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
           ]),
           if (_attachments.isNotEmpty) ...[
             const Divider(height: 18),
@@ -156,7 +157,7 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
         ]))),
         const SizedBox(height: 16),
         FilledButton(onPressed: _saving ? null : _save, style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Create Goal')),
+          child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Create Goal', 'Create Goal'))),
       ]),
     ));
   }

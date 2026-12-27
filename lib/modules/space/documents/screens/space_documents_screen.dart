@@ -233,7 +233,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(appText(context, 'Delete Document?', 'دستاویز حذف کریں؟')),
-        content: Text('Delete "${document.title}" and its attached files?'),
+        content: Text(appText(context, 'Delete document and its attached files?', 'Delete document and its attached files?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -585,10 +585,10 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                                   color: Theme.of(context).colorScheme.onPrimaryContainer),
                               ),
                               const SizedBox(height: 9),
-                              Text('Documents', textAlign: TextAlign.center,
+                              Text(appText(context, 'Documents', 'Documents'), textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                               const SizedBox(height: 4),
-                              Text('Keep documents organized.',
+                              Text(appText(context, 'Keep documents organized.', 'Keep documents organized.'),
                                 maxLines: 1, softWrap: false, textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -596,7 +596,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                               FilledButton.icon(
                                 onPressed: showAddDocumentForm,
                                 icon: const Icon(Icons.add_rounded, size: 18),
-                                label: const Text('Add Document'),
+                                label: Text(appText(context, 'Add Document', 'Add Document')),
                               ),
                             ],
                           ),
@@ -957,7 +957,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                             textCapitalization: TextCapitalization.sentences,
                             decoration: decoration('Notes (Optional)', Icons.notes_rounded).copyWith(
                               suffixIcon: PopupMenuButton<String>(
-                                tooltip: 'Attach files',
+                                tooltip: appText(context, 'Attach files', 'Attach files'),
                                 icon: const Icon(Icons.attach_file_rounded),
                                 onSelected: (value) {
                                   if (value == 'files') chooseFiles();
@@ -965,9 +965,9 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   if (value == 'gallery') chooseGallery();
                                 },
                                 itemBuilder: (_) => const [
-                                  PopupMenuItem(value: 'files', child: Text('Browse Files')),
-                                  PopupMenuItem(value: 'camera', child: Text('Scan / Camera')),
-                                  PopupMenuItem(value: 'gallery', child: Text('Gallery')),
+                                  PopupMenuItem(value: 'files', child: Text(appText(context, 'Browse Files', 'Browse Files'))),
+                                  PopupMenuItem(value: 'camera', child: Text(appText(context, 'Scan / Camera', 'Scan / Camera'))),
+                                  PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
                                 ],
                               ),
                             ),

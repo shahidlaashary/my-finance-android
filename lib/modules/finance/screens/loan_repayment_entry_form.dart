@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
@@ -182,32 +183,32 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
     final isGiven = _loan.loanType == 'given';
     if (_loading) return const AlertDialog(content: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())));
     if (_wallets.isEmpty) return AlertDialog(
-      title: Text(widget.existingRepayment == null ? (isGiven ? 'Receive Repayment' : 'Pay Back Loan') : 'Edit Repayment'),
-      content: const Text('Create at least one wallet first.'),
-      actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Close'))],
+      title: Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Receive Repayment', 'Receive Repayment') : appText(context, 'Pay Back Loan', 'Pay Back Loan')) : appText(context, 'Edit Repayment', 'Edit Repayment')),
+      content: Text(appText(context, 'Create at least one wallet first.', 'Create at least one wallet first.')),
+      actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: Text(appText(context, 'Close', 'Close')))],
     );
     return AlertDialog(
-      title: Text(widget.existingRepayment == null ? (isGiven ? 'Receive Repayment' : 'Pay Back Loan') : 'Edit Repayment'),
+      title: Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Receive Repayment', 'Receive Repayment') : appText(context, 'Pay Back Loan', 'Pay Back Loan')) : appText(context, 'Edit Repayment', 'Edit Repayment')),
       content: SizedBox(width: 420, child: Form(key: _key, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Align(alignment: Alignment.centerLeft, child: Text('Outstanding: ' + _loan.currency + ' ' + _loan.remainingAmount.toStringAsFixed(2))),
+        Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Outstanding', 'Outstanding') + ': ' + _loan.currency + ' ' + _loan.remainingAmount.toStringAsFixed(2))),
         const SizedBox(height: 12),
-        TextFormField(controller: _amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Repayment Amount *'), onChanged: (_) => setState(() {}), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid amount.' : null; }),
+        TextFormField(controller: _amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, 'Repayment Amount *', 'Repayment Amount *')), onChanged: (_) => setState(() {}), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'Enter a valid amount.') : null; }),
         const SizedBox(height: 12),
-        DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: InputDecoration(labelText: isGiven ? 'Receiving Wallet *' : 'Paying Wallet *'), items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) async { setState(() { _walletId = v; if (_loan.currency.toUpperCase() == _walletCurrency) { _useManualRate = false; _manualRate.clear(); } }); await _loadRates(); setState(() {}); }),
+        DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: InputDecoration(labelText: isGiven ? appText(context, 'Receiving Wallet *', 'Receiving Wallet *') : appText(context, 'Paying Wallet *', 'Paying Wallet *')), items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) async { setState(() { _walletId = v; if (_loan.currency.toUpperCase() == _walletCurrency) { _useManualRate = false; _manualRate.clear(); } }); await _loadRates(); setState(() {}); }),
         if (_loan.currency.toUpperCase() != _walletCurrency)
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Manual Wallet Amount'), subtitle: const Text('Enter the exact amount to deduct from the selected wallet'), value: _useManualRate, onChanged: (v) => setState(() => _useManualRate = v)),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Manual Wallet Amount', 'Manual Wallet Amount')), subtitle: Text(appText(context, 'Enter the exact amount to deduct from the selected wallet', 'Enter the exact amount to deduct from the selected wallet')), value: _useManualRate, onChanged: (v) => setState(() => _useManualRate = v)),
         if (_useManualRate && _loan.currency.toUpperCase() != _walletCurrency)
-          TextFormField(controller: _manualRate, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Wallet Amount to Deduct ($_walletCurrency)', hintText: 'Enter wallet amount', suffixText: _walletCurrency), onChanged: (_) => setState(() {}), validator: (v) { if (!_useManualRate) return null; final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid wallet amount.' : null; }),
+          TextFormField(controller: _manualRate, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${appText(context, 'Wallet Amount to Deduct', 'Wallet Amount to Deduct')} ($_walletCurrency)', hintText: appText(context, 'Enter wallet amount', 'Enter wallet amount'), suffixText: _walletCurrency), onChanged: (_) => setState(() {}), validator: (v) { if (!_useManualRate) return null; final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid wallet amount.', 'Enter a valid wallet amount.') : null; }),
         if (!_useManualRate && (_loanRate == null || _walletRate == null))
-          Align(alignment: Alignment.centerLeft, child: Text('Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.', style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
+          Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.', 'Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
         
         if (_useManualRate && _loan.currency.toUpperCase() != _walletCurrency && _loanRate != null && _walletRate != null && _walletRate! > 0)
-          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 4), child: Text('Automatic reference: $_walletCurrency ${(_loanRate! / _walletRate!).toStringAsFixed(2)}', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)))),
+          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(appText(context, 'Automatic reference', 'Automatic reference') + ': $_walletCurrency ${(_loanRate! / _walletRate!).toStringAsFixed(2)}', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)))),
         if (_convertedAmount != null)
-          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('Wallet ${isGiven ? 'credit' : 'deduction'}: $_walletCurrency ${_convertedAmount!.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)))),
+          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('${appText(context, 'Wallet', 'Wallet')} ${isGiven ? appText(context, 'credit', 'credit') : appText(context, 'deduction', 'deduction')}: $_walletCurrency ${_convertedAmount!.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)))),
 
-        ListTile(contentPadding: EdgeInsets.zero, title: const Text('Repayment Date'), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), trailing: const Icon(Icons.calendar_month), onTap: _pickDate),
-        TextFormField(controller: _notes, maxLines: 2, decoration: const InputDecoration(labelText: 'Notes')),
+        ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Repayment Date', 'Repayment Date')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), trailing: const Icon(Icons.calendar_month), onTap: _pickDate),
+        TextFormField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: appText(context, 'Notes', 'Notes'))),
         const SizedBox(height: 12),
         Align(alignment: Alignment.centerLeft, child: Text('Attachments', style: Theme.of(context).textTheme.titleSmall)),
         Wrap(spacing: 8, children: [

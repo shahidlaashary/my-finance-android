@@ -178,7 +178,6 @@ class AssetsScreenState extends State<AssetsScreen> {
   }) async {
     final name = TextEditingController();
     final phone = TextEditingController();
-    final address = TextEditingController();
     final formKey = GlobalKey<FormState>();
     final currencies = CurrencyCatalog.supported;
     String selectedCurrency = currencies.contains(initialCurrency.toUpperCase())
@@ -208,10 +207,6 @@ class AssetsScreenState extends State<AssetsScreen> {
                     controller: phone,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(labelText: appText(context, 'Phone Number', 'فون نمبر')),
-                  ),
-                  TextFormField(
-                    controller: address,
-                    decoration: InputDecoration(labelText: appText(context, 'Address', 'پتہ')),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
@@ -256,7 +251,6 @@ class AssetsScreenState extends State<AssetsScreen> {
         final id = await PartyService.addParty(
           name: name.text.trim(),
           phone: phone.text.trim(),
-          address: address.text.trim(),
           currency: selectedCurrency,
         );
         final refreshed = await PartyService.getParties();
@@ -271,7 +265,6 @@ class AssetsScreenState extends State<AssetsScreen> {
     }
     name.dispose();
     phone.dispose();
-    address.dispose();
     return createdParty;
   }
 

@@ -319,7 +319,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
         children: [
           _buildHeader(context),
           SizedBox(height: 20),

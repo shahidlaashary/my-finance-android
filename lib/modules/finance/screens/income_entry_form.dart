@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
@@ -459,7 +460,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
   }
 
   Future<void> _manageCategories() async {
-    await Navigator.of(context).push<void>(
+    await financeNavigator(context).push<void>(
       MaterialPageRoute(
         builder: (_) => CategoriesPage(initialType: 'Income'),
       ),

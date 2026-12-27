@@ -981,7 +981,6 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             ),
             SizedBox(height: 10),
             _buildRecentTransactions(),
-            SizedBox(height: 22),
           ],
         ),
       ),

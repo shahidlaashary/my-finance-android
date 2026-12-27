@@ -585,7 +585,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         value: _recipientType,
         isExpanded: true,
         decoration: _validationDropdownDecoration('Paid To', hasError: false),
-        items: const [
+        items: [
           DropdownMenuItem(value: 'artist', child: Text(appText(context, 'Artist', 'Artist'))),
           DropdownMenuItem(value: 'label', child: Text(appText(context, 'Label', 'Label'))),
           DropdownMenuItem(value: 'rights_holder', child: Text(appText(context, 'Rights Holder', 'Rights Holder'))),

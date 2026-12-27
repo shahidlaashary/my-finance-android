@@ -369,7 +369,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final maintenance=reportRows.fold<double>(0,(sum,row)=>sum+((row['maintenance_expense'] as num?)?.toDouble()??0));
     final occupied=reportRows.where((row)=>(row['active_contract_count'] as num? ?? 0)>0).length;
     final vacant=reportRows.length-occupied;
-    return RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.all(16),children:[
+    return RefreshIndicator(onRefresh:load,child:ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,16,AppSpacing.pageHorizontal,16),children:[
       Text(tr('Portfolio Financial Report'),style:const TextStyle(fontSize:19,fontWeight:FontWeight.bold)),
       Text("${tr('Amounts are shown in the current app base currency:')} $reportCurrency"),
       Card(child:ListTile(leading:const Icon(Icons.date_range_outlined),title:Text(reportRange==null?tr('All dates'):'${MaterialLocalizations.of(context).formatMediumDate(reportRange!.start)} – ${MaterialLocalizations.of(context).formatMediumDate(reportRange!.end)}'),subtitle:Text(tr('Report Period')),onTap:_chooseReportRange,trailing:reportRange==null?const Icon(Icons.edit_calendar_outlined):IconButton(tooltip:tr('Clear date filter'),icon:const Icon(Icons.clear),onPressed:()async{setState(()=>reportRange=null);await load();}))),
@@ -403,7 +403,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     Text(value,style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold),maxLines:1,overflow:TextOverflow.ellipsis),
     Text(label,style:Theme.of(context).textTheme.bodySmall,maxLines:1,overflow:TextOverflow.ellipsis),
   ])));
-  Widget overview()=>RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.all(16),children:[
+  Widget overview()=>RefreshIndicator(onRefresh:load,child:ListView(padding:EdgeInsets.fromLTRB(AppSpacing.pageHorizontal,16,AppSpacing.pageHorizontal,16),children:[
     GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.7,crossAxisSpacing:10,mainAxisSpacing:10,children:[
       stat('Properties',properties.length,Icons.home_work_outlined),stat('Tenants',tenants.length,Icons.people_outline),
       stat('Active Contracts',contracts.where((c)=>c['status']=='Active').length,Icons.description_outlined),

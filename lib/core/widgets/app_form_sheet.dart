@@ -119,6 +119,7 @@ class AppFormSheetHeader extends StatelessWidget {
     this.actions,
     this.height = 44,
     this.titleStyle,
+    this.padding = const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 0),
     this.closeTooltip = 'Close',
   });
 
@@ -128,6 +129,7 @@ class AppFormSheetHeader extends StatelessWidget {
   final List<Widget>? actions;
   final double height;
   final TextStyle? titleStyle;
+  final EdgeInsetsGeometry padding;
   final String closeTooltip;
 
   @override
@@ -139,8 +141,8 @@ class AppFormSheetHeader extends StatelessWidget {
           bottom: BorderSide(color: theme.dividerColor, width: 1),
         ),
       ),
-      height: 44,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 0, AppSpacing.pageHorizontal, 0),
+      height: height,
+      padding: padding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

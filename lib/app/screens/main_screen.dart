@@ -49,7 +49,7 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _pages = [
-      HomePage(featurePageBuilder: (title) => SimpleFeaturePage(title: title)),
+      HomePage(featurePageBuilder: (title) => SimpleFeaturePage(title: title), onSelectTab: selectPage),
       const AssetsScreen(),
       const BudgetsScreen(),
       const GoalsScreen(),

@@ -490,7 +490,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 8, AppSpacing.pageHorizontal, 10),
             child: TextField(
               controller: _controller,
               autofocus: true,
@@ -768,7 +768,7 @@ class _SearchRecordDetailScreen extends StatelessWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 16, AppSpacing.pageHorizontal, 16),
         children: [
           Card(
             elevation: 0,

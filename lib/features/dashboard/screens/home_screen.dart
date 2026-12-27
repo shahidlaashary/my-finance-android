@@ -904,8 +904,8 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                 ),
                 if (budgetAlerts.isNotEmpty)
                   TextButton(
-                    onPressed: () => financeNavigator(context).push(context,
-                        MaterialPageRoute(builder: (_) => const BudgetsScreen())),
+                    onPressed: () => financeNavigator(context).push(
+      MaterialPageRoute(builder: (_) => const BudgetsScreen())),
                     child: Text(appText(context, 'View Budgets', 'بجٹ دیکھیں')),
                   ),
               ],

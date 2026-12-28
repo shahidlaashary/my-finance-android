@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -38,8 +38,9 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
   String _qty(double n)=>n==n.roundToDouble()?n.toStringAsFixed(0):n.toStringAsFixed(2);
   Future<void> _edit([StockItem? item]) async {
-    final saved = await AppFormSheet.show<bool>(
+    final saved = await BottomSheet.show<bool>(
       context: context,
+      useSharedSurface: true,
       builder: (_) => StockItemFormScreen(item: item),
       maxHeightFactor: .94,
       keyboardHeightFactor: .95,
@@ -243,7 +244,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
         preferredSize: const Size.fromHeight(56),
         child: Material(
           color: theme.colorScheme.surface,
-          child: AppFormSheetHeader(
+          child: BottomSheet.header(
             title: _isEditing ? tr('Edit Stock Item') : tr('Add Stock Item'),
             onClose: () => Navigator.of(context).pop(false),
             height: 56,

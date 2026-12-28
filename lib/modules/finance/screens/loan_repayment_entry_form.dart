@@ -173,7 +173,7 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
         } catch (_) { failures++; }
       }
       if (!mounted) return;
-      if (failures > 0) _message(appText(context, 'Repayment saved, but some attachments could not be added.', 'Repayment saved, but some attachments could not be added.'));
+      if (failures > 0) _message(appText(context, 'Repayment saved, but some attachments could not be added.', 'قرض کی واپسی محفوظ ہو گئی، لیکن کچھ منسلک فائلیں شامل نہیں ہو سکیں۔'));
       Navigator.of(context).pop(true);
     } catch (e) {  if (mounted) { setState(() => _saving = false); _message(e); } }
   }
@@ -183,37 +183,37 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
     final isGiven = _loan.loanType == 'given';
     if (_loading) return const AlertDialog(content: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())));
     if (_wallets.isEmpty) return AlertDialog(
-      title: Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Receive Repayment', 'Receive Repayment') : appText(context, 'Pay Back Loan', 'Pay Back Loan')) : appText(context, 'Edit Repayment', 'Edit Repayment')),
-      content: Text(appText(context, 'Create at least one wallet first.', 'Create at least one wallet first.')),
-      actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: Text(appText(context, 'Close', 'Close')))],
+      title: Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Receive Repayment', 'قرض کی واپسی وصول کریں') : appText(context, 'Pay Back Loan', 'قرض واپس ادا کریں')) : appText(context, 'Edit Repayment', 'واپسی میں ترمیم کریں')),
+      content: Text(appText(context, 'Create at least one wallet first.', 'پہلے کم از کم ایک والٹ بنائیں۔')),
+      actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: Text(appText(context, 'Close', 'بند کریں')))],
     );
     return AlertDialog(
-      title: Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Receive Repayment', 'Receive Repayment') : appText(context, 'Pay Back Loan', 'Pay Back Loan')) : appText(context, 'Edit Repayment', 'Edit Repayment')),
+      title: Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Receive Repayment', 'قرض کی واپسی وصول کریں') : appText(context, 'Pay Back Loan', 'قرض واپس ادا کریں')) : appText(context, 'Edit Repayment', 'واپسی میں ترمیم کریں')),
       content: SizedBox(width: 420, child: Form(key: _key, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Outstanding', 'Outstanding') + ': ' + _loan.currency + ' ' + _loan.remainingAmount.toStringAsFixed(2))),
+        Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Outstanding', 'باقی واجب الادا') + ': ' + _loan.currency + ' ' + _loan.remainingAmount.toStringAsFixed(2))),
         const SizedBox(height: 12),
-        TextFormField(controller: _amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, 'Repayment Amount *', 'Repayment Amount *')), onChanged: (_) => setState(() {}), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'Enter a valid amount.') : null; }),
+        TextFormField(controller: _amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, 'Repayment Amount *', 'واپسی کی رقم *')), onChanged: (_) => setState(() {}), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'درست رقم درج کریں۔') : null; }),
         const SizedBox(height: 12),
-        DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: InputDecoration(labelText: isGiven ? appText(context, 'Receiving Wallet *', 'Receiving Wallet *') : appText(context, 'Paying Wallet *', 'Paying Wallet *')), items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) async { setState(() { _walletId = v; if (_loan.currency.toUpperCase() == _walletCurrency) { _useManualRate = false; _manualRate.clear(); } }); await _loadRates(); setState(() {}); }),
+        DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: InputDecoration(labelText: isGiven ? appText(context, 'Receiving Wallet *', 'رقم وصول کرنے والا والٹ *') : appText(context, 'Paying Wallet *', 'ادائیگی کرنے والا والٹ *')), items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) async { setState(() { _walletId = v; if (_loan.currency.toUpperCase() == _walletCurrency) { _useManualRate = false; _manualRate.clear(); } }); await _loadRates(); setState(() {}); }),
         if (_loan.currency.toUpperCase() != _walletCurrency)
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Manual Wallet Amount', 'Manual Wallet Amount')), subtitle: Text(appText(context, 'Enter the exact amount to deduct from the selected wallet', 'Enter the exact amount to deduct from the selected wallet')), value: _useManualRate, onChanged: (v) => setState(() => _useManualRate = v)),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Manual Wallet Amount', 'والٹ کی دستی رقم')), subtitle: Text(appText(context, 'Enter the exact amount to deduct from the selected wallet', 'منتخب والٹ سے منہا کی جانے والی بالکل درست رقم درج کریں')), value: _useManualRate, onChanged: (v) => setState(() => _useManualRate = v)),
         if (_useManualRate && _loan.currency.toUpperCase() != _walletCurrency)
-          TextFormField(controller: _manualRate, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${appText(context, 'Wallet Amount to Deduct', 'Wallet Amount to Deduct')} ($_walletCurrency)', hintText: appText(context, 'Enter wallet amount', 'Enter wallet amount'), suffixText: _walletCurrency), onChanged: (_) => setState(() {}), validator: (v) { if (!_useManualRate) return null; final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid wallet amount.', 'Enter a valid wallet amount.') : null; }),
+          TextFormField(controller: _manualRate, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${appText(context, 'Wallet Amount to Deduct', 'والٹ سے منہا کی جانے والی رقم')} ($_walletCurrency)', hintText: appText(context, 'Enter wallet amount', 'والٹ کی رقم درج کریں'), suffixText: _walletCurrency), onChanged: (_) => setState(() {}), validator: (v) { if (!_useManualRate) return null; final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid wallet amount.', 'والٹ کی درست رقم درج کریں۔') : null; }),
         if (!_useManualRate && (_loanRate == null || _walletRate == null))
-          Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.', 'Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
+          Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.', 'شرح تبادلہ دستیاب نہیں۔ مطلوبہ کرنسی کی شرح مقرر کریں یا والٹ کی رقم دستی درج کریں۔'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
         
         if (_useManualRate && _loan.currency.toUpperCase() != _walletCurrency && _loanRate != null && _walletRate != null && _walletRate! > 0)
-          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(appText(context, 'Automatic reference', 'Automatic reference') + ': $_walletCurrency ${(_loanRate! / _walletRate!).toStringAsFixed(2)}', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)))),
+          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(appText(context, 'Automatic reference', 'خودکار حوالہ') + ': $_walletCurrency ${(_loanRate! / _walletRate!).toStringAsFixed(2)}', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)))),
         if (_convertedAmount != null)
-          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('${appText(context, 'Wallet', 'Wallet')} ${isGiven ? appText(context, 'credit', 'credit') : appText(context, 'deduction', 'deduction')}: $_walletCurrency ${_convertedAmount!.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)))),
+          Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('${appText(context, 'Wallet', 'والٹ')} ${isGiven ? appText(context, 'credit', 'جمع') : appText(context, 'deduction', 'کٹوتی')}: $_walletCurrency ${_convertedAmount!.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)))),
 
-        ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Repayment Date', 'Repayment Date')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), trailing: const Icon(Icons.calendar_month), onTap: _pickDate),
-        TextFormField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: appText(context, 'Notes', 'Notes'))),
+        ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Repayment Date', 'واپسی کی تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), trailing: const Icon(Icons.calendar_month), onTap: _pickDate),
+        TextFormField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: appText(context, 'Notes', 'نوٹس'))),
         const SizedBox(height: 12),
-        Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Attachments', 'Attachments'), style: Theme.of(context).textTheme.titleSmall)),
+        Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Attachments', 'منسلک فائلیں'), style: Theme.of(context).textTheme.titleSmall)),
         Wrap(spacing: 8, children: [
-          OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.camera), icon: const Icon(Icons.camera_alt_outlined), label: Text(appText(context, 'Camera', 'Camera'))),
-          OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.gallery), icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'Gallery'))),
+          OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.camera), icon: const Icon(Icons.camera_alt_outlined), label: Text(appText(context, 'Camera', 'کیمرہ'))),
+          OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.gallery), icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'گیلری'))),
           OutlinedButton.icon(onPressed: _pickPdfs, icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(appText(context, 'PDF', 'PDF'))),
         ]),
         if (_attachments.isNotEmpty) ...[
@@ -222,8 +222,8 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
         ],
       ])))),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
-        FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Save Repayment', 'Save Repayment') : appText(context, 'Save Payment', 'Save Payment'))  : appText(context, 'Update Entry', 'Update Entry'))),
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+        FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Save Repayment', 'قرض کی واپسی محفوظ کریں') : appText(context, 'Save Payment', 'ادائیگی محفوظ کریں'))  : appText(context, 'Update Entry', 'اندراج اپ ڈیٹ کریں'))),
       ],
     );
   }

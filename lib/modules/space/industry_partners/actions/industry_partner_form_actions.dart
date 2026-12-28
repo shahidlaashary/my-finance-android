@@ -30,8 +30,6 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
         AppBottomSheet.header(
           title: '${existing == null ? 'Add' : 'Edit'} $kind',
           onClose: () => Navigator.pop(sheet),
-
-          titleStyle: Theme.of(sheet).textTheme.titleLarge,
         ),
         Expanded(child: IndustryPartnerForms(
           kind: kind,

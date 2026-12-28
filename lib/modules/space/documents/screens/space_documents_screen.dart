@@ -1,7 +1,7 @@
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -205,7 +205,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
   }
 
   Future<void> _showDocumentForm({SpaceDocumentModel? document}) async {
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       useRootNavigator: true,
@@ -803,7 +803,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BottomSheet.header(
+                AppBottomSheet.header(
                   title: document == null ? 'Add Document' : 'Edit Document',
                   onClose: () => Navigator.pop(context),
                 ),

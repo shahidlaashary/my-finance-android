@@ -255,7 +255,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                   setState(() {});
                 }, child: Text(appText(context, 'Apply', 'لاگو کریں'))),
                 ]),
-              ),
+                ]),
             ],
           ),
         ),

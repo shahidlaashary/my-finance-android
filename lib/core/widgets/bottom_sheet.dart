@@ -47,6 +47,7 @@ abstract final class AppBottomSheet {
           decoration.prefixIconConstraints ?? fieldPrefixIconConstraints,
       suffixIconConstraints:
           decoration.suffixIconConstraints ?? fieldSuffixIconConstraints,
+      errorStyle: const TextStyle(height: 0, fontSize: 0),
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),
       focusedBorder: fieldBorder(colors.primary),
@@ -66,6 +67,16 @@ abstract final class AppBottomSheet {
       contentPadding: fieldContentPadding,
       prefixIconConstraints: fieldPrefixIconConstraints,
       suffixIconConstraints: fieldSuffixIconConstraints,
+      labelStyle: Theme.of(context).inputDecorationTheme.labelStyle ??
+          Theme.of(context).textTheme.bodySmall,
+      floatingLabelStyle:
+          Theme.of(context).inputDecorationTheme.floatingLabelStyle ??
+              Theme.of(context).textTheme.bodySmall,
+      hintStyle: Theme.of(context).inputDecorationTheme.hintStyle ??
+          Theme.of(context).textTheme.bodySmall,
+      helperStyle: Theme.of(context).inputDecorationTheme.helperStyle ??
+          Theme.of(context).textTheme.bodySmall,
+      errorStyle: const TextStyle(height: 0, fontSize: 0),
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),
       focusedBorder: fieldBorder(colors.primary),

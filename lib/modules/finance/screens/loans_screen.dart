@@ -294,30 +294,30 @@ class LoansScreenState extends State<LoansScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppFormSheetHeader(
-                      title: appText(context, 'Edit Loan', 'Edit Loan'),
+                      title: appText(context, 'Edit Loan', 'قرض میں ترمیم کریں'),
                       onClose: () => Navigator.pop(sheetContext, false),
                       padding: EdgeInsets.zero,
                       showDragHandle: true,
                     ),
                     const SizedBox(height: 8),
-                    TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${appText(context, 'Loan Amount', 'Loan Amount')} (${loan.currency})')),
+                    TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${appText(context, 'Loan Amount', 'قرض کی رقم')} (${loan.currency})')),
                     const SizedBox(height: 12),
                     Row(children: [
                       Expanded(child: OutlinedButton.icon(
                         onPressed: () async { final date = await _pickDate(lendingDate); if (date != null) setSheetState(() => lendingDate = date); },
                         icon: Icon(Icons.calendar_month_outlined, size: 18),
-                        label: Text('${appText(context, 'Start', 'Start')}: ${_dateString(lendingDate)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        label: Text('${appText(context, 'Start', 'آغاز')}: ${_dateString(lendingDate)}', maxLines: 1, overflow: TextOverflow.ellipsis),
                       )),
                       const SizedBox(width: 8),
                       Expanded(child: OutlinedButton.icon(
                         onPressed: () async { final date = await _pickDate(dueDate ?? lendingDate); if (date != null) setSheetState(() => dueDate = date); },
                         icon: Icon(Icons.event_outlined, size: 18),
-                        label: Text(dueDate == null ? appText(context, 'Set Due Date', 'Set Due Date') : '${appText(context, 'Due', 'Due')}: ${_dateString(dueDate!)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        label: Text(dueDate == null ? appText(context, 'Set Due Date', 'آخری تاریخ مقرر کریں') : '${appText(context, 'Due', 'واجب الادا')}: ${_dateString(dueDate!)}', maxLines: 1, overflow: TextOverflow.ellipsis),
                       )),
                     ]),
                     if (dueDate != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setSheetState(() => dueDate = null), child: Text(appText(context, 'Clear Due Date', 'مقررہ تاریخ صاف کریں')))),
                     const SizedBox(height: 8),
-                    TextField(controller: notesController, maxLines: 3, decoration: InputDecoration(labelText: appText(context, 'Notes', 'Notes'))),
+                    TextField(controller: notesController, maxLines: 3, decoration: InputDecoration(labelText: appText(context, 'Notes', 'نوٹس'))),
                     const SizedBox(height: 10),
                     AttachmentSection(
                       ownerType: AttachmentOwnerTypes.loan,
@@ -475,7 +475,7 @@ class LoansScreenState extends State<LoansScreen> {
                           style: TextStyle(fontSize: 25,
                             fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                         const SizedBox(height: 4),
-                        Text(appText(context, 'Total Loan Amount', 'Total Loan Amount'),
+                        Text(appText(context, 'Total Loan Amount', 'قرض کی کل رقم'),
                           style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
                         const SizedBox(height: 3),
                         Row(children: [
@@ -487,7 +487,7 @@ class LoansScreenState extends State<LoansScreen> {
                         ]),
                         const SizedBox(height: 3),
                         Row(children: [
-                          Expanded(child: Text(appText(context, 'Repayment Progress', 'Repayment Progress'),
+                          Expanded(child: Text(appText(context, 'Repayment Progress', 'قرض واپسی کی پیش رفت'),
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
                           Text('${(progress * 100).round()}%',
                             style: TextStyle(fontSize: 12, color: statusColor,
@@ -515,7 +515,7 @@ class LoansScreenState extends State<LoansScreen> {
                         ]),
                         if (loan.notes.isNotEmpty) ...[
                           const SizedBox(height: 8),
-                          Text(appText(context, 'Notes', 'Notes'), style: TextStyle(fontSize: 11,
+                          Text(appText(context, 'Notes', 'نوٹس'), style: TextStyle(fontSize: 11,
                             color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 3),
                           Text(loan.notes),
@@ -567,7 +567,7 @@ class LoansScreenState extends State<LoansScreen> {
                 const SizedBox(height: 18),
                 Row(children: [
                   Expanded(child: Text(
-                    appText(context, 'Payment Entries', 'Payment Entries'),
+                    appText(context, 'Payment Entries', 'ادائیگیوں کے اندراجات'),
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   )),
                   FutureBuilder<List<RepaymentModel>>(
@@ -589,7 +589,7 @@ class LoansScreenState extends State<LoansScreen> {
                       );
                     }
                     if (snapshot.hasError) {
-                      return Text('${appText(context, 'Could not load payment entries', 'Could not load payment entries')}: ${snapshot.error}');
+                      return Text('${appText(context, 'Could not load payment entries', 'ادائیگیوں کے اندراجات لوڈ نہیں ہو سکے')}: ${snapshot.error}');
                     }
                     final repayments = snapshot.data ?? [];
                     if (repayments.isEmpty) {
@@ -603,7 +603,7 @@ class LoansScreenState extends State<LoansScreen> {
                             Icon(Icons.receipt_long_outlined,
                               size: 32, color: Theme.of(context).hintColor),
                             const SizedBox(height: 8),
-                            Text(appText(context, 'No payment entries yet', 'No payment entries yet'),
+                            Text(appText(context, 'No payment entries yet', 'ابھی ادائیگی کا کوئی اندراج نہیں'),
                               style: TextStyle(fontWeight: FontWeight.w600)),
                           ]),
                         ),
@@ -845,7 +845,7 @@ class LoansScreenState extends State<LoansScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(appText(context, "Delete Loan?", "Delete Loan?")),
+        title: Text(appText(context, "Delete Loan?", "قرض حذف کریں؟")),
         content: Text(appText(context, "This will delete the loan and its repayment history, and reverse the related wallet balance changes.", "یہ قرض اور اس کی ادائیگیوں کی تاریخ حذف کرکے متعلقہ اکاؤنٹ بیلنس کی تبدیلیاں واپس کرے گا۔")),
         actions: [
           TextButton(
@@ -854,7 +854,7 @@ class LoansScreenState extends State<LoansScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(appText(context, "Delete", "Delete")),
+            child: Text(appText(context, "Delete", "حذف کریں")),
           ),
         ],
       ),
@@ -931,7 +931,7 @@ class LoansScreenState extends State<LoansScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    appText(context, 'Total Outstanding', 'Total Outstanding'),
+                                    appText(context, 'Total Outstanding', 'کل بقایا رقم'),
                                     style: TextStyle(
                                       color: Theme.of(context).colorScheme.onPrimary,
                                       fontSize: 14,
@@ -970,7 +970,7 @@ class LoansScreenState extends State<LoansScreen> {
                               ? Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    appText(context, 'No outstanding loans.', 'No outstanding loans.'),
+                                    appText(context, 'No outstanding loans.', 'کوئی بقایا قرض نہیں۔'),
                                     style: TextStyle(
                                       color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.82),
                                       fontSize: 11,
@@ -1039,7 +1039,7 @@ class LoansScreenState extends State<LoansScreen> {
                                     Icon(Icons.receipt_long_rounded, color: Theme.of(context).colorScheme.onTertiaryContainer, size: 13),
                                     const SizedBox(width: 4),
                                     Flexible(
-                                      child: Text('${appText(context, 'Total Loans', 'Total Loans')}  ${_loans.length}',
+                                      child: Text('${appText(context, 'Total Loans', 'کل قرض')}  ${_loans.length}',
                                         maxLines: 1, overflow: TextOverflow.ellipsis,
                                         style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 9, fontWeight: FontWeight.w700)),
                                     ),
@@ -1054,7 +1054,7 @@ class LoansScreenState extends State<LoansScreen> {
                                     Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.onTertiaryContainer, size: 13),
                                     const SizedBox(width: 3),
                                     Flexible(
-                                      child: Text('${appText(context, 'Overdue', 'Overdue')}  $overdueCount',
+                                      child: Text('${appText(context, 'Overdue', 'تاخیر شدہ')}  $overdueCount',
                                         maxLines: 1, overflow: TextOverflow.ellipsis,
                                         style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
                                     ),
@@ -1072,7 +1072,7 @@ class LoansScreenState extends State<LoansScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(appText(context, "All Loans", "All Loans"),
+                      Text(appText(context, "All Loans", "تمام قرض"),
                         style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
                       ),
                       OutlinedButton(
@@ -1122,7 +1122,7 @@ class LoansScreenState extends State<LoansScreen> {
                       final statusLabel = loan.isPaid
                           ? appText(context, 'Paid', 'ادا شدہ')
                           : loan.isOverdue
-                              ? appText(context, 'Overdue', 'میعاد ختم')
+                              ? appText(context, 'Overdue', 'تاخیر شدہ')
                               : appText(context, 'Active', 'فعال');
                       return Card(
                         elevation: 2,

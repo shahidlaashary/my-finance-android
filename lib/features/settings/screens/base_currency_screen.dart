@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
@@ -176,7 +176,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
 
   Future<void> _showCurrencyPicker() async {
     final theme = Theme.of(context);
-    final picked = await AppBottomSheet.show<String>(
+    final picked = await BottomSheet.show<String>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

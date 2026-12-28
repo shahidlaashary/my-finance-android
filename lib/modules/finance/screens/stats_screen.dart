@@ -75,6 +75,9 @@ class _StatsScreenState extends State<StatsScreen> {
         return today.subtract(const Duration(days: 6));
       case 'Last Month':
         return DateTime(now.year, now.month - 1, 1);
+      case 'This Quarter':
+        final quarterStartMonth = ((now.month - 1) ~/ 3) * 3 + 1;
+        return DateTime(now.year, quarterStartMonth, 1);
       case 'This Year':
         return DateTime(now.year, 1, 1);
       case 'Last 6 Months':
@@ -791,7 +794,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           value: _period,
                           isExpanded: true,
                           decoration: InputDecoration(labelText: appText(context, "Period", "Period"), prefixIcon: Icon(Icons.date_range), isDense: true),
-                          items: const ['This Week', 'This Month', 'Last Month', 'Last 6 Months', 'This Year', 'All Time', 'Custom']
+                          items: const ['This Week', 'This Month', 'This Quarter', 'Last Month', 'Last 6 Months', 'This Year', 'All Time', 'Custom']
                               .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
                           onChanged: _changePeriod,
                         )),

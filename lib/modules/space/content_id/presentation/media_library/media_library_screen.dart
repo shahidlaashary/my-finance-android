@@ -254,7 +254,6 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (context) {
         final colors = Theme.of(context).colorScheme;
         return SafeArea(

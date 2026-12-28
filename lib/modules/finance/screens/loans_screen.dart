@@ -467,7 +467,7 @@ class LoansScreenState extends State<LoansScreen> {
                         if (loan.isAssetLinked)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
-                            child: Text('Asset: ${_assetReferenceLabel(loan)}',
+                            child: Text('${appText(context, 'Asset:', 'اثاثہ:')} ${_assetReferenceLabel(loan)}',
                               style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
                           ),
                         const SizedBox(height: 3),
@@ -1089,7 +1089,7 @@ class LoansScreenState extends State<LoansScreen> {
                           children: [
                             Icon(Icons.people_alt_outlined, size: 16),
                             const SizedBox(width: 3),
-                            Text('Parties (${_parties.length})'),
+                            Text('${appText(context, 'Parties', 'پارٹیاں')} (${_parties.length})'),
                           ],
                         ),
                       ),

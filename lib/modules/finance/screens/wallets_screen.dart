@@ -215,9 +215,6 @@ class _WalletsPageState extends State<WalletsPage> {
       context: context,
       useSharedSurface: true,
       builder: (_) => WalletFormDialog(wallet: wallet),
-      maxHeightFactor: .72,
-      keyboardHeightFactor: .95,
-      cornerRadius: 26,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
 
@@ -1382,9 +1379,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       context: context,
       useSharedSurface: true,
       builder: (_) => WalletFormDialog(wallet: wallet),
-      maxHeightFactor: .72,
-      keyboardHeightFactor: .95,
-      cornerRadius: 26,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
     if (saved == true) await _load(showLoading: false);

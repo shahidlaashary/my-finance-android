@@ -362,7 +362,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           suffixIcon: suffixIcon,
           suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40)),
           helperText: helperText,
-        ), multiline: true),
+        ), multiline: lines > 1),
         onChanged: (_) {
           if (controller == _paymentAmount && !_commissionWasEdited && !widget.isEditing && _autoCommissionEnabled) {
             _applyDefaultCommission();

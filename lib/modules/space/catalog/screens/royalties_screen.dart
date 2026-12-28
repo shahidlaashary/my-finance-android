@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../widgets/catalog_plus_sheet.dart';
@@ -114,14 +114,15 @@ extension RoyaltyCrud on CatalogSectionState {
 extension RoyaltyFormActions on CatalogSectionState {
   Future<void> openRoyaltyForm({Map<String, Object?>? existing}) async {
       final editing = existing != null;
-      await AppFormSheet.show<void>(
-        context: context,
+      await BottomSheet.show<void>(
+      context: context,
+      useSharedSurface: true,
         useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
         showDragHandle: true, backgroundColor: Colors.transparent,
         maxHeightFactor: .98, manageKeyboardInsets: false,
         builder: (sheet) {
           return Column(children: [
-                  AppFormSheetHeader(
+                  BottomSheet.header(
                     title: editing ? 'Edit Royalty' : 'Add Royalty',
                     onClose: () => Navigator.pop(sheet),
 

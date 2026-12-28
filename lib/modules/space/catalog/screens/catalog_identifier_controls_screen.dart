@@ -262,7 +262,7 @@ class _CatalogIdentifierControlsScreenState
                 padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 24),
                 children: [
                   _profileList('upc'),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   _profileList('isrc'),
                 ],
               ),

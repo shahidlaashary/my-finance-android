@@ -135,6 +135,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   if (d != null) setSheetState(() => start = d);
                                 },
                               ),
+                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(appText(context, "First installment due", "پہلی قسط کی تاریخ")),
@@ -150,6 +151,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   if (d != null) setSheetState(() => due = d);
                                 },
                               ),
+                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                               Text(appText(context, "Turn order follows the member order entered above.", "باری کی ترتیب اوپر درج کیے گئے ارکان کے مطابق ہوگی۔"),
                                 style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
                               ),

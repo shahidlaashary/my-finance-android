@@ -416,7 +416,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * 0.7,
@@ -459,7 +458,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       if (!mounted) return;
       await AppBottomSheet.show<void>(
         context: context,
-        showDragHandle: true,
         isScrollControlled: true,
         builder: (sheetContext) => SafeArea(
           child: SingleChildScrollView(
@@ -491,7 +489,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     if (!mounted) return;
     await AppBottomSheet.show<void>(
       context: context,
-      showDragHandle: true,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(

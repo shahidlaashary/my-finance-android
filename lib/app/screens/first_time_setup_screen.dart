@@ -285,9 +285,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                 TextField(autofocus: true, onChanged: (v) => setSheetState(() => query = v),
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
                     prefixIcon: const Icon(Icons.search_rounded), filled: true,
-                    fillColor: theme.colorScheme.surfaceContainerHighest,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 9),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none))),
+                    fillColor: theme.colorScheme.surfaceContainerHighest,)),
                 ),
                 const SizedBox(height: 12),
                 Expanded(child: ListView.separated(itemCount: filtered.length,
@@ -398,7 +396,6 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       hintText: appText(context, 'Enter username', 'صارف نام درج کریں'),
                       prefixIcon: Icon(Icons.person_outline_rounded),
-                      border: OutlineInputBorder(),
                     )),
                   ),
                   const SizedBox(height: 22),

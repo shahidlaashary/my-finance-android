@@ -250,29 +250,63 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final total = (c['total_amount'] as num).toDouble();
     final paid = (c['paid_amount'] as num).toDouble();
     final remaining = (total - paid).clamp(0.0, total);
-    await AppBottomSheet.show(context: context, isScrollControlled: true, builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-        child: SizedBox(height: MediaQuery.of(ctx).size.height * .72, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(c['item_name'].toString(), style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-          Text('${c['direction'] == 'sell' ? appText(context, 'Customer', 'گاہک') : appText(context, 'Seller', 'فروخت کنندہ')}: ${c['party_name']} • ${c['phone'] ?? ''}'),
-          const SizedBox(height: 14),
-          Row(children: [Expanded(child: _metric(appText(context, 'Total', 'کل'), '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
-            Expanded(child: _metric(appText(context, 'Paid', 'ادا شدہ'), _cash(paid))), Expanded(child: _metric(appText(context, 'Remaining', 'باقی'), _cash(remaining)))]),
-          const SizedBox(height: 14),
-          LinearProgressIndicator(value: total == 0 ? 0 : (paid / total).clamp(0.0, 1.0)),
-          const SizedBox(height: 18),
-          Text(appText(context, 'Payment history', 'ادائیگیوں کی تاریخ'), style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Expanded(child: payments.isEmpty ? Center(child: Text(appText(context, 'No payments recorded yet.', 'ابھی کوئی ادائیگی درج نہیں ہوئی۔'))) :
-            ListView.builder(itemCount: payments.length, itemBuilder: (_, i) {
-              final p = payments[i];
-              return ListTile(dense: true, leading: const CircleAvatar(child: Icon(Icons.check_rounded, size: 18)),
-                title: Text('${_currency(c['wallet_id'] as int)} ${_cash((p['amount'] as num).toDouble())}'),
-                subtitle: Text('${p['payment_date']} • ${p['note'] ?? ''}'));
-            })),
-          if (remaining > 0) SizedBox(width: double.infinity, child: FilledButton.icon(
-            onPressed: () { Navigator.pop(ctx); _recordPayment(c); },
-            icon: const Icon(Icons.payments_outlined), label: Text(c['direction'] == 'sell' ? appText(context, 'Receive Payment', 'ادائیگی وصول کریں') : appText(context, 'Pay Installment', 'قسط ادا کریں')))),
-        ])))));
+    await AppBottomSheet.show(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: c['item_name'].toString(),
+              onClose: () => Navigator.pop(ctx),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                children: [
+                  Text('${c['direction'] == 'sell' ? appText(context, 'Customer', 'گاہک') : appText(context, 'Seller', 'فروخت کنندہ')}: ${c['party_name']} • ${c['phone'] ?? ''}'),
+                  const SizedBox(height: 14),
+                  Row(children: [
+                    Expanded(child: _metric(appText(context, 'Total', 'کل'), '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
+                    Expanded(child: _metric(appText(context, 'Paid', 'ادا شدہ'), _cash(paid))),
+                    Expanded(child: _metric(appText(context, 'Remaining', 'باقی'), _cash(remaining))),
+                  ]),
+                  const SizedBox(height: 14),
+                  LinearProgressIndicator(value: total == 0 ? 0 : (paid / total).clamp(0.0, 1.0)),
+                  const SizedBox(height: 18),
+                  Text(appText(context, 'Payment history', 'ادائیگیوں کی تاریخ'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  if (payments.isEmpty)
+                    Text(appText(context, 'No payments recorded yet.', 'ابھی کوئی ادائیگی درج نہیں ہوئی۔'))
+                  else
+                    ...payments.map((p) => ListTile(
+                      dense: true,
+                      leading: const CircleAvatar(child: Icon(Icons.check_rounded, size: 18)),
+                      title: Text('${_currency(c['wallet_id'] as int)} ${_cash((p['amount'] as num).toDouble())}'),
+                      subtitle: Text('${p['payment_date']} • ${p['note'] ?? ''}'),
+                    )),
+                  if (remaining > 0)
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _recordPayment(c);
+                        },
+                        icon: const Icon(Icons.payments_outlined),
+                        label: Text(c['direction'] == 'sell'
+                            ? appText(context, 'Receive Payment', 'ادائیگی وصول کریں')
+                            : appText(context, 'Pay Installment', 'قسط ادا کریں')),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _metric(String label, String value) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

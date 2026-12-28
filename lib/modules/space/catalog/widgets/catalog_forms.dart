@@ -2258,11 +2258,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     }
   }
 
-  OutlineInputBorder AppBottomSheet.fieldBorder(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
-    borderSide: BorderSide(color: color),
-  );
-
   @override
   Widget build(BuildContext context) {
     final appTheme = Theme.of(context);

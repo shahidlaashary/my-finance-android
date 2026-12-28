@@ -83,7 +83,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppFormSheetHeader(
-                    title: appText(context, 'New Reminder', 'New Reminder'),
+                    title: appText(context, 'New Reminder', 'نئی یاددہانی'),
                     onClose: () => Navigator.pop(sheetContext, false),
                   ),
                   const SizedBox(height: 8),
@@ -91,11 +91,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     controller: title,
                     autofocus: true,
                     decoration: InputDecoration(
-                      labelText: appText(context, 'Reminder title', 'Reminder title'),
+                      labelText: appText(context, 'Reminder title', 'یاددہانی کا عنوان'),
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) => value == null || value.trim().isEmpty
-                        ? appText(context, 'Title is required', 'Title is required')
+                        ? appText(context, 'Title is required', 'عنوان درج کرنا ضروری ہے')
                         : null,
                   ),
                   const SizedBox(height: 12),
@@ -103,7 +103,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     controller: note,
                     maxLines: 2,
                     decoration: InputDecoration(
-                      labelText: appText(context, 'Notes (optional)', 'Notes (optional)'),
+                      labelText: appText(context, 'Notes (optional)', 'نوٹس (اختیاری)'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -111,7 +111,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   DropdownButtonFormField<String>(
                     value: category,
                     decoration: InputDecoration(
-                      labelText: appText(context, 'Reminder type', 'Reminder type'),
+                      labelText: appText(context, 'Reminder type', 'یاددہانی کی قسم'),
                       border: OutlineInputBorder(),
                     ),
                     items: const ['Personal', 'Bill payment', 'Loan payment',
@@ -127,7 +127,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.calendar_month_outlined),
-                    title: Text(appText(context, 'Date', 'Date')),
+                    title: Text(appText(context, 'Date', 'تاریخ')),
                     subtitle: Text(DateFormat('EEE, dd MMM yyyy').format(selectedDate)),
                     onTap: () async {
                       final picked = await showDatePicker(
@@ -145,7 +145,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.access_time),
-                    title: Text(appText(context, 'Time', 'Time')),
+                    title: Text(appText(context, 'Time', 'وقت')),
                     subtitle: Text(selectedTime.format(context)),
                     onTap: () async {
                       final picked = await showTimePicker(
@@ -168,7 +168,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         }
                       },
                       icon: const Icon(Icons.notifications_active_outlined),
-                      label: Text(appText(context, 'Schedule Reminder', 'Schedule Reminder')),
+                      label: Text(appText(context, 'Schedule Reminder', 'یاددہانی شیڈول کریں')),
                     ),
                   ),
                 ],
@@ -213,14 +213,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(appText(context, 'Notifications & Reminders', 'Notifications & Reminders'))),
+      appBar: AppBar(title: Text(appText(context, 'Notifications & Reminders', 'اطلاعات اور یاددہانیاں'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _saving ? null : _addReminder,
         icon: _saving
             ? const SizedBox(width: 18, height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.add_alert),
-        label: Text(appText(context, 'Add Reminder', 'Add Reminder')),
+        label: Text(appText(context, 'Add Reminder', 'یاددہانی شامل کریں')),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -231,9 +231,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       const SizedBox(height: 100),
                       Icon(Icons.notifications_none, size: 58, color: Theme.of(context).hintColor),
                       const SizedBox(height: 12),
-                      Center(child: Text(appText(context, 'No reminders scheduled yet.', 'No reminders scheduled yet.'))),
+                      Center(child: Text(appText(context, 'No reminders scheduled yet.', 'ابھی کوئی یاددہانی شیڈول نہیں کی گئی۔'))),
                       const SizedBox(height: 8),
-                      Center(child: Text(appText(context, 'Add a reminder for bills, loans or savings goals.', 'Add a reminder for bills, loans or savings goals.'))),
+                      Center(child: Text(appText(context, 'Add a reminder for bills, loans or savings goals.', 'بلوں، قرضوں یا بچت کے اہداف کے لیے یاددہانی شامل کریں۔'))),
                     ])
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 100),
@@ -256,7 +256,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                             ),
                             isThreeLine: (item['note'] as String).isNotEmpty,
                             trailing: IconButton(
-                              tooltip: appText(context, 'Delete reminder', 'Delete reminder'),
+                              tooltip: appText(context, 'Delete reminder', 'یاددہانی حذف کریں'),
                               icon: const Icon(Icons.delete_outline),
                               onPressed: () => _delete(item),
                             ),

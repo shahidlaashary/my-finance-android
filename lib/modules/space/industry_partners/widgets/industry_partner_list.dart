@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 
 /// Shared detail-sheet and list actions for Industry Partner section records.
 extension IndustryPartnerLists on IndustryPartnersSectionState {
   Future<void> showIndustryPartnerDetails(
     Map<String, Object?> row, {
-    required String fallbackTitle,
+    required String appText(context, fallbackTitle, fallbackTitle),
     required List<(String, String)> fields,
   }) async {
     if (!mounted) return;
@@ -35,7 +36,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      field.$1,
+                      appText(sheet, field.$1, field.$1),
                       style: Theme.of(sheet).textTheme.labelMedium?.copyWith(
                         color: Theme.of(sheet).colorScheme.onSurfaceVariant,
                       ),
@@ -99,14 +100,14 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 42, minHeight: 36),
               iconSize: 20,
-              tooltip: 'Record actions',
+              tooltip: appText(context, 'Record actions', 'Record actions'),
               onSelected: (action) {
                 if (action == 'edit') onEdit?.call();
                 if (action == 'delete') onDelete?.call();
               },
               itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Edit')),
-                PopupMenuItem(value: 'delete', child: Text('Delete')),
+                PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
+                PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
               ],
             ),
       ),
@@ -143,7 +144,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
         controller: searchController,
         autofocus: true,
         decoration: InputDecoration(
-          hintText: 'Search $tabName',
+          hintText: '${appText(context, 'Search', 'Search')} ${appText(context, tabName, tabName)}',
           prefixIcon: const Icon(Icons.search),
           suffixIcon: query.isEmpty ? null : IconButton(
             onPressed: () {
@@ -165,9 +166,9 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 12),
-            Text(emptyTitle, style: Theme.of(context).textTheme.titleMedium),
+            Text(appText(context, emptyTitle, emptyTitle), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
-            Text(emptyText, textAlign: TextAlign.center,
+            Text(appText(context, emptyText, emptyText), textAlign: TextAlign.center,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             const SizedBox(height: 16),
             FilledButton.icon(
@@ -178,12 +179,17 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
                 _ => 'Distributor',
               }),
               icon: const Icon(Icons.add),
-              label: Text('Add ${switch (tabName) {
+              label: Text('${appText(context, 'Add', 'Add')} ${appText(context, switch (tabName) {
                 'Companies' => 'Company',
                 'Labels' => 'Label',
                 'Publishers' => 'Publisher',
                 _ => 'Distributor',
-              }}'),
+              }, switch (tabName) {
+                'Companies' => 'Company',
+                'Labels' => 'Label',
+                'Publishers' => 'Publisher',
+                _ => 'Distributor',
+              })}'),
             ),
           ]),
         ))),

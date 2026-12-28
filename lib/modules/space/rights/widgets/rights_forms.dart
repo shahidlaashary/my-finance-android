@@ -419,9 +419,6 @@ class _RightsFormsState extends State<RightsForms> {
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderSide: BorderSide(
-      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
-    ));
     return Padding(padding: EdgeInsets.zero, child: TextFormField(
       controller: c, maxLines: lines, keyboardType: keyboard,
       decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
@@ -439,9 +436,6 @@ class _RightsFormsState extends State<RightsForms> {
       ValueChanged<T?> change, {bool required = false}) {
     final hasError = _showValidationErrors && required && value == null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderSide: BorderSide(
-      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
-    ));
     return Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
       decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(

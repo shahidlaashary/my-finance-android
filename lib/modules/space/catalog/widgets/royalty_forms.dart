@@ -321,7 +321,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             errorStyle: const TextStyle(height: 0, fontSize: 0),
             // Keep the calendar affordance compact so the floating label
             // does not force the date field taller than other 48px fields.
-            suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 24),
+            suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
             suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20))),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
@@ -360,7 +360,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
           errorStyle: const TextStyle(height: 0, fontSize: 0),
           suffixIcon: suffixIcon,
-          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40)),
+          suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : AppBottomSheet.fieldSuffixIconConstraints),
           helperText: helperText,
         ), multiline: lines > 1),
         onChanged: (_) {

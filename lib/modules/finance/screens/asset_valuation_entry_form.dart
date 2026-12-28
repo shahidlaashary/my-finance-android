@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
@@ -51,7 +52,7 @@ class _AssetValuationEntryFormState extends State<AssetValuationEntryForm> {
       controller: _value,
       autofocus: true,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: appText(context, 'New Current Value', 'New Current Value')),
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'New Current Value', 'New Current Value'))),
     ),
     actions: [
       TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),

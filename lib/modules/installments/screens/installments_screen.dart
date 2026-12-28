@@ -408,14 +408,23 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
   }
 
   void _showAddMenu() {
-    AppBottomSheet.show(context: context, builder: (ctx) => SafeArea(child: Padding(
-      padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+    AppBottomSheet.show(context: context, builder: (ctx) => SafeArea(child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppBottomSheet.header(
+          title: appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'),
+          onClose: () => Navigator.pop(ctx),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(leading: const CircleAvatar(child: Icon(Icons.north_east_rounded)), title: Text(appText(context, 'Give / Sell on Installments', 'قسطوں پر دیں / فروخت کریں')),
           subtitle: Text(appText(context, 'Track payments you will receive', 'وصول ہونے والی ادائیگیوں کا ریکارڈ رکھیں')), onTap: () { Navigator.pop(ctx); _addContract('sell'); }),
         ListTile(leading: const CircleAvatar(child: Icon(Icons.south_west_rounded)), title: Text(appText(context, 'Take / Buy on Installments', 'قسطوں پر لیں / خریدیں')),
           subtitle: Text(appText(context, 'Track payments you need to make', 'ادا کی جانے والی قسطوں کا ریکارڈ رکھیں')), onTap: () { Navigator.pop(ctx); _addContract('buy'); }),
-      ]))));
+          ]),
+        ),
+      ],
+    )));
   }
 }

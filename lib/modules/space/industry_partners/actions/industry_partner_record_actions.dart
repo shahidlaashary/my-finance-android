@@ -105,8 +105,8 @@ extension LabelsScreenCrud on IndustryPartnersSectionState {
         title: Text('${appText(context, 'Delete', 'Delete')} ${appText(context, 'Label', 'Label')}?'),
         content: Text('${appText(context, 'Delete', 'Delete')} "${row['name']}"? ${appText(context, 'This action cannot be undone.', 'This action cannot be undone.')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
         ],
       ),
     );
@@ -164,8 +164,8 @@ extension PublishersScreenCrud on IndustryPartnersSectionState {
         title: Text('${appText(context, 'Delete', 'Delete')} ${appText(context, 'Publisher', 'Publisher')}?'),
         content: Text('${appText(context, 'Delete', 'Delete')} "${row['name']}"? ${appText(context, 'This action cannot be undone.', 'This action cannot be undone.')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
         ],
       ),
     );
@@ -227,8 +227,8 @@ extension DistributorsScreenCrud on IndustryPartnersSectionState {
         title: Text('${appText(context, 'Delete', 'Delete')} ${appText(context, 'Distributor', 'Distributor')}?'),
         content: Text('${appText(context, 'Delete', 'Delete')} "${row['name']}"? ${appText(context, 'This action cannot be undone.', 'This action cannot be undone.')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
         ],
       ),
     );

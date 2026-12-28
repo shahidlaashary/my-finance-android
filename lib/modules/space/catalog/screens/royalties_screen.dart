@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
@@ -114,7 +114,7 @@ extension RoyaltyCrud on CatalogSectionState {
 extension RoyaltyFormActions on CatalogSectionState {
   Future<void> openRoyaltyForm({Map<String, Object?>? existing}) async {
       final editing = existing != null;
-      await BottomSheet.show<void>(
+      await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
         useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
@@ -122,7 +122,7 @@ extension RoyaltyFormActions on CatalogSectionState {
         maxHeightFactor: .98, manageKeyboardInsets: false,
         builder: (sheet) {
           return Column(children: [
-                  BottomSheet.header(
+                  AppBottomSheet.header(
                     title: editing ? 'Edit Royalty' : 'Add Royalty',
                     onClose: () => Navigator.pop(sheet),
 

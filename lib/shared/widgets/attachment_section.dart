@@ -330,7 +330,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                   errorBuilder: (_, __, ___) =>
                       const Padding(
                     padding: EdgeInsets.all(24),
-                    child: Text('Image preview available nahi.'),
+                    child: Text(_tr('Image preview is unavailable.')),
                   ),
                 ),
               ),

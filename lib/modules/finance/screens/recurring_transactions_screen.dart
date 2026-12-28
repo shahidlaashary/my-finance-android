@@ -317,7 +317,7 @@ class _RecurringTransactionsScreenState
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Row(
                     children: ['M', 'T', 'W', 'T', 'F', 'S', 'S']
                         .map((label) => Expanded(
@@ -422,7 +422,7 @@ class _RecurringTransactionsScreenState
             size: 48,
             color: Theme.of(context).colorScheme.primary,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           Text(
             appText(context, 'No recurring transactions yet', 'No recurring transactions yet'),
             textAlign: TextAlign.center,
@@ -617,7 +617,7 @@ class _RecurringTransactionsScreenState
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 12),
+                        SizedBox(height: AppBottomSheet.fieldVerticalGap),
                         ..._items.map(_transactionCard),
                         SizedBox(height: 4),
                       ],
@@ -939,7 +939,7 @@ class _RecurringTransactionDialogState
           SegmentedButton<String>(segments: [ButtonSegment(value: 'income', label: Text(appText(context, "Income", "Income"))), ButtonSegment(value: 'expense', label: Text(appText(context, "Expense", "Expense"))), ButtonSegment(value: 'transfer', label: Text(appText(context, "Transfer", "Transfer")))], selected: {_type}, onSelectionChanged: _saving ? null : (value) => setState(() { _type = value.first; _category = null; _toWalletId = null; })),
           SizedBox(height: 14),
           TextFormField(controller: _titleController, decoration: _decoration('Schedule Title', icon: Icons.title), validator: (value) => value == null || value.trim().isEmpty ? appText(context, 'Please enter a title.', 'براہ کرم عنوان درج کریں۔') : null),
-          SizedBox(height: 12),
+          SizedBox(height: AppBottomSheet.fieldVerticalGap),
           if (_isTransfer) ...[
             Row(children: [
               Expanded(child: TextFormField(controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
@@ -948,7 +948,7 @@ class _RecurringTransactionDialogState
               SizedBox(width: 8),
               Expanded(child: DropdownButtonFormField<int>(value: _toWalletId, isExpanded: true, decoration: _decoration('To Wallet', icon: Icons.account_balance_outlined), items: widget.wallets.where((a) => a['id'] != _walletId).map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _toWalletId = value), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
             ]),
-            SizedBox(height: 12),
+            SizedBox(height: AppBottomSheet.fieldVerticalGap),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
@@ -968,7 +968,7 @@ class _RecurringTransactionDialogState
               ),
             ),
             if (_transferFeeEnabled) ...[
-              SizedBox(height: 10),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               TextFormField(
                 controller: _transferFeeController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -983,21 +983,21 @@ class _RecurringTransactionDialogState
           ] else ...[
             Row(children: [
               Expanded(child: TextFormField(controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
-              SizedBox(width: 10),
+              SizedBox(width: AppBottomSheet.fieldHorizontalGap),
               Expanded(child: DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _decoration('Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _walletId = value), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
             ]),
-            SizedBox(height: 12),
+            SizedBox(height: AppBottomSheet.fieldVerticalGap),
             DropdownButtonFormField<String>(value: categories.any((item) => item['name'] == _category) ? _category : null, isExpanded: true, decoration: _decoration('Category', icon: Icons.category_outlined), hint: Text(appText(context, 'Optional', 'اختیاری')), items: categories.map((item) => DropdownMenuItem<String>(value: item['name'].toString(), child: Text(item['name'].toString(), overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _category = value)),
           ],
           SizedBox(height: 16),
           DropdownButtonFormField<String>(value: _frequency, isExpanded: true, decoration: _decoration('Repeat Schedule', icon: Icons.repeat_rounded), items: [DropdownMenuItem(value: 'daily', child: Text(appText(context, 'Daily', 'روزانہ'))), DropdownMenuItem(value: 'weekly', child: Text(appText(context, 'Weekly', 'ہفتہ وار'))), DropdownMenuItem(value: 'monthly', child: Text(appText(context, 'Monthly', 'ماہانہ'))), DropdownMenuItem(value: 'yearly', child: Text(appText(context, 'Yearly', 'سالانہ')))], onChanged: (value) { if (value != null) setState(() => _frequency = value); }),
-          SizedBox(height: 12),
+          SizedBox(height: AppBottomSheet.fieldVerticalGap),
           Row(children: [
             Expanded(child: InkWell(onTap: () => _pickDate(isEndDate: false), borderRadius: BorderRadius.circular(12), child: InputDecorator(decoration: _decoration(appText(context, 'Start Date', 'Start Date'), icon: Icons.calendar_month_outlined), child: Text(_formatDate(_startDate))))),
-            SizedBox(width: 10),
+            SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: InkWell(onTap: () => _pickDate(isEndDate: true), borderRadius: BorderRadius.circular(12), child: InputDecorator(decoration: _decoration(appText(context, 'End Date (Optional)', 'End Date (Optional)'), icon: Icons.event_outlined).copyWith(suffixIcon: _endDate == null ? null : IconButton(onPressed: () => setState(() => _endDate = null), icon: Icon(Icons.close))), child: Text(_endDate == null ? appText(context, 'No end date', 'No end date') : _formatDate(_endDate!))))),
           ]),
-          SizedBox(height: 12),
+          SizedBox(height: AppBottomSheet.fieldVerticalGap),
           TextFormField(
             controller: _noteController,
             maxLines: 2,

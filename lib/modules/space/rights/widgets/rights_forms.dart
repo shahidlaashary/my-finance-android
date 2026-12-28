@@ -211,7 +211,6 @@ class _RightsFormsState extends State<RightsForms> {
         labelText: hasError ? (controller.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-        errorStyle: const TextStyle(height: 0, fontSize: 0),
         hintText: _t('DD/MM/YYYY'),
         suffixIcon: IconButton(
           tooltip: _t('Choose date'),
@@ -424,7 +423,6 @@ class _RightsFormsState extends State<RightsForms> {
         labelText: hasError ? (c.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-        errorStyle: const TextStyle(height: 0, fontSize: 0),
       ), multiline: lines > 1),
       onChanged: (_) { if (_showValidationErrors) setState(() {}); },
       validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? _t('Required') : null,
@@ -441,7 +439,6 @@ class _RightsFormsState extends State<RightsForms> {
         labelText: hasError ? _t('Required') : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-        errorStyle: const TextStyle(height: 0, fontSize: 0),
       )),
       items: items,
       onChanged: (next) { change(next); if (_showValidationErrors) setState(() {}); },

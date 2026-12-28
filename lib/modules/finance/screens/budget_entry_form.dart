@@ -60,11 +60,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
   }
 
   InputDecoration _dec(String label, IconData icon) => AppBottomSheet.fieldDecoration(context, InputDecoration(
-    labelText: label, prefixIcon: Icon(icon, size: 19), isDense: true,
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5)),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+    labelText: label, prefixIcon: Icon(icon, size: 19),
   ));
 
   Future<void> _pickDate(bool start) async {

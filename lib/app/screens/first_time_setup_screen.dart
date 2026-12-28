@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -255,7 +256,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
 
   Future<void> _showCurrencyPicker() async {
     final theme = Theme.of(context);
-    final picked = await showModalBottomSheet<String>(
+    final picked = await AppBottomSheet.show<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: theme.colorScheme.surface,
       shape: const RoundedRectangleBorder(

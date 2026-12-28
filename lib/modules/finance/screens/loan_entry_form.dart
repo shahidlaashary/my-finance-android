@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -51,7 +52,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon}) => InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13));
+  InputDecoration _dec(String label, {IconData? icon}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13)));
   Map<String, dynamic>? get _wallet { for (final w in _wallets) { if (w['id'] == _walletId) return w; } return null; }
 
   Future<void> _createParty() async {
@@ -64,9 +65,9 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       builder: (dialogContext, setDialogState) => AlertDialog(
         title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: name, decoration: InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *')), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
-          TextFormField(controller: phone, decoration: InputDecoration(labelText: appText(context, 'Phone', 'فون')), keyboardType: TextInputType.phone),
-          DropdownButtonFormField<String>(value: currency, decoration: InputDecoration(labelText: appText(context, 'Currency', 'کرنسی')),
+          TextFormField(controller: name, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
+          TextFormField(controller: phone, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
+          DropdownButtonFormField<String>(value: currency, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
             items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
         ])),

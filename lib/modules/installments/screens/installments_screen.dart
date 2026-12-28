@@ -249,7 +249,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final total = (c['total_amount'] as num).toDouble();
     final paid = (c['paid_amount'] as num).toDouble();
     final remaining = (total - paid).clamp(0.0, total);
-    await showModalBottomSheet(context: context, isScrollControlled: true, showDragHandle: true,
+    await AppBottomSheet.show(context: context, isScrollControlled: true, showDragHandle: true,
       builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
         child: SizedBox(height: MediaQuery.of(ctx).size.height * .72, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(c['item_name'].toString(), style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
@@ -374,7 +374,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
   }
 
   void _showAddMenu() {
-    showModalBottomSheet(context: context, showDragHandle: true, builder: (ctx) => SafeArea(child: Padding(
+    AppBottomSheet.show(context: context, showDragHandle: true, builder: (ctx) => SafeArea(child: Padding(
       padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),

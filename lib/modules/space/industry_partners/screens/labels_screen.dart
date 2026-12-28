@@ -22,7 +22,7 @@ extension LabelDetails on IndustryPartnersSectionState {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
             children: [
-              Text(row['name']?.toString() ?? appText(context, 'Label', 'Label'),
+              Text(row['name']?.toString() ?? appText(context, 'Label', 'لیبل'),
                 style: Theme.of(sheet).textTheme.titleLarge),
               const SizedBox(height: 14),
               ...< (String, String)>[
@@ -51,7 +51,7 @@ extension LabelDetails on IndustryPartnersSectionState {
               )),
               if (linkedReleases.isNotEmpty) ...[
                 const Divider(height: 24),
-                Text(appText(sheet, 'Linked Releases', 'Linked Releases'), style: Theme.of(sheet).textTheme.titleMedium),
+                Text(appText(sheet, 'Linked Releases', 'منسلک ریلیزز'), style: Theme.of(sheet).textTheme.titleMedium),
                 ...linkedReleases.map((release) => ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(child: Text(release['release_number'].toString())),
@@ -81,12 +81,12 @@ extension LabelsRead on IndustryPartnersSectionState {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(release['title']?.toString() ?? appText(context, 'Release', 'Release'),
+              Text(release['title']?.toString() ?? appText(context, 'Release', 'ریلیز'),
                 style: Theme.of(sheet).textTheme.titleLarge),
               const SizedBox(height: 12),
-              Text('${appText(context, 'Release number', 'Release number')}: ${release['release_number'] ?? '—'}'),
-              Text('${appText(context, 'Type', 'Type')}: ${release['release_type'] ?? '—'}'),
-              Text('${appText(context, 'Tracks', 'Tracks')}: ${release['track_count'] ?? '0'}'),
+              Text('${appText(context, 'Release number', 'ریلیز نمبر')}: ${release['release_number'] ?? '—'}'),
+              Text('${appText(context, 'Type', 'قسم')}: ${release['release_type'] ?? '—'}'),
+              Text('${appText(context, 'Tracks', 'ٹریکس')}: ${release['track_count'] ?? '0'}'),
             ],
           ),
         ),
@@ -98,12 +98,12 @@ extension LabelsRead on IndustryPartnersSectionState {
         visibleRows(labels, 'Labels'),
         (row) => namedEntityListTile(
           row: row, kind: 'Label', title: row['name'].toString(),
-          subtitle: '${appText(context, 'Company', 'Company')}: ${row['company_name'] ?? '—'}',
+          subtitle: '${appText(context, 'Company', 'کمپنی')}: ${row['company_name'] ?? '—'}',
           icon: Icons.label_outline, onTap: () => showLabel(row),
           onEdit: () => openIndustryPartnerForm('Label', existing: row),
           onDelete: () => deleteLabelsRecord(row),
         ),
-        appText(context, 'No labels yet', 'No labels yet'), appText(context, 'Add record labels for your releases.', 'Add record labels for your releases.'),
+        appText(context, 'No labels yet', 'ابھی کوئی لیبل موجود نہیں'), appText(context, 'Add record labels for your releases.', 'اپنی ریلیزز کے لیے ریکارڈ لیبل شامل کریں۔'),
         Icons.label_outline, tabName: 'Labels', listLayout: true,
       );
 }

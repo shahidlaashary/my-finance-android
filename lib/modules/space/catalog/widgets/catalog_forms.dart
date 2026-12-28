@@ -546,7 +546,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         isDense: true,
         contentPadding: AppBottomSheet.fieldContentPadding,
         suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
-        suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
+        suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: AppBottomSheet.fieldHeight),
       ),
       validator: (value) =>
           required && (value == null || value.trim().isEmpty) ? 'Required' : null,
@@ -591,10 +591,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     final validationMessage = _showValidationErrors ? validator?.call(controller.text) : null;
     final hasError = validationMessage != null;
     final colors = Theme.of(context).colorScheme;
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
-      borderSide: BorderSide(color: color),
-    );
+    OutlineInputBorder border(Color color) => AppBottomSheet.fieldBorder(color);
     final outline = border(hasError ? colors.error : colors.outline);
     return TextFormField(
       controller: controller,
@@ -1456,10 +1453,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               const fieldHeight = AppBottomSheet.fieldHeight;
               const artworkSize =
                   fieldHeight * 3 + AppBottomSheet.fieldVerticalGap * 2;
-              final inputPadding = const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              );
+              final inputPadding = AppBottomSheet.fieldContentPadding;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -47,8 +47,6 @@ Future<void> showAgreementFormSheet(
       useSharedSurface: true,
     builder: (_) => AgreementFormScreen(record: record),
     showDragHandle: true,
-    maxHeightFactor: .80,
-    cornerRadius: 24,
   );
 }
 

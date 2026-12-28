@@ -164,7 +164,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         selected: {_type},
         onSelectionChanged: (v) => setState(() => _type = v.first),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(
         value: _partyId?.toString(),
         isExpanded: true,
@@ -204,7 +204,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         },
         validator: (_) => _partyId == null ? appText(context, 'Select a party.', 'پارٹی منتخب کریں۔') : null,
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       TextFormField(
         controller: _amount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -214,13 +214,13 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
           return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'درست رقم درج کریں۔') : null;
         },
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       TextFormField(
         controller: _description,
         maxLines: 1,
         decoration: _dec(appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'), icon: Icons.description_outlined),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں')),

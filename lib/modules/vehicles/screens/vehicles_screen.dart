@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -266,7 +266,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     );
   }
 
-  Widget _sheetHeader(String title, BuildContext context) => BottomSheet.header(
+  Widget _sheetHeader(String title, BuildContext context) => AppBottomSheet.header(
     title: title,
     onClose: () => Navigator.pop(context),
     titleStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
@@ -283,7 +283,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var type = (vehicle?['type'] ?? 'Car').toString();
     var fuelType = (vehicle?['fuel_type'] ?? 'Petrol').toString();
     var purchaseDate = DateTime.tryParse(vehicle?['purchase_date']?.toString() ?? '') ?? DateTime.now();
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent, elevation: 0,
@@ -353,7 +353,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var date = DateTime.tryParse(record?['date']?.toString() ?? '') ?? DateTime.now();
     var fullTank = (record?['full_tank'] as bool?) ?? true;
     String unit = (record?['unit'] ?? (_vehicles.firstWhere((v) => v['id'] == vehicleId)['fuel_type'] == 'Electric' ? 'kWh' : 'L')).toString();
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       manageKeyboardInsets: true,
@@ -429,7 +429,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var walletId = (record?['wallet_id'] as int?) ?? (_wallets.first['id'] as int);
     var category = (record?['category'] ?? _expenseCategories.first).toString();
     var date = DateTime.tryParse(record?['date']?.toString() ?? '') ?? DateTime.now();
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       manageKeyboardInsets: true,
@@ -498,7 +498,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     final notes = TextEditingController(text: reminder?['notes']?.toString() ?? '');
     var vehicleId = (reminder?['vehicle_id'] as int?) ?? (_vehicles.first['id'] as int);
     var dueDate = DateTime.tryParse(reminder?['due_date']?.toString() ?? '') ?? DateTime.now().add(const Duration(days: 30));
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       manageKeyboardInsets: true,
@@ -931,14 +931,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       }catch(e){_message('Unable to save: $e');}finally{if(mounted)setState(()=>_saving=false);upd((){});}
     }
     try{
-      await BottomSheet.show<void>(
+      await AppBottomSheet.show<void>(
       context:context,
       useSharedSurface: true,backgroundColor:Colors.transparent,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,setSheet){
         final cards=[('Vehicle',Icons.directions_car_outlined,_green),('Fuel',Icons.local_gas_station_outlined,Theme.of(ctx).colorScheme.tertiary),('Expense',Icons.build_outlined,Theme.of(ctx).colorScheme.error),('Reminder',Icons.notifications_active_outlined,Theme.of(ctx).colorScheme.secondary)];
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16), child: SingleChildScrollView(keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Center(child:Container(width:38,height:4,decoration:BoxDecoration(color:Theme.of(ctx).dividerColor,borderRadius:BorderRadius.circular(8)))),const SizedBox(height:12),
-          BottomSheet.header(
+          AppBottomSheet.header(
             title: heading(),
             onClose: () => Navigator.pop(sheet),
             titleStyle: TextStyle(fontSize:19,fontWeight:FontWeight.w800,color:_ink),

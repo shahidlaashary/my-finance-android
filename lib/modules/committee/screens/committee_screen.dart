@@ -88,18 +88,18 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                               TextField(
                                 controller: name,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: InputDecoration(labelText: appText(context, "Committee name", "کمیٹی کا نام")),
+                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Committee name", "کمیٹی کا نام"))),
                               ),
                               const SizedBox(height: 10),
                               TextField(
                                 controller: amount,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: InputDecoration(labelText: appText(context, "Installment amount", "قسط کی رقم")),
+                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Installment amount", "قسط کی رقم"))),
                               ),
                               const SizedBox(height: 10),
                               DropdownButtonFormField<String>(
                                 value: frequency,
-                                decoration: InputDecoration(labelText: appText(context, "Frequency", "مدت")),
+                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Frequency", "مدت"))),
                                 items: ['Daily', 'Weekly', 'Monthly']
                                     .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                                     .toList(),
@@ -113,11 +113,11 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                 minLines: 3,
                                 maxLines: 6,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: InputDecoration(
+                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                   labelText: appText(context, "Members (one name per line)", "ارکان (ہر سطر میں ایک نام)"),
                                   hintText: appText(context, "Ali\\\\nAhmed\\\\nUsman", "Ali\\\\nAhmed\\\\nUsman"),
                                   alignLabelWithHint: true,
-                                ),
+                                ), multiline: true),
                               ),
                               const SizedBox(height: 8),
                               ListTile(
@@ -295,8 +295,8 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final n=TextEditingController(),p=TextEditingController();
     final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(appText(context, "Add member", "رکن شامل کریں")),
       content:Column(mainAxisSize:MainAxisSize.min,children:[
-        TextField(controller:n,decoration:InputDecoration(labelText: appText(context, "Member name", "رکن کا نام"))),
-        TextField(controller:p,decoration:InputDecoration(labelText: appText(context, "Phone (optional)", "فون (اختیاری)")),keyboardType:TextInputType.phone),
+        TextField(controller:n,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Member name", "رکن کا نام")))),
+        TextField(controller:p,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Phone (optional)", "فون (اختیاری)"))),keyboardType:TextInputType.phone),
       ]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "منسوخ کریں"))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(appText(context, "Add", "شامل کریں")))]));
     if(ok==true){try{await CommitteeService.addMember(id,n.text,p.text);await _load();}catch(e){_msg(e.toString());}}
   }
@@ -329,11 +329,11 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final ok=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setD)=>AlertDialog(
       title:Text(type=='Installment'?'Record Installment Payment':'Record Member Payout'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        DropdownButtonFormField<int>(value:memberId,decoration:InputDecoration(labelText: appText(context, "Member", "رکن")),
+        DropdownButtonFormField<int>(value:memberId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Member", "رکن"))),
           items:eligibleMembers.map((m)=>DropdownMenuItem(value:(m['id'] as num).toInt(),child:Text(m['name'].toString()))).toList(),
           onChanged:(v){if(v!=null)setD(()=>memberId=v);}),
-        TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText: '${appText(context, 'Amount', 'رقم')} (${committeeData['currency'] ?? 'PKR'})')),
-        DropdownButtonFormField<String>(value:paymentMethod,decoration:InputDecoration(labelText: appText(context, "Payment method", "ادائیگی کا طریقہ")),
+        TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Amount', 'رقم')} (${committeeData['currency'] ?? 'PKR'})'))),
+        DropdownButtonFormField<String>(value:paymentMethod,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Payment method", "ادائیگی کا طریقہ"))),
           items:[
             DropdownMenuItem(value:'Without Wallet',child:Text(appText(context, "Record Without Wallet", "والٹ کے بغیر درج کریں"))),
             DropdownMenuItem(value:'Existing Wallet',child:Text(appText(context, "Use Existing Wallet", "موجودہ والٹ استعمال کریں"))),
@@ -341,13 +341,13 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
           onChanged:(v){if(v!=null)setD(()=>paymentMethod=v);}),
         if(paymentMethod=='Existing Wallet') ...[
           if(wallets.isEmpty) Padding(padding:EdgeInsets.all(8),child:Text(appText(context, "No existing wallets available.", "کوئی موجودہ والٹ دستیاب نہیں۔"))),
-          if(wallets.isNotEmpty) DropdownButtonFormField<int>(value:walletId,decoration:InputDecoration(labelText:type=='Installment'?'Pay from Wallet':'Receive into Wallet'),
+          if(wallets.isNotEmpty) DropdownButtonFormField<int>(value:walletId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:type=='Installment'?'Pay from Wallet':'Receive into Wallet')),
             items:wallets.map((w)=>DropdownMenuItem(value:(w['id'] as num).toInt(),child:Text('${w['name']} • ${w['currency']} ${money.format(w['balance'])}'))).toList(),
             onChanged:(v){setD(()=>walletId=v);}),
         ],
         ListTile(contentPadding:EdgeInsets.zero,title:Text(appText(context, "Date", "تاریخ")),subtitle:Text(DateFormat('dd MMM yyyy').format(date)),
           trailing:const Icon(Icons.calendar_today),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:date,firstDate:DateTime(2000),lastDate:DateTime(2100));if(d!=null)setD(()=>date=d);}),
-        TextField(controller:note,decoration:InputDecoration(labelText: appText(context, "Note (optional)", "نوٹ (اختیاری)"))),
+        TextField(controller:note,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Note (optional)", "نوٹ (اختیاری)")))),
         Text(type=='Installment'
           ? 'The committee ledger will receive this installment. A selected personal wallet is reduced only when you choose one.'
           : 'The committee ledger will pay this member. A selected personal wallet is increased only when you choose one.',

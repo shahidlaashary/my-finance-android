@@ -180,10 +180,6 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: theme.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
       builder: (sheetContext) {
         var query = '';
         return StatefulBuilder(
@@ -196,26 +192,19 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
             }).toList()
               ..sort((a, b) => (_currencyCountries[a] ?? a)
                   .compareTo(_currencyCountries[b] ?? b));
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 18, right: 18, top: 12,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 18,
-              ),
-              child: SizedBox(
-                height: MediaQuery.of(context).size.height * 0.72,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(child: Container(
-                      width: 38, height: 4,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    )),
-                    const SizedBox(height: 18),
-                    Text(appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisSize: CrossAxisAlignment.stretch,
+              children: [
+                AppBottomSheet.header(
+                  title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
+                  onClose: () => Navigator.pop(sheetContext),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                     const SizedBox(height: 4),
                     Text(appText(context, 'Search by currency name or code', 'کرنسی کے نام یا کوڈ سے تلاش کریں'),
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -232,7 +221,8 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                       )),
                     ),
                     const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-                    Expanded(child: ListView.separated(
+                    Flexible(child: ListView.separated(
+                      shrinkWrap: true,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       itemCount: filtered.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 4),
@@ -281,9 +271,10 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                         );
                       },
                     )),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             );
           },
         );

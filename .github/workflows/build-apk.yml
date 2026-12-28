@@ -257,7 +257,7 @@ jobs:
       - name: Run Flutter tests
         run: flutter test --no-pub
       - name: Build APK with increasing version code
-        run: flutter build apk --release --target-platform android-arm64 --split-per-abi --no-tree-shake-icons --build-number "$GITHUB_RUN_NUMBER"
+        run: flutter build apk --release --target-platform android-arm64 --split-per-abi --build-number "$GITHUB_RUN_NUMBER"
       - name: Audit release APK contents and native ABI footprint
         run: |
           python3 - <<'PY'

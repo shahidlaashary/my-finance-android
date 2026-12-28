@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -505,7 +506,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
           child: Row(
             children: [
               Icon(
-                IconData(iconCode, fontFamily: 'MaterialIcons'),
+                FinanceIconResolver.fromCodePoint(iconCode),
                 size: 19,
                 color: Theme.of(context).colorScheme.primary,
               ),

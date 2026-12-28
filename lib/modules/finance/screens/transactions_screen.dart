@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -324,7 +325,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(IconData(iconCode, fontFamily: 'MaterialIcons'),
+            child: Icon(FinanceIconResolver.fromCodePoint(iconCode),
                 color: Theme.of(context).colorScheme.onPrimary, size: 25),
           ),
           const SizedBox(width: 12),

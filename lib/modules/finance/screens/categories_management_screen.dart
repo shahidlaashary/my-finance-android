@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -355,7 +356,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
-                                      IconData(iconCode, fontFamily: 'MaterialIcons'),
+                                      FinanceIconResolver.fromCodePoint(iconCode),
                                       color: categoryColor,
                                       size: 25,
                                     ),

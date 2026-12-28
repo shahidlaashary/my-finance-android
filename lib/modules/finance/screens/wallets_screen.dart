@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -424,7 +425,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
                                           borderRadius: BorderRadius.circular(9),
                                         ),
-                                        child: Icon(IconData(iconCode, fontFamily: 'MaterialIcons'),
+                                        child: Icon(FinanceIconResolver.fromCodePoint(iconCode),
                                             color: Theme.of(context).colorScheme.primary, size: 20),
                                       ),
                                       SizedBox(width: 5),
@@ -1313,7 +1314,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   }
 
   Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool isLast = false}) {
-    final icon=IconData((w['icon_code'] as num).toInt(),fontFamily:'MaterialIcons');
+    final icon=FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt());
     return Card(margin:EdgeInsets.only(top:2,bottom:isLast?4:2),child:ListTile(
       dense: true,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -3),

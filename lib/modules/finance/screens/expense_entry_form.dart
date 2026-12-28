@@ -31,8 +31,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
   final formKey = GlobalKey<FormState>();
 
   final amountController = TextEditingController();
-  final destinationAmountController = TextEditingController();
-  final transferFeeController = TextEditingController();
   final descriptionController = TextEditingController();
   final noteController = TextEditingController();
 
@@ -42,7 +40,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
   List<Map<String, dynamic>> transactionCategories = [];
 
   int? selectedWalletId;
-  int? selectedDestinationWalletId;
 
   DateTime selectedDate = DateTime.now();
   String selectedRecurring = 'None';
@@ -51,13 +48,11 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
   bool saving = false;
   bool loading = true;
-  bool transferFeeEnabled = false;
 
   String selectedCategory = '';
   String _dateFormat = 'dd/MM/yyyy';
   String _weekStart = 'Monday';
 
-  bool get isTransfer => 'Expense' == 'Transfer';
 
   @override
   void initState() {
@@ -74,8 +69,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
   void dispose() {
     AppRefreshController.revision.removeListener(_onAppDataChanged);
     amountController.dispose();
-    destinationAmountController.dispose();
-    transferFeeController.dispose();
     descriptionController.dispose();
     noteController.dispose();
     super.dispose();
@@ -83,7 +76,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
   Future<void> loadWallets({bool preserveSelections = false}) async {
     final previousWalletId = selectedWalletId;
-    final previousDestinationWalletId = selectedDestinationWalletId;
     final previousDate = selectedDate;
     final prefs = await SharedPreferences.getInstance();
     final rememberWallet = await GeneralPreferences.instance.rememberWallet;
@@ -91,9 +83,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     final weekStart = await GeneralPreferences.instance.weekStart;
     final savedDate = prefs.getString('general_last_transaction_date');
     final result = await WalletService.getWallets();
-    final categories = isTransfer
-        ? <Map<String, dynamic>>[]
-        : await CategoryService.getCategoryMaps('Expense');
+    final categories = await CategoryService.getCategoryMaps('Expense');
 
     if (!mounted) return;
 
@@ -114,12 +104,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
         final preferredWalletId = preserveSelections ? previousWalletId : savedWalletId;
         selectedWalletId = wallets.any((w) => w['id'] == preferredWalletId)
             ? preferredWalletId : wallets.first['id'] as int;
-        if (isTransfer && wallets.length > 1) {
-          final preferredDestinationId = preserveSelections
-              ? previousDestinationWalletId : wallets[1]['id'] as int;
-          selectedDestinationWalletId = wallets.any((w) => w['id'] == preferredDestinationId)
-              ? preferredDestinationId : wallets.firstWhere((w) => w['id'] != selectedWalletId)['id'] as int;
-        }
       }
 
       if (transactionCategories.isNotEmpty &&
@@ -138,12 +122,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     return null;
   }
 
-  Map<String, dynamic>? get selectedDestinationWallet {
-    for (final wallet in wallets) {
-      if (wallet['id'] == selectedDestinationWalletId) return wallet;
-    }
-    return null;
-  }
 
   InputDecoration decoration(String label, {IconData? icon}) {
     return InputDecoration(
@@ -384,7 +362,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
       value: selectedWalletId,
       isExpanded: true,
       decoration: decoration(
-        isTransfer ? 'From Wallet' : 'Wallet',
+        'Wallet',
         icon: Icons.account_balance_wallet_outlined,
       ),
       items: wallets.map((wallet) => DropdownMenuItem<int>(
@@ -398,25 +376,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     );
   }
 
-  Widget _destinationWalletField() {
-    return DropdownButtonFormField<int>(
-      value: selectedDestinationWalletId,
-      isExpanded: true,
-      decoration: decoration(
-        'To Wallet',
-        icon: Icons.account_balance_outlined,
-      ),
-      items: wallets.where((wallet) => wallet['id'] != selectedWalletId)
-          .map((wallet) => DropdownMenuItem<int>(
-            value: wallet['id'] as int,
-            child: Text(
-              '${wallet['name']} (${wallet['currency']})',
-              overflow: TextOverflow.ellipsis,
-            ),
-          )).toList(),
-      onChanged: (value) => setState(() => selectedDestinationWalletId = value),
-    );
-  }
 
   Future<void> _manageCategories() async {
     await financeNavigator(context).push<void>(
@@ -590,10 +549,10 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
       title: title,
       type: type,
       amount: amount,
-      transferFee: type == 'transfer' ? transferFee : 0,
+      transferFee: 0,
       walletId: selectedWalletId!,
-      toWalletId: type == 'transfer' ? selectedDestinationWalletId : null,
-      category: type == 'transfer' ? null : selectedCategory,
+      toWalletId: null,
+      category: selectedCategory,
       note: noteController.text.trim(),
       frequency: frequency,
       startDate: selectedDate,
@@ -619,40 +578,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
       return;
     }
 
-    double? destinationAmount;
-    double transferFee = 0;
-
-    if (isTransfer) {
-      if (transferFeeEnabled) {
-        transferFee = double.tryParse(transferFeeController.text.trim()) ?? 0;
-        if (!transferFee.isFinite || transferFee <= 0) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(appText(context, "Enter a valid transfer fee.", "منتقلی کی درست فیس درج کریں۔"))),
-          );
-          return;
-        }
-      }
-      if (selectedDestinationWalletId == null ||
-          selectedDestinationWalletId == selectedWalletId) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(appText(context, "Select a different destination wallet.", "منزل کے لیے دوسرا والٹ منتخب کریں۔"))),
-        );
-        return;
-      }
-
-      final sourceCurrency = selectedWallet?['currency'];
-      final destinationCurrency = selectedDestinationWallet?['currency'];
-
-      if (sourceCurrency != destinationCurrency) {
-        destinationAmount = double.tryParse(destinationAmountController.text.trim());
-        if (destinationAmount == null || destinationAmount <= 0) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(appText(context, "Enter a destination amount.", "منزل کی رقم درج کریں۔"))),
-          );
-          return;
-        }
-      }
-    }
 
     setState(() => saving = true);
 
@@ -669,10 +594,10 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
         type: 'Expense',
         amount: amount,
         walletId: selectedWalletId!,
-        toWalletId: isTransfer ? selectedDestinationWalletId : null,
-        toAmount: destinationAmount,
-        transferFee: transferFee,
-        category: isTransfer ? '' : selectedCategory,
+        toWalletId: null,
+        toAmount: null,
+        transferFee: 0,
+        category: selectedCategory,
         note: noteController.text.trim(),
         description: descriptionController.text.trim(),
         date: selectedDate.toIso8601String(),
@@ -683,7 +608,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
         try {
           await _createRecurringSchedule(
             amount: amount,
-            transferFee: transferFee,
+            transferFee: 0,
           );
         } catch (e) {
           scheduleWarning = e.toString().replaceFirst('Exception: ', '');
@@ -743,12 +668,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
   @override
   Widget build(BuildContext context) {
-    final isIncome = 'Expense' == 'Income';
-    final accentColor = isIncome
-        ? Theme.of(context).colorScheme.secondary
-        : isTransfer
-            ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).colorScheme.error;
+    final accentColor = Theme.of(context).colorScheme.error;
 
     if (loading) {
       return Center(child: CircularProgressIndicator());
@@ -775,117 +695,15 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
           children: [
             _buildDateTimeRecurringBox(),
             SizedBox(height: 14),
-            if (isTransfer) ...[
-              Row(
-                children: [
-                  Expanded(child: _walletField()),
-                  SizedBox(width: 10),
-                  Expanded(child: _destinationWalletField()),
-                ],
-              ),
-              SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 56,
-                      child: _amountField(),
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: SizedBox(
-                      height: 56,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(13),
-                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    appText(context, "Transfer Fee", "منتقلی کی فیس"),
-                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    appText(context, "Add fee (Optional)", "فیس شامل کریں (اختیاری)"),
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: Theme.of(context).hintColor,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Transform.scale(
-                              scale: 0.8,
-                              child: Switch.adaptive(
-                                value: transferFeeEnabled,
-                                activeColor: Theme.of(context).colorScheme.primary,
-                                onChanged: (value) => setState(() {
-                                  transferFeeEnabled = value;
-                                  if (!value) transferFeeController.clear();
-                                }),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (transferFeeEnabled) ...[
-                SizedBox(height: 10),
-                TextFormField(
-                  controller: transferFeeController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: decoration(
-                    'Fee Amount (${selectedWallet?['currency'] ?? ''})',
-                    icon: Icons.payments_outlined,
-                  ),
-                ),
-              ],
-              if (selectedWallet != null &&
-                  selectedDestinationWallet != null &&
-                  selectedWallet!['currency'] != selectedDestinationWallet!['currency']) ...[
-                SizedBox(height: 12),
-                TextFormField(
-                  controller: destinationAmountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: decoration(
-                    'Destination Amount (${selectedDestinationWallet!['currency']})',
-                    icon: Icons.currency_exchange_rounded,
-                  ),
-                ),
-              ],
-              SizedBox(height: 12),
-              _notesField(),
-            ] else ...[
-              _amountField(),
-              SizedBox(height: 12),
-              _descriptionField(),
-              SizedBox(height: 12),
-              _walletField(),
-              SizedBox(height: 12),
-              _categoryField(),
-              SizedBox(height: 12),
-              _notesField(),
-            ],
+            _amountField(),
+            SizedBox(height: 12),
+            _descriptionField(),
+            SizedBox(height: 12),
+            _walletField(),
+            SizedBox(height: 12),
+            _categoryField(),
+            SizedBox(height: 12),
+            _notesField(),
             SizedBox(height: 20),
             FilledButton(
               onPressed: saving ? null : save,

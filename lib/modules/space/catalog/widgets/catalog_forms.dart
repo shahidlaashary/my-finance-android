@@ -577,7 +577,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         labelStyle: hasError ? TextStyle(color: colors.error) : null,
         floatingLabelStyle: hasError ? TextStyle(color: colors.error) : null,
         errorStyle: const TextStyle(height: 0, fontSize: 0),
-      ), multiline: true),
+      ), multiline: lines > 1),
       onChanged: (_) {
         if (_showValidationErrors) setState(() {});
       },

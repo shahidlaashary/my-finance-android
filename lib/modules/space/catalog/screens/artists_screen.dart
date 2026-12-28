@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -158,7 +158,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
       if (value.isNotEmpty) details.add((entry.value, entry.key));
     }
     final photoPath = artist['photo_path']?.toString();
-    BottomSheet.show<void>(
+    AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true, isScrollControlled: true, showDragHandle: true,
       builder: (sheet) => SafeArea(child: SizedBox(

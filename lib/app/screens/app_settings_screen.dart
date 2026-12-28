@@ -158,7 +158,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Unable to save theme', 'Unable to save theme')}: $e')),
+        SnackBar(content: Text('${appText(context, 'Unable to save theme', 'تھیم محفوظ نہیں ہو سکی')}: $e')),
       );
     }
   }
@@ -326,8 +326,8 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           _buildActiveSection(
             context: context,
             icon: Icons.dark_mode_rounded,
-            title: appText(context, 'App Theme', 'App Theme'),
-            description: appText(context, 'Choose a color theme for the entire app', 'Choose a color theme for the entire app'),
+            title: appText(context, 'App Theme', 'ایپ تھیم'),
+            description: appText(context, 'Choose a color theme for the entire app', 'پوری ایپ کے لیے رنگوں کی تھیم منتخب کریں'),
             children: [_buildThemeOptions()],
           ),
           SizedBox(height: 8),
@@ -424,13 +424,13 @@ class _YourNameSettingsTileState extends State<_YourNameSettingsTile> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(appText(context, 'Change Your Name', 'Change Your Name')),
+        title: Text(appText(context, 'Change Your Name', 'اپنا نام تبدیل کریں')),
         content: TextField(controller: controller, autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(labelText: appText(context, 'Your Name', 'Your Name'), hintText: appText(context, 'Enter your name', 'Enter your name'))),
+          decoration: InputDecoration(labelText: appText(context, 'Your Name', 'آپ کا نام'), hintText: appText(context, 'Enter your name', 'اپنا نام درج کریں'))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Save', 'Save'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Save', 'محفوظ کریں'))),
         ],
       ),
     );
@@ -470,7 +470,7 @@ class _YourNameSettingsTileState extends State<_YourNameSettingsTile> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(appText(context, 'Your Name', 'Your Name'),
+                        Text(appText(context, 'Your Name', 'آپ کا نام'),
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                         const SizedBox(height: 2),
                         Text(

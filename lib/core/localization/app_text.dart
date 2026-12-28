@@ -14355,7 +14355,8 @@ const Map<String, Map<String, String>> _additionalTranslations = {
     'No active goals.': 'کوئی چالو مقصد کائنی۔',
     'No transactions yet.': 'اڄݨ کوئی لین دین کائنی۔',
     'will be removed from Agreement Templates and the Reason list.': 'ایہہ Agreement Templates تے Reason دی فہرست وچوں ہٹا ݙتا ویسی۔',
-    'Optional details about this request': 'ایں درخواست بارے اختیاری تفصیلاں',
+    'Optional details about this request': 'ایں درخواست بارے اختیاری تفصیلاں',,
+    'Dashboard totals and consolidated wallet values will be shown in this currency. Existing wallet currencies and records will not be changed.': 'ڈیش بورڈ دے کُل حساب تے والٹ دیاں مجموعی قدراں ایں کرنسی وچ وکھائیاں ویسن۔ موجودہ والٹ کرنسیاں تے ریکارڈ تبدیل کائنی تھیسن۔',
   },
   'sd': {
     'Choose currency': 'ڪرنسي چونڊيو',

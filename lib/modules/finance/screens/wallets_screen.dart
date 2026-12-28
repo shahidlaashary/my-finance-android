@@ -918,11 +918,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       prefixIconConstraints: const BoxConstraints(minWidth: 36),
                       filled: true,
                       fillColor: theme.colorScheme.surfaceContainerHighest,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(13),
-                        borderSide: BorderSide.none,
-                      ),
                     )),
                   ),
                   const SizedBox(height: 10),
@@ -980,20 +975,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon, size: 19),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E9E5)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E9E5)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
-      isDense: true,
     ));
   }
 

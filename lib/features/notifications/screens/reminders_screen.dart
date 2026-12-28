@@ -87,7 +87,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     title: appText(context, 'New Reminder', 'نئی یاددہانی'),
                     onClose: () => Navigator.pop(sheetContext, false),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: title,
                     autofocus: true,
@@ -140,6 +140,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       ));
                     },
                   ),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.access_time),

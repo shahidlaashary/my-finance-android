@@ -43,6 +43,22 @@ class MyFinanceApp extends StatelessWidget {
             ],
             localizationsDelegates: [
               ...GlobalMaterialLocalizations.delegates,
+              // Saraiki is app-supported but is not included in Flutter's
+              // built-in Material, Widgets, or Cupertino locale tables.
+              // Preserve skr for app translations and use Urdu framework RTL
+              // strings for standard controls, dialogs, and pickers.
+              _SaraikiFrameworkFallbackDelegate<MaterialLocalizations>(
+                loader: (locale) =>
+                    GlobalMaterialLocalizations.delegate.load(locale),
+              ),
+              _SaraikiFrameworkFallbackDelegate<WidgetsLocalizations>(
+                loader: (locale) =>
+                    GlobalWidgetsLocalizations.delegate.load(locale),
+              ),
+              _SaraikiFrameworkFallbackDelegate<CupertinoLocalizations>(
+                loader: (locale) =>
+                    GlobalCupertinoLocalizations.delegate.load(locale),
+              ),
               quill.FlutterQuillLocalizations.delegate,
             ],
             debugShowCheckedModeBanner: false,
@@ -67,4 +83,22 @@ class MyFinanceApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Supplies framework UI strings for Saraiki while preserving the skr locale
+/// so the app's own Saraiki translation tables remain active.
+class _SaraikiFrameworkFallbackDelegate<T>
+    extends LocalizationsDelegate<T> {
+  const _SaraikiFrameworkFallbackDelegate({required this.loader});
+
+  final Future<T> Function(Locale locale) loader;
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'skr';
+
+  @override
+  Future<T> load(Locale locale) => loader(const Locale('ur'));
+
+  @override
+  bool shouldReload(_SaraikiFrameworkFallbackDelegate<T> old) => false;
 }

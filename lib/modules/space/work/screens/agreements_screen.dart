@@ -1176,7 +1176,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Widget _buildReasonDropdown() => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
     child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
       value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
       decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Reason", "Reason"),)),
@@ -1885,7 +1885,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     bool required = false,
     bool releaseSearch = false,
   }) =>
-    Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
+    Padding(padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap), child: TextFormField(
       controller: controller, maxLines: lines,
       onChanged: (_) {
         if (releaseSearch && !_applyingReleaseSelection) _selectedReleaseId = null;
@@ -2627,7 +2627,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Widget _dateField(TextEditingController controller, String label, {bool optional = false, bool required = false}) =>
     Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
       child: TextFormField(
         controller: controller,
         readOnly: true,
@@ -2846,7 +2846,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16), children: [
         if (!_stageTwo) ...[
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2926,7 +2926,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (_isEStampFormat && !_stageTwo)
           EStampAgreementForm(children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
@@ -2963,7 +2963,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (_enableDescriptionOnForm) ...[
                 Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
@@ -3000,11 +3000,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
           _field(_stampApplicant, 'Applicant', required: true, releaseSearch: true),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "CNIC / ID Number", "CNIC / ID Number"), hintText: appText(context, "12345-1234567-1", "12345-1234567-1"),)))),
+          Padding(padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "CNIC / ID Number", "CNIC / ID Number"), hintText: appText(context, "12345-1234567-1", "12345-1234567-1"),)))),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: TextFormField(
                 controller: _stampIssueDate, readOnly: true,
@@ -3023,7 +3023,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
         if (_agreementMode.isNotEmpty) _buildReasonDropdown(),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
               future: _stampVendorOptions,
               builder: (context, snapshot) {
@@ -3064,7 +3064,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ])),
           if (_vendorStampVisible)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -3099,7 +3099,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ]) else if (!_stageTwo)
           GeneralAgreementForm(children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -3135,7 +3135,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _field(_address, 'Address', lines: 2),
         ]) else ...[
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _field(_partyOne, 'First Party', required: _isEStampFormat, releaseSearch: true),
@@ -3193,7 +3193,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
         _field(_labelName, 'Label Name'),
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: InkWell(
@@ -3216,7 +3216,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             Expanded(
               child: CompactDropdownButtonFormField<String>(
                 value: selectedTerm,
-                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Agreement Term", "Agreement Term"),), multiline: true),
+                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Agreement Term", "Agreement Term"),)),
                 items: terms.map((v) => DropdownMenuItem(value: v, child: Text('$v Years'))).toList(),
                 onChanged: (v) => setState(() => _termYears.text = v ?? '10'),
               ),
@@ -3225,7 +3225,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ),
         _buildEStampTrackEditor(),
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _dateField(_agreementDate, 'Agreement Date', required: true)),
             const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
@@ -3240,11 +3240,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
         if (_agreementClausesVisible) ...[
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
             child: _buildAgreementFormattingToolbar(),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
             child: InputDecorator(
               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                 labelText: appText(context, "Agreement Clauses", "Agreement Clauses"),

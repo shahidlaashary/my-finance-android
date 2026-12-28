@@ -676,7 +676,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
     super.dispose();
   }
 
-  InputDecoration decoration(String label, IconData icon) => AppBottomSheet.fieldDecoration(context, InputDecoration(
+  InputDecoration decoration(String label, IconData icon, {bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(
     label: Padding(
       padding: const EdgeInsetsDirectional.only(start: 15),
       child: Text(label),
@@ -686,7 +686,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
       child: Icon(icon, size: 19),
     ),
     prefixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 40),
-  ));
+  ), multiline: multiline);
 
   @override
   Widget build(BuildContext context) {

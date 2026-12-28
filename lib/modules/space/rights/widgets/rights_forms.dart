@@ -307,7 +307,7 @@ class _RightsFormsState extends State<RightsForms> {
                     )),
                     onChanged: (_) => setDialogState(() {}),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Expanded(child: ListView(children: [
                     if (worldwideMatches)
                       CheckboxListTile(

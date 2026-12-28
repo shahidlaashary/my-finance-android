@@ -129,16 +129,21 @@ Future<void> showRelease(Map<String, Object?> release) async {
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * .78,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-            children: [
-              if ((release['artwork_path']?.toString() ?? '').isNotEmpty)
-                ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(release['artwork_path'].toString()), height: 220, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
-              const SizedBox(height: 10),
-              Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
-              const SizedBox(height: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: release['title'].toString(),
+              onClose: () => Navigator.pop(sheetContext),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                children: [
+                  if ((release['artwork_path']?.toString() ?? '').isNotEmpty)
+                    ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(release['artwork_path'].toString()), height: 220, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+                  const SizedBox(height: 10),
               Text('$displayReleaseType • ${appText(sheetContext, 'Release No.', 'ریلیز نمبر')} ${release['release_number']}'),
               if ((release['upc']?.toString() ?? '').isNotEmpty) Text('UPC/EAN: ${release['upc']}'),
               Text('${appText(sheetContext, 'Label', 'لیبل')}: ${release['label_name'] ?? '—'}'),
@@ -407,14 +412,18 @@ extension ReleaseTakedown on CatalogSectionState {
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * .72,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-            children: [
-              Text(appText(context, 'Takedown History', 'ہٹانے کی درخواستوں کی تاریخ'),
-                  style: Theme.of(sheetContext).textTheme.titleLarge),
-              const SizedBox(height: 4),
+        builder: (sheetContext, setSheetState) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: appText(context, 'Takedown History', 'ہٹانے کی درخواستوں کی تاریخ'),
+              onClose: () => Navigator.pop(sheetContext),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                children: [
               Text(release['title']?.toString() ?? 'Release'),
               const SizedBox(height: 14),
               if (requests.isEmpty)
@@ -513,8 +522,10 @@ extension ReleaseTakedown on CatalogSectionState {
                     ),
                   );
                 }),
-            ],
-          ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

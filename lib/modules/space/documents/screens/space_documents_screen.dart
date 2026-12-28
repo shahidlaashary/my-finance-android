@@ -414,7 +414,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
               ),
               child: Icon(icon, color: color, size: 17),
             ),
-            SizedBox(width: 8),
+            SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -871,7 +871,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   index + 1 < fields.length &&
                                   fields[index + 1].key == 'gender') {
                                 return Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
+                                  padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
                                   child: Row(
                                     children: [
                                       Expanded(child: buildCategoryField(field)),
@@ -945,7 +945,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                             minLines: 2,
                             maxLines: 4,
                             textCapitalization: TextCapitalization.sentences,
-                            decoration: decoration('Notes (Optional)', Icons.notes_rounded).copyWith(
+                            decoration: decoration('Notes (Optional)', Icons.notes_rounded, multiline: true).copyWith(
                               suffixIcon: PopupMenuButton<String>(
                                 tooltip: appText(context, 'Attach files', 'Attach files'),
                                 icon: const Icon(Icons.attach_file_rounded),

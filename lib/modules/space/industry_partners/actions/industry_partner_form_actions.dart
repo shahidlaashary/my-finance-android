@@ -25,7 +25,6 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.transparent,
-      maxHeightFactor: .80,
       manageKeyboardInsets: true,
       builder: (sheet) => Column(children: [
         AppBottomSheet.header(

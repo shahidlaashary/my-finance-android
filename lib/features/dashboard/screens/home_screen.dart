@@ -432,56 +432,19 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
     if (!mounted) return;
     AppBottomSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (sheetContext) => SafeArea(
-        child: Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(sheetContext).size.height * 0.72,
-          ),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.onPrimary,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(height: 4),
-              Container(
-                width: 42,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).dividerColor,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: appText(context, 'Foreign Currencies Summary',
+                  'غیر ملکی کرنسیوں کا خلاصہ'),
+              leading: Icon(
+                Icons.currency_exchange_rounded,
+                color: Theme.of(context).colorScheme.primary,
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
-                child: Row(
-                  children: [
-                    Icon(Icons.currency_exchange_rounded,
-                        color: Theme.of(context).colorScheme.primary),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        appText(context, 'Foreign Currencies Summary',
-                            'غیر ملکی کرنسیوں کا خلاصہ'),
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: appText(context, 'Close', 'بند کریں'),
-                      onPressed: () => Navigator.pop(sheetContext),
-                      icon: Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
+              onClose: () => Navigator.pop(sheetContext),
+            ),
               Flexible(
                 child: entries.isEmpty
                     ? Padding(

@@ -11,6 +11,7 @@ import 'package:my_finance/shared/widgets/pdf_attachment_viewer_screen.dart';
 import 'package:my_finance/core/models/attachment_model.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 
 /// Kisi finance record ke attachments add, open aur remove karne wala shared widget.
 class AttachmentSection extends StatefulWidget {
@@ -35,6 +36,8 @@ class AttachmentSection extends StatefulWidget {
 
 class _AttachmentSectionState extends State<AttachmentSection> {
   final ImagePicker _imagePicker = ImagePicker();
+
+  String _tr(String value) => appText(context, value, value);
 
   List<AttachmentModel> _attachments = [];
   bool _loading = true;
@@ -81,7 +84,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _showMessage('Attachments load nahi ho sakin: $error');
+      _showMessage('${_tr('Attachments could not be loaded:')} $error');
     }
   }
 
@@ -103,9 +106,9 @@ class _AttachmentSectionState extends State<AttachmentSection> {
       );
 
       await _loadAttachments();
-      _showMessage('Attachment successfully add ho gayi.');
+      _showMessage(_tr('Attachment added successfully.'));
     } catch (error) {
-      _showMessage('Attachment add nahi hui: $error');
+      _showMessage('${_tr('Could not add attachment:')} $error');
     }
   }
 
@@ -120,7 +123,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
 
       await _addFile(photo.path, photo.name);
     } catch (error) {
-      _showMessage('Camera error: $error');
+      _showMessage('${_tr('Camera error:')} $error');
     }
   }
 
@@ -134,7 +137,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
         await _addFile(photo.path, photo.name);
       }
     } catch (error) {
-      _showMessage('Gallery error: $error');
+      _showMessage('${_tr('Gallery error:')} $error');
     }
   }
 
@@ -156,7 +159,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
         }
       }
     } catch (error) {
-      _showMessage('PDF select nahi ho saki: $error');
+      _showMessage('${_tr('Could not select PDF:')} $error');
     }
   }
 
@@ -183,7 +186,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
       final path = file.path;
 
       if (path == null) {
-        _showMessage('Selected file ka path nahi mila.');
+        _showMessage(_tr('Selected file path was not found.'));
         return;
       }
 
@@ -203,9 +206,9 @@ class _AttachmentSectionState extends State<AttachmentSection> {
       }
 
       await _loadAttachments();
-      _showMessage('Attachment replace ho gayi.');
+      _showMessage(_tr('Attachment replaced successfully.'));
     } catch (error) {
-      _showMessage('Replacement error: $error');
+      _showMessage('${_tr('Replacement error:')} $error');
     }
   }
 
@@ -215,20 +218,20 @@ class _AttachmentSectionState extends State<AttachmentSection> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Attachment'),
+        title: Text(_tr('Delete Attachment')),
         content: const Text(
-          'Kya aap is attachment ko delete karna chahte hain?',
+          _tr('Do you want to delete this attachment?'),
         ),
         actions: [
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(_tr('Cancel')),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: Text(_tr('Delete')),
           ),
         ],
       ),
@@ -242,9 +245,9 @@ class _AttachmentSectionState extends State<AttachmentSection> {
       );
 
       await _loadAttachments();
-      _showMessage('Attachment delete ho gayi.');
+      _showMessage(_tr('Attachment deleted successfully.'));
     } catch (error) {
-      _showMessage('Delete error: $error');
+      _showMessage('${_tr('Delete error:')} $error');
     }
   }
 
@@ -255,7 +258,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
       final file = File(attachment.filePath);
 
       if (!await file.exists()) {
-        _showMessage('Attachment file device par nahi mili.');
+        _showMessage(_tr('Attachment file was not found on this device.'));
         return;
       }
 
@@ -285,11 +288,11 @@ class _AttachmentSectionState extends State<AttachmentSection> {
         _showMessage(
           result.message.isNotEmpty
               ? result.message
-              : 'File open nahi ho saki.',
+              : _tr('Could not open file.'),
         );
       }
     } catch (error) {
-      _showMessage('File open error: $error');
+      _showMessage('${_tr('File open error:')} $error');
     }
   }
 
@@ -412,7 +415,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'Attachments',
+                    _tr('Attachments'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -432,17 +435,17 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                     defaultTargetPlatform == TargetPlatform.iOS)
                   _buildAddButton(
                     icon: Icons.camera_alt,
-                    label: 'Camera',
+                    label: _tr('Camera'),
                     onPressed: _takePhoto,
                   ),
                 _buildAddButton(
                   icon: Icons.photo_library,
-                  label: 'Gallery',
+                  label: _tr('Gallery'),
                   onPressed: _pickPhotos,
                 ),
                 _buildAddButton(
                   icon: Icons.picture_as_pdf,
-                  label: 'Add PDFs',
+                  label: _tr('Add PDFs'),
                   onPressed: _pickPdfs,
                 ),
               ],
@@ -458,7 +461,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Center(
-                  child: Text('No attachments added yet.'),
+                  child: Text(_tr('No attachments added yet.')),
                 ),
               )
             else
@@ -522,11 +525,11 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                       itemBuilder: (context) => const [
                         PopupMenuItem(
                           value: 'replace',
-                          child: Text('Replace'),
+                          child: Text(_tr('Replace')),
                         ),
                         PopupMenuItem(
                           value: 'delete',
-                          child: Text('Delete'),
+                          child: Text(_tr('Delete')),
                         ),
                       ],
                     )

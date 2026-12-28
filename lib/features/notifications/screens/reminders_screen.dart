@@ -91,10 +91,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   TextFormField(
                     controller: title,
                     autofocus: true,
-                    decoration: InputDecoration(
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Reminder title', 'یاددہانی کا عنوان'),
                       border: OutlineInputBorder(),
-                    ),
+                    )),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? appText(context, 'Title is required', 'عنوان درج کرنا ضروری ہے')
                         : null,
@@ -103,18 +103,18 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   TextFormField(
                     controller: note,
                     maxLines: 2,
-                    decoration: InputDecoration(
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Notes (optional)', 'نوٹس (اختیاری)'),
                       border: OutlineInputBorder(),
-                    ),
+                    ), multiline: true),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: category,
-                    decoration: InputDecoration(
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Reminder type', 'یاددہانی کی قسم'),
                       border: OutlineInputBorder(),
-                    ),
+                    ), multiline: true),
                     items: const ['Personal', 'Bill payment', 'Loan payment',
                       'Budget review', 'Savings goal']
                         .map((value) => DropdownMenuItem(

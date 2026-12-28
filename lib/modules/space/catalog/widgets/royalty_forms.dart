@@ -315,7 +315,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-            errorStyle: const TextStyle(height: 0, fontSize: 0),
             suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20))),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
@@ -350,7 +349,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'Required') : appText(context, 'Invalid', 'Invalid')) : appText(context, label, label),
           labelStyle: hasError ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-          errorStyle: const TextStyle(height: 0, fontSize: 0),
           suffixIcon: suffixIcon,
           helperText: helperText,
         ), multiline: lines > 1 || helperText != null),
@@ -377,7 +375,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
       labelStyle: hasError ? TextStyle(color: errorColor) : null,
       floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-      errorStyle: const TextStyle(height: 0, fontSize: 0),
     ));
   }
 

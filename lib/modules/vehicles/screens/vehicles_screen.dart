@@ -817,7 +817,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       child: InkWell(
         onTap: () {
           if (_selectedTabIndex == index) return;
-          _suppressNextPageHaptic = true;
           setState(() => _selectedTabIndex = index);
         },
         child: SizedBox(

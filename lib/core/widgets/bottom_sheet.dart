@@ -20,6 +20,8 @@ abstract final class AppBottomSheet {
       BoxConstraints.tightFor(height: fieldHeight);
   static const BoxConstraints fieldMultilineConstraints =
       BoxConstraints(minHeight: fieldHeight);
+  static const BoxConstraints fieldPrefixIconConstraints =
+      BoxConstraints.tightFor(width: 40, height: fieldHeight);
   static const BoxConstraints fieldSuffixIconConstraints =
       BoxConstraints.tightFor(width: 40, height: fieldHeight);
 
@@ -41,6 +43,8 @@ abstract final class AppBottomSheet {
       constraints: multiline ? fieldMultilineConstraints : fieldConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
+      prefixIconConstraints:
+          decoration.prefixIconConstraints ?? fieldPrefixIconConstraints,
       suffixIconConstraints:
           decoration.suffixIconConstraints ?? fieldSuffixIconConstraints,
       border: fieldBorder(colors.outline),
@@ -60,6 +64,7 @@ abstract final class AppBottomSheet {
       constraints: fieldConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
+      prefixIconConstraints: fieldPrefixIconConstraints,
       suffixIconConstraints: fieldSuffixIconConstraints,
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),

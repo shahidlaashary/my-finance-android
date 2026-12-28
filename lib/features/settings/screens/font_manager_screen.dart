@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:flutter/services.dart';
@@ -412,7 +413,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   }
 
   Future<void> _showRecentlyDeleted() async {
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -456,7 +457,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     try {
       await FontLibraryService.registerBuiltInFont(font);
       if (!mounted) return;
-      await showModalBottomSheet<void>(
+      await AppBottomSheet.show<void>(
         context: context,
         showDragHandle: true,
         isScrollControlled: true,
@@ -488,7 +489,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   Future<void> _showFontDetails(_ManagedFont font) async {
     await _registerFont(font);
     if (!mounted) return;
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

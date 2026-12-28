@@ -101,7 +101,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     return [
       DropdownMenuItem<int?>(
         value: null,
-        child: Text(appText(context, "No linked wallet", "No linked wallet")),
+        child: Text(appText(context, "No linked wallet", "کوئی والٹ منسلک نہیں")),
       ),
       ..._wallets.map((wallet) {
         final id = wallet['id'] as int;
@@ -166,7 +166,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  AppFormSheetHeader(title: goal == null ? appText(context, 'New Goal', 'New Goal') : appText(context, 'Edit Goal', 'Edit Goal'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
+                  AppFormSheetHeader(title: goal == null ? appText(context, 'New Goal', 'نیا ہدف') : appText(context, 'Edit Goal', 'ہدف میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
                   const SizedBox(height: 10),
                   TextFormField(controller: nameController, decoration: decoration('Goal Name', Icons.flag_outlined),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter goal name', 'ہدف کا نام درج کریں') : null),
@@ -229,13 +229,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     maxLines: 2,
                     decoration: decoration('Notes (optional)', Icons.notes_outlined).copyWith(
                       suffixIcon: PopupMenuButton<String>(
-                        tooltip: appText(context, 'Add attachment', 'Add attachment'),
+                        tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
                         icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
                         onSelected: (value) => pickGoalAttachment(value, setSheetState),
                         itemBuilder: (context) => [
-                          PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
-                          PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
-                          PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
+                          PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'کیمرہ'))),
+                          PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
+                          PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
                         ],
                       ),
                     ),
@@ -254,7 +254,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   ],
                   SizedBox(height: 16),
                   Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: 10),
-                    Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(goal == null ? appText(context, 'Create Goal', 'Create Goal') : appText(context, 'Update Goal', 'Update Goal')),
+                    Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(goal == null ? appText(context, 'Create Goal', 'ہدف بنائیں') : appText(context, 'Update Goal', 'ہدف اپ ڈیٹ کریں')),
                       style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, padding: const EdgeInsets.symmetric(vertical: 13)),
                       onPressed: () async {
                         if (!formKey.currentState!.validate()) return;
@@ -318,7 +318,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             keyboardType:
                 const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: appText(context, "Contribution Amount", "Contribution Amount"),
+              labelText: appText(context, "Contribution Amount", "جمع کرانے کی رقم"),
             ),
           ),
           actions: [
@@ -370,7 +370,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             keyboardType:
                 const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: appText(context, "Withdrawal Amount", "Withdrawal Amount"),
+              labelText: appText(context, "Withdrawal Amount", "نکالنے کی رقم"),
             ),
           ),
           actions: [
@@ -423,7 +423,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.error,
               ),
-              child: Text(appText(context, "Delete", "Delete")),
+              child: Text(appText(context, "Delete", "حذف کریں")),
             ),
           ],
         );
@@ -508,7 +508,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     ),
                     PopupMenuItem(
                       value: 'delete',
-                      child: Text(appText(context, "Delete Goal", "Delete Goal")),
+                      child: Text(appText(context, "Delete Goal", "ہدف حذف کریں")),
                     ),
                   ],
                 ),
@@ -623,7 +623,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                       Icon(Icons.savings_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
                                       SizedBox(height: 10),
                                       Text(
-                                        appText(context, "No savings goals yet.", "No savings goals yet."),
+                                        appText(context, "No savings goals yet.", "ابھی بچت کا کوئی ہدف موجود نہیں۔"),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(fontWeight: FontWeight.w700),
                                       ),

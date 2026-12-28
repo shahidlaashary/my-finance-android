@@ -38,15 +38,22 @@ abstract final class AppBottomSheet {
     InputDecoration decoration, {
     bool multiline = false,
   }) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final sharedDecorationTheme = fieldDecorationTheme(context);
+    TextStyle? sharedTextStyle(TextStyle? override, TextStyle? shared) {
+      return shared?.copyWith(color: override?.color) ?? override;
+    }
     return decoration.copyWith(
       constraints: multiline ? fieldMultilineConstraints : fieldConstraints,
+      labelStyle: sharedTextStyle(decoration.labelStyle, sharedDecorationTheme.labelStyle),
+      floatingLabelStyle: sharedTextStyle(decoration.floatingLabelStyle, sharedDecorationTheme.floatingLabelStyle),
+      hintStyle: sharedTextStyle(decoration.hintStyle, sharedDecorationTheme.hintStyle),
+      helperStyle: sharedTextStyle(decoration.helperStyle, sharedDecorationTheme.helperStyle),
       isDense: true,
       contentPadding: fieldContentPadding,
-      prefixIconConstraints:
-          decoration.prefixIconConstraints ?? fieldPrefixIconConstraints,
-      suffixIconConstraints:
-          decoration.suffixIconConstraints ?? fieldSuffixIconConstraints,
+      prefixIconConstraints: fieldPrefixIconConstraints,
+      suffixIconConstraints: fieldSuffixIconConstraints,
       errorStyle: const TextStyle(height: 0, fontSize: 0),
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),
@@ -89,9 +96,6 @@ abstract final class AppBottomSheet {
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,
-    double maxHeightFactor = .70,
-    double keyboardHeightFactor = .80,
-    double cornerRadius = 20,
     Color? backgroundColor,
     Color? barrierColor,
     double? elevation,
@@ -213,11 +217,7 @@ abstract final class AppBottomSheet {
     required VoidCallback? onClose,
     Widget? leading,
     List<Widget>? actions,
-    double height = 44,
-    TextStyle? titleStyle,
-    EdgeInsetsGeometry? padding,
     String closeTooltip = 'Close',
-    bool showDragHandle = false,
   }) {
     return Builder(
       builder: (context) {

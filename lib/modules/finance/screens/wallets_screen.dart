@@ -406,7 +406,7 @@ class _WalletsPageState extends State<WalletsPage> {
                           appText(context, 'Your Wallets', 'آپ کے والٹس'),
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),

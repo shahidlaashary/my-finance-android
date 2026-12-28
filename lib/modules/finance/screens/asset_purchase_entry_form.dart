@@ -264,7 +264,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
               value: (p['id'] as num).toInt().toString(),
               child: Text(p['name'].toString()),
             )),
-            const DropdownMenuItem<String>(
+            DropdownMenuItem<String>(
               value: '__create_party__',
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.person_add_alt_1, size: 18),
@@ -345,7 +345,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           tooltip: appText(context, 'Add attachment', 'Add attachment'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: _attachments,
-          itemBuilder: (context) => const [
+          itemBuilder: (context) => [
             PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
             PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
             PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),

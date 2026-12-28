@@ -363,7 +363,7 @@ extension CatalogSharedLists on CatalogSectionState {
                               Text(emptyTitle, textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.titleMedium),
                               const SizedBox(height: 6),
-                              Text('Tracks added within Releases will appear here.',
+                              Text(appText(context, 'Tracks added within Releases will appear here.', 'Tracks added within Releases will appear here.'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                             ],
@@ -483,7 +483,7 @@ extension CatalogSharedLists on CatalogSectionState {
       await loadRecords();
       if (mounted) showMessage('$kind deleted successfully.');
     } catch (error) {
-      if (mounted) showMessage('Could not delete $kind. It may be linked to other catalog records. $error');
+      if (mounted) showMessage('${appText(context, 'Could not delete this record. It may be linked to other catalog records.', 'Could not delete this record. It may be linked to other catalog records.')} $error');
     }
   }
 

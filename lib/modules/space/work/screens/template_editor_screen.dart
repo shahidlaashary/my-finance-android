@@ -734,7 +734,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<String>(
               value: selectedLabel,
-              decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Show section when',)),
+              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Show section when',)),
               items: fields.keys.map((label) =>
                 DropdownMenuItem(value: label, child: Text(label))).toList(),
               onChanged: (value) => setDialogState(() => selectedLabel = value ?? selectedLabel),
@@ -1091,7 +1091,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 focusNode: _titleFocus,
                 readOnly: !widget.allowTitleEdit,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(
+                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                   labelText: 'Template Name',
                   prefixIcon: Icon(Icons.description_outlined),
                 )),

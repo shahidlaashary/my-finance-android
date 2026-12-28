@@ -264,6 +264,12 @@ class _WalletsPageState extends State<WalletsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => openWalletForm(),
+        tooltip: appText(context, 'Add Wallet', 'والٹ شامل کریں'),
+        mini: true,
+        child: const Icon(Icons.add_rounded),
+      ),
             body: loading
           ? const Center(child: CircularProgressIndicator())
           : Column(

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
@@ -81,9 +82,9 @@ extension CatalogSharedLists on CatalogSectionState {
       children: [
         Icon(Icons.search_off, size: 42, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 12),
-        Text('No matching records', style: Theme.of(context).textTheme.titleMedium),
+        Text(appText(context, 'No matching records', 'No matching records'), style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
-        Text('Try a different search or filter.', textAlign: TextAlign.center,
+        Text(appText(context, 'Try a different search or filter.', 'Try a different search or filter.'), textAlign: TextAlign.center,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ],
     )),
@@ -136,10 +137,10 @@ extension CatalogSharedLists on CatalogSectionState {
             controller: searchController,
             autofocus: true,
             decoration: InputDecoration(
-              hintText: 'Search $tab',
+              hintText: '${appText(context, 'Search', 'Search')} ${appText(context, tab, tab)}',
               prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.primary),
               suffixIcon: query.isEmpty ? null : IconButton(
-                tooltip: 'Clear search',
+                tooltip: appText(context, 'Clear search', 'Clear search'),
                 onPressed: () {
                   searchController.clear();
                   updateView(() => tabSearchQueries.remove(tab));
@@ -218,7 +219,7 @@ extension CatalogSharedLists on CatalogSectionState {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 42, minHeight: 36),
                 iconSize: 20,
-                tooltip: 'Record actions',
+                tooltip: appText(context, 'Record actions', 'Record actions'),
                 onSelected: (action) {
                   if (action == 'edit') {
                     if (onEdit != null) { onEdit(); } else { editNamedRecord(kind, row); }
@@ -229,10 +230,10 @@ extension CatalogSharedLists on CatalogSectionState {
                   }
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                  PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
                   if (onTakedown != null)
-                    const PopupMenuItem(value: 'takedown', child: Text('Takedown')),
-                  const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                    PopupMenuItem(value: 'takedown', child: Text(appText(context, 'Takedown', 'Takedown'))),
+                  PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
                 ],
               ),
       ),
@@ -279,7 +280,7 @@ extension CatalogSharedLists on CatalogSectionState {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 42, minHeight: 36),
                 iconSize: 20,
-                tooltip: 'Record actions',
+                tooltip: appText(context, 'Record actions', 'Record actions'),
                 onSelected: (action) {
                   if (action == 'edit') {
                     editNamedRecord('Artist', artist);
@@ -288,8 +289,8 @@ extension CatalogSharedLists on CatalogSectionState {
                   }
                 },
                 itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                  PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
+                  PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
                 ],
               ),
       ),
@@ -325,10 +326,10 @@ extension CatalogSharedLists on CatalogSectionState {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.search_off_rounded, size: 48, color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(height: 12),                      Text('No matching records',
+                      const SizedBox(height: 12),                      Text(appText(context, 'No matching records', 'No matching records'),
                         style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 6),
-                      Text('Try another search or filter.',
+                      Text(appText(context, 'Try another search or filter.', 'Try another search or filter.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: scheme.onSurfaceVariant)),
                     ],
@@ -446,11 +447,11 @@ extension CatalogSharedLists on CatalogSectionState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete $kind?'),
-        content: Text('Delete "$name"? This action cannot be undone.'),
+        title: Text('${appText(context, 'Delete', 'Delete')} ${appText(context, kind, kind)}?'),
+        content: Text('${appText(context, 'Delete', 'Delete')} "$name"? ${appText(context, 'This action cannot be undone.', 'This action cannot be undone.')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
         ],
       ),
     );
@@ -503,13 +504,13 @@ extension CatalogSharedLists on CatalogSectionState {
       child: Padding(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [SizedBox(width: 34, height: 34, child: FittedBox(child: leading)), const Spacer(),
           if (selectionMode) Checkbox(visualDensity: VisualDensity.compact, value: selected, onChanged: (_) => toggleRecordSelection(kind, row))
-          else PopupMenuButton<String>(padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 42, minHeight: 36), iconSize: 20, tooltip: 'Record actions',
+          else PopupMenuButton<String>(padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 42, minHeight: 36), iconSize: 20, tooltip: appText(context, 'Record actions', 'Record actions'),
             onSelected: (action) { if (action == 'edit') { switch (kind) {
               case 'Artist': editNamedRecord('Artist', row); break;
               case 'Release': editRelease(row); break; case 'Royalty': editRoyalty(row); break;
               case 'Composition': openForm('Composition', existing: row); break;
             }} else if (action == 'delete') { deleteCatalogRecord(kind, row); } },
-            itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('Edit')), PopupMenuItem(value: 'delete', child: Text('Delete'))],
+            itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))), PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete')))],
           ),
         ]), const SizedBox(height: 8),
         Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),

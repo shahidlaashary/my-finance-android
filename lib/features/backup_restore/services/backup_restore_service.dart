@@ -171,8 +171,10 @@ class BackupRestoreService {
       final financeFile = File(p.join(staging.path, _databaseFileName));
       final aiMusicDatabaseFile = File(p.join(staging.path, _aiMusicDatabaseFileName));
       final spaceDirectory = Directory(p.join(staging.path, 'workspace'));
+      final workspaceDatabaseFile = File(p.join(spaceDirectory.path, 'workspace.db'));
       if (!await manifestFile.exists() || !await financeFile.exists() ||
-          !await aiMusicDatabaseFile.exists() || !await spaceDirectory.exists()) {
+          !await aiMusicDatabaseFile.exists() || !await spaceDirectory.exists() ||
+          !await workspaceDatabaseFile.exists()) {
         throw const FormatException('This is not a complete My Finance backup.');
       }
       final manifest = jsonDecode(await manifestFile.readAsString());
@@ -180,6 +182,17 @@ class BackupRestoreService {
           manifest['format'] != 'my_finance_full_backup' ||
           manifest['version'] != _backupVersion) {
         throw const FormatException('This backup format is not supported.');
+      }
+      // Reject truncated/corrupt SQLite files before replacing any live app data.
+      await _validateSqliteDatabase(financeFile);
+      await _validateSqliteDatabase(aiMusicDatabaseFile);
+      await _validateSqliteDatabase(workspaceDatabaseFile);
+      final preferencesFile = File(p.join(staging.path, 'preferences.json'));
+      if (await preferencesFile.exists()) {
+        final savedPreferences = jsonDecode(await preferencesFile.readAsString());
+        if (savedPreferences is! Map) {
+          throw const FormatException('Backup preferences are invalid.');
+        }
       }
 
       final databaseDirectory = Directory(await getDatabasesPath());
@@ -329,6 +342,22 @@ class BackupRestoreService {
       }
     } finally {
       if (await staging.exists()) await staging.delete(recursive: true);
+    }
+  }
+
+  Future<void> _validateSqliteDatabase(File file) async {
+    Database? database;
+    try {
+      database = await openDatabase(file.path, readOnly: true);
+      final result = await database.rawQuery('PRAGMA integrity_check');
+      if (result.isEmpty || result.first.values.first?.toString().toLowerCase() != 'ok') {
+        throw FormatException('Database integrity check failed: ${p.basename(file.path)}.');
+      }
+    } catch (error) {
+      if (error is FormatException) rethrow;
+      throw FormatException('Backup database is unreadable: ${p.basename(file.path)}.');
+    } finally {
+      await database?.close();
     }
   }
 

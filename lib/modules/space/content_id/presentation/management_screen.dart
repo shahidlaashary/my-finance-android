@@ -421,6 +421,7 @@ class _ManagementScreenState extends State<ManagementScreen>
             ),
           Expanded(
             child: TabBarView(
+              physics: const NeverScrollableScrollPhysics(),
               controller: _tabs,
               children: [
                 _systemTab(),

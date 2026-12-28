@@ -72,7 +72,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                       AppBottomSheet.header(
                         title: appText(context, "Create Committee", "کمیٹی بنائیں"),
                         onClose: () => Navigator.pop(sheetContext, false),
@@ -90,13 +90,13 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                 textCapitalization: TextCapitalization.words,
                                 decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Committee name", "کمیٹی کا نام"))),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                               TextField(
                                 controller: amount,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Installment amount", "قسط کی رقم"))),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                               DropdownButtonFormField<String>(
                                 value: frequency,
                                 decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Frequency", "مدت"))),
@@ -107,7 +107,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   if (v != null) setSheetState(() => frequency = v);
                                 },
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                               TextField(
                                 controller: members,
                                 minLines: 3,
@@ -162,7 +162,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                       child: Text(appText(context, "Cancel", "منسوخ کریں")),
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
+                                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                                   Expanded(
                                     child: FilledButton(
                                       onPressed: () => Navigator.pop(sheetContext, true),
@@ -221,7 +221,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       ]),
       body: loading ? Center(child:CircularProgressIndicator()) :
         committees.isEmpty ? Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
-          Icon(Icons.groups_outlined,size:56,color:Theme.of(context).hintColor), const SizedBox(height:12),
+          Icon(Icons.groups_outlined,size:56,color:Theme.of(context).hintColor), const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           Text(appText(context, "No committees yet", "ابھی کوئی کمیٹی موجود نہیں"),style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
           const SizedBox(height:6), Text(appText(context, "Create a fixed-turn committee and add its members.", "مقررہ باری والی کمیٹی بنائیں اور اس کے ارکان شامل کریں۔"),textAlign:TextAlign.center),
           const SizedBox(height:16), FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:Text(appText(context, "Create Committee", "کمیٹی بنائیں"))),

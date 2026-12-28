@@ -355,10 +355,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                               content: TextField(
                                 controller: controller,
                                 autofocus: true,
-                                decoration: InputDecoration(
+                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                   labelText: 'Clause name',
                                   border: OutlineInputBorder(),
-                                ),
+                                )),
                               ),
                               actions: [
                                 TextButton(
@@ -489,7 +489,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         content: TextField(
           controller: nameController,
           autofocus: true,
-          decoration: InputDecoration(labelText: 'Clause name', border: OutlineInputBorder()),
+          decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Clause name', border: OutlineInputBorder())),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Cancel", "Cancel"))),
@@ -567,10 +567,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           title: Text(appText(context, "Find & Replace", "Find & Replace")),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: findController, autofocus: true,
-              decoration: InputDecoration(labelText: 'Find text', isDense: true)),
+              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Find text', isDense: true))),
             const SizedBox(height: 10),
             TextField(controller: replaceController,
-              decoration: InputDecoration(labelText: 'Replace with', isDense: true)),
+              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Replace with', isDense: true))),
             const SizedBox(height: 8),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
@@ -735,7 +735,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<String>(
               value: selectedLabel,
-              decoration: const InputDecoration(labelText: 'Show section when', isDense: true),
+              decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Show section when', isDense: true)),
               items: fields.keys.map((label) =>
                 DropdownMenuItem(value: label, child: Text(label))).toList(),
               onChanged: (value) => setDialogState(() => selectedLabel = value ?? selectedLabel),
@@ -745,11 +745,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               controller: contentController,
               minLines: 3,
               maxLines: 6,
-              decoration: InputDecoration(
+              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                 labelText: 'Conditional content',
                 hintText: 'This clause appears only when the selected field has a value.',
                 border: OutlineInputBorder(),
-              ),
+              ), multiline: true),
             ),
           ]),
           actions: [
@@ -1093,12 +1093,12 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 focusNode: _titleFocus,
                 readOnly: !widget.allowTitleEdit,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
+                decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(
                   labelText: 'Template Name',
                   isDense: true,
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.description_outlined),
-                ),
+                )),
               ),
             ),
           if (!_previewMode) _buildToolbar(colors),
@@ -1424,10 +1424,10 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
                   controller: controller,
                   minLines: 3,
                   maxLines: 7,
-                  decoration: InputDecoration(
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: 'Content',
                     border: OutlineInputBorder(),
-                  ),
+                  ), multiline: true),
                 ),
                 actions: [
                   TextButton(onPressed: () => Navigator.pop(dialogContext, 'cancel'), child: Text(appText(context, "Cancel", "Cancel"))),
@@ -1616,7 +1616,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                           padding: const EdgeInsets.all(3),
                           child: TextField(
                             controller: cells[r][col],
-                            decoration: InputDecoration(
+                            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                               isDense: true,
                               labelText: r == 0 ? 'Header ${col + 1}' : 'Cell',
                               border: const OutlineInputBorder(),
@@ -1640,7 +1640,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                                     child: Text(entry.key),
                                   )).toList(),
                               ),
-                            ),
+                            )),
                           ),
                         ),
                       ),
@@ -1660,7 +1660,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: nextAlignment,
-                  decoration: InputDecoration(labelText: 'Cell text alignment', isDense: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Cell text alignment', isDense: true)),
                   items: [
                     DropdownMenuItem(value: 'left', child: Text(appText(context, "Left", "Left"))),
                     DropdownMenuItem(value: 'center', child: Text(appText(context, "Center", "Center"))),
@@ -1671,7 +1671,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: nextBorderColor,
-                  decoration: InputDecoration(labelText: 'Border color', isDense: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Border color', isDense: true)),
                   items: [
                     DropdownMenuItem(value: 'outline', child: Text(appText(context, "Theme outline", "Theme outline"))),
                     DropdownMenuItem(value: 'black', child: Text(appText(context, "Black", "Black"))),
@@ -1683,7 +1683,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: nextHeaderColor,
-                  decoration: InputDecoration(labelText: 'Header background', isDense: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Header background', isDense: true)),
                   items: [
                     DropdownMenuItem(value: 'surface', child: Text(appText(context, "Theme surface", "Theme surface"))),
                     DropdownMenuItem(value: 'grey', child: Text(appText(context, "Grey", "Grey"))),

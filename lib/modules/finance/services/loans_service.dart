@@ -1058,6 +1058,15 @@ class LoansService {
           );
         }
       }
+      final adjustments = await txn.query(
+        'loan_adjustments',
+        columns: ['id'],
+        where: 'loan_id = ?',
+        whereArgs: [loanId],
+      );
+      if (adjustments.isNotEmpty && (amount - loan.amount).abs() > 0.000001) {
+        throw Exception('Loan amount cannot be changed after Increase or Interest entries have been added. You can still update the dates, description and notes.');
+      }
       final repayments = await txn.query(
         'loan_repayments',
         columns: ['amount'],
@@ -1394,6 +1403,25 @@ class LoansService {
           );
         }
 
+        for (final action in adjustments) {
+          final type = action['action_type']?.toString();
+          final amount = (action['amount'] as num?)?.toDouble() ?? 0;
+          final walletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
+          if ((type != 'increase' && type != 'interest') ||
+              !amount.isFinite || amount <= 0 ||
+              (type == 'interest' && walletId != 0) || walletId < 0) {
+            throw Exception('An archived loan adjustment contains invalid details.');
+          }
+          if (type == 'increase' && walletId > 0) {
+            final rows = await txn.query('wallets', columns: ['currency'],
+              where: 'id = ?', whereArgs: [walletId], limit: 1);
+            if (rows.isEmpty) throw Exception('An increase wallet no longer exists. Restore the wallet first.');
+            final walletCurrency = (rows.first['currency']?.toString() ?? 'PKR').toUpperCase();
+            final loanCurrency = (record['currency']?.toString() ?? 'PKR').toUpperCase();
+            if (walletCurrency != loanCurrency) throw Exception('An increase wallet currency has changed.');
+            addWalletDelta(walletId, loanType == 'given' ? -amount : amount);
+          }
+        }
         for (final entry in walletDeltas.entries) {
           final walletRows = await txn.query(
             'wallets',
@@ -1419,25 +1447,6 @@ class LoansService {
           );
         }
 
-        for (final action in adjustments) {
-          final type = action['action_type']?.toString();
-          final amount = (action['amount'] as num?)?.toDouble() ?? 0;
-          final walletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
-          if ((type != 'increase' && type != 'interest') ||
-              !amount.isFinite || amount <= 0 ||
-              (type == 'interest' && walletId != 0) || walletId < 0) {
-            throw Exception('An archived loan adjustment contains invalid details.');
-          }
-          if (type == 'increase' && walletId > 0) {
-            final rows = await txn.query('wallets', columns: ['currency'],
-              where: 'id = ?', whereArgs: [walletId], limit: 1);
-            if (rows.isEmpty) throw Exception('An increase wallet no longer exists. Restore the wallet first.');
-            final walletCurrency = (rows.first['currency']?.toString() ?? 'PKR').toUpperCase();
-            final loanCurrency = (record['currency']?.toString() ?? 'PKR').toUpperCase();
-            if (walletCurrency != loanCurrency) throw Exception('An increase wallet currency has changed.');
-            addWalletDelta(walletId, loanType == 'given' ? -amount : amount);
-          }
-        }
         record.remove('borrower_name');
         record.remove('borrower_phone');
         await txn.insert('loans', record);

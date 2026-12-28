@@ -287,7 +287,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     prefixIcon: const Icon(Icons.search_rounded), filled: true,
                     fillColor: theme.colorScheme.surfaceContainerHighest,)),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 Expanded(child: ListView.separated(itemCount: filtered.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 4),
                   itemBuilder: (context, index) {

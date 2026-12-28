@@ -196,10 +196,9 @@ class _StatsScreenState extends State<StatsScreen> {
         endDate: end,
         currency: selected,
       );
-      final trendStart = DateTime(DateTime.now().year, DateTime.now().month - 5, 1);
       final trend = await _reports.getMonthlyTrend(
-        startDate: trendStart,
-        endDate: DateTime.now(),
+        startDate: start,
+        endDate: end,
         currency: selected,
       );
       final categories = await _reports.getCategoryBreakdown(
@@ -297,8 +296,11 @@ class _StatsScreenState extends State<StatsScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: _trend.map((row) {
-              final month = DateTime.tryParse('${row['month']}-01');
-              final label = month == null ? row['month'].toString() : DateFormat('MMM').format(month);
+              final bucket = DateTime.tryParse(row['period']?.toString() ?? '');
+              final isDailyTrend = _endDate.difference(_startDate).inDays <= 31;
+              final label = bucket == null
+                  ? row['month'].toString()
+                  : DateFormat(isDailyTrend ? 'd' : 'MMM').format(bucket);
               final income = (row['income'] as num?)?.toDouble() ?? 0;
               final expense = (row['expense'] as num?)?.toDouble() ?? 0;
               final incomeFactor = maxValue <= 0 ? 0.0 : (income / maxValue).clamp(0.0, 1.0).toDouble();
@@ -797,7 +799,7 @@ class _StatsScreenState extends State<StatsScreen> {
                         )),
                       ]),
                       const SizedBox(height: 18),                      Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        _sectionTitle(appText(context, 'Monthly Trend', 'Monthly Trend'), subtitle: appText(context, 'Last 6 months', 'Last 6 months')),
+                        _sectionTitle(appText(context, 'Monthly Trend', 'Monthly Trend'), subtitle: _period == 'This Week' ? 'Last 7 days' : _period == 'Custom' ? '${DateFormat('dd MMM').format(_startDate)} – ${DateFormat('dd MMM').format(_endDate)}' : _period),
                         _buildTrend(),
                       ]))),
                       const SizedBox(height: 14),
@@ -807,7 +809,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       ]))),
                       const SizedBox(height: 14),
                       Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        _sectionTitle(appText(context, 'Cash Flow Waves', 'Cash Flow Waves'), subtitle: appText(context, 'Last 6 months', 'Last 6 months')),
+                        _sectionTitle(appText(context, 'Cash Flow Waves', 'Cash Flow Waves'), subtitle: _period == 'This Week' ? 'Last 7 days' : _period == 'Custom' ? '${DateFormat('dd MMM').format(_startDate)} – ${DateFormat('dd MMM').format(_endDate)}' : _period),
                         _buildCashFlowWave(),
                       ]))),
                       const SizedBox(height: 14),

@@ -133,7 +133,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
               Row(children: [Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'Start Date', 'آغاز کی تاریخ'), style: const TextStyle(fontWeight: FontWeight.w600))]),
               const SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(_start), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
             ])))),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
           Expanded(child: InkWell(onTap: () => _pickDate(false), borderRadius: BorderRadius.circular(12),
             child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'End Date', 'اختتامی تاریخ'), style: const TextStyle(fontWeight: FontWeight.w600))]),

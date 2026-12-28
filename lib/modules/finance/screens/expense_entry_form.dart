@@ -128,10 +128,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
     ));
   }
 

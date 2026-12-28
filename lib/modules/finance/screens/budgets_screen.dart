@@ -191,10 +191,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AppBottomSheet.header(title: budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Edit Budget', 'بجٹ میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   TextFormField(controller: nameController, decoration: decoration('Budget Name', Icons.pie_chart_outline),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter budget name', 'بجٹ کا نام درج کریں') : null),
-                  SizedBox(height: 12),
+                  SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Row(children: [
                     Expanded(child: TextFormField(
                       controller: amountController,
@@ -202,7 +202,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       decoration: decoration('Budget Limit', Icons.currency_exchange),
                       validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid budget amount' : null; },
                     )),
-                    SizedBox(width: 10),
+                    SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(child: DropdownButtonFormField<String>(
                       value: currency, isExpanded: true,
                       decoration: decoration('Currency', Icons.payments_outlined),
@@ -210,7 +210,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       onChanged: (v) { if (v != null) setSheetState(() => currency = v); },
                     )),
                   ]),
-                  SizedBox(height: 12),
+                  SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Row(children: [
                     Expanded(child: DropdownButtonFormField<String?>(
                       value: category, isExpanded: true,
@@ -219,7 +219,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         ..._categories.map((c) => DropdownMenuItem<String?>(value: c['name'].toString(), child: Text(c['name'].toString(), overflow: TextOverflow.ellipsis)))],
                       onChanged: (v) => setSheetState(() => category = v),
                     )),
-                    SizedBox(width: 10),
+                    SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(child: DropdownButtonFormField<String>(
                       value: period, isExpanded: true,
                       decoration: decoration('Budget Period', Icons.calendar_view_month),
@@ -253,7 +253,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       ])),
                     )),
                   ]),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: notesController,
                     maxLines: 2,
@@ -278,8 +278,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         style: TextStyle(color: Theme.of(context).colorScheme.primary),
                       ),
                     ),
-                  SizedBox(height: 12),
-                  Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: 10),
+                  SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Update Budget', 'بجٹ اپ ڈیٹ کریں')),
                       style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, padding: const EdgeInsets.symmetric(vertical: 13)),
                       onPressed: () async {
@@ -489,7 +489,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 10),
+            SizedBox(height: AppBottomSheet.fieldVerticalGap),
             Text(
               '${DateFormat('dd MMM yyyy').format(budget.startDate)}  —  ${DateFormat('dd MMM yyyy').format(budget.endDate)}',
               style: TextStyle(
@@ -608,7 +608,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(Icons.pie_chart_outline, size: 48, color: Theme.of(context).colorScheme.primary),
-                                      SizedBox(height: 10),
+                                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                       Text(
                                         appText(context, "No budgets found.", "کوئی بجٹ نہیں ملا۔"),
                                         textAlign: TextAlign.center,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
@@ -71,8 +71,9 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     String frequency = 'Monthly';
     DateTime start = DateTime.now();
     final formKey = GlobalKey<FormState>();
-    final result = await AppFormSheet.show<bool>(
+    final result = await BottomSheet.show<bool>(
       context: context,
+      useSharedSurface: true,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -90,7 +91,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      AppFormSheetHeader(
+                      BottomSheet.header(
                         title: direction == 'sell' ? appText(context, 'Give / Sell on Installments', 'قسطوں پر دیں / فروخت کریں') : appText(context, 'Take / Buy on Installments', 'قسطوں پر لیں / خریدیں'),
                         onClose: () => Navigator.pop(sheetContext, false),
 
@@ -249,7 +250,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final total = (c['total_amount'] as num).toDouble();
     final paid = (c['paid_amount'] as num).toDouble();
     final remaining = (total - paid).clamp(0.0, total);
-    await AppBottomSheet.show(context: context, isScrollControlled: true, showDragHandle: true,
+    await BottomSheet.show(context: context, isScrollControlled: true, showDragHandle: true,
       builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
         child: SizedBox(height: MediaQuery.of(ctx).size.height * .72, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(c['item_name'].toString(), style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
@@ -374,7 +375,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
   }
 
   void _showAddMenu() {
-    AppBottomSheet.show(context: context, showDragHandle: true, builder: (ctx) => SafeArea(child: Padding(
+    BottomSheet.show(context: context, showDragHandle: true, builder: (ctx) => SafeArea(child: Padding(
       padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),

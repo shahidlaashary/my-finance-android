@@ -616,6 +616,83 @@ class LoansService {
     return loanId;
   }
 
+  /// Loan mein principal increase ya accrued interest add karta hai.
+  /// Interest kabhi wallet ko move nahi karta; Increase wallet optional hai.
+  static Future<int> addLoanAdjustment({
+    required int loanId,
+    required String actionType,
+    required double amount,
+    required int walletId,
+    required String actionDate,
+    String notes = '',
+  }) async {
+    final normalizedType = actionType.trim().toLowerCase();
+    if (normalizedType != 'increase' && normalizedType != 'interest') {
+      throw Exception('Select Increase or Interest.');
+    }
+    if (!amount.isFinite || amount <= 0) {
+      throw Exception('Enter a valid amount greater than zero.');
+    }
+    if (normalizedType == 'interest' && walletId != 0) {
+      throw Exception('Interest must not be linked to a wallet.');
+    }
+    final db = await _database;
+    final id = await db.transaction((txn) async {
+      final rows = await txn.query('loans', where: 'id = ?', whereArgs: [loanId], limit: 1);
+      if (rows.isEmpty) throw Exception('Loan was not found.');
+      final loan = LoansModel.fromMap(rows.first);
+      if (loan.isAssetLinked) throw Exception('Asset-linked loans cannot be increased here.');
+      _validateLoanType(loan.loanType);
+      if (walletId > 0 && normalizedType == 'increase') {
+        final walletCurrency = await _getWalletCurrency(txn, walletId);
+        if (walletCurrency != loan.currency.trim().toUpperCase()) {
+          throw Exception('Selected wallet currency does not match this loan currency.');
+        }
+        final balance = await _getWalletBalance(txn, walletId);
+        if (loan.loanType == 'given' && balance + 0.000001 < amount) {
+          throw Exception('Insufficient wallet balance.');
+        }
+        await _changeWalletBalance(
+          txn,
+          walletId: walletId,
+          amount: loan.loanType == 'given' ? -amount : amount,
+        );
+      }
+      final nextAmount = loan.amount + amount;
+      final nextRemaining = loan.remainingAmount + amount;
+      if (!nextAmount.isFinite || !nextRemaining.isFinite) {
+        throw Exception('The updated loan amount is invalid.');
+      }
+      final adjustmentId = await txn.insert('loan_adjustments', {
+        'loan_id': loanId,
+        'action_type': normalizedType,
+        'amount': amount,
+        'wallet_id': normalizedType == 'increase' ? walletId : 0,
+        'action_date': actionDate,
+        'notes': notes.trim(),
+        'created_at': DateTime.now().toIso8601String(),
+      });
+      await txn.update('loans', {
+        'amount': nextAmount,
+        'remaining_amount': nextRemaining,
+        'status': 'active',
+      }, where: 'id = ?', whereArgs: [loanId]);
+      return adjustmentId;
+    });
+    AppRefreshController.notifyChanged();
+    return id;
+  }
+
+  static Future<List<Map<String, dynamic>>> getLoanAdjustments(int loanId) async {
+    final db = await _database;
+    return db.query(
+      'loan_adjustments',
+      where: 'loan_id = ?',
+      whereArgs: [loanId],
+      orderBy: 'action_date DESC, id DESC',
+    );
+  }
+
   static Future<double?> _getCurrencyRate(Transaction txn, String currency) async {
     final normalized = currency.trim().toUpperCase();
     final settings = await txn.query('app_settings', columns: ['setting_value'],

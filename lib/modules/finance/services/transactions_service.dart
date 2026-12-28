@@ -521,6 +521,7 @@ class TransactionsService {
     String? category,
     required String note,
     required String date,
+    String description = '',
     double transferFee = 0,
     String? foreignCurrency,
     double? foreignAmount,
@@ -543,6 +544,7 @@ class TransactionsService {
         'exchange_rate': normalized == 'Transfer' ? (exchangeRate ?? ((toAmount ?? amount) / amount)) : null,
         'balance_delta': null,
         'category': normalized == 'Transfer' ? '' : (category ?? ''),
+        'description': description,
         'note': note,
         'date': date,
         'created_at': now,
@@ -574,6 +576,7 @@ class TransactionsService {
     String? category,
     required String note,
     required String date,
+    String description = '',
     double? transferFee,
   }) async {
     final db = await _database;

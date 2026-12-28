@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RoyaltyReport extends StatefulWidget {
@@ -82,7 +84,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
         value: value,
         isExpanded: true,
         decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true),
-        items: options.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+        items: options.map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
         onChanged: onChanged,
       );
 
@@ -91,22 +93,22 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
         physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
         padding: widget.embedded ? EdgeInsets.zero : EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
         children: [
-          Text('Filters', style: Theme.of(context).textTheme.titleMedium),
+          Text(appText(context, 'Filters', 'Filters'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: filter('Record type', type, const ['All', 'Received', 'Paid'],
+            Expanded(child: filter(appText(context, 'Record type', 'Record type'), type, const ['All', 'Received', 'Paid'],
               (v) => setState(() => type = v ?? 'All'))),
             const SizedBox(width: 8),
-            Expanded(child: filter('Currency', selectedCurrency, ['All', ...currencies],
+            Expanded(child: filter(appText(context, 'Currency', 'Currency'), selectedCurrency, ['All', ...currencies],
               (v) => setState(() => currency = v ?? 'All'))),
           ]),
           const SizedBox(height: 8),
-          filter('Period', period, const ['All time', '30 days', '90 days', '12 months'],
+          filter(appText(context, 'Period', 'Period'), period, const ['All time', '30 days', '90 days', '12 months'],
             (v) => setState(() => period = v ?? 'All time')),
           const SizedBox(height: 18),
-          Text('Totals by currency', style: Theme.of(context).textTheme.titleMedium),
+          Text(appText(context, 'Totals by currency', 'Totals by currency'), style: Theme.of(context).textTheme.titleMedium),
           if (totals.isEmpty)
-            const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('No royalty records match these filters.')))
+            const Card(child: Padding(padding: EdgeInsets.all(14), child: Text(appText(context, 'No royalty records match these filters.', 'No royalty records match these filters.'))))
           else
             ...totals.entries.map((entry) => Card(
               child: Padding(
@@ -114,8 +116,8 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 8),
-                  Text('Royalty received: ${_money(entry.value['received']!)}'),
-                  Text('Royalties paid: ${_money(entry.value['paid']!)}',
+                  Text('${appText(context, 'Royalty received:', 'Royalty received:')} ${_money(entry.value['received']!)}'),
+                  Text('${appText(context, 'Royalties paid:', 'Royalties paid:')} ${_money(entry.value['paid']!)}',
                     style: Theme.of(context).textTheme.titleMedium),
                 ]),
               ),
@@ -123,7 +125,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
           if (widget.showRecords) ...[
           const SizedBox(height: 18),
           if (rows.isEmpty)
-            const Text('No royalty records.')
+            Text(appText(context, 'No royalty records.', 'No royalty records.'))
           else
             ...rows.map((row) {
               final received = row['record_type'] == 'received';
@@ -138,20 +140,20 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                     ?.toString()
                     .trim();
                 final sourceName = partnerName == null || partnerName.isEmpty
-                    ? partnerType
+                    ? appText(context, partnerType, partnerType)
                     : partnerName;
                 return Card(
                   child: ListTile(
                     leading: const Icon(Icons.call_received_rounded),
                     title: Text(sourceName),
                     subtitle: Text([
-                      partnerType,
+                      appText(context, partnerType, partnerType),
                       row['label_name']?.toString(),
                     ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ')),
                     trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text('${_money(_amount(row, 'net_amount'))} $code'),
-                        Text('Net received', style: Theme.of(context).textTheme.labelSmall),
+                        Text(appText(context, 'Net received', 'Net received'), style: Theme.of(context).textTheme.labelSmall),
                       ]),
                   ),
                 );
@@ -160,8 +162,8 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
               return Card(
                 child: ListTile(
                   leading: const Icon(Icons.payments_outlined),
-                  title: Text(row['recipient_name']?.toString() ?? 'Recipient'),
-                  subtitle: Text('${row['payment_date'] ?? '—'} • Receipt: ${row['receipt_number'] ?? '—'}'),
+                  title: Text(row['recipient_name']?.toString() ?? appText(context, 'Recipient', 'Recipient')),
+                  subtitle: Text('${row['payment_date'] ?? '—'} • ${appText(context, 'Receipt:', 'Receipt:')} ${row['receipt_number'] ?? '—'}'),
                   trailing: Text('${_money(amount)} $code'),
                 ),
               );

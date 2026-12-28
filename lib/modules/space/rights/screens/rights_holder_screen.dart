@@ -3,7 +3,7 @@ import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import '../services/rights_management_service.dart';
 import '../widgets/rights_forms.dart';
 
@@ -38,8 +38,9 @@ class _RightsHolderScreenState extends State<RightsHolderScreen> {
   String _subtitle(Map<String, Object?> row) => row['holder_type']?.toString() ?? 'Rights Holder';
 
   Future<void> _openForm({Map<String, Object?>? record}) async {
-    await AppFormSheet.show<void>(
-      context: context, useRootNavigator: true, isScrollControlled: true,
+    await BottomSheet.show<void>(
+      context: context,
+      useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
       useSafeArea: true, showDragHandle: true, backgroundColor: Colors.transparent,
       manageKeyboardInsets: true,
       builder: (_) => _RightsHolderScreenEntry(record: record),
@@ -198,7 +199,7 @@ class _RightsHolderScreenEntryState extends State<_RightsHolderScreenEntry> {
   Widget build(BuildContext context) {
     final editing = widget.record != null;
     return Column(children: [
-      AppFormSheetHeader(title: '${editing ? 'Edit' : 'Add'} Rights Holder',
+      BottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Rights Holder',
         onClose: () => Navigator.of(context).pop(),
 
         titleStyle: Theme.of(context).textTheme.titleLarge),

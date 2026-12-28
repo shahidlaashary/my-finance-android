@@ -6,7 +6,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 InputDecoration eStampVendorInputDecoration(BuildContext context, String label) {
   final outline = AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline);
-  return InputDecoration(
+  return AppBottomSheet.fieldDecoration(context, InputDecoration(
     labelText: label,
     border: outline,
     enabledBorder: outline,
@@ -18,7 +18,7 @@ InputDecoration eStampVendorInputDecoration(BuildContext context, String label) 
     constraints: AppBottomSheet.fieldConstraints,
     isDense: true,
     contentPadding: AppBottomSheet.fieldContentPadding,
-  );
+  ));
 }
 
 /// Shared Add/Edit dialog used by Manage Vendors and Agreement creation.

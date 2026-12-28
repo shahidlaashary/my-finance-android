@@ -1078,9 +1078,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                 child: Transform.translate(
                                   offset: const Offset(0, 1),
                                   child: InputDecorator(
-                                    decoration: _fieldDecoration('Wallet Type').copyWith(
-                                      
-                                    ),
+                                    decoration: _fieldDecoration('Wallet Type'),
                                     child: Row(children: [
                                     Icon(_walletTypeIcons[selectedType] ?? Icons.wallet_outlined,
                                       size: 19, color: Theme.of(context).colorScheme.primary),
@@ -1113,7 +1111,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ),
                       ],
 
-                      SizedBox(height: 8),
+                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
                       Text(appText(context, "Wallet Icon", "والٹ کا آئیکن"),
                         style: TextStyle(
                           fontSize: 13,
@@ -1124,7 +1122,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       SizedBox(height: 5),
                       _buildIconPicker(),
 
-                      SizedBox(height: 8),
+                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
 
                       // Currency aur amount aik hi row mein.
                       IntrinsicHeight(
@@ -1224,7 +1222,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ],
                       ),
 
-                      SizedBox(height: 8),
+                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
                       Row(
                         children: [
                           Expanded(

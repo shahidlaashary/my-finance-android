@@ -65,16 +65,16 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     controller: nameController,
                     autofocus: true,
                     textCapitalization: TextCapitalization.words,
-                    decoration: InputDecoration(labelText: appText(context, 'Name', 'Name')),
+                    decoration: InputDecoration(labelText: appText(context, 'Name', 'نام')),
                     validator: (value) => value == null || value.trim().isEmpty ? appText(context, 'Name is required', 'نام درج کرنا ضروری ہے') : null,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: type,
-                    decoration: InputDecoration(labelText: appText(context, 'Type', 'Type')),
+                    decoration: InputDecoration(labelText: appText(context, 'Type', 'قسم')),
                     items: [
-                      DropdownMenuItem(value: 'region', child: Text(appText(context, 'Region', 'Region'))),
-                      DropdownMenuItem(value: 'country', child: Text(appText(context, 'Country', 'Country'))),
+                      DropdownMenuItem(value: 'region', child: Text(appText(context, 'Region', 'علاقہ'))),
+                      DropdownMenuItem(value: 'country', child: Text(appText(context, 'Country', 'ملک'))),
                     ],
                     onChanged: (value) => setDialogState(() {
                       type = value ?? 'country';
@@ -86,7 +86,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: regions.contains(parent) ? parent : null,
-                      decoration: InputDecoration(labelText: appText(context, 'Region', 'Region')),
+                      decoration: InputDecoration(labelText: appText(context, 'Region', 'علاقہ')),
                       items: regions.map((region) => DropdownMenuItem(value: region, child: Text(region))).toList(),
                       onChanged: (value) => setDialogState(() => parent = value),
                       validator: (value) => value == null ? appText(context, 'Select a region', 'علاقہ منتخب کریں') : null,
@@ -96,7 +96,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, 'Cancel', 'Cancel'))),
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
               FilledButton(
                 onPressed: () async {
                   if (!formKey.currentState!.validate()) return;
@@ -129,10 +129,10 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(appText(context, 'Delete Territory?', 'Delete Territory?')),
-        content: Text('${appText(context, 'Delete', 'Delete')} ${row['name']}? ${appText(context, 'If it is a region, its country entries will also be deleted.', 'If it is a region, its country entries will also be deleted.')}'),
+        content: Text('${appText(context, 'Delete', 'حذف کریں')} ${row['name']}? ${appText(context, 'If it is a region, its country entries will also be deleted.', 'If it is a region, its country entries will also be deleted.')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'حذف کریں'))),
         ],
       ),
     );
@@ -189,8 +189,8 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
           if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(appText(context, 'Territories could not be loaded.', 'Territories could not be loaded.')),
-            TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: Text(appText(context, 'Retry', 'Retry'))),
+            Text(appText(context, 'Territories could not be loaded.', 'علاقے لوڈ نہیں ہو سکے۔')),
+            TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
           ]));
           final rows = snapshot.data ?? const <Map<String, Object?>>[];
           final query = _searchQuery.trim().toLowerCase();
@@ -216,8 +216,8 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) { if (action == 'edit') _edit(record: row); if (action == 'delete') _delete(row); },
                       itemBuilder: (_) => [
-                        PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text(appText(context, 'Edit', 'Edit')))),
-                        PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text(appText(context, 'Delete', 'Delete')))),
+                        PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text(appText(context, 'Edit', 'ترمیم کریں')))),
+                        PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text(appText(context, 'Delete', 'حذف کریں')))),
                       ],
                     ),
                   ),

@@ -24,7 +24,7 @@ import 'package:my_finance/modules/space/catalog/services/composition_service.da
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
-import 'package:my_finance/modules/space/catalog/widgets/catalog_plus_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/space/catalog/widgets/royalty_forms.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
@@ -544,38 +544,38 @@ Future<void> openPlusSheet({int initialIndex = 2}) async {
       'Release': Icons.album_outlined,
       'Royalty': Icons.payments_outlined,
     };
-    await showCatalogPlusSheet(
+    await AppBottomSheet.tabbed<void>(
       context: context,
       title: appText(context, 'Add to Catalog', 'Add to Catalog'),
       initialIndex: initialIndex,
-      actions: actions.entries.map((entry) => CatalogPlusAction(
-        label: appText(context, entry.key == 'Artist' ? 'Creator' : entry.key, entry.key == 'Artist' ? 'Creator' : entry.key),
-        title: '${appText(context, 'Add', 'Add')} ${appText(context, entry.key == 'Artist' ? 'Creator' : entry.key, entry.key == 'Artist' ? 'Creator' : entry.key)}',
-        icon: entry.value,
-        formBuilder: (formContext) {
-          final save = (Map<String, Object?> values) async {
-            await saveEntry(entry.key, values);
-            if (formContext.mounted) Navigator.pop(formContext);
-          };
-          return switch (entry.key) {
-            'Artist' => ArtistForm(artists: artists, labels: labels, publishers: publishers,
-              companies: companies, distributors: distributors, releases: releases, onSave: save),
-            'Release' => ReleaseForm(artists: artists, labels: labels, publishers: publishers,
-              companies: companies, distributors: distributors, releases: releases,
-              platforms: platforms,
-              audioFiles: audioFiles,
-              onSave: save),
-            'Composition' => CompositionForm(artists: artists, labels: labels, publishers: publishers,
-              companies: companies, distributors: distributors, releases: releases,
-onSave: save),
-            'Royalty' => RoyaltyForms(artists: artists, labels: labels, companies: companies, publishers: publishers,
-              distributors: distributors,
-              wallets: wallets,
-              onSave: save),
-            _ => throw StateError('Unsupported catalog form.'),
-          };
-        },
-      )).toList(),
+      scrollableTabs: true,
+      showDragHandle: true,
+      tabs: actions.entries.map((entry) {
+        final displayName = entry.key == 'Artist' ? 'Creator' : entry.key;
+        return AppBottomSheetTab(
+          label: appText(context, displayName, displayName),
+          title: '${appText(context, 'Add', 'Add')} ${appText(context, displayName, displayName)}',
+          icon: entry.value,
+          builder: (formContext) {
+            final save = (Map<String, Object?> values) async {
+              await saveEntry(entry.key, values);
+              if (formContext.mounted) Navigator.pop(formContext);
+            };
+            return switch (entry.key) {
+              'Artist' => ArtistForm(artists: artists, labels: labels, publishers: publishers,
+                companies: companies, distributors: distributors, releases: releases, onSave: save),
+              'Release' => ReleaseForm(artists: artists, labels: labels, publishers: publishers,
+                companies: companies, distributors: distributors, releases: releases,
+                platforms: platforms, audioFiles: audioFiles, onSave: save),
+              'Composition' => CompositionForm(artists: artists, labels: labels, publishers: publishers,
+                companies: companies, distributors: distributors, releases: releases, onSave: save),
+              'Royalty' => RoyaltyForms(artists: artists, labels: labels, companies: companies, publishers: publishers,
+                distributors: distributors, wallets: wallets, onSave: save),
+              _ => throw StateError('Unsupported catalog form.'),
+            };
+          },
+        );
+      }).toList(),
     );
   }
 

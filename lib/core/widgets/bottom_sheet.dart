@@ -34,7 +34,7 @@ abstract final class AppBottomSheet {
   static InputDecoration fieldDecoration(
     BuildContext context,
     InputDecoration decoration, {
-    bool multiline = false,
+    bool multiline = true,
   }) {
     final colors = Theme.of(context).colorScheme;
     return decoration.copyWith(

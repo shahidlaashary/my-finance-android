@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:flutter/services.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -211,8 +211,9 @@ class _WalletsPageState extends State<WalletsPage> {
     Map<String, dynamic>? wallet,
   ]) async {
     // Wallet ka form aik behtar bottom sheet mein kholta hai.
-    final saved = await AppFormSheet.show<bool>(
+    final saved = await BottomSheet.show<bool>(
       context: context,
+      useSharedSurface: true,
       builder: (_) => WalletFormDialog(wallet: wallet),
       maxHeightFactor: .72,
       keyboardHeightFactor: .95,
@@ -1057,7 +1058,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppFormSheetHeader(
+                      BottomSheet.header(
                         title: isEditing ? 'Edit Wallet' : 'Add Wallet',
                         onClose: saving ? null : () => Navigator.pop(context, false),
                         padding: EdgeInsets.zero,
@@ -1398,8 +1399,9 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   }
 
   Future<void> _edit(Map<String, dynamic> wallet) async {
-    final saved = await AppFormSheet.show<bool>(
+    final saved = await BottomSheet.show<bool>(
       context: context,
+      useSharedSurface: true,
       builder: (_) => WalletFormDialog(wallet: wallet),
       maxHeightFactor: .72,
       keyboardHeightFactor: .95,

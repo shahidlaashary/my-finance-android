@@ -257,15 +257,20 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       builder: (context) {
         final colors = Theme.of(context).colorScheme;
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(file.originalName,
-                    style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBottomSheet.header(
+                title: file.originalName,
+                onClose: () => Navigator.pop(context),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                 _DetailRow(label: 'Type', value: file.mediaType.name.toUpperCase()),
                 _DetailRow(label: 'Size', value: _formatBytes(file.fileSizeBytes)),
                 _DetailRow(label: 'Format', value: file.fileExtension ?? 'Unknown'),
@@ -335,8 +340,11 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 18),
 
-              ],
-            ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },

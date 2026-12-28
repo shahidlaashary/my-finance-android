@@ -73,9 +73,10 @@ class AppFormSheet extends StatelessWidget {
     // Keyboard insets are owned by the shared sheet. Legacy forms that still
     // contain their own inset padding receive a zero viewInsets MediaQuery so
     // they cannot apply the same keyboard offset a second time.
+    final availableHeight =
+        (screenHeight - keyboardHeight).clamp(0.0, screenHeight).toDouble();
     final maxHeight = keyboardHeight > 0
-        ? (screenHeight - keyboardHeight).clamp(220.0, screenHeight).toDouble() *
-            sheetKeyboardHeightFactor
+        ? availableHeight * sheetKeyboardHeightFactor
         : screenHeight * sheetMaxHeightFactor;
 
     final sheetChild = manageKeyboardInsets

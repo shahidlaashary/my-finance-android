@@ -176,6 +176,8 @@ Future<void> showComposition(Map<String, Object?> composition) async {
           ],
         ),
       ),
+          ],
+        ),
     );
   }
 }

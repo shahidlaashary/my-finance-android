@@ -297,7 +297,7 @@ class LoansScreenState extends State<LoansScreen> {
                   DropdownButtonFormField<String>(
                     value: actionType,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Action Type'),
+                    decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Action Type')),
                     items: const [
                       DropdownMenuItem(value: 'increase', child: Text('Increase')),
                       DropdownMenuItem(value: 'interest', child: Text('Interest')),
@@ -311,7 +311,7 @@ class LoansScreenState extends State<LoansScreen> {
                     controller: amountController,
                     autofocus: true,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: 'Amount (${loan.currency})'),
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Amount (${loan.currency})')),
                   ),
                   if (actionType == 'increase') ...[
                     const SizedBox(height: 8),
@@ -325,7 +325,7 @@ class LoansScreenState extends State<LoansScreen> {
                       DropdownButtonFormField<int>(
                         value: walletId,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Wallet *'),
+                        decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Wallet *')),
                         items: matchingWallets.map((wallet) => DropdownMenuItem<int>(
                           value: (wallet['id'] as num).toInt(),
                           child: Text('${wallet['name']} (${wallet['currency']})',
@@ -348,7 +348,7 @@ class LoansScreenState extends State<LoansScreen> {
                   TextField(
                     controller: notesController,
                     maxLines: 2,
-                    decoration: const InputDecoration(labelText: 'Notes (Optional)'),
+                    decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
                   ),
                 ],
               ),
@@ -423,7 +423,7 @@ class LoansScreenState extends State<LoansScreen> {
                 TextField(
                   controller: amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: 'Amount (${loan.currency})'),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Amount (${loan.currency})')),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -438,7 +438,7 @@ class LoansScreenState extends State<LoansScreen> {
                 TextField(
                   controller: notesController,
                   maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Notes (Optional)'),
+                  decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
                 ),
               ],
             ),
@@ -508,7 +508,7 @@ class LoansScreenState extends State<LoansScreen> {
                       showDragHandle: true,
                     ),
                     const SizedBox(height: 8),
-                    TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${appText(context, 'Loan Amount', 'قرض کی رقم')} (${loan.currency})')),
+                    TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Loan Amount', 'قرض کی رقم')} (${loan.currency})'))),
                     const SizedBox(height: 12),
                     Row(children: [
                       Expanded(child: OutlinedButton.icon(
@@ -525,9 +525,9 @@ class LoansScreenState extends State<LoansScreen> {
                     ]),
                     if (dueDate != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setSheetState(() => dueDate = null), child: Text(appText(context, 'Clear Due Date', 'مقررہ تاریخ صاف کریں')))),
                     const SizedBox(height: 8),
-                    TextField(controller: descriptionController, maxLines: 1, decoration: InputDecoration(labelText: appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'))),
+                    TextField(controller: descriptionController, maxLines: 1, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Description (Optional)', 'تفصیل (اختیاری)')))),
                     const SizedBox(height: 10),
-                    TextField(controller: notesController, maxLines: 3, decoration: InputDecoration(labelText: appText(context, 'Notes', 'نوٹس'))),
+                    TextField(controller: notesController, maxLines: 3, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true)),
                     const SizedBox(height: 10),
                     AttachmentSection(
                       ownerType: AttachmentOwnerTypes.loan,

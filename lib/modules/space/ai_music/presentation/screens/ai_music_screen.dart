@@ -221,10 +221,10 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         Row(children: [
           const Icon(Icons.storage_rounded, size: 20),
           const SizedBox(width: 8),
-          Expanded(child: Text(_t('Downloaded AI models'), style: const TextStyle(fontWeight: FontWeight.w800))),
+          Expanded(child: Text(appText(context, 'Downloaded AI models', 'ڈاؤن لوڈ کیے گئے AI ماڈلز'), style: const TextStyle(fontWeight: FontWeight.w800))),
           IconButton(
             visualDensity: VisualDensity.compact,
-            tooltip: _t('Refresh model storage'),
+            tooltip: appText(context, 'Refresh model storage', 'ماڈل اسٹوریج تازہ کریں'),
             onPressed: _loadingModelStorage ? null : _refreshModelStorage,
             icon: _loadingModelStorage
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
@@ -268,7 +268,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
         ),
         const SizedBox(height: 4),
-        Text(_t('Downloaded model files are preserved. This screen does not delete them.'),
+        Text(appText(context, 'Downloaded model files are preserved. This screen does not delete them.', 'ڈاؤن لوڈ کی گئی ماڈل فائلیں محفوظ رہیں گی۔ یہ اسکرین انہیں حذف نہیں کرتی۔'),
           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
       ]),
     );
@@ -568,23 +568,23 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
-        title: Text(_t('Add authorized voice reference')),
+        title: Text(appText(context, 'Add authorized voice reference', 'اجازت یافتہ آواز کا نمونہ شامل کریں')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, onChanged: (_) => setDialogState(() {}), decoration: InputDecoration(labelText: _t('Voice profile name'))),
+          TextField(controller: name, onChanged: (_) => setDialogState(() {}), decoration: InputDecoration(labelText: appText(context, 'Voice profile name', 'آواز کے پروفائل کا نام'))),
           const SizedBox(height: 10),
-          TextField(controller: owner, onChanged: (_) => setDialogState(() {}), decoration: InputDecoration(labelText: _t('Voice owner name'))),
+          TextField(controller: owner, onChanged: (_) => setDialogState(() {}), decoration: InputDecoration(labelText: appText(context, 'Voice owner name', 'آواز کے مالک کا نام'))),
           const SizedBox(height: 10),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero, value: consent,
             onChanged: (v) => setDialogState(() => consent = v ?? false),
             controlAffinity: ListTileControlAffinity.leading,
-            title: Text(_t('I own this recording or have explicit permission to use it as an AI singing reference.'), style: TextStyle(fontSize: 13)),
+            title: Text(appText(context, 'I own this recording or have explicit permission to use it as an AI singing reference.', 'یہ ریکارڈنگ میری ہے یا مجھے اسے AI گائیکی کے نمونے کے طور پر استعمال کرنے کی واضح اجازت حاصل ہے۔'), style: TextStyle(fontSize: 13)),
           ),
-          Text(_t('The sample guides generated vocal timbre and style; it does not train an exact voice clone. Use only recordings you are authorized to use.'), style: const TextStyle(fontSize: 12)),
+          Text(appText(context, 'The sample guides generated vocal timbre and style; it does not train an exact voice clone. Use only recordings you are authorized to use.', 'یہ نمونہ تیار کردہ آواز کے لہجے اور انداز کی رہنمائی کرتا ہے؛ یہ کسی آواز کی عین نقل تیار کرنے کی تربیت نہیں دیتا۔ صرف وہ ریکارڈنگ استعمال کریں جس کی آپ کو اجازت ہو۔'), style: const TextStyle(fontSize: 12)),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
-          FilledButton(onPressed: consent && name.text.trim().isNotEmpty && owner.text.trim().isNotEmpty ? () => Navigator.pop(dialogContext, true) : null, child: Text(_t('Save voice'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+          FilledButton(onPressed: consent && name.text.trim().isNotEmpty && owner.text.trim().isNotEmpty ? () => Navigator.pop(dialogContext, true) : null, child: Text(appText(context, 'Save voice', 'آواز محفوظ کریں'))),
         ],
       )),
     );
@@ -611,11 +611,11 @@ class AiMusicScreenState extends State<AiMusicScreen> {
 
   Future<void> _revokeVoice(AiVoiceProfile voice) async {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(_t('Revoke voice permission?')),
-      content: Text(_t('Disable') + ' ' + voice.displayName + ' ' + _t('and detach it from saved projects?')),
+      title: Text(appText(context, 'Revoke voice permission?', 'آواز کے استعمال کی اجازت واپس لیں؟')),
+      content: Text(appText(context, 'Disable', 'غیر فعال کریں') + ' ' + voice.displayName + ' ' + appText(context, 'and detach it from saved projects?', 'اور اسے محفوظ شدہ پروجیکٹس سے الگ کریں؟')),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_t('Cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_t('Revoke'))),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, 'Revoke', 'اجازت واپس لیں'))),
       ],
     ));
     if (yes != true) return;
@@ -809,7 +809,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.fingerprint_rounded)),
           title: Text(appText(context, 'Content ID & originality', 'کانٹینٹ آئی ڈی اور اصلیت')),
-          subtitle: Text(_t('Import a finished master, create its fingerprint and review reports')),
+          subtitle: Text(appText(context, 'Import a finished master, create its fingerprint and review reports', 'مکمل تیار شدہ ماسٹر درآمد کریں، اس کا فنگر پرنٹ بنائیں اور رپورٹس دیکھیں')),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => selectSection(4),
         )),
@@ -930,11 +930,11 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text(_t('Traditional Pakistani instruments'),
+              child: Text(appText(context, 'Traditional Pakistani instruments', 'روایتی پاکستانی ساز'),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
             ),
             const SizedBox(height: 4),
-            Text(_t('Choose the folk instruments you want the song model to emphasize.'),
+            Text(appText(context, 'Choose the folk instruments you want the song model to emphasize.', 'وہ لوک ساز منتخب کریں جنہیں آپ گانے کے ماڈل میں نمایاں رکھنا چاہتے ہیں۔'),
               style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
             const SizedBox(height: 6),
             Wrap(
@@ -956,9 +956,9 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             DropdownButtonFormField<String>(
               initialValue: _voiceId,
               isExpanded: true,
-              decoration: InputDecoration(labelText: _t('Vocal profile / voice reference')),
+              decoration: InputDecoration(labelText: appText(context, 'Vocal profile / voice reference', 'آواز کا پروفائل / آواز کا نمونہ')),
               items: [
-                DropdownMenuItem(value: '', child: Text(_t('Original default voice'))),
+                DropdownMenuItem(value: '', child: Text(appText(context, 'Original default voice', 'اصل ڈیفالٹ آواز'))),
                 ..._voices.map((voice) => DropdownMenuItem(
                   value: voice.id,
                   child: Text(voice.displayName, overflow: TextOverflow.ellipsis),
@@ -1016,11 +1016,11 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             DropdownButtonFormField<String>(
               initialValue: _model,
               isExpanded: true,
-              decoration: InputDecoration(labelText: _t('AI model')),
+              decoration: InputDecoration(labelText: appText(context, 'AI model', 'AI ماڈل')),
               items: [
-                DropdownMenuItem(value: 'acestep-v15-turbo', child: Text(_t('ACE-Step Turbo Q4 · Fast / Low RAM'))),
-                DropdownMenuItem(value: 'acestep-v15-turbo-q8', child: Text(_t('ACE-Step Turbo Q8 · Higher precision'))),
-                DropdownMenuItem(value: 'acestep-v15-sft-q8', child: Text(_t('ACE-Step SFT Q8 · Quality profile'))),
+                DropdownMenuItem(value: 'acestep-v15-turbo', child: Text(appText(context, 'ACE-Step Turbo Q4 · Fast / Low RAM', 'ACE-Step Turbo Q4 · تیز / کم RAM'))),
+                DropdownMenuItem(value: 'acestep-v15-turbo-q8', child: Text(appText(context, 'ACE-Step Turbo Q8 · Higher precision', 'ACE-Step Turbo Q8 · زیادہ درستگی'))),
+                DropdownMenuItem(value: 'acestep-v15-sft-q8', child: Text(appText(context, 'ACE-Step SFT Q8 · Quality profile', 'ACE-Step SFT Q8 · معیاری پروفائل'))),
               ],
               onChanged: (value) {
                 setState(() {
@@ -1049,7 +1049,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             icon: _generating
                 ? const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.auto_awesome_rounded),
-            label: Text(_generating ? _t('Creating your song...') : _t('Create song')),
+            label: Text(_generating ? appText(context, 'Creating your song...', 'آپ کا گانا تیار کیا جا رہا ہے...') : appText(context, 'Create song', 'گانا بنائیں')),
           ),
         ),
         if (_generating || _generatingLyrics || _preparingModel) ...[
@@ -1059,7 +1059,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             child: TextButton.icon(
               onPressed: _cancelEngineTask,
               icon: const Icon(Icons.stop_circle_outlined, size: 18),
-              label: Text(_preparingModel ? _t('Pause model download') : _t('Cancel current task')),
+              label: Text(_preparingModel ? appText(context, 'Pause model download', 'ماڈل ڈاؤن لوڈ روکیں') : appText(context, 'Cancel current task', 'موجودہ کام منسوخ کریں')),
             ),
           ),
         ],
@@ -1068,7 +1068,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           Expanded(child: OutlinedButton.icon(
             onPressed: _saving ? null : _saveDraft,
             icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-            label: Text(_saving ? _t('Saving...') : _t('Save project')),
+            label: Text(_saving ? appText(context, 'Saving...', 'محفوظ کیا جا رہا ہے...') : appText(context, 'Save project', 'پروجیکٹ محفوظ کریں')),
           )),
           const SizedBox(width: 8),
           if (_requiredModelsReady != true)
@@ -1143,12 +1143,12 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         Card(child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_t('Create or save a song project first to open its production workspace.')),
+            Text(appText(context, 'Create or save a song project first to open its production workspace.', 'پروڈکشن ورک اسپیس کھولنے کے لیے پہلے گانے کا پروجیکٹ بنائیں یا محفوظ کریں۔')),
             const SizedBox(height: 10),
             FilledButton.icon(
               onPressed: () => selectSection(1),
               icon: const Icon(Icons.add),
-              label: Text(_t('Create a song project')),
+              label: Text(appText(context, 'Create a song project', 'گانے کا پروجیکٹ بنائیں')),
             ),
           ]),
         )),
@@ -1169,7 +1169,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
                 ),
               )),
               icon: const Icon(Icons.multitrack_audio_rounded),
-              label: Text(_t('Open production workspace')),
+              label: Text(appText(context, 'Open production workspace', 'پروڈکشن ورک اسپیس کھولیں')),
             )),
           ]),
         ),
@@ -1178,11 +1178,11 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       Card(child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_t('Available in this workspace'), style: TextStyle(fontWeight: FontWeight.w900)),
+          Text(appText(context, 'Available in this workspace', 'اس ورک اسپیس میں دستیاب'), style: TextStyle(fontWeight: FontWeight.w900)),
           SizedBox(height: 6),
           Text('Multitrack audio import, volume, pan, mute/solo, track offset, EQ filters, delay, reverb, compression, WAV mixdown and Standard MIDI note creation/export.'),
           SizedBox(height: 10),
-          Text(_t('Stem separation note'), style: TextStyle(fontWeight: FontWeight.w800)),
+          Text(appText(context, 'Stem separation note', 'اسٹیم علیحدگی سے متعلق نوٹ'), style: TextStyle(fontWeight: FontWeight.w800)),
           SizedBox(height: 4),
           Text('True vocal / drums / bass AI separation still requires a dedicated offline separation model. The current ACE-Step generation model does not provide stem separation, so this is not presented as an active AI stem tool.'),
         ]),
@@ -1201,17 +1201,17 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     final audioMatches = report['audioMatches'] as List? ?? const [];
     final lyricMatches = report['exactLyricsMatches'] as List? ?? const [];
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(_t('Originality report')),
+      title: Text(appText(context, 'Originality report', 'اصلیت کی رپورٹ')),
       content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text('Status: ' + (result['overall_risk']?.toString() ?? 'not checked').replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        Text(_t('Audio fingerprint matches') + ': ' + audioMatches.length.toString()),
-        Text(_t('Exact lyric duplicates') + ': ' + lyricMatches.length.toString()),
-        Text(_t('Compared audio files') + ': ' + (report['comparedAudioCount']?.toString() ?? '0')),
+        Text(appText(context, 'Audio fingerprint matches', 'آڈیو فنگر پرنٹ مماثلتیں') + ': ' + audioMatches.length.toString()),
+        Text(appText(context, 'Exact lyric duplicates', 'بولوں کے عین مطابق نقول') + ': ' + lyricMatches.length.toString()),
+        Text(appText(context, 'Compared audio files', 'موازنہ کی گئی آڈیو فائلیں') + ': ' + (report['comparedAudioCount']?.toString() ?? '0')),
         const SizedBox(height: 12),
         Text(report['scopeNote']?.toString() ?? 'No analysis scope details are available.', style: const TextStyle(fontSize: 12)),
       ])),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(_t('Close')))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appText(context, 'Close', 'بند کریں')))],
     ));
   }
 
@@ -1257,7 +1257,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           SizedBox(width: double.infinity, child: TextButton.icon(
             onPressed: () => _showOriginalityReport(project),
             icon: const Icon(Icons.fact_check_outlined),
-            label: Text(_t('View originality report')),
+            label: Text(appText(context, 'View originality report', 'اصلیت کی رپورٹ دیکھیں')),
           )),
         ]),
       ))),
@@ -1270,7 +1270,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     return ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
       Row(children: [
         Expanded(child: _heading(context, 'Vocal profiles', 'Original Pakistani and Saraiki style profiles, plus authorized reference recordings.')),
-        IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: _t('Add authorized voice reference')),
+        IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: appText(context, 'Add authorized voice reference', 'اجازت یافتہ آواز کا نمونہ شامل کریں')),
       ]),
       const SizedBox(height: 10),
       Text('PAKISTANI & SARAIKI STYLE LIBRARY', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7)),
@@ -1279,7 +1279,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       const SizedBox(height: 18),
       Row(children: [
         Expanded(child: Text('AUTHORIZED VOICE REFERENCES', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7))),
-        TextButton.icon(onPressed: _addVoiceProfile, icon: const Icon(Icons.add, size: 17), label: Text(_t('Add'))),
+        TextButton.icon(onPressed: _addVoiceProfile, icon: const Icon(Icons.add, size: 17), label: Text(appText(context, 'Add', 'شامل کریں'))),
       ]),
       if (custom.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('No voice references yet. Add a recording only when you own it or have explicit permission from its owner.'))),
       ...custom.map((v) => _voiceCard(v)),
@@ -1308,7 +1308,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               const Icon(Icons.error_outline_rounded, size: 42),
               const SizedBox(height: 10),
               Text(_error!, textAlign: TextAlign.center),
-              TextButton(onPressed: _load, child: Text(_t('Retry'))),
+              TextButton(onPressed: _load, child: Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
             ])))
           : IndexedStack(index: _selectedSectionIndex, children: [
               _homeTab(context),

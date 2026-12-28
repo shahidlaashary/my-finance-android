@@ -50,9 +50,7 @@ abstract final class AppBottomSheet {
 
   /// Common Material input decoration defaults; field labels and affordances
   /// remain specific to each field.
-  static InputDecorationTheme fieldDecorationTheme(
-    BuildContext context, {
-  }) {
+  static InputDecorationTheme fieldDecorationTheme(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Theme.of(context).inputDecorationTheme.copyWith(
       constraints: fieldConstraints,

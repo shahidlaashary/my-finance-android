@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
@@ -22,7 +22,7 @@ Future<void> showCatalogPlusSheet({
   required List<CatalogPlusAction> actions,
   int initialIndex = 0,
 }) async {
-  await BottomSheet.show<void>(
+  await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
     useRootNavigator: true,
@@ -65,7 +65,7 @@ class _CatalogPlusSheetState extends State<_CatalogPlusSheet> {
 
     return Column(
       children: [
-        BottomSheet.header(
+        AppBottomSheet.header(
           title: selected.title ?? widget.title,
           onClose: () => Navigator.pop(context),
         ),

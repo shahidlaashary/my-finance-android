@@ -7,6 +7,44 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 /// dismissal, animation and keyboard-inset animation. This helper only applies
 /// the app-wide sizing and optional shared surface/header styling.
 abstract final class AppBottomSheet {
+  /// Shared geometry and decoration for every bottom-sheet form field.
+  static const double fieldHeight = 48;
+  static const double fieldVerticalGap = 10;
+  static const double fieldHorizontalGap = 10;
+  static const double fieldRadius = 4;
+  static const EdgeInsets fieldContentPadding = EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 8,
+  );
+  static const BoxConstraints fieldConstraints =
+      BoxConstraints.tightFor(height: fieldHeight);
+
+  static OutlineInputBorder fieldBorder(Color color, {double width = 1}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(fieldRadius),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  /// Common Material input decoration defaults; field labels and affordances
+  /// remain specific to each field.
+  static InputDecorationTheme fieldDecorationTheme(
+    BuildContext context, {
+    bool fixedHeight = false,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Theme.of(context).inputDecorationTheme.copyWith(
+      constraints: fixedHeight ? fieldConstraints : null,
+      isDense: true,
+      contentPadding: fieldContentPadding,
+      border: fieldBorder(colors.outline),
+      enabledBorder: fieldBorder(colors.outline),
+      focusedBorder: fieldBorder(colors.primary),
+      disabledBorder: fieldBorder(colors.outline),
+      errorBorder: fieldBorder(colors.error),
+      focusedErrorBorder: fieldBorder(colors.error),
+    );
+  }
+
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,

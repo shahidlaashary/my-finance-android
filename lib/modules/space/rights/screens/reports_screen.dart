@@ -81,7 +81,7 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
             Text(appText(context, 'Recent claim evidence', 'Recent claim evidence'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             if (data.recentEvidence.isEmpty)
-              const Card(child: Padding(padding: EdgeInsets.all(14), child: Text(appText(context, 'No claim evidence has been attached yet.', 'No claim evidence has been attached yet.'))))
+              Card(child: Padding(padding: const EdgeInsets.all(14), child: Text(appText(context, 'No claim evidence has been attached yet.', 'No claim evidence has been attached yet.'))))
             else
               ...data.recentEvidence.map((item) => Card(
                 margin: const EdgeInsets.only(bottom: 7),

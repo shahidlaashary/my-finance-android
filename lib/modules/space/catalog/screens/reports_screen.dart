@@ -60,7 +60,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     required bool received,
   }) {
     if (rows.isEmpty) {
-      return const Card(
+      return Card(
         margin: EdgeInsets.zero,
         child: Padding(
           padding: EdgeInsets.all(14),
@@ -157,7 +157,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               const SizedBox(height: 18),
               _sectionTitle(context, 'Recent catalog releases'),
               if (data.recentReleases.isEmpty)
-                const Card(
+                Card(
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: EdgeInsets.all(14),

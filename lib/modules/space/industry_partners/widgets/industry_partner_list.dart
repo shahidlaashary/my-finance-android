@@ -17,7 +17,6 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheet) => SafeArea(
         child: SizedBox(
           height: MediaQuery.sizeOf(sheet).height * .72,

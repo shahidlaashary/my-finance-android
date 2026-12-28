@@ -2670,6 +2670,8 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Savings goal deleted.': 'بچت دا ہدف مٹا ݙتا ڳیا۔',
     'Changing the language also changes the app text direction.': 'ٻولی بدلݨ نال ایپ دے متن دی سمت وی بدل ویندی اے۔',
     'Enter your name': 'اپݨا ناں درج کرو',
+    'Set when the app locks automatically': 'ایپ دے آپے لاک تھیوݨ دا ویلا مقرر کرو',
+    'Your PIN is stored as a salted hash in secure device storage. Biometric unlock uses the security system built into your device; your PIN remains available as a backup.': 'تہاݙا PIN محفوظ ڈیوائس سٹوریج وچ salted hash دی صورت وچ محفوظ اے۔ بایومیٹرک ان لاک ڈیوائس دے سکیورٹی نظام نوں ورتدا اے؛ تہاݙا PIN متبادل دے طور تے موجود رہندا اے۔',
     'Unable to save language:': 'ٻولی محفوظ کائنی تھی سڳی:',
   },
   'sd': {

@@ -123,7 +123,7 @@ Future<void> showComposition(Map<String, Object?> composition) async {
       ('Notes', composition['notes']?.toString() ?? ''),
     ];
 
-    showModalBottomSheet<void>(
+    AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

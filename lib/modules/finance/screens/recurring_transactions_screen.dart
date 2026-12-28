@@ -221,7 +221,6 @@ class _RecurringTransactionsScreenState
       useSharedSurface: true,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
       backgroundColor: Colors.transparent,
       builder: (context) => _RecurringTransactionDialog(
         wallets: _wallets,
@@ -932,7 +931,6 @@ class _RecurringTransactionDialogState
         AppBottomSheet.header(
           title: widget.existing == null ? appText(context, 'Add Schedule', 'Add Schedule') : appText(context, 'Edit Schedule', 'Edit Schedule'),
           onClose: _saving ? null : () => Navigator.pop(context, false),
-          showDragHandle: true,
         ),
         
         Expanded(child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 20), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

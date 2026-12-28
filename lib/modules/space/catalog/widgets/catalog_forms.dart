@@ -2136,10 +2136,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   @override
   Widget build(BuildContext context) {
     final appTheme = Theme.of(context);
-    final catalogInputTheme = AppBottomSheet.fieldDecorationTheme(
-      context,
-      fixedHeight: widget.kind == 'Release' || widget.kind == 'Composition',
-    );
+    final catalogInputTheme = AppBottomSheet.fieldDecorationTheme(context);
     return Theme(
       data: appTheme.copyWith(inputDecorationTheme: catalogInputTheme),
       child: Form(

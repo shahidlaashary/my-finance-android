@@ -91,6 +91,36 @@ abstract final class AppBottomSheet {
     );
   }
 
+
+  /// Opens a shared tabbed sheet for module-provided forms.
+  static Future<T?> tabbed<T>({
+    required BuildContext context,
+    required String title,
+    required List<AppBottomSheetTab> tabs,
+    int initialIndex = 0,
+    bool scrollableTabs = false,
+    bool equalTabWidths = true,
+    bool showDragHandle = false,
+    bool useRootNavigator = true,
+  }) {
+    if (tabs.isEmpty) {
+      throw ArgumentError.value(tabs, 'tabs', 'At least one tab is required.');
+    }
+    return show<T>(
+      context: context,
+      useSharedSurface: true,
+      showDragHandle: showDragHandle,
+      useRootNavigator: useRootNavigator,
+      builder: (_) => _AppBottomSheetTabbedContent(
+        title: title,
+        tabs: tabs,
+        initialIndex: initialIndex,
+        scrollableTabs: scrollableTabs,
+        equalTabWidths: equalTabWidths,
+      ),
+    );
+  }
+
   /// Standard app-wide sheet header.
   static Widget header({
     Key? key,
@@ -153,6 +183,159 @@ abstract final class AppBottomSheet {
           ),
         );
       },
+    );
+  }
+}
+
+
+/// A tab and its form content for [AppBottomSheet.tabbed].
+class AppBottomSheetTab {
+  const AppBottomSheetTab({
+    required this.label,
+    required this.icon,
+    required this.builder,
+    this.title,
+    this.color,
+  });
+
+  final String label;
+  final IconData icon;
+  final WidgetBuilder builder;
+  final String? title;
+  final Color? color;
+}
+
+class _AppBottomSheetTabbedContent extends StatefulWidget {
+  const _AppBottomSheetTabbedContent({
+    required this.title,
+    required this.tabs,
+    required this.initialIndex,
+    required this.scrollableTabs,
+    required this.equalTabWidths,
+  });
+
+  final String title;
+  final List<AppBottomSheetTab> tabs;
+  final int initialIndex;
+  final bool scrollableTabs;
+  final bool equalTabWidths;
+
+  @override
+  State<_AppBottomSheetTabbedContent> createState() =>
+      _AppBottomSheetTabbedContentState();
+}
+
+class _AppBottomSheetTabbedContentState
+    extends State<_AppBottomSheetTabbedContent> {
+  late int selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedIndex = widget.initialIndex.clamp(0, widget.tabs.length - 1).toInt();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.tabs[selectedIndex];
+    return Column(
+      children: [
+        AppBottomSheet.header(
+          title: selected.title ?? widget.title,
+          onClose: () => Navigator.pop(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppPagePadding.defaultHorizontal, 8,
+            AppPagePadding.defaultHorizontal, 0,
+          ),
+          child: widget.scrollableTabs
+              ? SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < widget.tabs.length; i++)
+                        _buildTab(context, i, selectedIndex == i),
+                    ],
+                  ),
+                )
+              : Row(
+                  children: [
+                    for (var i = 0; i < widget.tabs.length; i++)
+                      Expanded(
+                        child: _buildTab(context, i, selectedIndex == i,
+                          equalWidth: widget.equalTabWidths),
+                      ),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: KeyedSubtree(
+            key: ValueKey(selected.label),
+            child: selected.builder(context),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTab(
+    BuildContext context,
+    int index,
+    bool selected, {
+    bool equalWidth = false,
+  }) {
+    final tab = widget.tabs[index];
+    final color = tab.color ?? Theme.of(context).colorScheme.primary;
+    final button = InkWell(
+      onTap: () => setState(() => selectedIndex = index),
+      borderRadius: BorderRadius.circular(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        height: 42,
+        constraints: const BoxConstraints(minWidth: 52),
+        padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 5),
+        decoration: BoxDecoration(
+          color: selected
+              ? color.withValues(alpha: .11)
+              : Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? color : Theme.of(context).colorScheme.outlineVariant,
+            width: selected ? 1.4 : 1,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(tab.icon, size: 19, color: selected ? color : Theme.of(context).hintColor),
+            const SizedBox(height: 1),
+            Text(
+              tab.label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                color: selected ? color : Theme.of(context).hintColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (widget.scrollableTabs) {
+      return Padding(
+        padding: const EdgeInsets.only(right: 4),
+        child: SizedBox(width: 88, child: button),
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.only(right: index == widget.tabs.length - 1 ? 0 : 4),
+      child: button,
     );
   }
 }

@@ -117,6 +117,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
                                 TextField(
+                                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                   controller: phone,
                                   keyboardType: TextInputType.phone,
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone number', 'فون نمبر'))),
@@ -169,6 +170,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                   },
                                 ),
                                 TextField(
+                                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                   controller: notes,
                                   maxLines: 2,
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true),

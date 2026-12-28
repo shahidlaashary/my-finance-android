@@ -246,19 +246,22 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
       isScrollControlled: true,
       useSafeArea: true,
       builder: (sheet) => StatefulBuilder(
-        builder: (context, refresh) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            16, 8, 16, MediaQuery.viewInsetsOf(context).bottom + 20),
-          child: SizedBox(
-            height: MediaQuery.sizeOf(context).height * .72,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(appText(context, 'Distribution Routes', 'Distribution Routes'),
-                    style: Theme.of(context).textTheme.titleLarge),
-                Text(release['title']?.toString() ?? appText(context, 'Release', 'Release'),
-                    style: Theme.of(context).textTheme.bodyMedium),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        builder: (context, refresh) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: appText(context, 'Distribution Routes', 'Distribution Routes'),
+              onClose: () => Navigator.pop(sheet),
+            ),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(release['title']?.toString() ?? appText(context, 'Release', 'Release'),
+                        style: Theme.of(context).textTheme.bodyMedium),
+                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 Expanded(
                   child: platformIds.isEmpty
                       ? Center(child: Text(appText(context, 'No stores/platforms selected for this release.', 'No stores/platforms selected for this release.')))
@@ -367,9 +370,11 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                   },
                   child: Text(appText(context, 'Save Distribution Routes', 'Save Distribution Routes')),
                 ),
-              ],
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

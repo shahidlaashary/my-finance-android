@@ -296,7 +296,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 value: partyType == 'Business' ? 'Business' : 'Individual',
                                 isExpanded: true,
                                 decoration: inputDecoration('Party Type', Icons.category_outlined),
-                                items: const [
+                                items: [
                                   DropdownMenuItem(value: 'Individual', child: Text(appText(context, 'Individual', 'Individual'), overflow: TextOverflow.ellipsis)),
                                   DropdownMenuItem(value: 'Business', child: Text(appText(context, 'Business', 'Business'), overflow: TextOverflow.ellipsis)),
                                 ],
@@ -344,7 +344,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                   chooseNotePdfs();
                                 }
                               },
-                              itemBuilder: (context) => const [
+                              itemBuilder: (context) => [
                                 PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
                                 PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
                                 PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
@@ -769,7 +769,7 @@ class _ManagePartiesState extends State<ManageParties> {
                             Icon(_search.isEmpty ? Icons.people_outline_rounded : Icons.search_off_rounded,
                                 size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             const SizedBox(height: 10),
-                            Text(_search.isNotEmpty ? 'No matching parties found.' : (_showArchived ? 'No archived parties.' : 'No active parties added yet.'),
+                            Text(_search.isNotEmpty ? appText(context, 'No matching parties found.', 'No matching parties found.') : (_showArchived ? appText(context, 'No archived parties.', 'No archived parties.') : appText(context, 'No active parties added yet.', 'No active parties added yet.')),
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                           ],
                         ),

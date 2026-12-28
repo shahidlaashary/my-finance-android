@@ -181,7 +181,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
             if (details.isEmpty)
               Padding(padding: const EdgeInsets.all(18), child: Text(appText(sheet, 'No additional creator details', 'No additional creator details')))
             else ...[
-              const Padding(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 4),
+              Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 4),
                 child: Text(appText(sheet, 'Creator Details', 'Creator Details'), style: TextStyle(fontWeight: FontWeight.w700))),
               ...details.map((field) => ListTile(
                 dense: true, title: Text(field.$1),
@@ -191,13 +191,13 @@ Future<void> showArtist(Map<String,Object?> artist) async {
               )),
             ],
             const Divider(height: 1),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 4),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 4),
               child: Text(appText(sheet, 'Agreements', 'Agreements'), style: TextStyle(fontWeight: FontWeight.w700)),
             ),
             if (linkedAgreements.isEmpty)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 18),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 18),
                 child: Text(appText(sheet, 'No agreements linked to this Artist', 'No agreements linked to this Artist')),
               )
             else

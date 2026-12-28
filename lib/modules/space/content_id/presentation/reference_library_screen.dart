@@ -190,7 +190,6 @@ class _ReferenceLibraryScreenState
       await AppBottomSheet.show<void>(
         context: context,
       useRootNavigator: true,
-        showDragHandle: true,
         isScrollControlled: true,
         builder: (context) => SafeArea(
           child: Padding(

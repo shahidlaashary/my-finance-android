@@ -2230,7 +2230,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Low Stock Alert At':'کم اسٹاک الرٹ کی حد','Purchase Price / Unit':'فی یونٹ خریداری قیمت',
     'Notes (Optional)':'نوٹس (اختیاری)','Save Changes':'تبدیلیاں محفوظ کریں','Item name is required.':'آئٹم کا نام ضروری ہے۔',
     'Enter a quantity greater than zero.':'صفر سے زیادہ مقدار درج کریں۔','Enter a valid number (0 or more).':'درست عدد درج کریں (صفر یا اس سے زیادہ)۔',
-    'Could not save item:':'آئٹم محفوظ نہیں ہو سکا:'
+    'Could not save item:':'آئٹم محفوظ نہیں ہو سکا:',
     'Amount exceeds outstanding balance.': 'رقم بقایا واجب الادا رقم سے زیادہ ہے۔',
     'Please select a wallet.': 'براہ کرم والٹ منتخب کریں۔',
     'Enter a valid wallet amount to deduct.': 'کٹوتی کے لیے والٹ کی درست رقم درج کریں۔',
@@ -2356,7 +2356,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Low Stock Alert At':'حد تنبيه انخفاض المخزون','Purchase Price / Unit':'سعر الشراء / الوحدة',
     'Notes (Optional)':'ملاحظات (اختياري)','Save Changes':'حفظ التغييرات','Item name is required.':'اسم الصنف مطلوب.',
     'Enter a quantity greater than zero.':'أدخل كمية أكبر من صفر.','Enter a valid number (0 or more).':'أدخل رقمًا صحيحًا (صفر أو أكثر).',
-    'Could not save item:':'تعذر حفظ الصنف:'
+    'Could not save item:':'تعذر حفظ الصنف:',
     'Amount exceeds outstanding balance.': 'المبلغ يتجاوز الرصيد المستحق.',
     'Please select a wallet.': 'يرجى اختيار محفظة.',
     'Enter a valid wallet amount to deduct.': 'أدخل مبلغًا صحيحًا للخصم من المحفظة.',
@@ -2482,7 +2482,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Low Stock Alert At':'कम स्टॉक चेतावनी सीमा','Purchase Price / Unit':'खरीद मूल्य / इकाई',
     'Notes (Optional)':'नोट्स (वैकल्पिक)','Save Changes':'बदलाव सहेजें','Item name is required.':'आइटम का नाम आवश्यक है।',
     'Enter a quantity greater than zero.':'शून्य से अधिक मात्रा दर्ज करें।','Enter a valid number (0 or more).':'मान्य संख्या दर्ज करें (0 या अधिक)।',
-    'Could not save item:':'आइटम सहेजा नहीं जा सका:'
+    'Could not save item:':'आइटम सहेजा नहीं जा सका:',
     'Amount exceeds outstanding balance.': 'राशि बकाया शेष से अधिक है।',
     'Please select a wallet.': 'कृपया वॉलेट चुनें।',
     'Enter a valid wallet amount to deduct.': 'वॉलेट से काटने के लिए सही राशि दर्ज करें।',
@@ -2514,7 +2514,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Low Stock Alert At':'گھٹ سٹاک خبرداری دی حد','Purchase Price / Unit':'خرید قیمت / اکائی',
     'Notes (Optional)':'نوٹس (اختیاری)','Save Changes':'تبدیلیاں محفوظ کرو','Item name is required.':'آئٹم دا ناں ضروری اے۔',
     'Enter a quantity greater than zero.':'صفر توں ودھ مقدار درج کرو۔','Enter a valid number (0 or more).':'درست عدد درج کرو (صفر یا ودھ)۔',
-    'Could not save item:':'آئٹم محفوظ نئیں ہو سکیا:'
+    'Could not save item:':'آئٹم محفوظ نئیں ہو سکیا:',
     'Amount exceeds outstanding balance.': 'رقم بقایا رقم توں ودھ اے۔',
     'Please select a wallet.': 'مہربانی کرکے والٹ چنو۔',
     'Enter a valid wallet amount to deduct.': 'والٹ وچوں کٹوتی لئی درست رقم درج کرو۔',
@@ -2640,7 +2640,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Low Stock Alert At':'گھٹ سٹاک خبرداری دی حد','Purchase Price / Unit':'خرید قیمت / اکائی',
     'Notes (Optional)':'نوٹس (اختیاری)','Save Changes':'تبدیلیاں محفوظ کرو','Item name is required.':'آئٹم دا ناں ضروری اے۔',
     'Enter a quantity greater than zero.':'صفر توں ودھ مقدار درج کرو۔','Enter a valid number (0 or more).':'درست عدد درج کرو (صفر یا ودھ)۔',
-    'Could not save item:':'آئٹم محفوظ کائنی تھی سکیا:'
+    'Could not save item:':'آئٹم محفوظ کائنی تھی سکیا:',
     'Amount exceeds outstanding balance.': 'رقم باقی رقم توں ودھ ہے۔',
     'Please select a wallet.': 'مہربانی کر تے والٹ چنو۔',
     'Enter a valid wallet amount to deduct.': 'والٹ وچوں کٹوتی کیتے درست رقم درج کرو۔',
@@ -2766,7 +2766,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Low Stock Alert At':'گهٽ اسٽاڪ خبرداري جي حد','Purchase Price / Unit':'خريداري قيمت / يونٽ',
     'Notes (Optional)':'نوٽس (اختياري)','Save Changes':'تبديليون محفوظ ڪريو','Item name is required.':'شيءِ جو نالو ضروري آهي.',
     'Enter a quantity greater than zero.':'صفر کان وڌيڪ مقدار داخل ڪريو.','Enter a valid number (0 or more).':'صحيح انگ داخل ڪريو (صفر يا وڌيڪ).',
-    'Could not save item:':'شيءِ محفوظ نه ٿي سگهي:'
+    'Could not save item:':'شيءِ محفوظ نه ٿي سگهي:',
     'Amount exceeds outstanding balance.': 'رقم رهيل رقم کان وڌيڪ آهي۔',
     'Please select a wallet.': 'مهرباني ڪري والٽ چونڊيو.',
     'Enter a valid wallet amount to deduct.': 'والٽ مان ڪٽوتي لاءِ صحيح رقم داخل ڪريو.',
@@ -2798,7 +2798,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Low Stock Alert At':'کم سٹاک خبرداری حد','Purchase Price / Unit':'خرید قیمت / اکائی',
     'Notes (Optional)':'نوٹس (اختیاری)','Save Changes':'تبدیلیاں محفوظ کن','Item name is required.':'آئٹم ءِ نام ضروری انت۔',
     'Enter a quantity greater than zero.':'صفر ءَ زیادہ مقدار درج کن۔','Enter a valid number (0 or more).':'درست عدد درج کن (صفر یا زیادہ)۔',
-    'Could not save item:':'آئٹم محفوظ نہ بیتگ:'
+    'Could not save item:':'آئٹم محفوظ نہ بیتگ:',
     'Amount exceeds outstanding balance.': 'پیسہ باقی واجب ادائیگیءَ کان زیات اَنت۔',
     'Please select a wallet.': 'مہربانی کن کہ والٹ منتخب کن۔',
     'Enter a valid wallet amount to deduct.': 'والٹءَ ءَ کٹوتیءَ ءِ درست رقم درج کن۔',

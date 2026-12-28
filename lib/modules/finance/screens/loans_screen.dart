@@ -550,7 +550,7 @@ class LoansScreenState extends State<LoansScreen> {
                             );
                           },
                         ),
-                        if (!loan.isPaid || !loan.isAssetLinked) ...[
+                        if (!loan.isAssetLinked) ...[
                           const SizedBox(height: 12),
                           Row(
                             children: [

@@ -26,7 +26,38 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
   @override
   void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _tabs.dispose(); super.dispose(); }
 
-  String tr(String value) => appText(context, value, value);
+  String tr(String value) => appText(context, value, const {
+    'Add Staff': 'عملہ شامل کریں',
+    'Edit Staff': 'عملے میں ترمیم کریں',
+    'Joining Date': 'شمولیت کی تاریخ',
+    'Save Staff': 'عملہ محفوظ کریں',
+    'Required': 'ضروری ہے',
+    'Add staff first.': 'پہلے عملے کا ریکارڈ شامل کریں۔',
+    'Add a wallet first.': 'پہلے ایک والٹ شامل کریں۔',
+    'Pay Salary': 'تنخواہ ادا کریں',
+    'Staff Member': 'عملے کا رکن',
+    'Enter a valid amount': 'درست رقم درج کریں',
+    'Amount': 'رقم',
+    'Wallet': 'والٹ',
+    'Payment Date': 'ادائیگی کی تاریخ',
+    'Notes (optional)': 'نوٹس (اختیاری)',
+    'Save Salary Payment': 'تنخواہ کی ادائیگی محفوظ کریں',
+    'Mark Attendance': 'حاضری درج کریں',
+    'Status': 'حیثیت',
+    'Date': 'تاریخ',
+    'Save Attendance': 'حاضری محفوظ کریں',
+    'Staff member': 'عملے کا رکن',
+    'Search staff': 'عملہ تلاش کریں',
+    'Staff Manager': 'عملے کا انتظام',
+    'Staff': 'عملہ',
+    'Salary': 'تنخواہ',
+    'Attendance': 'حاضری',
+    'Delete Staff?': 'عملے کا رکن حذف کریں؟',
+    'Delete this staff member and their salary and attendance history?': 'کیا اس عملے کے رکن اور اس کی تنخواہ و حاضری کی تاریخ حذف کرنی ہے؟',
+    'Cancel': 'منسوخ کریں',
+    'Delete': 'حذف کریں',
+    'Edit': 'ترمیم کریں',
+  }[value] ?? value);
   /// Staff service se employees aur un ki summary load karta hai.
   Future<void> _load() async {
     setState(() => _loading = true);

@@ -264,7 +264,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 visualDensity: VisualDensity.compact,
                                 constraints: const BoxConstraints.tightFor(width: 28, height: 28),
                                 icon: Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
-                                onPressed: () => showModalBottomSheet<void>(
+                                onPressed: () => AppBottomSheet.show<void>(
                                   context: context, showDragHandle: true,
                                   builder: (photoContext) => SafeArea(child: Wrap(children: [
                                     ListTile(leading: Icon(Icons.photo_library_outlined), title: Text(appText(context, 'Choose from Gallery', 'گیلری سے منتخب کریں')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.gallery); }),
@@ -540,7 +540,7 @@ class _ManagePartiesState extends State<ManageParties> {
     final id = (party['id'] as num).toInt();
     final loans = await PartyService.getLoansForParty(id);
     if (!mounted) return;
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,

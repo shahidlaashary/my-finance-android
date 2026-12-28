@@ -331,7 +331,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes', Icons.notes_rounded)),
             SizedBox(height: 16),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "Cancel")))),
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "منسوخ کریں")))),
               SizedBox(width: 10),
               Expanded(child: ElevatedButton.icon(onPressed: _saving ? null : () async {
                 if (!key.currentState!.validate()) return;
@@ -394,8 +394,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             ]),
             SizedBox(height: 8),
             Container(width: double.infinity, padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(12)),
-              child: Text('${appText(context, 'Total Fuel Cost', 'Total Fuel Cost')}: ${_amount((double.tryParse(quantity.text) ?? 0) * (double.tryParse(unitPrice.text) ?? 0))}', style: TextStyle(color: _green, fontWeight: FontWeight.w800))),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, value: fullTank, onChanged: (v) => setSheet(() => fullTank = v ?? false), title: Text(unit == 'kWh' ? appText(context, 'Full charge', 'Full charge') : appText(context, 'Full tank fill-up', 'Full tank fill-up')), controlAffinity: ListTileControlAffinity.leading, dense: true),
+              child: Text('${appText(context, 'Total Fuel Cost', 'ایندھن کی کل لاگت')}: ${_amount((double.tryParse(quantity.text) ?? 0) * (double.tryParse(unitPrice.text) ?? 0))}', style: TextStyle(color: _green, fontWeight: FontWeight.w800))),
+            CheckboxListTile(contentPadding: EdgeInsets.zero, value: fullTank, onChanged: (v) => setSheet(() => fullTank = v ?? false), title: Text(unit == 'kWh' ? appText(context, 'Full charge', 'مکمل چارج') : appText(context, 'Full tank fill-up', 'ٹینک مکمل بھریں')), controlAffinity: ListTileControlAffinity.leading, dense: true),
             TextFormField(controller: station, decoration: _decoration('Fuel Station (optional)', Icons.storefront_outlined)),
             SizedBox(height: 12),
             DropdownButtonFormField<int>(value: walletId, isExpanded: true, decoration: _decoration('Pay from Wallet', Icons.account_balance_wallet_outlined),
@@ -405,7 +405,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes / Memo', Icons.notes_rounded)),
             SizedBox(height: 16),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "Cancel")))),
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "منسوخ کریں")))),
               SizedBox(width: 10),
               Expanded(child: ElevatedButton.icon(onPressed: _saving ? null : () async {
                 if (!key.currentState!.validate()) return;
@@ -475,7 +475,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes / Memo', Icons.notes_rounded)),
             SizedBox(height: 16),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "Cancel")))),
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "منسوخ کریں")))),
               SizedBox(width: 10),
               Expanded(child: ElevatedButton.icon(onPressed: _saving ? null : () async {
                 if (!key.currentState!.validate()) return;
@@ -532,7 +532,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes', Icons.notes_rounded)),
             SizedBox(height: 16),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "Cancel")))),
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "منسوخ کریں")))),
               SizedBox(width: 10),
               Expanded(child: ElevatedButton.icon(onPressed: _saving ? null : () async {
                 if (!key.currentState!.validate()) return;
@@ -556,9 +556,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   Future<void> _deleteRecord(Future<void> Function() action, String label) async {
     final yes = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
-      title: Text('Delete $label?'), content: Text(appText(context, "This record and any linked financial transaction will be removed. This cannot be undone.", "This record and any linked financial transaction will be removed. This cannot be undone.")),
-      actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(appText(context, "Cancel", "Cancel"))),
-        FilledButton(onPressed: () => Navigator.pop(c, true), style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error), child: Text(appText(context, "Delete", "Delete")))]));
+      title: Text('${appText(context, 'Delete', 'حذف کریں')} $label؟'), content: Text(appText(context, "This record and any linked financial transaction will be removed. This cannot be undone.", "یہ ریکارڈ اور اس سے منسلک مالیاتی لین دین حذف ہو جائے گا۔ یہ عمل واپس نہیں ہو سکتا۔")),
+      actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(appText(context, "Cancel", "منسوخ کریں"))),
+        FilledButton(onPressed: () => Navigator.pop(c, true), style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error), child: Text(appText(context, "Delete", "حذف کریں")))]));
     if (yes != true) return;
     try { await action(); await _load(); _message('$label deleted.'); }
     catch (e) { _message('Unable to delete $label: $e'); }
@@ -605,8 +605,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         borderRadius: BorderRadius.circular(18)),
         child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(appText(context, "Vehicle Overview", "Vehicle Overview"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 19, fontWeight: FontWeight.w800)),
-            SizedBox(height: 5), Text(appText(context, "Fuel, mileage and running costs in one place", "Fuel, mileage and running costs in one place"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 12)),
+            Text(appText(context, "Vehicle Overview", "گاڑی کا جائزہ"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 19, fontWeight: FontWeight.w800)),
+            SizedBox(height: 5), Text(appText(context, "Fuel, mileage and running costs in one place", "ایندھن، مائلیج اور روزمرہ اخراجات ایک جگہ"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 12)),
           ])),
           CircleAvatar(radius: 25, backgroundColor: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .14), child: Icon(Icons.directions_car_filled_rounded, color: Theme.of(context).colorScheme.onPrimary, size: 27)),
         ]),
@@ -628,8 +628,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       ]),
       SizedBox(height: 16),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(appText(context, "Reminders & Alerts", "Reminders & Alerts"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
-        Text('${due.length} due', style: TextStyle(color: due.isEmpty ? _muted : Theme.of(context).colorScheme.error, fontWeight: FontWeight.w700, fontSize: 12)),
+        Text(appText(context, "Reminders & Alerts", "یاددہانیاں اور الرٹس"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
+        Text('${due.length} ${appText(context, 'due', 'واجب الادا')}', style: TextStyle(color: due.isEmpty ? _muted : Theme.of(context).colorScheme.error, fontWeight: FontWeight.w700, fontSize: 12)),
       ]),
       SizedBox(height: 8),
       if (due.isEmpty) Card(child: ListTile(leading: Icon(Icons.check_circle_outline, color: _green), title: Text(appText(context, 'No overdue reminders', 'کوئی تاخیر شدہ یاددہانی نہیں')), subtitle: Text(appText(context, 'Your service schedule is up to date.', 'آپ کی سروس کا شیڈول اپ ڈیٹ ہے۔'))))
@@ -640,7 +640,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         trailing: IconButton(icon: Icon(Icons.delete_outline), onPressed: () => _deleteRecord(() => VehicleService.deleteReminder(r['id'] as int), 'reminder')),
       ))),
       SizedBox(height: 14),
-      Text(appText(context, "Your Vehicles", "Your Vehicles"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
+      Text(appText(context, "Your Vehicles", "آپ کی گاڑیاں"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
       SizedBox(height: 8),
       if (_vehicles.isEmpty) _empty('No vehicles added', 'Add your car or bike to start tracking fuel and expenses.', Icons.directions_car_outlined)
       else ..._vehicles.map(_vehicleCard),
@@ -656,7 +656,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       child: ExpansionTile(
         leading: CircleAvatar(backgroundColor: Theme.of(context).colorScheme.primaryContainer, child: Icon(v['type'] == 'Bike' ? Icons.two_wheeler_rounded : Icons.directions_car_rounded, color: _green)),
         title: Text(v['name'].toString(), style: TextStyle(fontWeight: FontWeight.w800, color: _ink)),
-        subtitle: Text('${v['model'] ?? ''} • ${v['registration'] ?? 'No registration'} • ${v['fuel_type']}'),
+        subtitle: Text('${v['model'] ?? ''} • ${v['registration'] ?? appText(context, 'No registration', 'رجسٹریشن موجود نہیں')} • ${v['fuel_type']}'),
         children: [
           Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -670,8 +670,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             ]),
             if ((v['notes'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(v['notes'].toString(), style: TextStyle(color: _muted, fontSize: 12))),
             Row(children: [
-              TextButton.icon(onPressed: () => _showVehicleForm(vehicle: v), icon: Icon(Icons.edit_outlined), label: Text(appText(context, "Edit", "Edit"))),
-              TextButton.icon(onPressed: () => _deleteRecord(() async { await VehicleService.deleteVehicle(id); await AttachmentService.deleteOwnerAttachments(ownerType: 'vehicle', ownerId: id); }, 'vehicle'), icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error), label: Text(appText(context, "Delete", "Delete"), style: TextStyle(color: Theme.of(context).colorScheme.error))),
+              TextButton.icon(onPressed: () => _showVehicleForm(vehicle: v), icon: Icon(Icons.edit_outlined), label: Text(appText(context, "Edit", "ترمیم کریں"))),
+              TextButton.icon(onPressed: () => _deleteRecord(() async { await VehicleService.deleteVehicle(id); await AttachmentService.deleteOwnerAttachments(ownerType: 'vehicle', ownerId: id); }, 'vehicle'), icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error), label: Text(appText(context, "Delete", "حذف کریں"), style: TextStyle(color: Theme.of(context).colorScheme.error))),
             ]),
             AttachmentSection(ownerType: 'vehicle', ownerId: id, allowAdd: false, showManagementMenu: true),
           ])),
@@ -784,7 +784,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         items: const ['Daily', 'Weekly', 'Monthly', 'Yearly', 'All Time'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
         onChanged: (v) => setState(() => _reportRange = v ?? 'All Time')),
       SizedBox(height: 12),
-      Text(appText(context, "Vehicle Comparison", "Vehicle Comparison"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
+      Text(appText(context, "Vehicle Comparison", "گاڑیوں کا موازنہ"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
       SizedBox(height: 8),
       if (_vehicles.isEmpty) _empty('No comparison data', 'Add vehicles and fuel records to compare running costs.', Icons.compare_arrows_rounded)
       else ..._vehicles.map((v) {
@@ -803,9 +803,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         ])));
       }),
       SizedBox(height: 14),
-      Text(appText(context, "Fuel Price History", "Fuel Price History"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
+      Text(appText(context, "Fuel Price History", "ایندھن کی قیمتوں کی تاریخ"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
       SizedBox(height: 8),
-      if (sortedFuel.isEmpty) Card(child: ListTile(title: Text(appText(context, "No fuel price history yet.", "No fuel price history yet."))))
+      if (sortedFuel.isEmpty) Card(child: ListTile(title: Text(appText(context, "No fuel price history yet.", "ابھی ایندھن کی قیمتوں کی کوئی تاریخ موجود نہیں۔"))))
       else ...sortedFuel.take(30).map((f) => Card(child: ListTile(
         dense: true, leading: Icon(Icons.price_change_outlined, color: Theme.of(context).colorScheme.tertiary),
         title: Text('${_vehicleName(f['vehicle_id'])} • ${_walletCurrency(f['wallet_id'])} ${_moneyAmount(f['unit_price'])} / ${f['unit']}'),
@@ -813,15 +813,15 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         trailing: Text('${_amount(f['quantity'])} ${f['unit']}'),
       ))),
       SizedBox(height: 16),
-      Text(appText(context, "Export Reports", "Export Reports"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
+      Text(appText(context, "Export Reports", "رپورٹس برآمد کریں"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink)),
       SizedBox(height: 8),
       Card(child: Column(children: [
-        ListTile(leading: Icon(Icons.table_view_rounded, color: _green), title: Text(appText(context, 'Excel Workbook', 'ایکسل فائل')), subtitle: Text(appText(context, "Vehicles, fuel log, expenses and reminders", "Vehicles, fuel log, expenses and reminders")), trailing: Icon(Icons.download_rounded), onTap: () => _export(true)),
+        ListTile(leading: Icon(Icons.table_view_rounded, color: _green), title: Text(appText(context, 'Excel Workbook', 'ایکسل فائل')), subtitle: Text(appText(context, "Vehicles, fuel log, expenses and reminders", "گاڑیاں، ایندھن کا ریکارڈ، اخراجات اور یاددہانیاں")), trailing: Icon(Icons.download_rounded), onTap: () => _export(true)),
         const Divider(height: 1),
-        ListTile(leading: Icon(Icons.picture_as_pdf_rounded, color: Theme.of(context).colorScheme.error), title: Text(appText(context, 'PDF Report', 'پی ڈی ایف رپورٹ')), subtitle: Text(appText(context, "Shareable summary of all vehicle records", "Shareable summary of all vehicle records")), trailing: Icon(Icons.download_rounded), onTap: () => _export(false)),
+        ListTile(leading: Icon(Icons.picture_as_pdf_rounded, color: Theme.of(context).colorScheme.error), title: Text(appText(context, 'PDF Report', 'پی ڈی ایف رپورٹ')), subtitle: Text(appText(context, "Shareable summary of all vehicle records", "گاڑیوں کے تمام ریکارڈ کا قابلِ اشتراک خلاصہ")), trailing: Icon(Icons.download_rounded), onTap: () => _export(false)),
       ])),
       SizedBox(height: 8),
-      Text(appText(context, "Reports are saved in the app documents folder and opened with a compatible app.", "Reports are saved in the app documents folder and opened with a compatible app."), style: TextStyle(color: _muted, fontSize: 11)),
+      Text(appText(context, "Reports are saved in the app documents folder and opened with a compatible app.", "رپورٹس ایپ کے دستاویزات فولڈر میں محفوظ ہوتی ہیں اور موزوں ایپ میں کھلتی ہیں۔"), style: TextStyle(color: _muted, fontSize: 11)),
     ]);
   }
 
@@ -909,8 +909,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         else DropdownButtonFormField<int>(value:fuelVehicle,decoration:_decoration('Vehicle',Icons.directions_car),items:_vehicles.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)upd((){fuelVehicle=v;unit=_vehicles.firstWhere((e)=>e['id']==v)['fuel_type']=='Electric'?'kWh':'L';});}),
         gap(),Row(children:[Expanded(child:TextFormField(controller:cs[5],keyboardType:TextInputType.number,decoration:_decoration('Odometer (KM)',Icons.speed),validator:(v){final n=double.tryParse(v??'');return n==null||n<0?'Enter KM':null;})),const SizedBox(width:10),Expanded(child:date('Date',fuelDate,(d)=>upd(()=>fuelDate=d),c))]),
         gap(),Row(children:[Expanded(child:TextFormField(controller:cs[6],keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:_decoration('Quantity ('+unit+')',Icons.local_gas_station),validator:(v){final n=double.tryParse(v??'');return n==null||n<=0?'Enter quantity':null;},onChanged:(_)=>upd((){}))),const SizedBox(width:10),Expanded(child:TextFormField(controller:cs[7],keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:_decoration('Unit Price',Icons.price_change),validator:(v){final n=double.tryParse(v??'');return n==null||n<=0?'Enter price':null;},onChanged:(_)=>upd((){})))]),
-        gap(6),Text('${appText(context, 'Total Fuel Cost', 'Total Fuel Cost')}: '+_amount((double.tryParse(cs[6].text)??0)*(double.tryParse(cs[7].text)??0)),style:TextStyle(color:_green,fontWeight:FontWeight.bold)),
-        CheckboxListTile(contentPadding:EdgeInsets.zero,value:fullTank,onChanged:(v)=>upd(()=>fullTank=v??false),title:Text(appText(context, 'Full tank / charge', 'Full tank / charge')),dense:true),
+        gap(6),Text('${appText(context, 'Total Fuel Cost', 'ایندھن کی کل لاگت')}: '+_amount((double.tryParse(cs[6].text)??0)*(double.tryParse(cs[7].text)??0)),style:TextStyle(color:_green,fontWeight:FontWeight.bold)),
+        CheckboxListTile(contentPadding:EdgeInsets.zero,value:fullTank,onChanged:(v)=>upd(()=>fullTank=v??false),title:Text(appText(context, 'Full tank / charge', 'مکمل ٹینک / چارج')),dense:true),
         Row(children:[Expanded(child:TextFormField(controller:cs[8],decoration:_decoration('Fuel Station (optional)',Icons.store))),const SizedBox(width:10),Expanded(child:DropdownButtonFormField<int>(value:fuelWallet,decoration:_decoration('Pay from Wallet',Icons.account_balance_wallet),items:_wallets.map((w)=>DropdownMenuItem(value:w['id'] as int,child:Text(w['name'].toString()+' • '+w['currency'].toString()))).toList(),onChanged:(v){if(v!=null)upd(()=>fuelWallet=v);}))]),
         gap(),TextFormField(controller:cs[9],maxLines:2,decoration:_decoration('Notes / Memo',Icons.notes)),
       ]));
@@ -923,7 +923,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         gap(),TextFormField(controller:cs[13],maxLines:2,decoration:_decoration('Notes / Memo',Icons.notes)),
       ]));
       return Form(key:keys[tab],child:Column(children:[
-        if(_vehicles.isEmpty)Text(appText(context, 'Please add a vehicle first.', 'Please add a vehicle first.'))
+        if(_vehicles.isEmpty)Text(appText(context, 'Please add a vehicle first.', 'براہِ کرم پہلے ایک گاڑی شامل کریں۔'))
         else DropdownButtonFormField<int>(value:reminderVehicle,decoration:_decoration('Vehicle',Icons.directions_car),items:_vehicles.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)upd(()=>reminderVehicle=v);}),
         gap(),TextFormField(controller:cs[14],decoration:_decoration('Reminder Title',Icons.notifications_active),validator:(v)=>(v??'').trim().isEmpty?'Enter title':null),
         gap(),Row(children:[Expanded(child:date('Due Date',reminderDate,(d)=>upd(()=>reminderDate=d),c)),const SizedBox(width:10),Expanded(child:TextFormField(controller:cs[15],keyboardType:TextInputType.number,decoration:_decoration('Due at KM (optional)',Icons.speed),validator:(v){if((v??'').trim().isEmpty)return null;final n=double.tryParse(v!);return n==null||n<=0?'Invalid KM':null;}))]),
@@ -964,13 +964,13 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                 if(i>0)const SizedBox(width:6),
                 SizedBox(width:cardWidth,child:Builder(builder:(context){
                   final card=cards[i],active=tab==cards[i].$1;
-                  return InkWell(onTap:()=>setSheet(()=>tab=card.$1),child:Container(height:50,padding:const EdgeInsets.symmetric(horizontal:2),alignment:Alignment.center,decoration:BoxDecoration(color:active?card.$3.withValues(alpha:.12):Theme.of(ctx).colorScheme.surfaceContainerHighest,borderRadius:BorderRadius.circular(12),border:Border.all(color:active?card.$3:Theme.of(ctx).colorScheme.outlineVariant,width:active?1.4:1)),child:Column(mainAxisAlignment:MainAxisAlignment.center,mainAxisSize:MainAxisSize.min,children:[Icon(card.$2,color:card.$3,size:20),const SizedBox(height:2),Text(appText(context, 'Add', 'Add')+' '+appText(context, card.$1, card.$1),maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:_ink))])));
+                  return InkWell(onTap:()=>setSheet(()=>tab=card.$1),child:Container(height:50,padding:const EdgeInsets.symmetric(horizontal:2),alignment:Alignment.center,decoration:BoxDecoration(color:active?card.$3.withValues(alpha:.12):Theme.of(ctx).colorScheme.surfaceContainerHighest,borderRadius:BorderRadius.circular(12),border:Border.all(color:active?card.$3:Theme.of(ctx).colorScheme.outlineVariant,width:active?1.4:1)),child:Column(mainAxisAlignment:MainAxisAlignment.center,mainAxisSize:MainAxisSize.min,children:[Icon(card.$2,color:card.$3,size:20),const SizedBox(height:2),Text(appText(context, 'Add', 'شامل کریں')+' '+appText(context, card.$1, card.$1),maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:_ink))])));
                 })),
               ],
             ]);
           }),
           const SizedBox(height:14),form(ctx,setSheet),const SizedBox(height:14),
-          Row(children:[Expanded(child:OutlinedButton(onPressed:()=>Navigator.pop(sheet),child:Text(appText(context, 'Cancel', 'Cancel')))),const SizedBox(width:10),Expanded(child:ElevatedButton.icon(onPressed:_saving?null:()=>saveTab(setSheet,sheet),icon:const Icon(Icons.check_rounded),label:Text(appText(context, tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder', tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder')),style:ElevatedButton.styleFrom(backgroundColor:_green,foregroundColor:Theme.of(ctx).colorScheme.onPrimary,padding:const EdgeInsets.symmetric(vertical:13))))])
+          Row(children:[Expanded(child:OutlinedButton(onPressed:()=>Navigator.pop(sheet),child:Text(appText(context, 'Cancel', 'منسوخ کریں')))),const SizedBox(width:10),Expanded(child:ElevatedButton.icon(onPressed:_saving?null:()=>saveTab(setSheet,sheet),icon:const Icon(Icons.check_rounded),label:Text(appText(context, tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder', tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder')),style:ElevatedButton.styleFrom(backgroundColor:_green,foregroundColor:Theme.of(ctx).colorScheme.onPrimary,padding:const EdgeInsets.symmetric(vertical:13))))])
         ])));;
       }));
     }finally{for(final ctrl in cs)ctrl.dispose();}
@@ -982,7 +982,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface, foregroundColor: _ink, elevation: 0,
         titleSpacing: AppPagePadding.defaultHorizontal, toolbarHeight: 56,
-        title: Text(appText(context, "Vehicle Manager", "Vehicle Manager"), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
+        title: Text(appText(context, "Vehicle Manager", "گاڑیوں کا انتظام"), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
         actions: buildSharedAppBarActions(context),
       ),
       bottomNavigationBar: Container(

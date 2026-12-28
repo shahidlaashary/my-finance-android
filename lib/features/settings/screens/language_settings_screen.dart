@@ -30,7 +30,9 @@ class LanguageSettingsScreen extends StatelessWidget {
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to save language: $error')),
+        SnackBar(
+          content: Text('${appText(context, 'Unable to save language:', 'ٻولی محفوظ کائنی تھی سڳی:')} $error'),
+        ),
       );
     }
   }
@@ -51,7 +53,6 @@ class LanguageSettingsScreen extends StatelessWidget {
     return ValueListenableBuilder<Locale>(
       valueListenable: LanguageSettingsService.instance.locale,
       builder: (context, selectedLocale, _) {
-        final isUrdu = selectedLocale.languageCode == 'ur';
         final isRtl = const {'ur', 'ar', 'skr', 'sd'}
             .contains(selectedLocale.languageCode);
         return Scaffold(
@@ -164,9 +165,11 @@ class LanguageSettingsScreen extends StatelessWidget {
                         ? Alignment.centerRight
                         : Alignment.centerLeft,
                     child: Text(
-                      isUrdu
-                          ? 'زبان تبدیل کرنے سے ایپ کی سمت بھی تبدیل ہو جائے گی۔'
-                          : 'Changing the language also changes the app text direction.',
+                      appText(
+                        context,
+                        'Changing the language also changes the app text direction.',
+                        'ٻولی بدلݨ نال ایپ دے متن دی سمت وی بدل ویندی اے۔',
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: isRtl ? TextAlign.right : TextAlign.left,

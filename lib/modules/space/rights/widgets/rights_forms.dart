@@ -465,7 +465,7 @@ class _RightsFormsState extends State<RightsForms> {
               DropdownMenuItem(value: 'individual', child: Text(_t('Individual'))),
               DropdownMenuItem(value: 'business', child: Text(_t('Business'))),
             ], (v) => setState(() => _holderType = v ?? 'individual'))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(flex: 6, child: _field(_name, _t('Rights Holder name'))),
           ]),
           _field(_contact, _t('Contact details'), required: false),
@@ -477,18 +477,18 @@ class _RightsFormsState extends State<RightsForms> {
             Expanded(child: _dropdown<String>(_t('Rights Holder'), _holderId, widget.holders.map((h) =>
               DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
               (v) => setState(() => _holderId = v), required: true)),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
           ]),
           _field(_assetId, _t('Catalog asset ID')),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_share, _t('Ownership share (%)'), keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 || n > 100 ? _t('Ownership share must be greater than 0 and at most 100%.') : null; })),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _territoryField()),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _dateField(_start, _t('Start date'))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _dateField(_end, _t('End date'), validator: (value) {
               final start = _parseDateValue(_start.text);
               final end = _parseDateValue(value ?? '');
@@ -502,12 +502,12 @@ class _RightsFormsState extends State<RightsForms> {
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _field(_assetId, _t('Catalog asset ID'))),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_licensor, _t('Licensor'))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _field(_licensee, _t('Licensee'))),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -516,7 +516,7 @@ class _RightsFormsState extends State<RightsForms> {
               DropdownMenuItem(value: 'expired', child: Text(_t('Expired'))),
               DropdownMenuItem(value: 'terminated', child: Text(_t('Terminated'))),
             ], (v) => setState(() => _licenseStatus = v ?? 'active'))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(
               child: SizedBox(
                 height: 52,
@@ -545,12 +545,12 @@ class _RightsFormsState extends State<RightsForms> {
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_usage, _t('Usage type'))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _territoryField()),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _dateField(_start, _t('Start date'))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _dateField(_end, _t('End date'), validator: (value) {
               final start = _parseDateValue(_start.text);
               final end = _parseDateValue(value ?? '');
@@ -570,7 +570,7 @@ class _RightsFormsState extends State<RightsForms> {
               DropdownMenuItem(value: 'content_match', child: Text(_t('Content match'))),
               DropdownMenuItem(value: 'other', child: Text(_t('Other'))),
             ], (v) => setState(() => _claimType = v ?? 'copyright'))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _dropdown<String>(_t('Priority'), _priority, [
               DropdownMenuItem(value: 'low', child: Text(_t('Low'))),
               DropdownMenuItem(value: 'normal', child: Text(_t('Normal'))),
@@ -580,12 +580,12 @@ class _RightsFormsState extends State<RightsForms> {
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'video', 'composition'])),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _field(_assetId, _t('Catalog asset ID'))),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_claimant, _t('Claimant name'))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _field(_respondent, _t('Respondent name'), required: false)),
           ]),
           _field(_title, _t('Claim title')),

@@ -219,7 +219,7 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
         items: ['Wallet', 'Loan'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
         onChanged: (v) => setState(() => _paymentType = v ?? 'Wallet'),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       if (_paymentType == 'Loan') ...[
         DropdownButtonFormField<int>(
           value: _partyId, isExpanded: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Buyer Party *', 'خریدار پارٹی *'))),

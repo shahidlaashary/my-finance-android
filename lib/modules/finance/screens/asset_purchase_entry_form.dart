@@ -25,7 +25,7 @@ class AssetPurchaseEntryForm extends StatefulWidget {
 
 class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   final _key = GlobalKey<FormState>();
-  final _name = TextEditingController(), _purchase = TextEditingController(), _current = TextEditingController(), _notes = TextEditingController();
+  final _name = TextEditingController(), _purchase = TextEditingController(), _current = TextEditingController(), _description = TextEditingController(), _notes = TextEditingController();
   final _picker = ImagePicker();
   final _service = AssetsService();
   final List<PlatformFile> _pdfs = [];
@@ -44,6 +44,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       _name.text = asset.name;
       _purchase.text = asset.purchasePrice.toString();
       _current.text = asset.currentValue.toString();
+      _description.text = asset.description;
       _notes.text = asset.notes;
       _walletId = asset.walletId;
       _partyId = asset.partyId;
@@ -57,7 +58,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   }
   void _onAppDataChanged() { if (mounted) _load(preserveSelections: true); }
   @override
-  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _name.dispose(); _purchase.dispose(); _current.dispose(); _notes.dispose(); super.dispose(); }
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _name.dispose(); _purchase.dispose(); _current.dispose(); _description.dispose(); _notes.dispose(); super.dispose(); }
   Future<void> _load({bool preserveSelections = false}) async {
     final previousWalletId = _walletId;
     final previousPartyId = _partyId;
@@ -169,6 +170,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           paymentType: _payment,
           partyId: _payment == 'Loan' ? _partyId : null,
           currency: currency,
+          description: _description.text.trim(),
           notes: _notes.text.trim(),
           includeInConsolidatedBalance: _includeBalance,
           linkedLoanId: widget.asset?.linkedLoanId,
@@ -298,9 +300,15 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         Expanded(child:TextFormField(controller: _current, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Current value *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n < 0 ? 'Enter a valid current value.' : null; })),
       ]),
       const SizedBox(height: 12),
+      TextFormField(
+        controller: _description,
+        maxLines: 1,
+        decoration: _dec('Description (Optional)', icon: Icons.description_outlined),
+      ),
+      const SizedBox(height: 12),
       Row(children: [
         Expanded(
-          child: InkWell(
+          child: InkWell,
             onTap: _pickDate,
             borderRadius: BorderRadius.circular(12),
             child: InputDecorator(

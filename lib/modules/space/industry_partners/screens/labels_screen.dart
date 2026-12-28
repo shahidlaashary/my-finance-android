@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -12,7 +12,7 @@ extension LabelDetails on IndustryPartnersSectionState {
   Future<void> showLabel(Map<String, Object?> row) async {
     final linkedReleases = await industryPartnersService.releasesForLabel(row['id'].toString());
     if (!mounted) return;
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -71,7 +71,7 @@ extension LabelDetails on IndustryPartnersSectionState {
 
 extension LabelsRead on IndustryPartnersSectionState {
   void showLinkedRelease(Map<String, Object?> release) {
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       showDragHandle: true,

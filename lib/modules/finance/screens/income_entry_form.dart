@@ -1044,11 +1044,11 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
               Row(
                 children: [
                   Expanded(child: _walletField()),
-                  SizedBox(width: 10),
+                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(child: _destinationWalletField()),
                 ],
               ),
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -1058,7 +1058,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                       child: _amountField(),
                     ),
                   ),
-                  SizedBox(width: 10),
+                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: SizedBox(
                       height: 56,
@@ -1115,7 +1115,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                 ],
               ),
               if (transferFeeEnabled) ...[
-                SizedBox(height: 10),
+                SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 TextFormField(
                   controller: transferFeeController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1128,7 +1128,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
               if (selectedWallet != null &&
                   selectedDestinationWallet != null &&
                   selectedWallet!['currency'] != selectedDestinationWallet!['currency']) ...[
-                SizedBox(height: 12),
+                SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 TextFormField(
                   controller: destinationAmountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1138,33 +1138,33 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                   ),
                 ),
               ],
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _descriptionField(),
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _notesField(),
             ] else ...[
               foreignIncomeEnabled ? _walletAmountField() : _amountField(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _descriptionField(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _walletField(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _categoryAndForeignToggleRow(),
               if (foreignIncomeEnabled) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 Row(
                   children: [
                     Expanded(child: _foreignCurrencyField()),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(child: _foreignAmountField()),
                   ],
                 ),
                 if (!_sameForeignWalletCurrency) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   _foreignRateField(),
                 ],
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _notesField(),
             ],
             SizedBox(height: 20),

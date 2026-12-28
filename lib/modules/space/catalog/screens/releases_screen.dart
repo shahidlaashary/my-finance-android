@@ -184,7 +184,6 @@ Future<void> showRelease(Map<String, Object?> release) async {
         ),
           ],
         ),
-        ),
       ),
     );
   }

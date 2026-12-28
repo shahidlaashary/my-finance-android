@@ -1122,14 +1122,21 @@ class LoansService {
 
       final loan = LoansModel.fromMap(loanRecord);
       _validateLoanType(loan.loanType);
-      final currentWalletCurrency = await _getWalletCurrency(txn, loan.walletId);
-      if (currentWalletCurrency != loan.currency.trim().toUpperCase()) {
-        throw Exception(
-          'The loan wallet currency has changed. Correct the wallet currency before deleting this loan.',
-        );
+      if (loan.walletId > 0) {
+        final currentWalletCurrency = await _getWalletCurrency(txn, loan.walletId);
+        if (currentWalletCurrency != loan.currency.trim().toUpperCase()) {
+          throw Exception(
+            'The loan wallet currency has changed. Correct the wallet currency before deleting this loan.',
+          );
+        }
       }
       final repayments = await txn.query(
         'loan_repayments',
+        where: 'loan_id = ?',
+        whereArgs: [loanId],
+      );
+      final adjustments = await txn.query(
+        'loan_adjustments',
         where: 'loan_id = ?',
         whereArgs: [loanId],
       );
@@ -1157,10 +1164,19 @@ class LoansService {
               : repaymentWalletAmount,
         );
       }
-      addWalletDelta(
-        loan.walletId,
-        loan.loanType == 'given' ? loan.amount : -loan.amount,
-      );
+      if (loan.walletId > 0) {
+        addWalletDelta(loan.walletId,
+          loan.loanType == 'given' ? loan.amount : -loan.amount);
+      }
+      for (final action in adjustments) {
+        final actionType = action['action_type']?.toString();
+        final actionWalletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
+        final actionAmount = (action['amount'] as num?)?.toDouble() ?? 0;
+        if (actionType == 'increase' && actionWalletId > 0) {
+          addWalletDelta(actionWalletId,
+            loan.loanType == 'given' ? actionAmount : -actionAmount);
+        }
+      }
       await _applyWalletDeltasSafely(
         txn,
         walletDeltas,
@@ -1179,7 +1195,7 @@ class LoansService {
         'source_table': 'loans',
         'source_id': loanId.toString(),
         'payload': jsonEncode(loanRecord),
-        'related_payload': repayments.isEmpty ? null : jsonEncode(repayments),
+        'related_payload': jsonEncode({'repayments': repayments, 'adjustments': adjustments}),
         'deleted_at': DateTime.now().toIso8601String(),
         'expires_at': DateTime.now()
             .add(const Duration(days: RecycleBinArchiveService.retentionDays))
@@ -1191,6 +1207,7 @@ class LoansService {
         where: 'loan_id = ?',
         whereArgs: [loanId],
       );
+      await txn.delete('loan_adjustments', where: 'loan_id = ?', whereArgs: [loanId]);
       await txn.delete('loans', where: 'id = ?', whereArgs: [loanId]);
     });
 
@@ -1229,6 +1246,11 @@ class LoansService {
           lending_date TEXT NOT NULL, due_date TEXT,
           description TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'active',
           created_at TEXT NOT NULL)''');
+        await txn.execute('''CREATE TABLE IF NOT EXISTS loan_adjustments (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, loan_id INTEGER NOT NULL,
+          action_type TEXT NOT NULL, amount REAL NOT NULL, wallet_id INTEGER NOT NULL DEFAULT 0,
+          action_date TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+          FOREIGN KEY(loan_id) REFERENCES loans(id) ON DELETE CASCADE)''');
         await txn.execute('''CREATE TABLE IF NOT EXISTS loan_repayments (
           id INTEGER PRIMARY KEY AUTOINCREMENT, loan_id INTEGER NOT NULL,
           amount REAL NOT NULL, wallet_id INTEGER NOT NULL, repayment_date TEXT NOT NULL,
@@ -1240,7 +1262,16 @@ class LoansService {
           base_converted_amount REAL, base_rate_source TEXT NOT NULL DEFAULT 'Unknown',
           FOREIGN KEY(loan_id) REFERENCES loans(id) ON DELETE CASCADE)''');
         final relatedRaw = relatedPayload ?? '[]';
-        final repayments = (jsonDecode(relatedRaw) as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        final decodedRelated = jsonDecode(relatedRaw);
+        final repayments = decodedRelated is Map
+            ? (decodedRelated['repayments'] as List? ?? const [])
+                .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+            : (decodedRelated as List).whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e)).toList();
+        final adjustments = decodedRelated is Map
+            ? (decodedRelated['adjustments'] as List? ?? const [])
+                .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+            : <Map<String, dynamic>>[];
         final loanType = record['loan_type']?.toString().toLowerCase() ?? 'given';
         if (loanType != 'given' && loanType != 'taken') {
           throw Exception('The archived loan has an invalid loan type.');
@@ -1254,7 +1285,7 @@ class LoansService {
             !remainingAmount.isFinite ||
             remainingAmount < 0 ||
             remainingAmount > loanAmount + 0.000001 ||
-            (isAssetLinked ? loanWallet != 0 : loanWallet <= 0)) {
+            (isAssetLinked ? loanWallet != 0 : loanWallet < 0)) {
           throw Exception('The archived loan contains invalid amount or wallet details.');
         }
         if (isAssetLinked &&
@@ -1286,24 +1317,19 @@ class LoansService {
             );
           }
 
-          final sourceWalletRows = await txn.query(
-            'wallets',
-            columns: ['currency'],
-            where: 'id = ?',
-            whereArgs: [loanWallet],
-            limit: 1,
-          );
-          if (sourceWalletRows.isEmpty) {
-            throw Exception('The loan wallet no longer exists. Restore the wallet first.');
-          }
-          final sourceCurrency =
-              (sourceWalletRows.first['currency']?.toString() ?? 'PKR').toUpperCase();
-          final loanCurrency =
-              (record['currency']?.toString() ?? 'PKR').toUpperCase();
-          if (sourceCurrency != loanCurrency) {
-            throw Exception(
-              'The loan wallet currency has changed. Correct the wallet currency before restoring this loan.',
+          if (loanWallet > 0) {
+            final sourceWalletRows = await txn.query(
+              'wallets', columns: ['currency'], where: 'id = ?',
+              whereArgs: [loanWallet], limit: 1,
             );
+            if (sourceWalletRows.isEmpty) {
+              throw Exception('The loan wallet no longer exists. Restore the wallet first.');
+            }
+            final sourceCurrency = (sourceWalletRows.first['currency']?.toString() ?? 'PKR').toUpperCase();
+            final loanCurrency = (record['currency']?.toString() ?? 'PKR').toUpperCase();
+            if (sourceCurrency != loanCurrency) {
+              throw Exception('The loan wallet currency has changed. Correct the wallet currency before restoring this loan.');
+            }
           }
         }
 
@@ -1321,11 +1347,8 @@ class LoansService {
           }
           walletDeltas[walletId] = next;
         }
-        if (!isAssetLinked) {
-          addWalletDelta(
-            loanWallet,
-            loanType == 'given' ? -loanAmount : loanAmount,
-          );
+        if (!isAssetLinked && loanWallet > 0) {
+          addWalletDelta(loanWallet, loanType == 'given' ? -loanAmount : loanAmount);
         }
 
         // Har repayment ko uski saved wallet-side converted amount ke saath dobara apply karein.
@@ -1396,11 +1419,33 @@ class LoansService {
           );
         }
 
+        for (final action in adjustments) {
+          final type = action['action_type']?.toString();
+          final amount = (action['amount'] as num?)?.toDouble() ?? 0;
+          final walletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
+          if ((type != 'increase' && type != 'interest') ||
+              !amount.isFinite || amount <= 0 ||
+              (type == 'interest' && walletId != 0) || walletId < 0) {
+            throw Exception('An archived loan adjustment contains invalid details.');
+          }
+          if (type == 'increase' && walletId > 0) {
+            final rows = await txn.query('wallets', columns: ['currency'],
+              where: 'id = ?', whereArgs: [walletId], limit: 1);
+            if (rows.isEmpty) throw Exception('An increase wallet no longer exists. Restore the wallet first.');
+            final walletCurrency = (rows.first['currency']?.toString() ?? 'PKR').toUpperCase();
+            final loanCurrency = (record['currency']?.toString() ?? 'PKR').toUpperCase();
+            if (walletCurrency != loanCurrency) throw Exception('An increase wallet currency has changed.');
+            addWalletDelta(walletId, loanType == 'given' ? -amount : amount);
+          }
+        }
         record.remove('borrower_name');
         record.remove('borrower_phone');
         await txn.insert('loans', record);
         for (final repayment in repayments) {
           await txn.insert('loan_repayments', repayment);
+        }
+        for (final action in adjustments) {
+          await txn.insert('loan_adjustments', action);
         }
         return;
   }

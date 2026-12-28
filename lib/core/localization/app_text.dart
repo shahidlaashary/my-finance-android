@@ -183,6 +183,8 @@ const Map<String, String> _urduTranslations = {
   "Unlock with your PIN or biometrics": "اپنے پن یا بایومیٹرکس سے ان لاک کریں",
   "Biometric unlock with PIN backup": "پن کے متبادل کے ساتھ بایومیٹرک ان لاک",
   "New Current Value": "نئی موجودہ قدر",
+    'Changing the language also changes the app text direction.': 'زبان تبدیل کرنے سے ایپ کے متن کی سمت بھی تبدیل ہو جاتی ہے۔',
+    'Unable to save language:': 'زبان محفوظ نہیں ہو سکی:',
 };
 
 const Map<String, Map<String, String>> _translations = {

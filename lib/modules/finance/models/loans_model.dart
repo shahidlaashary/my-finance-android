@@ -11,6 +11,7 @@ class LoansModel {
   final int? sourceId;
   final String lendingDate;
   final String? dueDate;
+  final String description;
   final String notes;
   final String status;
   final String createdAt;
@@ -27,6 +28,7 @@ class LoansModel {
     this.sourceId,
     required this.lendingDate,
     this.dueDate,
+    this.description = '',
     this.notes = '',
     this.status = 'active',
     required this.createdAt,
@@ -54,7 +56,7 @@ class LoansModel {
     'wallet_id': walletId, 'currency': currency.toUpperCase(),
     'source_type': sourceType, 'source_id': sourceId,
     'lending_date': lendingDate, 'due_date': dueDate,
-    'notes': notes, 'status': status, 'created_at': createdAt,
+    'description': description, 'notes': notes, 'status': status, 'created_at': createdAt,
   };
 
   factory LoansModel.fromMap(Map<String, dynamic> map) => LoansModel(
@@ -69,6 +71,7 @@ class LoansModel {
     sourceId: (map['source_id'] as num?)?.toInt(),
     lendingDate: map['lending_date'] as String,
     dueDate: map['due_date'] as String?,
+    description: map['description'] as String? ?? '',
     notes: map['notes'] as String? ?? '',
     status: map['status'] as String? ?? 'active',
     createdAt: map['created_at'] as String,
@@ -78,7 +81,7 @@ class LoansModel {
     int? id, int? partyId, String? loanType, double? amount,
     double? remainingAmount, int? walletId, String? currency,
     String? sourceType, int? sourceId, String? lendingDate,
-    String? dueDate, String? notes, String? status, String? createdAt,
+    String? dueDate, String? description, String? notes, String? status, String? createdAt,
   }) => LoansModel(
     id: id ?? this.id, partyId: partyId ?? this.partyId,
     loanType: loanType ?? this.loanType, amount: amount ?? this.amount,
@@ -87,7 +90,8 @@ class LoansModel {
     currency: currency ?? this.currency,
     sourceType: sourceType ?? this.sourceType, sourceId: sourceId ?? this.sourceId,
     lendingDate: lendingDate ?? this.lendingDate,
-    dueDate: dueDate ?? this.dueDate, notes: notes ?? this.notes,
+    dueDate: dueDate ?? this.dueDate,
+    description: description ?? this.description, notes: notes ?? this.notes,
     status: status ?? this.status, createdAt: createdAt ?? this.createdAt,
   );
 }

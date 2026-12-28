@@ -1913,7 +1913,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ],
               )
             : null,
-      ), multiline: true),
+      ), multiline: lines > 1),
       validator: required ? (v) => v == null || v.trim().isEmpty ? 'Required' : null : null,
     ));
 

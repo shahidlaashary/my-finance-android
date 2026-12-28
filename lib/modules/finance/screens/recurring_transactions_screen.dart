@@ -334,7 +334,7 @@ class _RecurringTransactionsScreenState
                             ))
                         .toList(),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -610,7 +610,7 @@ class _RecurringTransactionsScreenState
                             ]),
                           ),
                         ),
-                        SizedBox(height: 16),
+                        SizedBox(height: AppBottomSheet.fieldVerticalGap),
                         Text(appText(context, "Your Schedules", "Your Schedules"),
                           style: TextStyle(
                             fontSize: 18,

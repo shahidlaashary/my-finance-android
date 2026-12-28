@@ -353,7 +353,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           errorStyle: const TextStyle(height: 0, fontSize: 0),
           suffixIcon: suffixIcon,
           helperText: helperText,
-        ), multiline: lines > 1),
+        ), multiline: lines > 1 || helperText != null),
         onChanged: (_) {
           if (controller == _paymentAmount && !_commissionWasEdited && !widget.isEditing && _autoCommissionEnabled) {
             _applyDefaultCommission();

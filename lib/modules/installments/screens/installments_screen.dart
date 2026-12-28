@@ -107,39 +107,39 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                               children: [
                                 TextFormField(
                                   controller: item,
-                                  decoration: InputDecoration(labelText: appText(context, 'Item / Product name *', 'آئٹم / پروڈکٹ کا نام *')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Item / Product name *', 'آئٹم / پروڈکٹ کا نام *'))),
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
                                 TextFormField(
                                   controller: party,
-                                  decoration: InputDecoration(labelText: direction == 'sell' ? appText(context, 'Customer name *', 'گاہک کا نام *') : appText(context, 'Seller name *', 'فروخت کنندہ کا نام *')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: direction == 'sell' ? appText(context, 'Customer name *', 'گاہک کا نام *') : appText(context, 'Seller name *', 'فروخت کنندہ کا نام *'))),
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
                                 TextField(
                                   controller: phone,
                                   keyboardType: TextInputType.phone,
-                                  decoration: InputDecoration(labelText: appText(context, 'Phone number', 'فون نمبر')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone number', 'فون نمبر'))),
                                 ),
                                 TextField(
                                   controller: total,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: InputDecoration(labelText: appText(context, 'Total price *', 'کل قیمت *')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Total price *', 'کل قیمت *'))),
                                 ),
                                 TextField(
                                   controller: advance,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: InputDecoration(labelText: appText(context, 'Advance payment', 'ایڈوانس ادائیگی')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Advance payment', 'ایڈوانس ادائیگی'))),
                                 ),
                                 TextField(
                                   controller: installment,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: InputDecoration(labelText: appText(context, 'Each installment *', 'ہر قسط کی رقم *')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Each installment *', 'ہر قسط کی رقم *'))),
                                 ),
                                 const SizedBox(height: 10),
                                 DropdownButtonFormField<int>(
                                   value: walletId,
                                   isExpanded: true,
-                                  decoration: InputDecoration(labelText: appText(context, 'Linked wallet', 'منسلک والٹ')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Linked wallet', 'منسلک والٹ'))),
                                   items: _wallets.map((w) => DropdownMenuItem(
                                     value: w['id'] as int,
                                     child: Text('${w['name']} (${w['currency'] ?? 'PKR'})'),
@@ -148,7 +148,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                 ),
                                 DropdownButtonFormField<String>(
                                   value: frequency,
-                                  decoration: InputDecoration(labelText: appText(context, 'Installment frequency', 'قسط کی مدت')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Installment frequency', 'قسط کی مدت'))),
                                   items: ['Weekly', 'Bi-weekly', 'Monthly'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v == 'Weekly' ? 'ہفتہ وار' : v == 'Bi-weekly' ? 'ہر دو ہفتے' : 'ماہانہ')))).toList(), 
                                   onChanged: (v) { if (v != null) setD(() => frequency = v); },
                                 ),
@@ -165,7 +165,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                 TextField(
                                   controller: notes,
                                   maxLines: 2,
-                                  decoration: InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')),
+                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true),
                                 ),
                               ],
                             ),
@@ -225,10 +225,10 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
         title: Text(c['direction'] == 'sell' ? appText(context, 'Receive Installment', 'قسط وصول کریں') : appText(context, 'Pay Installment', 'قسط ادا کریں')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('${c['item_name']} • ${appText(context, 'Balance', 'بقیہ رقم')}: ${_currency(c['wallet_id'] as int)} ${_cash((c['total_amount'] as num).toDouble() - (c['paid_amount'] as num).toDouble())}'),
-          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, 'Payment amount', 'ادائیگی کی رقم'))),
+          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Payment amount', 'ادائیگی کی رقم')))),
           ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Payment date', 'ادائیگی کی تاریخ')), subtitle: Text(_date(date)), trailing: const Icon(Icons.calendar_month),
             onTap: () async { final d = await showDatePicker(context: ctx, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) setD(() => date = d); }),
-          TextField(controller: note, decoration: InputDecoration(labelText: appText(context, 'Note', 'نوٹ'))),
+          TextField(controller: note, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Note', 'نوٹ')))),
         ]),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, 'Save Payment', 'ادائیگی محفوظ کریں')))],

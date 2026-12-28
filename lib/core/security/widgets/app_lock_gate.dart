@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 
 import 'package:my_finance/core/security/app_lock_service.dart';
 
@@ -228,15 +229,15 @@ class _AppLockGateState extends State<AppLockGate>
                     child: Icon(Icons.lock_rounded, size: 42, color: primary),
                   ),
                   const SizedBox(height: 22),
-                  const Text(
-                    'My Finance is Locked',
+                  Text(
+                    appText(context, 'My Finance is Locked', 'مائی فنانس مقفل ہے'),
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     _biometricEnabled
-                        ? 'Unlock with Face / Fingerprint or enter your private PIN.'
-                        : 'Enter your private PIN to access your financial data.',
+                        ? appText(context, 'Unlock with Face / Fingerprint or enter your private PIN.', 'فیس / فنگر پرنٹ سے یا اپنا خفیہ پن درج کرکے ان لاک کریں۔')
+                        : appText(context, 'Enter your private PIN to access your financial data.', 'اپنے مالیاتی ڈیٹا تک رسائی کے لیے اپنا خفیہ پن درج کریں۔'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Theme.of(context).hintColor),
                   ),
@@ -253,7 +254,7 @@ class _AppLockGateState extends State<AppLockGate>
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Icon(Icons.fingerprint_rounded),
-                        label: const Text('Unlock with Face / Fingerprint'),
+                        label: Text(appText(context, 'Unlock with Face / Fingerprint', 'فیس / فنگر پرنٹ سے ان لاک کریں')),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -266,7 +267,7 @@ class _AppLockGateState extends State<AppLockGate>
                     maxLength: 8,
                     onSubmitted: (_) => _unlockWithPin(),
                     decoration: InputDecoration(
-                      labelText: 'Enter your PIN',
+                      labelText: appText(context, 'Enter your PIN', 'اپنا پن درج کریں'),
                       errorText: _error,
                       counterText: '',
                       border: const OutlineInputBorder(),
@@ -287,7 +288,7 @@ class _AppLockGateState extends State<AppLockGate>
                                 color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             )
-                          : const Text('Unlock'),
+                          : Text(appText(context, 'Unlock', 'ان لاک کریں')),
                     ),
                   ),
                 ],

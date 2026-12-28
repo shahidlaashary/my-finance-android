@@ -88,7 +88,7 @@ class BottomSheet extends StatelessWidget {
           height: 44,
           padding: const EdgeInsets.fromLTRB(
             AppPagePadding.defaultHorizontal, 0,
-            AppPagePadding.defaultHorizontal, 0,
+            8, 0,
           ),
           decoration: BoxDecoration(
             border: Border(

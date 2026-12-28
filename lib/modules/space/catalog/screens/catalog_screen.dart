@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_identifier_controls_screen.dart';

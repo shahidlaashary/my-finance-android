@@ -9,7 +9,7 @@ import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/shared/widgets/attachment_section.dart';
 
-/// Budget create form hosted inside the shared PlusActionSheet.
+/// Budget create form hosted inside the shared app bottom sheet.
 class BudgetEntryForm extends StatefulWidget {
   const BudgetEntryForm({super.key});
   @override

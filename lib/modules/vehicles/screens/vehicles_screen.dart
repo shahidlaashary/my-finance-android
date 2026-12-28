@@ -265,8 +265,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   Widget _sheetHeader(String title, BuildContext context) => AppBottomSheet.header(
     title: title,
     onClose: () => Navigator.pop(context),
-    titleStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
-    
   );
 
   Future<void> _showVehicleForm({Map<String, dynamic>? vehicle}) async {
@@ -937,8 +935,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           AppBottomSheet.header(
             title: heading(),
             onClose: () => Navigator.pop(sheet),
-            titleStyle: TextStyle(fontSize:19,fontWeight:FontWeight.w800,color:_ink),
-            
           ),
           const SizedBox(height:8),
           LayoutBuilder(builder:(context,constraints){

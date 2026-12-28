@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -38,7 +38,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
   String _subtitle(Map<String, Object?> row) => '${row['licensor'] ?? ''} → ${row['licensee'] ?? ''} • ${row['status'] ?? 'active'}';
 
   Future<void> _openForm({Map<String, Object?>? record}) async {
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
       useSafeArea: true, showDragHandle: true, backgroundColor: Colors.transparent,
@@ -212,7 +212,7 @@ class _LicenseScreenEntryState extends State<_LicenseScreenEntry> {
   Widget build(BuildContext context) {
     final editing = widget.record != null;
     return Column(children: [
-      BottomSheet.header(title: '${editing ? 'Edit' : 'Add'} License',
+      AppBottomSheet.header(title: '${editing ? 'Edit' : 'Add'} License',
         onClose: () => Navigator.of(context).pop(),
         titleStyle: Theme.of(context).textTheme.titleLarge),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,

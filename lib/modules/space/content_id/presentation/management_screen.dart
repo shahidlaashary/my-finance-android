@@ -109,7 +109,7 @@ class _ManagementScreenState extends State<ManagementScreen>
       await _refreshDiagnostics();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Library batch failed', 'Library batch failed')}: $error')),
+        SnackBar(content: Text('${appText(context, 'Library batch failed', 'لائبریری بیچ ناکام ہو گیا')}: $error')),
       );
     } finally {
       if (mounted) setState(() {
@@ -136,10 +136,10 @@ class _ManagementScreenState extends State<ManagementScreen>
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
         build: (_) => [
-          pw.Text(appText(context, 'Content ID Activity Report', 'Content ID Activity Report'),
+          pw.Text(appText(context, 'Content ID Activity Report', 'Content ID سرگرمی کی رپورٹ'),
               style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 5),
-          pw.Text('${appText(context, 'Generated', 'Generated')}: $generated',
+          pw.Text('${appText(context, 'Generated', 'تیار کردہ')}: $generated',
               style: const pw.TextStyle(fontSize: 9)),
           pw.SizedBox(height: 18),
           pw.Table(
@@ -156,7 +156,7 @@ class _ManagementScreenState extends State<ManagementScreen>
           ),
           if (comparisons.isNotEmpty) ...[
             pw.SizedBox(height: 18),
-            pw.Text(appText(context, 'CONTENT ID COMPARISONS — FULL HISTORY', 'CONTENT ID COMPARISONS — FULL HISTORY'),
+            pw.Text(appText(context, 'CONTENT ID COMPARISONS — FULL HISTORY', 'CONTENT ID موازنہ — مکمل تاریخ'),
                 style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             pw.Table(
@@ -189,7 +189,7 @@ class _ManagementScreenState extends State<ManagementScreen>
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${appText(context, 'PDF export failed', 'PDF export failed')}: $error')),
+          SnackBar(content: Text('${appText(context, 'PDF export failed', 'PDF برآمد نہیں ہو سکی')}: $error')),
         );
       }
     } finally {
@@ -234,18 +234,18 @@ class _ManagementScreenState extends State<ManagementScreen>
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(appText(context, 'Cancel processing job?', 'Cancel processing job?')),
+            title: Text(appText(context, 'Cancel processing job?', 'پروسیسنگ کا کام منسوخ کریں؟')),
             content: const Text(
               'Processing stops at the next safe checkpoint. A native decode already in progress may finish first; no new fingerprint should be committed after cancellation.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: Text(appText(context, 'Keep job', 'Keep job')),
+                child: Text(appText(context, 'Keep job', 'کام جاری رکھیں')),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(appText(context, 'Cancel job', 'Cancel job')),
+                child: Text(appText(context, 'Cancel job', 'کام منسوخ کریں')),
               ),
             ],
           ),
@@ -266,7 +266,7 @@ class _ManagementScreenState extends State<ManagementScreen>
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Queue action failed', 'Queue action failed')}: $error')),
+        SnackBar(content: Text('${appText(context, 'Queue action failed', 'قطار کی کارروائی ناکام ہو گئی')}: $error')),
       );
     }
   }
@@ -343,12 +343,12 @@ class _ManagementScreenState extends State<ManagementScreen>
                 autofocus: true,
                 onChanged: (value) => setState(() => _queueSearchQuery = value),
                 decoration: InputDecoration(
-                  hintText: appText(context, 'Search processing queue', 'Search processing queue'),
+                  hintText: appText(context, 'Search processing queue', 'پروسیسنگ قطار تلاش کریں'),
                   border: InputBorder.none,
                   suffixIcon: _queueSearchQuery.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: appText(context, 'Clear search', 'Clear search'),
+                          tooltip: appText(context, 'Clear search', 'تلاش صاف کریں'),
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () {
                             _queueSearchController.clear();
@@ -357,10 +357,10 @@ class _ManagementScreenState extends State<ManagementScreen>
                         ),
                 ),
               )
-            : Text(appText(context, 'Content ID Manager', 'Content ID Manager')),
+            : Text(appText(context, 'Content ID Manager', 'Content ID مینیجر')),
         actions: [
           IconButton(
-            tooltip: _queueSearchOpen ? appText(context, 'Close queue search', 'Close queue search') : appText(context, 'Search processing queue', 'Search processing queue'),
+            tooltip: _queueSearchOpen ? appText(context, 'Close queue search', 'قطار کی تلاش بند کریں') : appText(context, 'Search processing queue', 'پروسیسنگ قطار تلاش کریں'),
             icon: Icon(_queueSearchOpen ? Icons.close_rounded : Icons.search_rounded),
             onPressed: () {
               setState(() {
@@ -375,7 +375,7 @@ class _ManagementScreenState extends State<ManagementScreen>
             },
           ),
           IconButton(
-            tooltip: appText(context, 'Fingerprint Library', 'Fingerprint Library'),
+            tooltip: appText(context, 'Fingerprint Library', 'فنگر پرنٹ لائبریری'),
             onPressed: _batchRunning ? null : _runLibraryBatch,
             icon: _batchRunning
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
@@ -389,7 +389,7 @@ class _ManagementScreenState extends State<ManagementScreen>
             Tab(
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(appText(context, 'System', 'System')),
+                child: Text(appText(context, 'System', 'سسٹم')),
               ),
             ),
             const Tab(text: 'Processing Queue'),
@@ -414,7 +414,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                         _batchProgress = 'Stopping after current item…';
                       }),
                       icon: const Icon(Icons.stop_circle_outlined),
-                      label: Text(appText(context, 'Stop', 'Stop')),
+                      label: Text(appText(context, 'Stop', 'روکیں')),
                     ),
                 ]),
               ),
@@ -452,7 +452,7 @@ class _ManagementScreenState extends State<ManagementScreen>
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16),
             children: [
-              Text(appText(context, 'System health', 'System health'),
+              Text(appText(context, 'System health', 'سسٹم کی صحت'),
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
               _metric(context, 'Media records',
@@ -527,7 +527,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                     health.orphanedFingerprintArtifactPaths),
               ],
               const SizedBox(height: 12),
-              Text(appText(context, 'Content ID activity', 'Content ID activity'),
+              Text(appText(context, 'Content ID activity', 'Content ID سرگرمی'),
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
               _metric(context, 'Active processing jobs',
@@ -541,7 +541,7 @@ class _ManagementScreenState extends State<ManagementScreen>
               Row(
                 children: [
                   Expanded(
-                    child: Text(appText(context, 'Media library', 'Media library'),
+                    child: Text(appText(context, 'Media library', 'میڈیا لائبریری'),
                         style: Theme.of(context).textTheme.titleMedium),
                   ),
                   FilledButton.tonalIcon(
@@ -557,7 +557,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                         ? const SizedBox(width: 14, height: 14,
                             child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.picture_as_pdf_outlined, size: 16),
-                    label: Text(_exportingReport ? appText(context, 'Preparing', 'Preparing') : appText(context, 'Export PDF', 'Export PDF')),
+                    label: Text(_exportingReport ? appText(context, 'Preparing', 'تیاری جاری ہے') : appText(context, 'Export PDF', 'PDF برآمد کریں')),
                   ),
                 ],
               ),
@@ -568,13 +568,13 @@ class _ManagementScreenState extends State<ManagementScreen>
               _metric(context, 'Video', report.video.toString(),
                   Icons.video_library_outlined),
               const SizedBox(height: 12),
-              Text(appText(context, 'Identification', 'Identification'),
+              Text(appText(context, 'Identification', 'شناخت'),
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
               _metric(context, 'Comparisons', report.comparisons.toString(),
                   Icons.compare_arrows_rounded),
               const SizedBox(height: 12),
-              Text(appText(context, 'Recent Content ID comparisons', 'Recent Content ID comparisons'),
+              Text(appText(context, 'Recent Content ID comparisons', 'حالیہ Content ID موازنہ'),
                   style: Theme.of(context).textTheme.titleMedium),
               if (report.recentComparisons.isNotEmpty) ...[
                 const SizedBox(height: 9),
@@ -679,7 +679,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                             Icon(Icons.task_alt_rounded, size: 48,
                                 color: Theme.of(context).colorScheme.primary),
                             const SizedBox(height: 12),
-                            Text(appText(context, 'No processing jobs yet', 'No processing jobs yet'),
+                            Text(appText(context, 'No processing jobs yet', 'ابھی کوئی پروسیسنگ کام موجود نہیں'),
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 6),
@@ -701,7 +701,7 @@ class _ManagementScreenState extends State<ManagementScreen>
           );
         }
         if (visibleJobs.isEmpty) {
-          return Center(child: Text(appText(context, 'No matching processing jobs.', 'No matching processing jobs.')));
+          return Center(child: Text(appText(context, 'No matching processing jobs.', 'کوئی مماثل پروسیسنگ کام نہیں ملا۔')));
         }
         return RefreshIndicator(
           onRefresh: _refreshJobs,
@@ -740,12 +740,12 @@ class _ManagementScreenState extends State<ManagementScreen>
                               if (canRetry)
                                 PopupMenuItem(
                                   value: 'retry',
-                                  child: Text(appText(context, 'Return to queue', 'Return to queue')),
+                                  child: Text(appText(context, 'Return to queue', 'قطار میں واپس جائیں')),
                                 ),
                               if (canCancel)
                                 PopupMenuItem(
                                   value: 'cancel',
-                                  child: Text(appText(context, 'Mark cancelled', 'Mark cancelled')),
+                                  child: Text(appText(context, 'Mark cancelled', 'منسوخ نشان زد کریں')),
                                 ),
                             ],
                           ),
@@ -830,7 +830,7 @@ class _ManagementScreenState extends State<ManagementScreen>
             FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: Text(appText(context, 'Retry', 'Retry')),
+              label: Text(appText(context, 'Retry', 'دوبارہ کوشش کریں')),
             ),
           ],
         ),

@@ -603,8 +603,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   double get monthlySavings => monthlyIncome - monthlyExpense;

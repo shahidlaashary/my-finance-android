@@ -948,6 +948,7 @@ class LoansService {
     required double amount,
     required String lendingDate,
     required String? dueDate,
+    required String description,
     required String notes,
   }) async {
     if (!amount.isFinite || amount <= 0) {
@@ -999,6 +1000,7 @@ class LoansService {
           'remaining_amount': remaining,
           'lending_date': lendingDate,
           'due_date': dueDate,
+          'description': description,
           'notes': notes,
           'status': remaining <= 0 ? 'paid' : 'active',
         },

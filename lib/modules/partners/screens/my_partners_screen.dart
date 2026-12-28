@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -52,7 +52,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
     required String saveLabel,
     required Widget Function(BuildContext, StateSetter) body,
     required VoidCallback onSave,
-  }) => BottomSheet.show<T>(
+  }) => AppBottomSheet.show<T>(
       context: context,
       useSharedSurface: true,
     maxHeightFactor: .82,
@@ -70,7 +70,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          BottomSheet.header(
+          AppBottomSheet.header(
             title: title,
             onClose: () => Navigator.pop(sheetContext),
 
@@ -297,7 +297,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
     required String save,
     required Widget Function(BuildContext, StateSetter) body,
     required VoidCallback onSave,
-  }) => BottomSheet.show<T>(
+  }) => AppBottomSheet.show<T>(
       context: context,
       useSharedSurface: true,
     maxHeightFactor: .82,

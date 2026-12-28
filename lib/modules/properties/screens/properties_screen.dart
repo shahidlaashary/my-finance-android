@@ -192,7 +192,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   }
 
 
-  Widget field(TextEditingController c,String label,{bool requiredField=false,TextInputType? keyboard,int lines=1})=>TextFormField(controller:c,maxLines:lines,keyboardType:keyboard,validator:requiredField?(v)=>(v==null||v.trim().isEmpty)?tr('Required'):null:null,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr(label),), multiline: true));
+  Widget field(TextEditingController c,String label,{bool requiredField=false,TextInputType? keyboard,int lines=1})=>TextFormField(controller:c,maxLines:lines,keyboardType:keyboard,validator:requiredField?(v)=>(v==null||v.trim().isEmpty)?tr('Required'):null:null,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr(label),), multiline: lines > 1));
   Future<void> addDocs(int id) async {
     final result=await FilePicker.platform.pickFiles(allowMultiple:true);
     if(result==null)return;
@@ -227,7 +227,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18), child: Form(key:key,child:ListView(children:[
-      AppBottomSheet.header(title:row==null?tr('Add Property'):tr('Edit Property'),onClose:()=>Navigator.pop(sheet), padding: EdgeInsets.zero),const SizedBox(height:8),
+      AppBottomSheet.header(title:row==null?tr('Add Property'):tr('Edit Property'),onClose:()=>Navigator.pop(sheet), padding: EdgeInsets.zero),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       field(name,'Property Name',requiredField:true),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(value:type,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Property Type'),)),items:['House','Shop','Flat','Plot','Office','Warehouse','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>type=v);}),
       const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(address,'Address / Location',lines:2),const SizedBox(height: AppBottomSheet.fieldVerticalGap),

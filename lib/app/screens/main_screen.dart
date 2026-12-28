@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
-import 'package:flutter/services.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
@@ -33,9 +32,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
-  bool _suppressNextPageHaptic = false;
   late final List<Widget> _pages;
-  late final PageController _pageController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
     for (var i = 0; i < 8; i++) i: GlobalKey<NavigatorState>(),
@@ -58,34 +55,11 @@ class _MainScreenState extends State<MainScreen> {
       const TransactionsScreen(showAppBar: false),
       const WalletsPage(),
     ];
-    _pageController = PageController(initialPage: selectedIndex);
   }
 
   void selectPage(int index) {
     if (index < 0 || index >= _pages.length || index == selectedIndex) return;
 
-    _suppressNextPageHaptic = true;
-    _pageController.jumpToPage(index);
-    setState(() => selectedIndex = index);
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  void _onPageChanged(int index) {
-    if (!mounted) return;
-    if (selectedIndex == index) {
-      _suppressNextPageHaptic = false;
-      return;
-    }
-    if (_suppressNextPageHaptic) {
-      _suppressNextPageHaptic = false;
-    } else {
-      HapticFeedback.selectionClick();
-    }
     setState(() => selectedIndex = index);
   }
 
@@ -173,10 +147,8 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
       ),
-      body: PageView(
-        controller: _pageController,
-        physics: const PageScrollPhysics(),
-        onPageChanged: _onPageChanged,
+      body: IndexedStack(
+        index: selectedIndex,
         children: List.generate(
           _pages.length,
           (index) => Navigator(

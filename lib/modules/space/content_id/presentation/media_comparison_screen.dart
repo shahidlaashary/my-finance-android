@@ -97,38 +97,38 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
   Widget build(BuildContext context) {
     final choices = _choices;
     return Scaffold(
-      appBar: SpaceAppBar(title: Text(appText(context, 'Media Comparison', 'Media Comparison')), actions: [IconButton(onPressed: _load, tooltip: appText(context, 'Refresh', 'Refresh'), icon: const Icon(Icons.refresh_rounded))]),
+      appBar: SpaceAppBar(title: Text(appText(context, 'Media Comparison', 'میڈیا کا موازنہ')), actions: [IconButton(onPressed: _load, tooltip: appText(context, 'Refresh', 'تازہ کریں'), icon: const Icon(Icons.refresh_rounded))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
-          Text(appText(context, 'Compare two imported files without generating permanent fingerprints or Reference Library entries.', 'Compare two imported files without generating permanent fingerprints or Reference Library entries.'), style: Theme.of(context).textTheme.bodyMedium),
+          Text(appText(context, 'Compare two imported files without generating permanent fingerprints or Reference Library entries.', 'مستقل فنگر پرنٹس یا ریفرنس لائبریری اندراجات بنائے بغیر درآمد شدہ دو فائلوں کا موازنہ کریں۔'), style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 16),
           SegmentedButton<MediaType>(
             segments: [
-              ButtonSegment(value: MediaType.audio, label: Text(appText(context, 'Audio', 'Audio')), icon: Icon(Icons.graphic_eq_rounded)),
-              ButtonSegment(value: MediaType.video, label: Text(appText(context, 'Video', 'Video')), icon: Icon(Icons.videocam_outlined)),
-              ButtonSegment(value: MediaType.image, label: Text(appText(context, 'Image', 'Image')), icon: Icon(Icons.image_outlined)),
+              ButtonSegment(value: MediaType.audio, label: Text(appText(context, 'Audio', 'آڈیو')), icon: Icon(Icons.graphic_eq_rounded)),
+              ButtonSegment(value: MediaType.video, label: Text(appText(context, 'Video', 'ویڈیو')), icon: Icon(Icons.videocam_outlined)),
+              ButtonSegment(value: MediaType.image, label: Text(appText(context, 'Image', 'تصویر')), icon: Icon(Icons.image_outlined)),
             ],
             selected: {_type},
             onSelectionChanged: _busy ? null : (value) => _changeType(value.first),
           ),
           const SizedBox(height: 14),
-          if (choices.length < 2) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text('${appText(context, 'Import at least two', 'Import at least two')} ${appText(context, _type.name, _type.name)} ${appText(context, 'files in Media Library to compare them.', 'files in Media Library to compare them.')} '))),
+          if (choices.length < 2) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text('${appText(context, 'Import at least two', 'کم از کم دو')} ${appText(context, _type.name, _type.name)} ${appText(context, 'files in Media Library to compare them.', 'فائلیں میڈیا لائبریری میں درآمد کریں تاکہ ان کا موازنہ کیا جا سکے۔')} '))),
           DropdownButtonFormField<String>(
             value: choices.any((f) => f.id == _first) ? _first : null,
             items: choices.map((f) => DropdownMenuItem(value: f.id, child: Text(f.originalName, overflow: TextOverflow.ellipsis))).toList(),
-            decoration: InputDecoration(labelText: '${appText(context, 'First', 'First')} ${appText(context, _type.name, _type.name)} ${appText(context, 'file', 'file')}', border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: '${appText(context, 'First', 'پہلی')} ${appText(context, _type.name, _type.name)} ${appText(context, 'file', 'فائل')}', border: const OutlineInputBorder()),
             onChanged: _busy ? null : (v) => setState(() => _first = v),
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             value: choices.any((f) => f.id == _second) ? _second : null,
             items: choices.map((f) => DropdownMenuItem(value: f.id, child: Text(f.originalName, overflow: TextOverflow.ellipsis))).toList(),
-            decoration: InputDecoration(labelText: '${appText(context, 'Second', 'Second')} ${appText(context, _type.name, _type.name)} ${appText(context, 'file', 'file')}', border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: '${appText(context, 'Second', 'دوسری')} ${appText(context, _type.name, _type.name)} ${appText(context, 'file', 'فائل')}', border: const OutlineInputBorder()),
             onChanged: _busy ? null : (v) => setState(() => _second = v),
           ),
           const SizedBox(height: 14),
-          SizedBox(height: 48, child: FilledButton.icon(onPressed: _busy || choices.length < 2 ? null : _run, icon: const Icon(Icons.compare_arrows_rounded), label: Text(_busy ? appText(context, 'Comparing…', 'Comparing…') : '${appText(context, 'Compare', 'Compare')} ${appText(context, _type.name, _type.name)}'))),
+          SizedBox(height: 48, child: FilledButton.icon(onPressed: _busy || choices.length < 2 ? null : _run, icon: const Icon(Icons.compare_arrows_rounded), label: Text(_busy ? appText(context, 'Comparing…', 'موازنہ جاری ہے…') : '${appText(context, 'Compare', 'موازنہ کریں')} ${appText(context, _type.name, _type.name)}'))),
           if (_busy) ...[
             const SizedBox(height: 12),
             LinearProgressIndicator(value: _progress / 100),
@@ -137,25 +137,25 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
           ],
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
           if (_result != null) Card(margin: const EdgeInsets.only(top: 16), child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(appText(context, 'Comparison result', 'Comparison result'), style: Theme.of(context).textTheme.titleMedium),
+            Text(appText(context, 'Comparison result', 'موازنے کا نتیجہ'), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text('${(_result!.score * 100).toStringAsFixed(1)}% similarity', style: Theme.of(context).textTheme.headlineSmall),
-            Text('${appText(context, 'Matched signals', 'Matched signals')}: ${_result!.matches}'),
-            if (_type != MediaType.image) Text('${appText(context, 'Estimated offset', 'Estimated offset')}: ${_result!.offsetMs} ms'),
-            if (_type == MediaType.image) Text('${appText(context, 'Hash distance', 'Hash distance')}: ${_result!.details['hammingDistance']} / 64'),
+            Text('${(_result!.score * 100).toStringAsFixed(1)}% ${appText(context, 'similarity', 'مماثلت')}', style: Theme.of(context).textTheme.headlineSmall),
+            Text('${appText(context, 'Matched signals', 'مماثل اشارے')}: ${_result!.matches}'),
+            if (_type != MediaType.image) Text('${appText(context, 'Estimated offset', 'تخمینی فرق')}: ${_result!.offsetMs} ms'),
+            if (_type == MediaType.image) Text('${appText(context, 'Hash distance', 'ہیش کا فرق')}: ${_result!.details['hammingDistance']} / 64'),
             const SizedBox(height: 4),
-            Text(appText(context, 'Similarity is a candidate signal, not proof of ownership or originality.', 'Similarity is a candidate signal, not proof of ownership or originality.')),
+            Text(appText(context, 'Similarity is a candidate signal, not proof of ownership or originality.', 'مماثلت ایک ابتدائی اشارہ ہے، ملکیت یا اصل ہونے کا ثبوت نہیں۔')),
           ]))),
           const SizedBox(height: 24),
-          Text(appText(context, 'Comparison History', 'Comparison History'), style: Theme.of(context).textTheme.titleMedium),
+          Text(appText(context, 'Comparison History', 'موازنے کی تاریخ'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          if (_historyRows.isEmpty) Text(appText(context, 'No comparisons yet.', 'No comparisons yet.')),
+          if (_historyRows.isEmpty) Text(appText(context, 'No comparisons yet.', 'ابھی کوئی موازنہ موجود نہیں۔')),
           ..._historyRows.map((row) {
             final key = row['algorithm_key']?.toString() ?? '';
             final score = ((row['match_score'] as num?)?.toDouble() ?? 0) * 100;
             return Card(child: ListTile(
               leading: Icon(_typeIcon(key)),
-              title: Text('${row['left_name'] ?? 'Unknown'} vs ${row['right_name'] ?? 'Unknown'}', maxLines: 2, overflow: TextOverflow.ellipsis),
+              title: Text('${row['left_name'] ?? appText(context, 'Unknown', 'نامعلوم')} vs ${row['right_name'] ?? appText(context, 'Unknown', 'نامعلوم')}', maxLines: 2, overflow: TextOverflow.ellipsis),
               subtitle: Text('${_typeLabel(key)} • ${score.toStringAsFixed(1)}% similarity • ${row['created_at'] ?? ''}'),
             ));
           }),

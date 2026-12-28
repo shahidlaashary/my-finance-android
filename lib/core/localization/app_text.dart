@@ -2119,6 +2119,13 @@ const Map<String, Map<String, String>> _staffRecycleTranslations = {
 /// to English. Keep keys identical to the English source labels.
 const Map<String, Map<String, String>> _screenTranslations = {
   'ur': {
+    "Creator": "تخلیق کار",
+    "Legal name:": "قانونی نام:",
+    "Received": "وصول شدہ",
+    "No companies yet": "ابھی کوئی کمپنی موجود نہیں",
+    "Add a company": "کمپنی شامل کریں",
+    "No publishers yet": "ابھی کوئی پبلشر موجود نہیں",
+    "No distributors yet": "ابھی کوئی ڈسٹری بیوٹر موجود نہیں",
     "Royalty Records": "رائلٹی ریکارڈز",
     "Search Royalty Records": "رائلٹی ریکارڈز تلاش کریں",
     "Skip": "چھوڑ دیں",
@@ -2210,6 +2217,13 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ نہیں ہو سکا:'
   },
   'ar': {
+    "Creator": "منشئ",
+    "Legal name:": "الاسم القانوني:",
+    "Received": "مستلم",
+    "No companies yet": "لا توجد شركات بعد",
+    "Add a company": "إضافة شركة",
+    "No publishers yet": "لا يوجد ناشرون بعد",
+    "No distributors yet": "لا يوجد موزعون بعد",
     "Royalty Records": "سجلات الإتاوات",
     "Search Royalty Records": "بحث في سجلات الإتاوات",
     "Skip": "تخطي",
@@ -2301,6 +2315,13 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'تعذر حفظ الصنف:'
   },
   'hi': {
+    "Creator": "निर्माता",
+    "Legal name:": "कानूनी नाम:",
+    "Received": "प्राप्त",
+    "No companies yet": "अभी कोई कंपनी नहीं है",
+    "Add a company": "कंपनी जोड़ें",
+    "No publishers yet": "अभी कोई प्रकाशक नहीं है",
+    "No distributors yet": "अभी कोई वितरक नहीं है",
     "Royalty Records": "रॉयल्टी रिकॉर्ड",
     "Search Royalty Records": "रॉयल्टी रिकॉर्ड खोजें",
     "Skip": "छोड़ें",
@@ -2412,6 +2433,13 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ نئیں ہو سکیا:'
   },
   'skr': {
+    "Creator": "تخلیق کار",
+    "Legal name:": "قانونی ناں:",
+    "Received": "وصول تھیا",
+    "No companies yet": "اڄ تائیں کوئی کمپنی کائنی",
+    "Add a company": "کمپنی شامل کرو",
+    "No publishers yet": "اڄ تائیں کوئی پبلشر کائنی",
+    "No distributors yet": "اڄ تائیں کوئی ڈسٹری بیوٹر کائنی",
     "Royalty Records": "رائلٹی ریکارڈ",
     "Search Royalty Records": "رائلٹی ریکارڈ ڳولو",
     "Skip": "چھݙ ݙیو",
@@ -2503,6 +2531,13 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ کائنی تھی سکیا:'
   },
   'sd': {
+    "Creator": "تخليقڪار",
+    "Legal name:": "قانوني نالو:",
+    "Received": "وصول ٿيل",
+    "No companies yet": "اڃا ڪا ڪمپني ناهي",
+    "Add a company": "ڪمپني شامل ڪريو",
+    "No publishers yet": "اڃا ڪو پبلشر ناهي",
+    "No distributors yet": "اڃا ڪو ڊسٽريبيوٽر ناهي",
     "Royalty Records": "رائلٽي رڪارڊ",
     "Search Royalty Records": "رائلٽي رڪارڊ ڳوليو",
     "Skip": "ڇڏي ڏيو",

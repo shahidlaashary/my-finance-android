@@ -2669,6 +2669,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Withdrawal completed.': 'رقم کڈھݨ دا عمل مکمل تھی ڳیا۔',
     'Savings goal deleted.': 'بچت دا ہدف مٹا ݙتا ڳیا۔',
     'Changing the language also changes the app text direction.': 'ٻولی بدلݨ نال ایپ دے متن دی سمت وی بدل ویندی اے۔',
+    'Enter your name': 'اپݨا ناں درج کرو',
     'Unable to save language:': 'ٻولی محفوظ کائنی تھی سڳی:',
   },
   'sd': {

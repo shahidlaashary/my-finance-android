@@ -510,7 +510,7 @@ extension CatalogSharedLists on CatalogSectionState {
               case 'Release': editRelease(row); break; case 'Royalty': editRoyalty(row); break;
               case 'Composition': openForm('Composition', existing: row); break;
             }} else if (action == 'delete') { deleteCatalogRecord(kind, row); } },
-            itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))), PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete')))],
+            itemBuilder: (_) => [PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))), PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete')))],
           ),
         ]), const SizedBox(height: 8),
         Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),

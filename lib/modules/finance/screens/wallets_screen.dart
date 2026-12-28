@@ -912,7 +912,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                   TextField(
                     autofocus: true,
                     onChanged: (v) => setDialogState(() => query = v),
-                    decoration: InputDecoration(
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       hintText: appText(context, 'Search...', 'تلاش کریں...'),
                       prefixIcon: const Icon(Icons.search_rounded, size: 19),
                       prefixIconConstraints: const BoxConstraints(minWidth: 36),
@@ -923,7 +923,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         borderRadius: BorderRadius.circular(13),
                         borderSide: BorderSide.none,
                       ),
-                    ),
+                    )),
                   ),
                   const SizedBox(height: 10),
                   Expanded(child: ListView.separated(
@@ -977,7 +977,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   }
 
   InputDecoration _fieldDecoration(String label, {IconData? icon}) {
-    return InputDecoration(
+    return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon, size: 19),
       border: OutlineInputBorder(
@@ -994,7 +994,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
       isDense: true,
-    );
+    ));
   }
 
   Widget _buildIconPicker() {

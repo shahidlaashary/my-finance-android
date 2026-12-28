@@ -51,11 +51,11 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(appText(context, 'Delete record?', 'Delete record?')),
-        content: Text(appText(context, 'Are you sure you want to delete this record? This cannot be undone.', 'Are you sure you want to delete this record? This cannot be undone.')),
+        title: Text(appText(context, 'Delete record?', 'ریکارڈ حذف کریں؟')),
+        content: Text(appText(context, 'Are you sure you want to delete this record? This cannot be undone.', 'کیا آپ واقعی یہ ریکارڈ حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو سکتا۔')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
-          FilledButton.tonal(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+          FilledButton.tonal(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'حذف کریں'))),
         ],
       ),
     );
@@ -63,10 +63,10 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
     try {
       await _service.deleteOwnership(row['id'].toString());
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Record deleted.', 'Record deleted.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Record deleted.', 'ریکارڈ حذف کر دیا گیا۔'))));
       await _refresh();
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not delete record', 'Could not delete record')}: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not delete record', 'ریکارڈ حذف نہیں ہو سکا')}: $error')));
     }
   }
 
@@ -96,8 +96,8 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
           if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(appText(context, 'Records could not be loaded.', 'Records could not be loaded.')),
-            TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: Text(appText(context, 'Retry', 'Retry'))),
+            Text(appText(context, 'Records could not be loaded.', 'ریکارڈ لوڈ نہیں ہو سکے۔')),
+            TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
           ]));
           final rows = snapshot.data ?? const <Map<String, Object?>>[];
           final query = _searchQuery.trim().toLowerCase();
@@ -131,7 +131,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
               ),
             ),
           );
-          if (visible.isEmpty) return Center(child: Text(appText(context, 'No matching ownership records.', 'No matching ownership records.')));
+          if (visible.isEmpty) return Center(child: Text(appText(context, 'No matching ownership records.', 'کوئی مماثل ملکیتی ریکارڈ نہیں ملا۔')));
           return RefreshIndicator(onRefresh: _refresh, child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 96),
@@ -146,9 +146,9 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
                 trailing: PopupMenuButton<String>(
                   onSelected: (action) { if (action == 'edit') _openForm(record: row); if (action == 'delete') _delete(row); },
                   itemBuilder: (_) => [
-                    if (editable) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text(appText(context, 'Edit', 'Edit')))),
-                    if (editable) PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text(appText(context, 'Delete', 'Delete')))),
-                    if (!editable) PopupMenuItem(enabled: false, child: Text(appText(context, 'Submitted claims are locked', 'Submitted claims are locked'))),
+                    if (editable) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text(appText(context, 'Edit', 'ترمیم کریں')))),
+                    if (editable) PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text(appText(context, 'Delete', 'حذف کریں')))),
+                    if (!editable) PopupMenuItem(enabled: false, child: Text(appText(context, 'Submitted claims are locked', 'جمع کرائے گئے دعوے مقفل ہیں'))),
                   ],
                 ),
               ));
@@ -183,7 +183,7 @@ class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
   }
   Future<void> _load() async {
     try { final rows = await _service.holders(); if (!mounted) return; setState(() { _holders = rows; _loading = false; }); }
-    catch (error) { if (!mounted) return; setState(() => _loading = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not load Rights Holders', 'Could not load Rights Holders')}: $error'))); }
+    catch (error) { if (!mounted) return; setState(() => _loading = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not load Rights Holders', 'حقوق کے مالکان لوڈ نہیں ہو سکے')}: $error'))); }
   }
   String? _nullable(Object? value) { final text = value?.toString().trim() ?? ''; return text.isEmpty ? null : text; }
   Map<String, Object?> _initialValues() { final r = widget.record ?? const <String, Object?>{}; return {'holderId': r['holder_id'], 'assetType': r['asset_type'], 'assetId': r['asset_id'], 'share': r['share_percent'], 'territory': r['territory'], 'startDate': r['start_date'], 'endDate': r['end_date'], 'notes': r['notes']}; }
@@ -199,7 +199,7 @@ class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(id == null ? 'Record added successfully.' : 'Changes saved successfully.')));
       Navigator.of(context).pop();
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Save failed', 'Save failed')}: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Save failed', 'محفوظ نہیں ہو سکا')}: $error')));
     } finally { if (mounted) setState(() => _saving = false); }
   }
   @override

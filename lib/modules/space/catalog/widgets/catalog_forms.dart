@@ -536,6 +536,42 @@ class _CatalogFormsState extends State<CatalogForms> {
     );
   }
 
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    bool required = false,
+    int lines = 1,
+    TextInputType? keyboard,
+  }) {
+    final hasError = _showValidationErrors &&
+        required && controller.text.trim().isEmpty;
+    final errorColor = Theme.of(context).colorScheme.error;
+    return TextFormField(
+      controller: controller,
+      maxLines: lines,
+      keyboardType: keyboard,
+      decoration: AppBottomSheet.fieldDecoration(
+        context,
+        InputDecoration(
+          labelText: hasError
+              ? appText(context, 'Required', 'ضروری ہے')
+              : appText(context, label, label),
+          labelStyle: hasError ? TextStyle(color: errorColor) : null,
+          floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+          errorStyle: const TextStyle(height: 0, fontSize: 0),
+        ),
+        multiline: lines > 1,
+      ),
+      onChanged: (_) {
+        if (_showValidationErrors) setState(() {});
+      },
+      validator: (value) => required &&
+              (value == null || value.trim().isEmpty)
+          ? 'Required'
+          : null,
+    );
+  }
+
   Widget _artistField(
     TextEditingController controller,
     String label, {

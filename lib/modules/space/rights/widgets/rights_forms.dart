@@ -426,7 +426,7 @@ class _RightsFormsState extends State<RightsForms> {
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         errorStyle: const TextStyle(height: 0, fontSize: 0),
-      ), multiline: true),
+      ), multiline: lines > 1),
       onChanged: (_) { if (_showValidationErrors) setState(() {}); },
       validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? _t('Required') : null,
     ));

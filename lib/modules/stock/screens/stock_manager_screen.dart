@@ -82,10 +82,10 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
     final lowCount=_items.where((i)=>i.isLowStock).length;
     return Scaffold(appBar:AppBar(title:Text(tr('Stock Manager'),style:TextStyle(fontWeight:FontWeight.w800)),actions:[IconButton(tooltip:tr('Add stock item'),onPressed:()=>_edit(),icon:const Icon(Icons.add_box_outlined)),IconButton(onPressed:_load,icon:const Icon(Icons.refresh))]),
       body:_loading?const Center(child:CircularProgressIndicator()):RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,12,AppPagePadding.defaultHorizontal,100),children:[
-        Row(children:[Expanded(child:_summary(tr('Total Items'),'${_items.length}',Icons.inventory_2_outlined)),const SizedBox(width:10),Expanded(child:_summary(tr('Low Stock'),'$lowCount',Icons.warning_amber_rounded,color:lowCount>0?Theme.of(context).colorScheme.tertiary:null))]),
-        const SizedBox(height:12),
+        Row(children:[Expanded(child:_summary(tr('Total Items'),'${_items.length}',Icons.inventory_2_outlined)),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:_summary(tr('Low Stock'),'$lowCount',Icons.warning_amber_rounded,color:lowCount>0?Theme.of(context).colorScheme.tertiary:null))]),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         TextField(onChanged:(v)=>setState(()=>_search=v),decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(prefixIcon:Icon(Icons.search),hintText: tr('Search item, SKU or category'),))),
-        const SizedBox(height:10),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         SwitchListTile(contentPadding:const EdgeInsets.symmetric(horizontal:12),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)),tileColor:Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha:.45),title:Text(tr('Show low-stock items only')),value:_lowOnly,onChanged:(v)=>setState(()=>_lowOnly=v)),
         const SizedBox(height:8),
         if(visible.isEmpty)Padding(padding:const EdgeInsets.all(28),child:Center(child:Text(_items.isEmpty?tr('No stock items yet. Add your first item.'):query.isNotEmpty?tr('No matching stock items.'):_lowOnly?tr('No low-stock items. Everything is above its alert level.'):tr('No stock items to show.')))),
@@ -271,7 +271,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                 decoration: _decoration(tr('Item Name *'), Icons.inventory_2_outlined),
                 validator: _requiredName,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               Row(
                 children: [
                   Expanded(
@@ -281,7 +281,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                       decoration: _decoration(tr('SKU / Barcode'), Icons.qr_code_2_rounded),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: TextFormField(
                       controller: _category,
@@ -292,7 +292,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               Row(
                 children: [
                   Expanded(
@@ -303,7 +303,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                       decoration: _decoration(tr('Unit'), Icons.straighten_rounded),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: _numberField(
                       _quantity,
@@ -315,7 +315,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               Row(
                 children: [
                   Expanded(
@@ -325,7 +325,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                       Icons.warning_amber_rounded,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: _numberField(
                       _purchasePrice,
@@ -335,13 +335,13 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _numberField(
                 _salePrice,
                 tr('Sale Price per Unit'),
                 Icons.sell_outlined,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               TextFormField(
                 controller: _notes,
                 textCapitalization: TextCapitalization.sentences,

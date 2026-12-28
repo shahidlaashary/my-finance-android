@@ -1,31 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
-const double _vendorFieldHeight = 48;
-const double _vendorFieldGap = 10;
-const double _vendorFieldRadius = 4;
-const EdgeInsets _vendorFieldPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
-
-OutlineInputBorder _vendorFieldBorder(Color color) => OutlineInputBorder(
-  borderRadius: BorderRadius.circular(_vendorFieldRadius),
-  borderSide: BorderSide(color: color),
-);
 
 InputDecoration eStampVendorInputDecoration(BuildContext context, String label) {
-  final outline = _vendorFieldBorder(Theme.of(context).colorScheme.outline);
+  final outline = AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline);
   return InputDecoration(
     labelText: label,
     border: outline,
     enabledBorder: outline,
-    focusedBorder: _vendorFieldBorder(Theme.of(context).colorScheme.primary),
+    focusedBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.primary),
     disabledBorder: outline,
-    errorBorder: _vendorFieldBorder(Theme.of(context).colorScheme.error),
-    focusedErrorBorder: _vendorFieldBorder(Theme.of(context).colorScheme.error),
+    errorBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.error),
+    focusedErrorBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.error),
     errorStyle: const TextStyle(height: 0, fontSize: 0),
-    constraints: const BoxConstraints.tightFor(height: _vendorFieldHeight),
+    constraints: AppBottomSheet.fieldConstraints,
     isDense: true,
-    contentPadding: _vendorFieldPadding,
+    contentPadding: AppBottomSheet.fieldContentPadding,
   );
 }
 
@@ -91,7 +83,7 @@ Future<bool?> showEStampVendorEditor({
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: _vendorFieldGap),
+                      const SizedBox(width: AppBottomSheet.fieldVerticalGap),
                       Expanded(
                         child: TextFormField(
                           controller: serialController,
@@ -107,7 +99,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                     ],
                   ),
-                  const SizedBox(height: _vendorFieldGap),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -125,7 +117,7 @@ Future<bool?> showEStampVendorEditor({
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: _vendorFieldGap),
+                      const SizedBox(width: AppBottomSheet.fieldVerticalGap),
                       Expanded(
                         child: TextFormField(
                           controller: cityCodeController,
@@ -139,7 +131,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                     ],
                   ),
-                  const SizedBox(height: _vendorFieldGap),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: CourtOfficeShopController,
                     decoration: eStampVendorInputDecoration(dialogContext, 'Court / Office / Shop'),
@@ -147,9 +139,9 @@ Future<bool?> showEStampVendorEditor({
                         ? 'Court / Office text is required'
                         : null,
                   ),
-                  const SizedBox(height: _vendorFieldGap),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   SizedBox(
-                    height: _vendorFieldHeight,
+                    height: AppBottomSheet.fieldHeight,
                     child: buildProvinceField(
                       provinceCodes.containsKey(province) ? province : 'Punjab',
                       (value) => setDialogState(

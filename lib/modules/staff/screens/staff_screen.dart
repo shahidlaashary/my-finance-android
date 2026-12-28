@@ -258,7 +258,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       ],
       bottom: TabBar(controller: _tabs, tabs: [Tab(text: tr('Staff')), Tab(text: tr('Salary')), Tab(text: tr('Attendance'))]),
     ),
-    body: _loading ? const Center(child: CircularProgressIndicator()) : TabBarView(controller: _tabs, children: [
+    body: _loading ? const Center(child: CircularProgressIndicator()) : TabBarView(physics: const NeverScrollableScrollPhysics(), controller: _tabs, children: [
       _filteredStaff.isEmpty ? _empty(_staff.isEmpty ? 'No staff added yet' : 'No matching staff found') : ListView.builder(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 16), itemCount: _filteredStaff.length, itemBuilder: (context, i) { final s = _filteredStaff[i]; return _compactRecordCard(
         icon: Icons.person_outline_rounded,
         title: s['name'].toString(),

@@ -60,6 +60,7 @@ abstract final class AppBottomSheet {
       constraints: fieldConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
+      suffixIconConstraints: fieldSuffixIconConstraints,
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),
       focusedBorder: fieldBorder(colors.primary),

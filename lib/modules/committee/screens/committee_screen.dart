@@ -59,29 +59,18 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
-          return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16), child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 38,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).dividerColor,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-                      AppBottomSheet.header(
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBottomSheet.header(
                         title: appText(context, "Create Committee", "کمیٹی بنائیں"),
                         onClose: () => Navigator.pop(sheetContext, false),
                       ),
-                      const SizedBox(height: 4),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          primary: false,
-                          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              Expanded(
+                child: SingleChildScrollView(
+                  primary: false,
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -177,8 +166,8 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                           ),
                         ),
                       ),
-                    ],
-                  ));;
+            ],
+          );
         },
       ),
     );

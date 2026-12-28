@@ -130,7 +130,7 @@ class _ManagePartiesState extends State<ManageParties> {
           Expanded(child: Text(appText(context, 'Parties Overview', 'پارٹیوں کا جائزہ'), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 15, fontWeight: FontWeight.w800))),
           Text('${activeParties.length} Active • $archivedCount Archived', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .9), fontSize: 11, fontWeight: FontWeight.w700)),
         ]),
-        const SizedBox(height: 13),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: _overviewCount('Individuals', individuals, Icons.person_outline_rounded)),
           const SizedBox(width: 8),
@@ -138,7 +138,7 @@ class _ManagePartiesState extends State<ManageParties> {
           const SizedBox(width: 8),
           Expanded(child: _overviewCount('With Balance', _partiesWithBalance, Icons.account_balance_wallet_outlined)),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Row(children: [
           _overviewAmount('RECEIVABLE', _receivableByCurrency, Theme.of(context).colorScheme.tertiary, Theme.of(context).colorScheme.tertiaryContainer),
           const SizedBox(width: 8),
@@ -186,24 +186,23 @@ class _ManagePartiesState extends State<ManageParties> {
     final formKey = GlobalKey<FormState>();
     final picker = ImagePicker();
 
-    InputDecoration inputDecoration(String label, IconData icon) => InputDecoration(
-      labelText: label, prefixIcon: Icon(icon, size: 15), isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
-      prefixIconConstraints: const BoxConstraints(minWidth: 24, minHeight: 40),
-      isCollapsed: false,
-      filled: true,
-      fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      constraints: const BoxConstraints(minHeight: 42),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4)),
-    );
+    InputDecoration inputDecoration(String label, IconData icon, {bool multiline = false}) =>
+        AppBottomSheet.fieldDecoration(
+          context,
+          InputDecoration(
+            labelText: label,
+            prefixIcon: Icon(icon, size: 15),
+            filled: true,
+            fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+          ),
+          multiline: multiline,
+        );
     Widget field(TextEditingController c, String label, IconData icon, {TextInputType? type, int lines = 1, String? Function(String?)? validator}) => TextFormField(
       controller: c, keyboardType: type, maxLines: lines, validator: validator,
-      decoration: inputDecoration(label, icon),
+      decoration: inputDecoration(label, icon, multiline: lines > 1),
     );
     Widget pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Expanded(child: a), const SizedBox(width: 7), Expanded(child: b),
+      Expanded(child: a), const SizedBox(width: AppBottomSheet.fieldHorizontalGap), Expanded(child: b),
     ]);
 
     final saved = await AppBottomSheet.show<bool>(
@@ -300,11 +299,11 @@ class _ManagePartiesState extends State<ManageParties> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 7),
+                        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                         pair(field(phone, 'Phone Number', Icons.phone_outlined, type: TextInputType.phone), field(email, 'Email Address', Icons.email_outlined, type: TextInputType.emailAddress)),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                         pair(field(country, 'Country', Icons.public_outlined), field(city, 'City', Icons.location_city_outlined)),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                         field(postalCode, 'Postal Code', Icons.markunread_mailbox_outlined),
                         DropdownButtonFormField<String>(
                           value: CurrencyCatalog.supported.contains(currency) ? currency : 'PKR',
@@ -313,7 +312,7 @@ class _ManagePartiesState extends State<ManageParties> {
                           items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                           onChanged: (v) { if (v != null) setSheetState(() => currency = v); },
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                         field(openingBalance, 'Opening Balance', Icons.account_balance_outlined, type: const TextInputType.numberWithOptions(decimal: true)),
                         TextFormField(
                           controller: notes,
@@ -755,7 +754,7 @@ class _ManagePartiesState extends State<ManageParties> {
                           children: [
                             Icon(_search.isEmpty ? Icons.people_outline_rounded : Icons.search_off_rounded,
                                 size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                             Text(_search.isNotEmpty ? appText(context, 'No matching parties found.', 'کوئی مماثل پارٹی نہیں ملی۔') : (_showArchived ? appText(context, 'No archived parties.', 'کوئی آرکائیو شدہ پارٹی نہیں۔') : appText(context, 'No active parties added yet.', 'ابھی کوئی فعال پارٹی شامل نہیں کی گئی۔')),
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                           ],
@@ -764,7 +763,7 @@ class _ManagePartiesState extends State<ManageParties> {
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 100),
                         itemCount: filtered.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        separatorBuilder: (_, __) => const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                         itemBuilder: (context, index) {
                           final party = filtered[index];
                           return FutureBuilder<Map<String, dynamic>>(
@@ -903,7 +902,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                             const SizedBox(height: 9),
                                             _partyMeta('Opening balance', currency + ' ' + _money(opening)),
                                           ],
-                                          const SizedBox(height: 7),
+                                          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                           Row(children: [
                                             Icon(Icons.menu_book_outlined, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                             const SizedBox(width: 5),

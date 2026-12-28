@@ -884,8 +884,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
               SizedBox(height: 12),
               _categoryField(),
               SizedBox(height: 12),
-              _descriptionField(),
-              SizedBox(height: 12),
               _notesField(),
             ],
             SizedBox(height: 20),

@@ -182,7 +182,7 @@ class _CatalogIdentifierControlsScreenState
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 48,
+                      height: AppBottomSheet.fieldHeight,
                       child: TextFormField(
                         key: ValueKey('${profiles[i]['id']}_prefix'),
                         initialValue: profiles[i]['prefix']?.toString() ?? '',
@@ -202,10 +202,10 @@ class _CatalogIdentifierControlsScreenState
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: SizedBox(
-                      height: 48,
+                      height: AppBottomSheet.fieldHeight,
                       child: TextFormField(
                         key: ValueKey('${profiles[i]['id']}_sequence'),
                         initialValue: profiles[i]['nextSerial']?.toString() ?? '1',

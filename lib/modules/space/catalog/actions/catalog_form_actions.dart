@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_plus_sheet.dart';
@@ -130,8 +130,9 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
     final formContributors = formKind == 'Release'
         ? await service.contributors()
         : contributors;
-    await AppFormSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
+      useSharedSurface: true,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
       maxHeightFactor: emptyEntry ? .98 : .80,
@@ -140,7 +141,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;
         return Column(children: [
-                AppFormSheetHeader(
+                BottomSheet.header(
                   title: '${editing ? 'Edit' : 'Add'} $displayKind',
                   onClose: () => Navigator.pop(sheet),
 

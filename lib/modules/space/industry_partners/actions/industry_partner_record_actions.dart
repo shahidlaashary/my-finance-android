@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 
@@ -44,11 +45,11 @@ extension CompaniesScreenCrud on IndustryPartnersSectionState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Company?'),
-        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        title: Text('${appText(context, 'Delete', 'Delete')} ${appText(context, 'Company', 'Company')}?'),
+        content: Text('${appText(context, 'Delete', 'Delete')} "${row['name']}"? ${appText(context, 'This action cannot be undone.', 'This action cannot be undone.')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
         ],
       ),
     );
@@ -57,9 +58,9 @@ extension CompaniesScreenCrud on IndustryPartnersSectionState {
       await industryPartnersService.deleteRecord('Company', row['id'].toString());
       WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
-      if (mounted) showMessage('Company deleted successfully.');
+      if (mounted) showMessage(appText(context, 'Company deleted successfully.', 'Company deleted successfully.'));
     } catch (error) {
-      if (mounted) showMessage('Could not delete Company. $error');
+      if (mounted) showMessage('${appText(context, 'Could not delete Company.', 'Could not delete Company.')} $error');
     }
   }
 }
@@ -101,8 +102,8 @@ extension LabelsScreenCrud on IndustryPartnersSectionState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Label?'),
-        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        title: Text('${appText(context, 'Delete', 'Delete')} ${appText(context, 'Label', 'Label')}?'),
+        content: Text('${appText(context, 'Delete', 'Delete')} "${row['name']}"? ${appText(context, 'This action cannot be undone.', 'This action cannot be undone.')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
@@ -114,9 +115,9 @@ extension LabelsScreenCrud on IndustryPartnersSectionState {
       await industryPartnersService.deleteRecord('Label', row['id'].toString());
       WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
-      if (mounted) showMessage('Label deleted successfully.');
+      if (mounted) showMessage(appText(context, 'Label deleted successfully.', 'Label deleted successfully.'));
     } catch (error) {
-      if (mounted) showMessage('Could not delete Label. $error');
+      if (mounted) showMessage('${appText(context, 'Could not delete Label.', 'Could not delete Label.')} $error');
     }
   }
 }
@@ -160,8 +161,8 @@ extension PublishersScreenCrud on IndustryPartnersSectionState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Publisher?'),
-        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        title: Text('${appText(context, 'Delete', 'Delete')} ${appText(context, 'Publisher', 'Publisher')}?'),
+        content: Text('${appText(context, 'Delete', 'Delete')} "${row['name']}"? ${appText(context, 'This action cannot be undone.', 'This action cannot be undone.')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
@@ -173,9 +174,9 @@ extension PublishersScreenCrud on IndustryPartnersSectionState {
       await industryPartnersService.deleteRecord('Publisher', row['id'].toString());
       WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
-      if (mounted) showMessage('Publisher deleted successfully.');
+      if (mounted) showMessage(appText(context, 'Publisher deleted successfully.', 'Publisher deleted successfully.'));
     } catch (error) {
-      if (mounted) showMessage('Could not delete Publisher. $error');
+      if (mounted) showMessage('${appText(context, 'Could not delete Publisher.', 'Could not delete Publisher.')} $error');
     }
   }
 }
@@ -223,8 +224,8 @@ extension DistributorsScreenCrud on IndustryPartnersSectionState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Distributor?'),
-        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        title: Text('${appText(context, 'Delete', 'Delete')} ${appText(context, 'Distributor', 'Distributor')}?'),
+        content: Text('${appText(context, 'Delete', 'Delete')} "${row['name']}"? ${appText(context, 'This action cannot be undone.', 'This action cannot be undone.')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
@@ -236,9 +237,9 @@ extension DistributorsScreenCrud on IndustryPartnersSectionState {
       await industryPartnersService.deleteRecord('Distributor', row['id'].toString());
       WorkspaceDataNotifier.notifyChanged();
       await refreshRecords();
-      if (mounted) showMessage('Distributor deleted successfully.');
+      if (mounted) showMessage(appText(context, 'Distributor deleted successfully.', 'Distributor deleted successfully.'));
     } catch (error) {
-      if (mounted) showMessage('Could not delete Distributor. $error');
+      if (mounted) showMessage('${appText(context, 'Could not delete Distributor.', 'Could not delete Distributor.')} $error');
     }
   }
 }

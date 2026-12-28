@@ -2814,7 +2814,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   onPressed: () => setState(() => _stageTwo = false),
                 )
               : null,
-          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 0),
         ),
         Expanded(
           child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16), children: [
@@ -3976,7 +3975,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.value,
-    this.decoration = AppBottomSheet.fieldDecoration(context, InputDecoration()),
+    this.decoration = const InputDecoration(),
     this.hint,
     this.openBelow = false,
     this.isExpanded = false,
@@ -4110,10 +4109,10 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
                 );
               },
         child: InputDecorator(
-          decoration: decoration.copyWith(
+          decoration: AppBottomSheet.fieldDecoration(context, decoration.copyWith(
             enabled: onChanged != null,
             suffixIcon: const Icon(Icons.arrow_drop_down),
-          ),
+          )),
           isEmpty: selected == null,
           // Let each field and its selected item inherit its own
           // existing theme typography without imposing titleMedium.

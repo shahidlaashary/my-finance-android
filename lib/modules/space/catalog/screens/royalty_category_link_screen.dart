@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
@@ -178,26 +179,11 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
       isExpanded: true,
       icon: const Icon(Icons.keyboard_arrow_down_rounded),
       style: Theme.of(context).textTheme.bodyMedium,
-      decoration: InputDecoration(
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
         labelText: label,
-        isDense: true,
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        constraints: const BoxConstraints.tightFor(height: 44),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
-        ),
-      ),
+      )),
       items: items,
       onChanged: _saving ? null : onChanged,
     ),

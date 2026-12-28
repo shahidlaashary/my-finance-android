@@ -680,8 +680,8 @@ extension RoyaltiesRead on CatalogSectionState {
                                   title: Text(appText(context, 'Delete paid royalty?', 'ادا شدہ رائلٹی حذف کریں؟')),
                                   content: Text(appText(context, 'This payment and its linked finance transaction will be deleted.', 'یہ ادائیگی اور اس سے منسلک مالی لین دین حذف ہو جائے گا۔')),
                                   actions: [
-                                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-                                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+                                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
+                                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
                                   ],
                                 ),
                               );

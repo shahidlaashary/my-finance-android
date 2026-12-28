@@ -874,6 +874,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                   ),
                 ),
               ],
+              SizedBox(height: 12),
+              _descriptionField(),
               SizedBox(height: 10),
               _notesField(),
             ] else ...[

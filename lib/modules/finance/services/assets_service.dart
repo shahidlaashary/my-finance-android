@@ -77,6 +77,7 @@ class AssetsService {
         party_id INTEGER,
         currency TEXT NOT NULL DEFAULT 'PKR',
         linked_loan_id INTEGER,
+        description TEXT NOT NULL DEFAULT '',
         notes TEXT NOT NULL DEFAULT '',
         is_sold INTEGER NOT NULL DEFAULT 0,
         include_in_consolidated_balance INTEGER NOT NULL DEFAULT 0,
@@ -1095,7 +1096,7 @@ class AssetsService {
           id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
           category TEXT NOT NULL DEFAULT 'Other', purchase_price REAL NOT NULL,
           current_value REAL NOT NULL, purchase_date TEXT NOT NULL, wallet_id INTEGER NOT NULL,
-          notes TEXT NOT NULL DEFAULT '', is_sold INTEGER NOT NULL DEFAULT 0,
+          description TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', is_sold INTEGER NOT NULL DEFAULT 0,
           sale_date TEXT, sale_price REAL, sale_wallet_id INTEGER, created_at TEXT NOT NULL)''');
         final isLoanPurchase =
             (record['payment_type']?.toString().toLowerCase() ?? 'wallet') == 'loan';

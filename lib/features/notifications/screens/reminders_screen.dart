@@ -111,7 +111,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     value: category,
                     decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Reminder type', 'یاددہانی کی قسم'),
-                    ), multiline: true),
+                    )),
                     items: const ['Personal', 'Bill payment', 'Loan payment',
                       'Budget review', 'Savings goal']
                         .map((value) => DropdownMenuItem(

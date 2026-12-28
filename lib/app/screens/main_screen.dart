@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -82,7 +82,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void openPlusSheet() {
-    BottomSheet.show<void>(
+    AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       builder: (context) => const PlusActionSheet(),
@@ -404,7 +404,7 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
   Widget build(BuildContext context) {
     return Column(
               children: [
-                BottomSheet.header(
+                AppBottomSheet.header(
                   title: _sheetTitle(context),
                   onClose: () => Navigator.pop(context),
                 ),

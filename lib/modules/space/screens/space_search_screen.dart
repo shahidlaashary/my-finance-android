@@ -172,14 +172,19 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             'Barcode Serial': 'barcode_value',
           };
           return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(appText(sheetContext, 'Vendor Information', 'وینڈر کی معلومات'), style: Theme.of(sheetContext).textTheme.titleLarge),
-                  const SizedBox(height: 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppBottomSheet.header(
+                  title: appText(sheetContext, 'Vendor Information', 'وینڈر کی معلومات'),
+                  onClose: () => Navigator.pop(sheetContext),
+                ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                   for (final field in fields.entries)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
@@ -192,8 +197,11 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                         ],
                       ),
                     ),
-                ],
-              ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         },
@@ -303,13 +311,19 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             useRootNavigator: true,
             isScrollControlled: true,
             builder: (ctx) => SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: SingleChildScrollView(child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(record['title']?.toString() ?? '', style: Theme.of(ctx).textTheme.titleLarge),
-                    const SizedBox(height: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppBottomSheet.header(
+                    title: record['title']?.toString() ?? '',
+                    onClose: () => Navigator.pop(ctx),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                     for (final field in <String, String>{
                       'Category': 'category', 'Status': 'status',
                       'First Party': 'party_one', 'Second Party': 'party_two',
@@ -325,8 +339,11 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                             Text(record[field.value].toString()),
                           ]),
                         ),
-                  ],
-                )),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );

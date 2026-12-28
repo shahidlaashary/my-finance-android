@@ -632,7 +632,6 @@ class _StatsScreenState extends State<StatsScreen> {
       ]),
       const SizedBox(height: 12),
       _buildOverviewSection('Transactions', Icons.receipt_long_outlined, [
-        _overviewLine('Transactions in period', _transactionCount.toString()),
         _overviewLine('Income', '$_currency ${_money(_totals['income'])}'),
         _overviewLine('Expenses', '$_currency ${_money(_totals['expense'])}'),
         _overviewLine('Net savings', '$_currency ${_money(_totals['net'])}'),

@@ -219,7 +219,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(_tr('Delete Attachment')),
-        content: const Text(
+        content: Text(
           _tr('Do you want to delete this attachment?'),
         ),
         actions: [
@@ -328,7 +328,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                   File(attachment.filePath),
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) =>
-                      const Padding(
+                      Padding(
                     padding: EdgeInsets.all(24),
                     child: Text(_tr('Image preview is unavailable.')),
                   ),
@@ -413,7 +413,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
               children: [
                 const Icon(Icons.attach_file),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
                     _tr('Attachments'),
                     style: TextStyle(
@@ -458,8 +458,8 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                 child: CircularProgressIndicator(),
               )
             else if (_attachments.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Center(
                   child: Text(_tr('No attachments added yet.')),
                 ),
@@ -522,7 +522,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                           _deleteAttachment(attachment);
                         }
                       },
-                      itemBuilder: (context) => const [
+                      itemBuilder: (context) => [
                         PopupMenuItem(
                           value: 'replace',
                           child: Text(_tr('Replace')),

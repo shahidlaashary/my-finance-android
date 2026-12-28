@@ -276,6 +276,7 @@ class LoansScreenState extends State<LoansScreen> {
       return false;
     }
     final amountController = TextEditingController(text: loan.amount.toStringAsFixed(2));
+    final descriptionController = TextEditingController(text: loan.description);
     final notesController = TextEditingController(text: loan.notes);
     DateTime lendingDate = DateTime.tryParse(loan.lendingDate) ?? DateTime.now();
     DateTime? dueDate = loan.dueDate == null ? null : DateTime.tryParse(loan.dueDate!);
@@ -317,6 +318,8 @@ class LoansScreenState extends State<LoansScreen> {
                     ]),
                     if (dueDate != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setSheetState(() => dueDate = null), child: Text(appText(context, 'Clear Due Date', 'مقررہ تاریخ صاف کریں')))),
                     const SizedBox(height: 8),
+                    TextField(controller: descriptionController, maxLines: 1, decoration: InputDecoration(labelText: appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'))),
+                    const SizedBox(height: 10),
                     TextField(controller: notesController, maxLines: 3, decoration: InputDecoration(labelText: appText(context, 'Notes', 'نوٹس'))),
                     const SizedBox(height: 10),
                     AttachmentSection(
@@ -345,6 +348,7 @@ class LoansScreenState extends State<LoansScreen> {
         amount: amount,
         lendingDate: _dateString(lendingDate),
         dueDate: dueDate == null ? null : _dateString(dueDate!),
+        description: descriptionController.text.trim(),
         notes: notesController.text.trim(),
       );
       await _loadData(showLoading: false);
@@ -355,6 +359,7 @@ class LoansScreenState extends State<LoansScreen> {
       return false;
     } finally {
       amountController.dispose();
+      descriptionController.dispose();
       notesController.dispose();
     }
   }
@@ -513,6 +518,13 @@ class LoansScreenState extends State<LoansScreen> {
                           const SizedBox(width: 12),
                           Expanded(child: _loanDetailMetric('Due Date', loan.dueDate == null ? '-' : _displayLoanDate(loan.dueDate!))),
                         ]),
+                        if (loan.description.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(appText(context, 'Description', 'تفصیل'), style: TextStyle(fontSize: 11,
+                            color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 3),
+                          Text(loan.description),
+                        ],
                         if (loan.notes.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Text(appText(context, 'Notes', 'نوٹس'), style: TextStyle(fontSize: 11,

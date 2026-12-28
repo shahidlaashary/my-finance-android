@@ -34,7 +34,9 @@ abstract final class AppBottomSheet {
   }) {
     final colors = Theme.of(context).colorScheme;
     return decoration.copyWith(
-      constraints: multiline ? null : fieldConstraints,
+      constraints: multiline
+          ? const BoxConstraints(minHeight: fieldHeight)
+          : fieldConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
       border: fieldBorder(colors.outline),
@@ -50,11 +52,10 @@ abstract final class AppBottomSheet {
   /// remain specific to each field.
   static InputDecorationTheme fieldDecorationTheme(
     BuildContext context, {
-    bool fixedHeight = false,
   }) {
     final colors = Theme.of(context).colorScheme;
     return Theme.of(context).inputDecorationTheme.copyWith(
-      constraints: fixedHeight ? fieldConstraints : null,
+      constraints: fieldConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
       border: fieldBorder(colors.outline),

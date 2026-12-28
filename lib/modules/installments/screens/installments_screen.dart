@@ -81,24 +81,16 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
       builder: (sheetContext) => StatefulBuilder(
         builder: (ctx, setD) {
           return Column(
-                    children: [
-                      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-                      Container(
-                        width: 38,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).dividerColor,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      AppBottomSheet.header(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBottomSheet.header(
                         title: direction == 'sell' ? appText(context, 'Give / Sell on Installments', 'قسطوں پر دیں / فروخت کریں') : appText(context, 'Take / Buy on Installments', 'قسطوں پر لیں / خریدیں'),
                         onClose: () => Navigator.pop(sheetContext, false),
 
                       ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              Flexible(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                           padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
                           child: Form(
                             key: formKey,

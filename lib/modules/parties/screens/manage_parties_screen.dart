@@ -292,7 +292,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 onChanged: (value) { if (value != null) setSheetState(() => partyType = value); },
                               ),
                             ),
-                            const SizedBox(width: 7),
+                            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                             Expanded(
                               flex: 6,
                               child: field(name, 'Party Name *', Icons.badge_outlined, validator: (v) => v == null || v.trim().isEmpty ? 'Party name is required' : null),
@@ -336,7 +336,6 @@ class _ManagePartiesState extends State<ManageParties> {
                                 PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
                               ],
                             ),
-                            suffixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 40),
                           ),
                         ),
                         if (existingPartyAttachments.isNotEmpty || selectedNoteImage != null || selectedNotePdfs.isNotEmpty)

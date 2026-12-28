@@ -337,7 +337,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                             style: TextStyle(fontWeight: FontWeight.bold,
                                 fontSize: 16)),
                         const SizedBox(height: 6),
-                        Text(appText(context, "Dashboard totals and consolidated wallet values will be shown in this currency. Existing wallet currencies and records will not be changed.", "Dashboard totals and consolidated wallet values will be shown in this currency. Existing wallet currencies and records will not be changed."),
+                        Text(appText(context, "Dashboard totals and consolidated wallet values will be shown in this currency. Existing wallet currencies and records will not be changed.", "ڈیش بورڈ کے کل اعداد اور مجموعی والٹ کی مالیت اس کرنسی میں دکھائی جائے گی۔ موجودہ والٹس کی کرنسیاں اور ریکارڈ تبدیل نہیں ہوں گے۔"),
                           style: TextStyle(fontSize: 12),
                         ),
                         const SizedBox(height: 8),

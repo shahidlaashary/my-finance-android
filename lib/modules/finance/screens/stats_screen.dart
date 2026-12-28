@@ -794,7 +794,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           value: _period,
                           isExpanded: true,
                           decoration: InputDecoration(labelText: appText(context, "Period", "Period"), prefixIcon: Icon(Icons.date_range), isDense: true),
-                          items: const ['This Week', 'This Month', 'This Quarter', 'Last Month', 'Last 6 Months', 'This Year', 'All Time', 'Custom']
+                          items: const ['This Week', 'This Month', 'Last Month', 'This Quarter', 'Last 6 Months', 'This Year', 'All Time', 'Custom']
                               .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
                           onChanged: _changePeriod,
                         )),

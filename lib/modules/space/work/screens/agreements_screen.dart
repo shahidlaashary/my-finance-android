@@ -3249,7 +3249,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                 labelText: appText(context, "Agreement Clauses", "Agreement Clauses"),
                 alignLabelWithHint: true,
-              )),
+              ), multiline: true),
               child: SizedBox(
                 height: 250,
                 width: double.infinity,

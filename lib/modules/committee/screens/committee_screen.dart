@@ -460,7 +460,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final rows=entries.where((e)=>(e['member_id'] as num).toInt()==memberId).toList();
     final paid=rows.where((e)=>e['entry_type']=='Installment').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
     final received=rows.where((e)=>e['entry_type']=='Payout').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
-    await showModalBottomSheet<void>(context:context,isScrollControlled:true,showDragHandle:true,
+    await AppBottomSheet.show<void>(context:context,isScrollControlled:true,showDragHandle:true,
       builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,0,AppPagePadding.defaultHorizontal,20),child:SizedBox(
         height:MediaQuery.of(ctx).size.height*0.72,
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[

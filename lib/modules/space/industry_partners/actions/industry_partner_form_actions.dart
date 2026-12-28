@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/space/industry_partners/widgets/industry_partner_forms.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';

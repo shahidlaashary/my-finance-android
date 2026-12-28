@@ -13,7 +13,6 @@ class LanguageSettingsScreen extends StatelessWidget {
     _LanguageOption('ar', 'العربية', 'Arabic', '🇸🇦', true),
     _LanguageOption('hi', 'हिन्दी', 'Hindi', '🇮🇳', false),
     _LanguageOption('skr', 'سرائیکی', 'Saraiki', '🇵🇰', true),
-    _LanguageOption('sd', 'سنڌي', 'Sindhi', '🇵🇰', true),
   ];
 
   Future<void> _select(BuildContext context, String code) async {
@@ -43,7 +42,6 @@ class LanguageSettingsScreen extends StatelessWidget {
       case 'ar': return 'تم تغيير اللغة إلى العربية';
       case 'hi': return 'भाषा हिंदी में बदल दी गई है';
       case 'skr': return 'ٻولی سرائیکی وچ تبدیل تھی ڳئی اے';
-      case 'sd': return 'ٻولي سنڌي ۾ تبديل ڪئي وئي';
       default: return 'Language changed to $name';
     }
   }
@@ -53,7 +51,7 @@ class LanguageSettingsScreen extends StatelessWidget {
     return ValueListenableBuilder<Locale>(
       valueListenable: LanguageSettingsService.instance.locale,
       builder: (context, selectedLocale, _) {
-        final isRtl = const {'ur', 'ar', 'skr', 'sd'}
+        final isRtl = const {'ur', 'ar', 'skr'}
             .contains(selectedLocale.languageCode);
         return Scaffold(
           appBar: AppBar(

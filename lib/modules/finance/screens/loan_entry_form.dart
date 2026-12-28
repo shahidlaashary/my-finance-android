@@ -52,7 +52,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),));
+  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
   Map<String, dynamic>? get _wallet { for (final w in _wallets) { if (w['id'] == _walletId) return w; } return null; }
 
   Future<void> _createParty() async {
@@ -243,10 +243,10 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         ),
       Row(children:[
         Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Lending date', 'قرض دینے کی تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), onTap: () => _pickDate(false))),
-        const SizedBox(width:12),
+        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
         Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Due date', 'واپسی کی آخری تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
       ]),
-      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: PopupMenuButton<String>(
+      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: _attachments,

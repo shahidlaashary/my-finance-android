@@ -1307,7 +1307,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               Expanded(
                 child: _artistField(_phone, 'Phone Number', keyboard: TextInputType.phone),
               ),
-              const SizedBox(width: AppBottomSheet.fieldVerticalGap),
+              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
               Expanded(
                 child: _artistField(_email, 'Email', keyboard: TextInputType.emailAddress),
               ),

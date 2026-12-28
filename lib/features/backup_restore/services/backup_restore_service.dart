@@ -300,12 +300,28 @@ class BackupRestoreService {
         }
 
         await MySpaceService.instance.restoreFromFullBackup(staging);
-        if (await previousDatabase.exists()) await previousDatabase.delete();
-        if (await previousAttachments.exists()) await previousAttachments.delete(recursive: true);
-        if (await previousDocuments.exists()) await previousDocuments.delete(recursive: true);
-        if (await previousSupportData.exists()) await previousSupportData.delete(recursive: true);
-        if (await previousAiMusicDatabase.exists()) await previousAiMusicDatabase.delete();
-        if (await previousManagedMedia.exists()) await previousManagedMedia.delete(recursive: true);
+        // Cleanup is best-effort only: a cleanup failure must never roll back
+        // already-restored Workspace data after its own atomic replacement.
+        for (final oldPath in [
+          previousDatabase.path,
+          previousAiMusicDatabase.path,
+        ]) {
+          try {
+            final oldFile = File(oldPath);
+            if (await oldFile.exists()) await oldFile.delete();
+          } catch (_) {}
+        }
+        for (final oldPath in [
+          previousAttachments.path,
+          previousDocuments.path,
+          previousSupportData.path,
+          previousManagedMedia.path,
+        ]) {
+          try {
+            final oldDirectory = Directory(oldPath);
+            if (await oldDirectory.exists()) await oldDirectory.delete(recursive: true);
+          } catch (_) {}
+        }
       } catch (_) {
         if (await destinationDatabase.exists()) await destinationDatabase.delete();
         if (hadDatabase && await previousDatabase.exists()) {

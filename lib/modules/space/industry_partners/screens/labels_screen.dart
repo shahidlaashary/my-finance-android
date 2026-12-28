@@ -17,14 +17,18 @@ extension LabelDetails on IndustryPartnersSectionState {
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheet) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(sheet).height * .72,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-            children: [
-              Text(row['name']?.toString() ?? appText(context, 'Label', 'لیبل'),
-                style: Theme.of(sheet).textTheme.titleLarge),
-              const SizedBox(height: 14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: row['name']?.toString() ?? appText(context, 'Label', 'لیبل'),
+              onClose: () => Navigator.pop(sheet),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                children: [
               ...< (String, String)>[
                 ('Company', 'company_name'),
                 ('Contact Person', 'contact_person'),
@@ -60,8 +64,10 @@ extension LabelDetails on IndustryPartnersSectionState {
                   onTap: () { Navigator.pop(sheet); showLinkedRelease(release); },
                 )),
               ],
-            ],
-          ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -74,20 +80,26 @@ extension LabelsRead on IndustryPartnersSectionState {
       context: context,
       useRootNavigator: true,
       builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(release['title']?.toString() ?? appText(context, 'Release', 'ریلیز'),
-                style: Theme.of(sheet).textTheme.titleLarge),
-              const SizedBox(height: 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppBottomSheet.header(
+              title: release['title']?.toString() ?? appText(context, 'Release', 'ریلیز'),
+              onClose: () => Navigator.pop(sheet),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
               Text('${appText(context, 'Release number', 'ریلیز نمبر')}: ${release['release_number'] ?? '—'}'),
               Text('${appText(context, 'Type', 'قسم')}: ${release['release_type'] ?? '—'}'),
-              Text('${appText(context, 'Tracks', 'ٹریکس')}: ${release['track_count'] ?? '0'}'),
-            ],
-          ),
+                  Text('${appText(context, 'Tracks', 'ٹریکس')}: ${release['track_count'] ?? '0'}'),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

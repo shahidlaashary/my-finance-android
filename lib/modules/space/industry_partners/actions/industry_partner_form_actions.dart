@@ -23,7 +23,6 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
       backgroundColor: Colors.transparent,
       manageKeyboardInsets: true,
       builder: (sheet) => Column(children: [

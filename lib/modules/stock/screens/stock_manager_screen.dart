@@ -84,7 +84,7 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
       body:_loading?const Center(child:CircularProgressIndicator()):RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,12,AppPagePadding.defaultHorizontal,100),children:[
         Row(children:[Expanded(child:_summary(tr('Total Items'),'${_items.length}',Icons.inventory_2_outlined)),const SizedBox(width:10),Expanded(child:_summary(tr('Low Stock'),'$lowCount',Icons.warning_amber_rounded,color:lowCount>0?Theme.of(context).colorScheme.tertiary:null))]),
         const SizedBox(height:12),
-        TextField(onChanged:(v)=>setState(()=>_search=v),decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(prefixIcon:Icon(Icons.search),hintText: tr('Search item, SKU or category'),border:OutlineInputBorder()))),
+        TextField(onChanged:(v)=>setState(()=>_search=v),decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(prefixIcon:Icon(Icons.search),hintText: tr('Search item, SKU or category'),))),
         const SizedBox(height:10),
         SwitchListTile(contentPadding:const EdgeInsets.symmetric(horizontal:12),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)),tileColor:Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha:.45),title:Text(tr('Show low-stock items only')),value:_lowOnly,onChanged:(v)=>setState(()=>_lowOnly=v)),
         const SizedBox(height:8),
@@ -166,8 +166,6 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
       labelText: label,
       prefixIcon: Icon(icon),
       helperText: helper,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
     ));
   }
 

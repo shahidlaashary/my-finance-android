@@ -549,7 +549,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
           floatingLabelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-        ), multiline: true),
+        ), multiline: lines > 1),
         onChanged: (_) { if (_showValidationErrors) setState(() {}); },
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),

@@ -550,26 +550,57 @@ class LoansScreenState extends State<LoansScreen> {
                             );
                           },
                         ),
-                        if (!loan.isPaid) ...[
+                        if (!loan.isPaid || !loan.isAssetLinked) ...[
                           const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () async {
-                                final saved = await _addRepayment(loan);
-                                if (!saved || !pageContext.mounted || !mounted) return;
-                                final refreshedLoans = _loans.where(
-                                  (item) => item.id == loan.id,
-                                );
-                                if (refreshedLoans.isNotEmpty) {
-                                  Navigator.pop(pageContext);
-                                  await _showLoanDetails(refreshedLoans.first);
-                                }
-                              },
-                              icon: Icon(Icons.payments_outlined),
-                              label: Text(loan.loanType == 'given'
-                                ? 'Receive Repayment' : 'Pay Back Loan'),
-                            ),
+                          Row(
+                            children: [
+                              if (!loan.isPaid)
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    onPressed: () async {
+                                      final saved = await _addRepayment(loan);
+                                      if (!saved || !pageContext.mounted || !mounted) return;
+                                      final refreshedLoans = _loans.where(
+                                        (item) => item.id == loan.id,
+                                      );
+                                      if (refreshedLoans.isNotEmpty) {
+                                        Navigator.pop(pageContext);
+                                        await _showLoanDetails(refreshedLoans.first);
+                                      }
+                                    },
+                                    icon: const Icon(Icons.payments_outlined, size: 18),
+                                    label: Text(
+                                      loan.loanType == 'given'
+                                          ? 'Receive Repayment'
+                                          : 'Pay Back Loan',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                                      minimumSize: const Size(0, 44),
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                  ),
+                                ),
+                              if (!loan.isPaid && !loan.isAssetLinked)
+                                const SizedBox(width: 10),
+                              if (!loan.isAssetLinked)
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () {
+                                      _showMessage('Increase action form will be added in the next step.');
+                                    },
+                                    icon: const Icon(Icons.add_circle_outline, size: 18),
+                                    label: const Text('Increase'),
+                                    style: OutlinedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                                      minimumSize: const Size(0, 44),
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ],
                       ],

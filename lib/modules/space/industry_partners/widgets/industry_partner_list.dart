@@ -172,7 +172,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             Text(appText(context, emptyTitle, emptyTitle), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(appText(context, emptyText, emptyText), textAlign: TextAlign.center,

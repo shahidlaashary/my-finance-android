@@ -401,6 +401,81 @@ class LoansScreenState extends State<LoansScreen> {
     }
   }
 
+  Future<void> _editLoanAdjustment(
+    LoansModel loan,
+    Map<String, dynamic> action,
+    BuildContext pageContext,
+  ) async {
+    final amountController = TextEditingController(
+      text: ((action['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2),
+    );
+    final notesController = TextEditingController(text: action['notes']?.toString() ?? '');
+    DateTime actionDate = DateTime.tryParse(action['action_date']?.toString() ?? '') ?? DateTime.now();
+    try {
+      final saved = await showDialog<bool>(
+        context: pageContext,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: Text(action['action_type'] == 'interest' ? 'Edit Interest' : 'Edit Increase'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: amountController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(labelText: 'Amount (${loan.currency})'),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Date'),
+                  subtitle: Text(_dateString(actionDate)),
+                  trailing: const Icon(Icons.calendar_month_outlined),
+                  onTap: () async {
+                    final picked = await _pickDate(actionDate);
+                    if (picked != null) setDialogState(() => actionDate = picked);
+                  },
+                ),
+                TextField(
+                  controller: notesController,
+                  maxLines: 2,
+                  decoration: const InputDecoration(labelText: 'Notes (Optional)'),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
+            ],
+          ),
+        ),
+      );
+      if (saved != true) return;
+      final amount = double.tryParse(amountController.text.trim());
+      if (amount == null || !amount.isFinite || amount <= 0) {
+        _showMessage('Enter a valid amount.');
+        return;
+      }
+      await LoansService.updateLoanAdjustment(
+        adjustmentId: (action['id'] as num).toInt(),
+        amount: amount,
+        actionDate: _dateString(actionDate),
+        notes: notesController.text.trim(),
+      );
+      await _loadData(showLoading: false);
+      final refreshed = _loans.where((item) => item.id == loan.id);
+      if (refreshed.isNotEmpty && pageContext.mounted) {
+        Navigator.pop(pageContext);
+        await _showLoanDetails(refreshed.first);
+      }
+      if (mounted) _showMessage('Loan activity updated successfully.');
+    } catch (error) {
+      _showMessage('Could not update loan activity: $error');
+    } finally {
+      amountController.dispose();
+      notesController.dispose();
+    }
+  }
+
   Future<bool> _editLoan(LoansModel loan) async {
     if (loan.id == null || loan.isAssetLinked) {
       _showMessage('Asset-linked loans must be edited from Asset Section.');
@@ -808,6 +883,46 @@ class LoansScreenState extends State<LoansScreen> {
                               ),
                               Text(_moneyWithLoanCurrency(amount, loan),
                                 style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+                              PopupMenuButton<String>(
+                                padding: EdgeInsets.zero,
+                                onSelected: (value) async {
+                                  if (value == 'edit') {
+                                    await _editLoanAdjustment(loan, action, pageContext);
+                                  } else if (value == 'delete') {
+                                    final confirm = await showDialog<bool>(
+                                      context: pageContext,
+                                      builder: (dialogContext) => AlertDialog(
+                                        title: const Text('Delete Loan Activity?'),
+                                        content: const Text('This will reverse the related wallet movement, if any.'),
+                                        actions: [
+                                          TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+                                            child: const Text('Cancel')),
+                                          TextButton(onPressed: () => Navigator.pop(dialogContext, true),
+                                            child: const Text('Delete')),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirm == true) {
+                                      try {
+                                        await LoansService.deleteLoanAdjustment((action['id'] as num).toInt());
+                                        await _loadData(showLoading: false);
+                                        final refreshed = _loans.where((item) => item.id == loan.id);
+                                        if (refreshed.isNotEmpty && pageContext.mounted) {
+                                          Navigator.pop(pageContext);
+                                          await _showLoanDetails(refreshed.first);
+                                        }
+                                        if (mounted) _showMessage('Loan activity moved to Recycle Bin.');
+                                      } catch (error) {
+                                        _showMessage('Could not delete loan activity: $error');
+                                      }
+                                    }
+                                  }
+                                },
+                                itemBuilder: (context) => const [
+                                  PopupMenuItem(value: 'edit', child: Text('Edit')),
+                                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                                ],
+                              ),
                             ],
                           ),
                         );

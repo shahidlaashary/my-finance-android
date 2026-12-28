@@ -152,7 +152,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         if (file.path != null) await addPendingFile(file.path!, file.name, setSheetState);
       }
     }
-    InputDecoration decoration(String label, IconData icon) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),));
+    InputDecoration decoration(String label, IconData icon, {bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),), multiline: multiline);
 
     await AppBottomSheet.show<void>(
       context: context,
@@ -224,7 +224,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   TextFormField(
                     controller: notesController,
                     maxLines: 2,
-                    decoration: decoration('Notes (optional)', Icons.notes_outlined).copyWith(
+                    decoration: decoration('Notes (optional)', Icons.notes_outlined, multiline: true).copyWith(
                       suffixIcon: PopupMenuButton<String>(
                         tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
                         icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -429,7 +430,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       }
     }
     if (!mounted) return;
-    showModalBottomSheet<void>(
+    AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

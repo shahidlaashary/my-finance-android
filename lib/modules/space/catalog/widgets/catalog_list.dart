@@ -52,10 +52,10 @@ extension CatalogSharedLists on CatalogSectionState {
                 children: [
                   Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(height: 12),
-                  Text(title, textAlign: TextAlign.center,
+                  Text(appText(context, title, title), textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 6),
-                  Text(description, textAlign: TextAlign.center,
+                  Text(appText(context, description, description), textAlign: TextAlign.center,
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 20),
                   FilledButton.icon(
@@ -65,7 +65,7 @@ extension CatalogSharedLists on CatalogSectionState {
                       foregroundColor: Colors.white,
                     ),
                     icon: const Icon(Icons.add),
-                    label: Text(addLabel),
+                    label: Text(appText(context, addLabel, addLabel)),
                   ),
                 ],
               ),
@@ -159,7 +159,7 @@ extension CatalogSharedLists on CatalogSectionState {
                 children: options.map((option) => Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(option),
+                    label: Text(appText(context, option, option)),
                     selected: filterMode == option,
                     visualDensity: VisualDensity.compact,
                     onSelected: (_) => updateView(() => tabFilterModes[tab] = option),
@@ -253,8 +253,8 @@ extension CatalogSharedLists on CatalogSectionState {
         title: Text(artist['display_name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           (artist['legal_name']?.toString() ?? '').isEmpty
-              ? 'Creator'
-              : 'Legal name: ${artist['legal_name']}',
+              ? appText(context, 'Creator', 'Creator')
+              : '${appText(context, 'Legal name:', 'Legal name:')} ${artist['legal_name']}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -360,7 +360,7 @@ extension CatalogSharedLists on CatalogSectionState {
                             children: [
                               Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
                               const SizedBox(height: 12),
-                              Text(emptyTitle, textAlign: TextAlign.center,
+                              Text(appText(context, emptyTitle, emptyTitle), textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.titleMedium),
                               const SizedBox(height: 6),
                               Text(appText(context, 'Tracks added within Releases will appear here.', 'Tracks added within Releases will appear here.'),

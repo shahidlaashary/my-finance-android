@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -186,7 +187,7 @@ class _ReferenceLibraryScreenState
       if (!mounted) return;
       final mediaName = _mediaById[fingerprint.mediaFileId]?.originalName ??
           fingerprint.mediaFileId;
-      await showModalBottomSheet<void>(
+      await AppBottomSheet.show<void>(
         context: context,
       useRootNavigator: true,
         showDragHandle: true,

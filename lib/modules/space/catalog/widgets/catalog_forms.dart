@@ -501,7 +501,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         controller: _name,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          labelText: _releaseTitleRequiredError ? appText(context, 'Required', 'Required') : appText(context, 'Release title', 'Release title'),
+          labelText: _releaseTitleRequiredError ? appText(context, 'Required', 'ضروری ہے') : appText(context, 'Release title', 'ریلیز کا عنوان'),
           labelStyle: _releaseTitleRequiredError
               ? TextStyle(color: errorColor)
               : null,
@@ -543,7 +543,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       readOnly: true,
       onTap: () => _pickDate(controller),
       decoration: InputDecoration(
-        labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
+        labelText: hasError ? appText(context, 'Required', 'ضروری ہے') : appText(context, label, label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         errorStyle: const TextStyle(height: 0, fontSize: 0),
@@ -571,7 +571,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         controller: c, maxLines: lines, keyboardType: keyboard,
         textCapitalization: capitalization,
         decoration: InputDecoration(
-          labelText: _showValidationErrors && required && c.text.trim().isEmpty ? appText(context, 'Required', 'Required') : appText(context, label, label),
+          labelText: _showValidationErrors && required && c.text.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : appText(context, label, label),
           labelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
           floatingLabelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
           border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4)), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
@@ -610,7 +610,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       keyboardType: keyboard,
       textCapitalization: capitalization,
       decoration: InputDecoration(
-        labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'Required') : appText(context, 'Invalid', 'Invalid')) : appText(context, label, label),
+        labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : appText(context, 'Invalid', 'غلط')) : appText(context, label, label),
         labelStyle: hasError ? TextStyle(color: colors.error) : null,
         floatingLabelStyle: hasError ? TextStyle(color: colors.error) : null,
         border: outline,
@@ -646,7 +646,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       child: DropdownButtonFormField<T>(
         initialValue: value, isExpanded: true,
         decoration: InputDecoration(
-          labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
+          labelText: hasError ? appText(context, 'Required', 'ضروری ہے') : appText(context, label, label),
           labelStyle: hasError ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
           border: outline, enabledBorder: outline,
@@ -670,7 +670,7 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   Widget _releaseArtistDropdown(String label, String? value, ValueChanged<String?> onChanged) =>
       _dropdown<String?>(label, value, [
-        DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'Select artist', 'Select artist'))),
+        DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'Select artist', 'فنکار منتخب کریں'))),
         ..._availableArtists.map((artist) => DropdownMenuItem<String?>(
           value: artist['id']?.toString(),
           child: Text(artist['display_name']?.toString() ?? '', overflow: TextOverflow.ellipsis),
@@ -690,7 +690,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       role == 'composer' ? 'Composer' : 'Lyricist',
       validValue,
       [
-        DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'Select', 'Select'))),
+        DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'Select', 'منتخب کریں'))),
         ...contributors.map((contributor) => DropdownMenuItem<String?>(
           value: contributor['id']?.toString(),
           child: Text(
@@ -727,7 +727,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       if (width != height) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(appText(context, 'Artwork must be square (1:1).', 'Artwork must be square (1:1).'))),
+            SnackBar(content: Text(appText(context, 'Artwork must be square (1:1).', 'آرٹ ورک مربع (1:1) ہونا چاہیے۔'))),
           );
         }
         return;
@@ -735,7 +735,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       if (width < 1400 || height < 1400) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(appText(context, 'Artwork must be at least 1400 × 1400 px. 3000 × 3000 px is recommended.', 'Artwork must be at least 1400 × 1400 px. 3000 × 3000 px is recommended.'))),
+            SnackBar(content: Text(appText(context, 'Artwork must be at least 1400 × 1400 px. 3000 × 3000 px is recommended.', 'آرٹ ورک کم از کم 1400 × 1400 پکسل ہونا چاہیے۔ 3000 × 3000 پکسل تجویز کیا جاتا ہے۔'))),
           );
         }
         return;
@@ -747,7 +747,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(appText(context, 'Could not read this artwork image. Please choose another image.', 'Could not read this artwork image. Please choose another image.'))),
+          SnackBar(content: Text(appText(context, 'Could not read this artwork image. Please choose another image.', 'آرٹ ورک کی تصویر پڑھی نہیں جا سکی۔ براہِ کرم دوسری تصویر منتخب کریں۔'))),
         );
       }
     }
@@ -865,14 +865,14 @@ class _CatalogFormsState extends State<CatalogForms> {
           ? _publisherId : null,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: appText(context, 'Publisher / Publishing Company', 'Publisher / Publishing Company'),
+        labelText: appText(context, 'Publisher / Publishing Company', 'پبلشر / اشاعتی کمپنی'),
         border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
         constraints: BoxConstraints.tightFor(height: 48),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       items: [
-        DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'No publisher selected', 'No publisher selected'))),
+        DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'No publisher selected', 'کوئی پبلشر منتخب نہیں'))),
         ..._availablePublishers.map((publisher) => DropdownMenuItem<String?>(
           value: publisher['id'].toString(),
           child: Text(publisher['name'].toString(), overflow: TextOverflow.ellipsis),
@@ -902,14 +902,14 @@ class _CatalogFormsState extends State<CatalogForms> {
     final matches = _availableAudioFiles.where((file) => file['id']?.toString() == mediaId).toList();
     if (matches.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(appText(context, 'The linked audio file is no longer available.', 'The linked audio file is no longer available.'))),
+        SnackBar(content: Text(appText(context, 'The linked audio file is no longer available.', 'منسلک آڈیو فائل اب دستیاب نہیں۔'))),
       );
       return;
     }
     final path = matches.first['storage_path']?.toString();
     if (path == null || path.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(appText(context, 'The linked audio file path is unavailable.', 'The linked audio file path is unavailable.'))),
+        SnackBar(content: Text(appText(context, 'The linked audio file path is unavailable.', 'منسلک آڈیو فائل کا راستہ دستیاب نہیں۔'))),
       );
       return;
     }
@@ -924,7 +924,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       if (mounted) {
         setState(() => _playingReleaseTrackIndex = null);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${appText(context, 'Could not play audio', 'Could not play audio')}: $error')),
+          SnackBar(content: Text('${appText(context, 'Could not play audio', 'آڈیو نہیں چلائی جا سکی')}: $error')),
         );
       }
     }
@@ -960,14 +960,14 @@ class _CatalogFormsState extends State<CatalogForms> {
                       children: [
                         if (_releaseTrackMediaIds[i] != null)
                           IconButton(
-                            tooltip: _playingReleaseTrackIndex == i ? appText(context, 'Pause track audio', 'Pause track audio') : appText(context, 'Play track audio', 'Play track audio'),
+                            tooltip: _playingReleaseTrackIndex == i ? appText(context, 'Pause track audio', 'ٹریک آڈیو روکیں') : appText(context, 'Play track audio', 'ٹریک آڈیو چلائیں'),
                                         onPressed: () => _toggleReleaseTrackPlayback(i),
                             icon: Icon(_playingReleaseTrackIndex == i
                                 ? Icons.pause_circle_outline_rounded
                                 : Icons.play_circle_outline_rounded),
                           ),
                         PopupMenuButton<String?>(
-                          tooltip: _releaseTrackMediaIds[i] == null ? appText(context, 'Select audio file', 'Select audio file') : appText(context, 'Change or unlink audio', 'Change or unlink audio'),
+                          tooltip: _releaseTrackMediaIds[i] == null ? appText(context, 'Select audio file', 'آڈیو فائل منتخب کریں') : appText(context, 'Change or unlink audio', 'آڈیو تبدیل کریں یا لنک ختم کریں'),
                           icon: Icon(
                             Icons.audio_file_outlined,
                             color: _releaseTrackMediaIds[i] == null
@@ -1000,7 +1000,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                                   children: [
                                     Icon(Icons.link_off_rounded, size: 18),
                                     SizedBox(width: 9),
-                                    Text(appText(context, 'Unlink audio', 'Unlink audio')),
+                                    Text(appText(context, 'Unlink audio', 'آڈیو کا لنک ختم کریں')),
                                   ],
                                 ),
                               ),
@@ -1031,7 +1031,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           const SizedBox(height: _catalogFormFieldVerticalGap),
           InputDecorator(
             decoration: InputDecoration(
-              labelText: appText(context, 'AI Content', 'AI Content'),
+              labelText: appText(context, 'AI Content', 'AI مواد'),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(4)),
               ),
@@ -1055,8 +1055,8 @@ class _CatalogFormsState extends State<CatalogForms> {
           const SizedBox(height: _catalogFormFieldVerticalGap),
           if (_releaseType == 'compilation') ...[
             _dropdown<String>('Track Artist', _releaseTrackArtistModes[i], [
-              DropdownMenuItem(value: 'release', child: Text(appText(context, 'Release Artist', 'Release Artist'))),
-              DropdownMenuItem(value: 'other', child: Text(appText(context, 'Other Artist', 'Other Artist'))),
+              DropdownMenuItem(value: 'release', child: Text(appText(context, 'Release Artist', 'ریلیز کا فنکار'))),
+              DropdownMenuItem(value: 'other', child: Text(appText(context, 'Other Artist', 'دوسرا فنکار'))),
             ], (value) => setState(() {
               _releaseTrackArtistModes[i] = value ?? 'release';
               if (_releaseTrackArtistModes[i] == 'release') _releaseTrackArtistIds[i] = null;
@@ -1067,7 +1067,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           ] else
             InputDecorator(
               decoration: InputDecoration(
-                labelText: appText(context, 'Track Artist', 'Track Artist'), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
+                labelText: appText(context, 'Track Artist', 'ٹریک کا فنکار'), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                 constraints: BoxConstraints.tightFor(height: 48), isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
@@ -1085,7 +1085,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             (value) => setState(() => _releaseTrackFeatureArtistIds[i] = value)),
           if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
             Align(alignment: Alignment.centerRight, child: IconButton(
-              tooltip: appText(context, 'Remove track', 'Remove track'),
+              tooltip: appText(context, 'Remove track', 'ٹریک ہٹائیں'),
               onPressed: () => setState(() {
                 _releaseTrackTitles.removeAt(i).dispose();
                 _releaseTrackIsrcs.removeAt(i).dispose();
@@ -1116,7 +1116,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           _releaseTrackLyricistIds.add(null);
           _releaseTrackFeatureArtistIds.add(null);
         }),
-        icon: const Icon(Icons.add), label: Text(appText(context, 'Add track', 'Add track')),
+        icon: const Icon(Icons.add), label: Text(appText(context, 'Add track', 'ٹریک شامل کریں')),
       )),
   ];
 
@@ -1149,13 +1149,13 @@ class _CatalogFormsState extends State<CatalogForms> {
         ),
         segments: [
           ButtonSegment(value: 'original', label: FittedBox(
-            fit: BoxFit.scaleDown, child: Text(appText(context, 'Original', 'Original'), maxLines: 1, softWrap: false))),
+            fit: BoxFit.scaleDown, child: Text(appText(context, 'Original', 'اصل'), maxLines: 1, softWrap: false))),
           ButtonSegment(value: 'adaptation', label: FittedBox(
-            fit: BoxFit.scaleDown, child: Text(appText(context, 'Adaptation', 'Adaptation'), maxLines: 1, softWrap: false))),
+            fit: BoxFit.scaleDown, child: Text(appText(context, 'Adaptation', 'ماخوذ تخلیق'), maxLines: 1, softWrap: false))),
           ButtonSegment(value: 'arrangement', label: FittedBox(
-            fit: BoxFit.scaleDown, child: Text(appText(context, 'Arrangement', 'Arrangement'), maxLines: 1, softWrap: false))),
+            fit: BoxFit.scaleDown, child: Text(appText(context, 'Arrangement', 'ترتیب'), maxLines: 1, softWrap: false))),
           ButtonSegment(value: 'medley', label: FittedBox(
-            fit: BoxFit.scaleDown, child: Text(appText(context, 'Medley', 'Medley'), maxLines: 1, softWrap: false))),
+            fit: BoxFit.scaleDown, child: Text(appText(context, 'Medley', 'میڈلے'), maxLines: 1, softWrap: false))),
         ],
         selected: {_compositionType},
         onSelectionChanged: (selection) => setState(() {
@@ -1171,7 +1171,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   List<Widget> _medleyCompositionFields() => [
     Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 8),
-      child: Text(appText(context, 'Included Compositions', 'Included Compositions'), style: TextStyle(fontWeight: FontWeight.w600)),
+      child: Text(appText(context, 'Included Compositions', 'شامل کمپوزیشنز'), style: TextStyle(fontWeight: FontWeight.w600)),
     ),
     for (var i = 0; i < _medleyCompositions.length; i++)
       Padding(
@@ -1214,7 +1214,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           Expanded(flex: 4, child: TextFormField(
             controller: _medleyCompositions[i]['composer'],
             decoration: InputDecoration(
-              labelText: appText(context, 'Composer', 'Composer'),
+              labelText: appText(context, 'Composer', 'کمپوزر'),
               border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
               constraints: BoxConstraints.tightFor(height: 48),
         isDense: true,
@@ -1223,7 +1223,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           )),
           if (_medleyCompositions.length > 2)
             IconButton(
-              tooltip: appText(context, 'Remove composition', 'Remove composition'),
+              tooltip: appText(context, 'Remove composition', 'کمپوزیشن ہٹائیں'),
               onPressed: () => setState(() {
                 final removed = _medleyCompositions.removeAt(i);
                 removed['title']!.dispose();
@@ -1238,7 +1238,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       child: TextButton.icon(
         onPressed: () => _addMedleyComposition(),
         icon: const Icon(Icons.add),
-        label: Text(appText(context, 'Add composition', 'Add composition')),
+        label: Text(appText(context, 'Add composition', 'کمپوزیشن شامل کریں')),
       ),
     ),
   ];
@@ -1336,7 +1336,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         return [
           _field(_name, 'Label name', required: true),
           _dropdown<String?>('Company', _labelCompanyId, [
-            DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'Select Company', 'Select Company'))),
+            DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'Select Company', 'کمپنی منتخب کریں'))),
             ..._availableCompanies.map((company) => DropdownMenuItem<String?>(
               value: company['id'].toString(), child: Text(company['name'].toString()))),
           ], (value) => setState(() => _labelCompanyId = value), required: true),
@@ -1366,13 +1366,13 @@ class _CatalogFormsState extends State<CatalogForms> {
         return [
           _field(_name, 'Platform name', required: true),
           _dropdown<String>('Platform type', _platformType, [
-            DropdownMenuItem(value: 'streaming', child: Text(appText(context, 'Streaming', 'Streaming'))),
-            DropdownMenuItem(value: 'download_store', child: Text(appText(context, 'Download Store', 'Download Store'))),
-            DropdownMenuItem(value: 'video_platform', child: Text(appText(context, 'Video Platform', 'Video Platform'))),
+            DropdownMenuItem(value: 'streaming', child: Text(appText(context, 'Streaming', 'اسٹریمنگ'))),
+            DropdownMenuItem(value: 'download_store', child: Text(appText(context, 'Download Store', 'ڈاؤن لوڈ اسٹور'))),
+            DropdownMenuItem(value: 'video_platform', child: Text(appText(context, 'Video Platform', 'ویڈیو پلیٹ فارم'))),
           ], (value) => setState(() => _platformType = value ?? 'streaming'), required: true),
           _field(_website, 'Website URL', required: false, keyboard: TextInputType.url),
           _platformTerritorySelectionField(),
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Active', 'Active')),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Active', 'فعال')),
             value: _platformActive, onChanged: (value) => setState(() => _platformActive = value)),
         ];
       case 'Distributor':
@@ -1408,7 +1408,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                     value: 'single',
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(appText(context, 'Single', 'Single'), maxLines: 1, softWrap: false),
+                      child: Text(appText(context, 'Single', 'سنگل'), maxLines: 1, softWrap: false),
                     ),
                   ),
                   ButtonSegment(
@@ -1422,14 +1422,14 @@ class _CatalogFormsState extends State<CatalogForms> {
                     value: 'album',
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(appText(context, 'Album', 'Album'), maxLines: 1, softWrap: false),
+                      child: Text(appText(context, 'Album', 'البم'), maxLines: 1, softWrap: false),
                     ),
                   ),
                   ButtonSegment(
                     value: 'compilation',
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(appText(context, 'Compilation', 'Compilation'), maxLines: 1, softWrap: false),
+                      child: Text(appText(context, 'Compilation', 'مجموعہ'), maxLines: 1, softWrap: false),
                     ),
                   ),
                 ],
@@ -1481,7 +1481,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               initialValue: _releaseMainArtistId,
                               isExpanded: true,
                               decoration: InputDecoration(
-                                labelText: appText(context, 'Main Artist', 'Main Artist'),
+                                labelText: appText(context, 'Main Artist', 'مرکزی فنکار'),
                                 border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                                 constraints: BoxConstraints.tightFor(height: fieldHeight),
                                 isDense: true,
@@ -1490,7 +1490,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               items: [
                                 const DropdownMenuItem<String?>(
                                   value: null,
-                                  child: Text('Select artist'),
+                                  child: Text(appText(context, 'Select artist', 'فنکار منتخب کریں')),
                                 ),
                                 ..._availableArtists.map(
                                   (artist) => DropdownMenuItem<String?>(
@@ -1514,7 +1514,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               initialValue: _distributorId,
                               isExpanded: true,
                               decoration: InputDecoration(
-                                labelText: appText(context, 'Distributor', 'Distributor'),
+                                labelText: appText(context, 'Distributor', 'ڈسٹری بیوٹر'),
                                 border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                                 constraints: BoxConstraints.tightFor(
                                   height: fieldHeight,
@@ -1525,7 +1525,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               items: [
                                 DropdownMenuItem<String?>(
                                   value: null,
-                                  child: Text(appText(context, 'No distributor', 'No distributor')),
+                                  child: Text(appText(context, 'No distributor', 'کوئی ڈسٹری بیوٹر نہیں')),
                                 ),
                                 ..._availableDistributors.map(
                                   (r) => DropdownMenuItem<String?>(
@@ -1625,7 +1625,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 shape: const CircleBorder(),
                                 child: IconButton(
                                   visualDensity: VisualDensity.compact,
-                                  tooltip: appText(context, 'Remove artwork', 'Remove artwork'),
+                                  tooltip: appText(context, 'Remove artwork', 'آرٹ ورک ہٹائیں'),
                                   onPressed: () => setState(() {
                                     _artworkPath = null;
                                     _clearArtwork = true;
@@ -1650,7 +1650,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
           _dropdown<String?>('Label (optional)', _labelId, [
-            DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'No label', 'No label'))),
+            DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'No label', 'کوئی لیبل نہیں'))),
             ..._availableLabels.map((r) => DropdownMenuItem<String?>(
               value: r['id'].toString(),
               child: Text(r['name'].toString(), overflow: TextOverflow.ellipsis),
@@ -1711,8 +1711,8 @@ class _CatalogFormsState extends State<CatalogForms> {
       onTap: _availableTerritories.isEmpty ? null : _selectPlatformTerritories,
       child: InputDecorator(
         decoration: InputDecoration(
-          labelText: appText(context, 'Territories', 'Territories'),
-          helperText: appText(context, 'Select regions or individual countries.', 'Select regions or individual countries.'),
+          labelText: appText(context, 'Territories', 'علاقے'),
+          helperText: appText(context, 'Select regions or individual countries.', 'علاقے یا انفرادی ممالک منتخب کریں۔'),
           border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
           constraints: const BoxConstraints.tightFor(height: 48),
           isDense: true,
@@ -1721,7 +1721,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
         ),
         child: _availableTerritories.isEmpty
-            ? Text(appText(context, 'No territories added yet.', 'No territories added yet.'))
+            ? Text(appText(context, 'No territories added yet.', 'ابھی کوئی علاقہ شامل نہیں کیا گیا۔'))
             : Text(
                 selectedNames.isEmpty
                     ? 'Select regions and countries'
@@ -1814,7 +1814,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             }
 
             return AlertDialog(
-              title: Text(appText(context, 'Select Territories', 'Select Territories')),
+              title: Text(appText(context, 'Select Territories', 'علاقے منتخب کریں')),
               content: SizedBox(
                 width: 420,
                 height: 460,
@@ -1823,10 +1823,10 @@ class _CatalogFormsState extends State<CatalogForms> {
                     TextField(
                       controller: searchController,
                       decoration: InputDecoration(
-                        hintText: appText(context, 'Search regions or countries', 'Search regions or countries'),
+                        hintText: appText(context, 'Search regions or countries', 'علاقے یا ممالک تلاش کریں'),
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: IconButton(
-                          tooltip: appText(context, 'Clear search', 'Clear search'),
+                          tooltip: appText(context, 'Clear search', 'تلاش صاف کریں'),
                           icon: const Icon(Icons.clear),
                           onPressed: () {
                             searchController.clear();
@@ -1915,11 +1915,11 @@ class _CatalogFormsState extends State<CatalogForms> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: Text(appText(context, 'Cancel', 'Cancel')),
+                  child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, selected),
-                  child: Text(appText(context, 'Apply', 'Apply')),
+                  child: Text(appText(context, 'Apply', 'لاگو کریں')),
                 ),
               ],
             );
@@ -1968,13 +1968,13 @@ class _CatalogFormsState extends State<CatalogForms> {
         key: const PageStorageKey<String>('release-store-platform-picker'),
         tilePadding: const EdgeInsets.symmetric(horizontal: 12),
         childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        title: Text(appText(context, 'Stores / Platforms', 'Stores / Platforms')),
+        title: Text(appText(context, 'Stores / Platforms', 'اسٹورز / پلیٹ فارمز')),
         children: [
           if (active.isNotEmpty) ...[
             CheckboxListTile(
               dense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-              title: Text(appText(context, 'Select All', 'Select All')),
+              title: Text(appText(context, 'Select All', 'سب منتخب کریں')),
               value: allSelected ? true : (hasActiveSelection ? null : false),
               tristate: true,
               onChanged: (checked) => setState(() {
@@ -2047,7 +2047,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                             initialValue: scope,
                             isExpanded: true,
                             decoration: InputDecoration(
-                              labelText: appText(context, 'Distribution Territory', 'Distribution Territory'),
+                              labelText: appText(context, 'Distribution Territory', 'تقسیم کا علاقہ'),
                               border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
                               constraints: BoxConstraints.tightFor(height: _catalogFormFieldHeight),
                               isDense: true,
@@ -2055,11 +2055,11 @@ class _CatalogFormsState extends State<CatalogForms> {
                             ),
                             items: [
                               DropdownMenuItem(
-                                value: 'worldwide', child: Text(appText(context, 'Worldwide', 'Worldwide'))),
+                                value: 'worldwide', child: Text(appText(context, 'Worldwide', 'دنیا بھر میں'))),
                               DropdownMenuItem(
-                                value: 'regions', child: Text(appText(context, 'Specific Regions', 'Specific Regions'))),
+                                value: 'regions', child: Text(appText(context, 'Specific Regions', 'مخصوص علاقے'))),
                               DropdownMenuItem(
-                                value: 'countries', child: Text(appText(context, 'Specific Countries', 'Specific Countries'))),
+                                value: 'countries', child: Text(appText(context, 'Specific Countries', 'مخصوص ممالک'))),
                             ],
                             onChanged: (value) => setState(() {
                               final nextScope = value ?? 'worldwide';
@@ -2131,7 +2131,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               ),
             ),
           ] else
-            Padding(padding: const EdgeInsets.all(12), child: Text(appText(context, 'No active platforms added yet.', 'No active platforms added yet.')),
+            Padding(padding: const EdgeInsets.all(12), child: Text(appText(context, 'No active platforms added yet.', 'ابھی کوئی فعال پلیٹ فارم شامل نہیں کیا گیا۔')),
             ),
         ],
       ),
@@ -2218,12 +2218,12 @@ class _CatalogFormsState extends State<CatalogForms> {
     setState(() => _showValidationErrors = true);
     if (!_formKey.currentState!.validate()) return;
     if (widget.kind == 'Label' && (_labelCompanyId == null || _labelCompanyId!.trim().isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Select a Company for this Label.', 'Select a Company for this Label.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Select a Company for this Label.', 'اس لیبل کے لیے کمپنی منتخب کریں۔'))));
       return;
     }
         if (widget.kind == 'Royalty') {
       if (double.tryParse(_gross.text.trim()) == null || double.tryParse(_deductions.text.trim()) == null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Enter valid royalty amounts.', 'Enter valid royalty amounts.'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Enter valid royalty amounts.', 'رائلٹی کی درست رقم درج کریں۔'))));
         return;
       }
     }
@@ -2260,7 +2260,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       }
       setState(() {});
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not save', 'Could not save')}: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not save', 'محفوظ نہیں ہو سکا')}: $error')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -2312,7 +2312,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18,
             child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
-          label: Text(_saving ? appText(context, 'Saving…', 'Saving…') : widget.isEditing ? appText(context, 'Save changes', 'Save changes') : '${appText(context, 'Save', 'Save')} ${widget.kind}'),
+          label: Text(_saving ? appText(context, 'Saving…', 'محفوظ کیا جا رہا ہے…') : widget.isEditing ? appText(context, 'Save changes', 'تبدیلیاں محفوظ کریں') : '${appText(context, 'Save', 'محفوظ کریں')} ${widget.kind}'),
         ))),
     ]),
       ),

@@ -88,7 +88,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    child: Text(appText(context, "Cancel", "Cancel")),
+                    child: Text(appText(context, "Cancel", "منسوخ کریں")),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -117,15 +117,15 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
       onSave: () { if (key.currentState?.validate() == true) Navigator.pop(context, true); },
       body: (context, setS) => Form(key: key, child: Column(children: [
         DropdownButtonFormField<String>(
-          value: type, decoration: InputDecoration(labelText: appText(context, "Partner Type", "Partner Type")),
-          items: [DropdownMenuItem(value: 'Business', child: Text(appText(context, "Business Partner", "Business Partner"))), DropdownMenuItem(value: 'Personal', child: Text(appText(context, "Personal Partner", "Personal Partner")))],
+          value: type, decoration: InputDecoration(labelText: appText(context, "Partner Type", "پارٹنر کی قسم")),
+          items: [DropdownMenuItem(value: 'Business', child: Text(appText(context, "Business Partner", "کاروباری پارٹنر"))), DropdownMenuItem(value: 'Personal', child: Text(appText(context, "Personal Partner", "ذاتی پارٹنر")))],
           onChanged: (v) => setS(() => type = v ?? type),
         ),
-        TextFormField(controller: name, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: appText(context, "Partner Name *", "Partner Name *")), validator: (v) => v == null || v.trim().isEmpty ? 'Enter partner name.' : null),
-        TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: appText(context, "Phone Number (optional)", "Phone Number (optional)"))),
-        if (type == 'Business') TextFormField(controller: share, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, "Profit Share (%)", "Profit Share (%)")), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || n < 0 || n > 100 ? 'Enter 0–100%.' : null; }),
-        TextFormField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: InputDecoration(labelText: appText(context, "Opening Balance", "Opening Balance"))),
-        TextFormField(controller: notes, maxLines: 3, decoration: InputDecoration(labelText: appText(context, "Notes / Memo", "Notes / Memo"))),
+        TextFormField(controller: name, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: appText(context, "Partner Name *", "پارٹنر کا نام *")), validator: (v) => v == null || v.trim().isEmpty ? 'Enter partner name.' : null),
+        TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: appText(context, "Phone Number (optional)", "فون نمبر (اختیاری)"))),
+        if (type == 'Business') TextFormField(controller: share, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, "Profit Share (%)", "منافع میں حصہ (%)")), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || n < 0 || n > 100 ? 'Enter 0–100%.' : null; }),
+        TextFormField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: InputDecoration(labelText: appText(context, "Opening Balance", "ابتدائی بیلنس"))),
+        TextFormField(controller: notes, maxLines: 3, decoration: InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت"))),
       ])),
     );
     if (saved == true) {
@@ -156,7 +156,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
     final personals = _partners.where((p) => p['type'] == 'Personal').length;
     return Scaffold(
       appBar: AppBar(
-        title: Text(appText(context, "My Partners", "My Partners"), style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(appText(context, "My Partners", "میرے پارٹنرز"), style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
             tooltip: _searchVisible ? 'Close search' : 'Search partners',
@@ -167,7 +167,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
             icon: Icon(_searchVisible ? Icons.close_rounded : Icons.search_rounded),
           ),
           IconButton(
-            tooltip: appText(context, "Add Partner", "Add Partner"),
+            tooltip: appText(context, "Add Partner", "پارٹنر شامل کریں"),
             onPressed: () => _editPartner(),
             icon: const Icon(Icons.person_add_alt_1_rounded),
           ),
@@ -183,10 +183,10 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
                 autofocus: true,
                 onChanged: (value) => setState(() => _search = value),
                 decoration: InputDecoration(
-                  hintText: appText(context, "Search name, phone or notes", "Search name, phone or notes"),
+                  hintText: appText(context, "Search name, phone or notes", "نام، فون یا نوٹس سے تلاش کریں"),
                   prefixIcon: Icon(Icons.search_rounded, color: Theme.of(context).colorScheme.primary),
                   suffixIcon: _search.isEmpty ? null : IconButton(
-                    tooltip: appText(context, "Clear search", "Clear search"),
+                    tooltip: appText(context, "Clear search", "تلاش صاف کریں"),
                     onPressed: () => setState(() => _search = ''),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -202,7 +202,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16), children: [
           Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(gradient: AppTheme.sectionCardGradient(context), borderRadius: BorderRadius.circular(18)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(appText(context, "Partner Overview", "Partner Overview"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontWeight: FontWeight.w600)),
+            Text(appText(context, "Partner Overview", "پارٹنر کا جائزہ"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Text(_partners.length.toString() + ' Partners', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
@@ -217,9 +217,9 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
           if (visible.isEmpty) Padding(padding: EdgeInsets.only(top: 55), child: Column(children: [
             Icon(Icons.handshake_outlined, size: 56, color: Theme.of(context).colorScheme.primary),
             SizedBox(height: 12),
-            Text(appText(context, "No partners added yet", "No partners added yet"), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            Text(appText(context, "No partners added yet", "ابھی کوئی پارٹنر شامل نہیں کیا گیا"), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             SizedBox(height: 5),
-            Text(appText(context, "Add a business or personal partner to get started.", "Add a business or personal partner to get started."), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
+            Text(appText(context, "Add a business or personal partner to get started.", "شروع کرنے کے لیے کاروباری یا ذاتی پارٹنر شامل کریں۔"), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
           ])) else ...visible.map((p) => Card(
             color: Theme.of(context).colorScheme.surface, margin: const EdgeInsets.only(bottom: 9),
             child: ListTile(
@@ -285,7 +285,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Could not load partner: ", "Could not load partner: ") + e.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Could not load partner: ", "پارٹنر لوڈ نہیں ہو سکا: ") + e.toString())));
     }
   }
 
@@ -344,7 +344,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    child: Text(appText(context, "Cancel", "Cancel")),
+                    child: Text(appText(context, "Cancel", "منسوخ کریں")),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -361,18 +361,18 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
 
   Future<void> _manageWallets() async {
     final selected = _linked.map((w) => w['id'] as int).toSet();
-    final result = await _sheet<bool>(title: appText(context, "Link Wallets", "Link Wallets"), save: 'Save Wallet Links', onSave: () => Navigator.pop(context, true), body: (context, setS) => Column(children: [
-      Align(alignment: Alignment.centerLeft, child: Text(appText(context, "Select wallets used for this partner.", "Select wallets used for this partner."), style: TextStyle(color: Theme.of(context).hintColor))),
+    final result = await _sheet<bool>(title: appText(context, "Link Wallets", "والٹس منسلک کریں"), save: 'Save Wallet Links', onSave: () => Navigator.pop(context, true), body: (context, setS) => Column(children: [
+      Align(alignment: Alignment.centerLeft, child: Text(appText(context, "Select wallets used for this partner.", "اس پارٹنر کے لیے استعمال ہونے والے والٹس منتخب کریں۔"), style: TextStyle(color: Theme.of(context).hintColor))),
       const SizedBox(height: 8),
       ..._wallets.map((w) => CheckboxListTile(contentPadding: EdgeInsets.zero, value: selected.contains(w['id']), title: Text(w['name'].toString()), subtitle: Text(w['currency'].toString()), onChanged: (v) => setS(() { if (v == true) { selected.add(w['id'] as int); } else { selected.remove(w['id']); } }))),
-      if (_wallets.isEmpty) Text(appText(context, "Create a wallet first.", "Create a wallet first.")),
+      if (_wallets.isEmpty) Text(appText(context, "Create a wallet first.", "پہلے ایک والٹ بنائیں۔")),
     ]));
     if (result == true) { await _service.setWalletLinks(widget.partnerId, selected.toList()); await _load(); }
   }
 
   Future<void> _transfer() async {
     if (_linked.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Link at least one wallet to this partner first.", "Link at least one wallet to this partner first."))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Link at least one wallet to this partner first.", "پہلے اس پارٹنر کے ساتھ کم از کم ایک والٹ منسلک کریں۔"))));
       return;
     }
     final amount = TextEditingController();
@@ -381,12 +381,12 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
     bool walletToPartner = true;
     DateTime date = DateTime.now();
     final result = await _sheet<bool>(
-      title: appText(context, "Transfer with Partner", "Transfer with Partner"),
+      title: appText(context, "Transfer with Partner", "پارٹنر کے ساتھ رقم منتقل کریں"),
       save: 'Confirm Transfer',
       onSave: () {
         final value = double.tryParse(amount.text);
         if (value == null || !value.isFinite || value <= 0) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Enter a valid amount.", "Enter a valid amount."))));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Enter a valid amount.", "درست رقم درج کریں۔"))));
           return;
         }
         Navigator.pop(context, true);
@@ -394,24 +394,24 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
       body: (context, setS) => Column(children: [
         DropdownButtonFormField<bool>(
           value: walletToPartner,
-          decoration: InputDecoration(labelText: appText(context, "Transfer Direction", "Transfer Direction")),
+          decoration: InputDecoration(labelText: appText(context, "Transfer Direction", "منتقلی کی سمت")),
           items: [
-            DropdownMenuItem(value: true, child: Text(appText(context, "Existing Wallet → Partner", "Existing Wallet → Partner"))),
-            DropdownMenuItem(value: false, child: Text(appText(context, "Partner → Existing Wallet", "Partner → Existing Wallet"))),
+            DropdownMenuItem(value: true, child: Text(appText(context, "Existing Wallet → Partner", "موجودہ والٹ → پارٹنر"))),
+            DropdownMenuItem(value: false, child: Text(appText(context, "Partner → Existing Wallet", "پارٹنر → موجودہ والٹ"))),
           ],
           onChanged: (v) => setS(() => walletToPartner = v ?? walletToPartner),
         ),
-        TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, "Amount *", "Amount *"))),
+        TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, "Amount *", "رقم *"))),
         DropdownButtonFormField<int>(
           value: walletId,
           isExpanded: true,
-          decoration: InputDecoration(labelText: appText(context, "Linked Wallet", "Linked Wallet")),
+          decoration: InputDecoration(labelText: appText(context, "Linked Wallet", "منسلک والٹ")),
           items: _linked.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(),
           onChanged: (v) => setS(() => walletId = v),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(appText(context, "Transfer Date", "Transfer Date")),
+          title: Text(appText(context, "Transfer Date", "منتقلی کی تاریخ")),
           subtitle: Text(date.toIso8601String().split('T').first),
           trailing: Icon(Icons.calendar_month),
           onTap: () async {
@@ -419,7 +419,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
             if (d != null) setS(() => date = d);
           },
         ),
-        TextFormField(controller: note, maxLines: 2, decoration: InputDecoration(labelText: appText(context, "Notes / Memo", "Notes / Memo"))),
+        TextFormField(controller: note, maxLines: 2, decoration: InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت"))),
       ]),
     );
     if (result == true && walletId != null) {
@@ -433,7 +433,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
           date: date,
         );
         await _load();
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Partner transfer saved successfully.", "Partner transfer saved successfully."))));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Partner transfer saved successfully.", "پارٹنر کی منتقلی کامیابی سے محفوظ ہو گئی۔"))));
       } catch (e) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
       }
@@ -443,7 +443,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
   }
 
   Future<void> _addTransaction() async {
-    if (_wallets.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Create a wallet first.", "Create a wallet first.")))); return; }
+    if (_wallets.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Create a wallet first.", "پہلے ایک والٹ بنائیں۔")))); return; }
     final amount = TextEditingController();
     final note = TextEditingController();
     final category = TextEditingController();
@@ -451,17 +451,17 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
     int? walletId = _linked.isNotEmpty ? _linked.first['id'] as int : _wallets.first['id'] as int;
     DateTime date = DateTime.now();
     const types = ['Money Given','Money Received','Partner Contribution','Shared Expense','Partner Withdrawal','Profit Received','Profit Paid'];
-    final result = await _sheet<bool>(title: appText(context, "Add Partner Transaction", "Add Partner Transaction"), save: 'Save Transaction', onSave: () {
+    final result = await _sheet<bool>(title: appText(context, "Add Partner Transaction", "پارٹنر کا لین دین شامل کریں"), save: 'Save Transaction', onSave: () {
       final n = double.tryParse(amount.text);
-      if (n == null || !n.isFinite || n <= 0) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Enter a valid amount.", "Enter a valid amount.")))); return; }
+      if (n == null || !n.isFinite || n <= 0) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Enter a valid amount.", "درست رقم درج کریں۔")))); return; }
       Navigator.pop(context, true);
     }, body: (context, setS) => Column(children: [
-      DropdownButtonFormField<String>(value: type, decoration: InputDecoration(labelText: appText(context, "Transaction Type", "Transaction Type")), items: types.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(), onChanged: (v) => setS(() => type = v ?? type)),
-      TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, "Amount *", "Amount *"))),
-      DropdownButtonFormField<int>(value: walletId, isExpanded: true, decoration: InputDecoration(labelText: appText(context, "Wallet", "Wallet")), items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) => setS(() => walletId = v)),
-      TextFormField(controller: category, decoration: InputDecoration(labelText: appText(context, "Category", "Category"))),
-      ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, "Transaction Date", "Transaction Date")), subtitle: Text(date.toIso8601String().split('T').first), trailing: Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) setS(() => date = d); }),
-      TextFormField(controller: note, maxLines: 3, decoration: InputDecoration(labelText: appText(context, "Notes / Memo", "Notes / Memo"))),
+      DropdownButtonFormField<String>(value: type, decoration: InputDecoration(labelText: appText(context, "Transaction Type", "لین دین کی قسم")), items: types.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(), onChanged: (v) => setS(() => type = v ?? type)),
+      TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, "Amount *", "رقم *"))),
+      DropdownButtonFormField<int>(value: walletId, isExpanded: true, decoration: InputDecoration(labelText: appText(context, "Wallet", "والٹ")), items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) => setS(() => walletId = v)),
+      TextFormField(controller: category, decoration: InputDecoration(labelText: appText(context, "Category", "زمرہ"))),
+      ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, "Transaction Date", "لین دین کی تاریخ")), subtitle: Text(date.toIso8601String().split('T').first), trailing: Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) setS(() => date = d); }),
+      TextFormField(controller: note, maxLines: 3, decoration: InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت"))),
     ]));
     if (result == true) {
       try { await _service.addTransaction(partnerId: widget.partnerId, type: type, amount: double.parse(amount.text), walletId: walletId, category: category.text, note: note.text, date: date);  await _load(); }
@@ -479,10 +479,10 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
           if (v == 'active') { await _service.setActive(widget.partnerId, (p?['is_active'] as int? ?? 1) == 0); await _load(); }
           if (v == 'delete') {
             final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-              title: Text(appText(context, "Move partner to Recycle Bin?", "Move partner to Recycle Bin?")),
-              content: Text(appText(context, "Partner profile, wallet links and transaction history will be archived. Linked wallet balances will be reversed.", "Partner profile, wallet links and transaction history will be archived. Linked wallet balances will be reversed.")),
-              actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, "Cancel", "Cancel"))),
-                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, "Delete", "Delete")))],
+              title: Text(appText(context, "Move partner to Recycle Bin?", "پارٹنر کو ری سائیکل بن میں منتقل کریں؟")),
+              content: Text(appText(context, "Partner profile, wallet links and transaction history will be archived. Linked wallet balances will be reversed.", "پارٹنر کی پروفائل، والٹ لنکس اور لین دین کی تاریخ آرکائیو ہو جائے گی۔ منسلک والٹس کے بیلنس واپس ایڈجسٹ ہوں گے۔")),
+              actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, "Cancel", "منسوخ کریں"))),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, "Delete", "حذف کریں")))],
             ));
             if (confirmed == true) {
               try {  await _service.deletePartner(widget.partnerId);  if (mounted) Navigator.pop(context); }
@@ -491,30 +491,30 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
           }
         }, itemBuilder: (_) => [
           PopupMenuItem(value: 'active', child: Text((p?['is_active'] as int? ?? 1) == 1 ? 'Deactivate Partner' : 'Activate Partner')),
-          PopupMenuItem(value: 'delete', child: Text(appText(context, "Move to Recycle Bin", "Move to Recycle Bin"))),
+          PopupMenuItem(value: 'delete', child: Text(appText(context, "Move to Recycle Bin", "ری سائیکل بن میں منتقل کریں"))),
         ]),
       ]),
-      floatingActionButton: FloatingActionButton.extended(onPressed: _addTransaction, backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, icon: Icon(Icons.add), label: Text(appText(context, "Add Transaction", "Add Transaction"))),
-      body: _loading ? Center(child: CircularProgressIndicator()) : p == null ? Center(child: Text(appText(context, "Partner not found", "Partner not found"))) : RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,12,AppPagePadding.defaultHorizontal,16), children: [
+      floatingActionButton: FloatingActionButton.extended(onPressed: _addTransaction, backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, icon: Icon(Icons.add), label: Text(appText(context, "Add Transaction", "لین دین شامل کریں"))),
+      body: _loading ? Center(child: CircularProgressIndicator()) : p == null ? Center(child: Text(appText(context, "Partner not found", "پارٹنر نہیں ملا"))) : RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,12,AppPagePadding.defaultHorizontal,16), children: [
         Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(17)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(p['type'].toString() + ' Partner', style: TextStyle(color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
           const SizedBox(height: 5),
           Text(_money(p['current_balance']), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
-          Text(appText(context, "Net partner balance", "Net partner balance"), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 11)),
+          Text(appText(context, "Net partner balance", "پارٹنر کا خالص بیلنس"), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 11)),
           if ((p['phone'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(p['phone'].toString())),
-          if (p['type'] == 'Business') Padding(padding: const EdgeInsets.only(top: 6), child: Text(appText(context, "Profit share: ", "Profit share: ") + p['profit_share'].toString() + '%')),
+          if (p['type'] == 'Business') Padding(padding: const EdgeInsets.only(top: 6), child: Text(appText(context, "Profit share: ", "منافع میں حصہ: ") + p['profit_share'].toString() + '%')),
         ])),
         const SizedBox(height: 12),
-        Card(color: Theme.of(context).colorScheme.surface, child: ListTile(leading: Icon(Icons.account_balance_wallet_outlined, color: Theme.of(context).colorScheme.primary), title: Text(appText(context, "Linked Wallets", "Linked Wallets"), style: TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(_linked.isEmpty ? 'No wallets linked' : _linked.length.toString() + ' wallet(s) linked'), trailing: Icon(Icons.chevron_right_rounded), onTap: _manageWallets)),
+        Card(color: Theme.of(context).colorScheme.surface, child: ListTile(leading: Icon(Icons.account_balance_wallet_outlined, color: Theme.of(context).colorScheme.primary), title: Text(appText(context, "Linked Wallets", "منسلک والٹس"), style: TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(_linked.isEmpty ? 'No wallets linked' : _linked.length.toString() + ' wallet(s) linked'), trailing: Icon(Icons.chevron_right_rounded), onTap: _manageWallets)),
         Card(color: Theme.of(context).colorScheme.surface, child: ListTile(
           leading: Icon(Icons.swap_horiz_rounded, color: Theme.of(context).colorScheme.primary),
-          title: Text(appText(context, "Transfer Between Wallet & Partner", "Transfer Between Wallet & Partner"), style: TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(appText(context, "Move money in either direction", "Move money in either direction")),
+          title: Text(appText(context, "Transfer Between Wallet & Partner", "والٹ اور پارٹنر کے درمیان منتقلی"), style: TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text(appText(context, "Move money in either direction", "دونوں سمتوں میں رقم منتقل کریں")),
           trailing: Icon(Icons.chevron_right_rounded),
           onTap: _transfer,
         )),
-        Padding(padding: EdgeInsets.fromLTRB(4,16,4,8), child: Text(appText(context, "Transaction History", "Transaction History"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-        if (_transactions.isEmpty) Padding(padding: EdgeInsets.all(24), child: Center(child: Text(appText(context, "No transactions yet", "No transactions yet"), style: TextStyle(color: Theme.of(context).hintColor)))),
+        Padding(padding: EdgeInsets.fromLTRB(4,16,4,8), child: Text(appText(context, "Transaction History", "لین دین کی تاریخ"), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+        if (_transactions.isEmpty) Padding(padding: EdgeInsets.all(24), child: Center(child: Text(appText(context, "No transactions yet", "ابھی کوئی لین دین موجود نہیں"), style: TextStyle(color: Theme.of(context).hintColor)))),
         ..._transactions.map((t) {
           // History direction is CASH movement, not partner receivable balance.
           // A received payment reduces the partner's outstanding ledger (negative

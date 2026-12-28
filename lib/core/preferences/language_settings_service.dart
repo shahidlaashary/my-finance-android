@@ -13,7 +13,6 @@ class LanguageSettingsService {
     'ar': 'العربية',
     'hi': 'हिन्दी',
     'skr': 'سرائیکی',
-    'sd': 'سنڌي',
   };
 
   static final supportedLanguageCodes = languageNames.keys.toSet();
@@ -22,7 +21,7 @@ class LanguageSettingsService {
 
   final ValueNotifier<Locale> locale = ValueNotifier<Locale>(const Locale('en'));
 
-  bool get isRightToLeft => const {'ur', 'ar', 'skr', 'sd'}
+  bool get isRightToLeft => const {'ur', 'ar', 'skr'}
       .contains(locale.value.languageCode);
 
   /// Saved language code load karke active locale set karta hai.

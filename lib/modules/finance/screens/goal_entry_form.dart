@@ -11,7 +11,7 @@ import 'package:my_finance/modules/finance/models/goals_model.dart';
 import 'package:my_finance/modules/finance/services/goals_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 
-/// Savings goal create form hosted inside the shared PlusActionSheet.
+/// Savings goal create form hosted inside the shared app bottom sheet.
 class GoalEntryForm extends StatefulWidget {
   const GoalEntryForm({super.key});
   @override

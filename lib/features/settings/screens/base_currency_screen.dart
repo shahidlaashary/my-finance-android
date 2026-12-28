@@ -302,13 +302,13 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
       await CurrencyService.setBaseCurrency(_selected);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Base currency $_selected set ho gayi.')),
+        SnackBar(content: Text('${appText(context, 'Base currency', 'بنیادی کرنسی')} $_selected ${appText(context, 'has been saved.', 'محفوظ ہو گئی۔')}')),
       );
       Navigator.pop(context, true);
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Currency save nahi ho saki: $error')),
+        SnackBar(content: Text('${appText(context, 'Currency could not be saved:', 'کرنسی محفوظ نہیں ہو سکی:')} $error')),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -341,7 +341,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                           style: TextStyle(fontSize: 12),
                         ),
                         const SizedBox(height: 8),
-                        Text('Selected: $_selected',
+                        Text('${appText(context, 'Selected:', 'منتخب شدہ:')} $_selected',
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,

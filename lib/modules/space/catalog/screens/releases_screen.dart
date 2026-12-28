@@ -124,7 +124,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
         : '${releaseType[0].toUpperCase()}${releaseType.substring(1)}';
     final tracks = await service.releaseTracks(id);
     if (!mounted) return;
-    showModalBottomSheet<void>(
+    AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -403,7 +403,7 @@ extension ReleaseTakedown on CatalogSectionState {
     var requests = await service.releaseTakedownRequests(releaseId);
     if (!mounted) return;
 
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

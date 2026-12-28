@@ -642,7 +642,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             ),
           ],
         ),
-      ),
     );
   }
 }

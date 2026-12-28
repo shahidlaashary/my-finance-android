@@ -411,27 +411,27 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('${_t('Effects')} • ${row['display_name']}'),
+          title: Text('${appText(context, 'Effects', 'اثرات')} • ${row['display_name']}'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: high, keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: _t('High-pass Hz (0 = off)'))),
+              decoration: InputDecoration(labelText: appText(context, 'High-pass Hz (0 = off)', 'ہائی پاس Hz (0 = بند)'))),
             TextField(controller: low, keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: _t('Low-pass Hz (0 = off)'))),
+              decoration: InputDecoration(labelText: appText(context, 'Low-pass Hz (0 = off)', 'لو پاس Hz (0 = بند)'))),
             TextField(controller: delay, keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: _t('Delay milliseconds (0 = off)'))),
+              decoration: InputDecoration(labelText: appText(context, 'Delay milliseconds (0 = off)', 'تاخیر ملی سیکنڈ (0 = بند)'))),
             TextField(controller: reverb, keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: _t('Reverb amount 0–100'))),
+              decoration: InputDecoration(labelText: appText(context, 'Reverb amount 0–100', 'ریورب کی مقدار 0–100'))),
             SwitchListTile(
               contentPadding: EdgeInsets.zero, value: compressor,
-              title: Text(_t('Compressor')),
+              title: Text(appText(context, 'Compressor', 'کمپریسر')),
               onChanged: (value) => setDialogState(() => compressor=value),
             ),
-            Text(_t('Effects are rendered destructively into the exported mix; source tracks remain unchanged.'),
+            Text(appText(context, 'Effects are rendered destructively into the exported mix; source tracks remain unchanged.', 'اثرات برآمد شدہ مکس میں شامل کیے جائیں گے؛ اصل ٹریکس تبدیل نہیں ہوں گے۔'),
               style: const TextStyle(fontSize: 12)),
           ])),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(_t('Apply'))),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Apply', 'لاگو کریں'))),
           ],
         ),
       ),
@@ -466,17 +466,17 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
           : existing.map((point) => '${point['time']},${point['gain']}').join('\\n'),
     );
     final save = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-      title: Text('${_t('Volume automation')} • ${row['display_name']}'),
+      title: Text('${appText(context, 'Volume automation', 'آواز کی خودکار ترتیب')} • ${row['display_name']}'),
       content: SizedBox(width: 360, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(_t('One time,gain pair per line. Gain: 0 = silent, 1 = normal, 2 = double. The first point must start at 0 seconds.')),
+        Text(appText(context, 'One time,gain pair per line. Gain: 0 = silent, 1 = normal, 2 = double. The first point must start at 0 seconds.', 'ہر سطر میں ایک وقت اور گین کی جوڑی درج کریں۔ گین: 0 = خاموش، 1 = معمول، 2 = دوگنا۔ پہلا نقطہ 0 سیکنڈ سے شروع ہونا چاہیے۔')),
         const SizedBox(height: 10),
         TextField(controller: controller, minLines: 3, maxLines: 8,
           keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: false),
-          decoration: InputDecoration(border: OutlineInputBorder(), hintText: _t('Enter time,gain pairs'))),
+          decoration: InputDecoration(border: OutlineInputBorder(), hintText: appText(context, 'Enter time,gain pairs', 'وقت اور گین کی جوڑیاں درج کریں'))),
       ])),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(_t('Save automation'))),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Save automation', 'خودکار ترتیب محفوظ کریں'))),
       ],
     ));
     if (save == true) {
@@ -506,18 +506,18 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     final start = TextEditingController(text: '${row['trim_start_ms'] ?? 0}');
     final end = TextEditingController(text: '${row['trim_end_ms'] ?? 0}');
     final save = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-      title: Text('${_t('Trim')} • ${row['display_name']}'),
+      title: Text('${appText(context, 'Trim', 'تراشیں')} • ${row['display_name']}'),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: start, keyboardType: TextInputType.number,
-          decoration: InputDecoration(labelText: _t('Start (milliseconds)'))),
+          decoration: InputDecoration(labelText: appText(context, 'Start (milliseconds)', 'آغاز (ملی سیکنڈ)'))),
         TextField(controller: end, keyboardType: TextInputType.number,
-          decoration: InputDecoration(labelText: _t('End (milliseconds, 0 = full tail)'))),
+          decoration: InputDecoration(labelText: appText(context, 'End (milliseconds, 0 = full tail)', 'اختتام (ملی سیکنڈ، 0 = مکمل باقی حصہ)'))),
         const SizedBox(height: 8),
-        Text(_t('Non-destructive: original audio remains unchanged.'), style: TextStyle(fontSize: 12)),
+        Text(appText(context, 'Non-destructive: original audio remains unchanged.', 'اصل آڈیو تبدیل نہیں ہوگی۔'), style: TextStyle(fontSize: 12)),
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(_t('Save trim'))),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Save trim', 'تراش محفوظ کریں'))),
       ],
     ));
     if (save == true) {
@@ -535,13 +535,13 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     final row = _tracks[index];
     final controller = TextEditingController(text: '30000');
     final split = await showDialog<int>(context: context, builder: (dialogContext) => AlertDialog(
-      title: Text('${_t('Split')} • ${row['display_name']}'),
+      title: Text('${appText(context, 'Split', 'تقسیم کریں')} • ${row['display_name']}'),
       content: TextField(controller: controller, keyboardType: TextInputType.number,
-        decoration: InputDecoration(labelText: _t('Split position (milliseconds)'))),
+        decoration: InputDecoration(labelText: appText(context, 'Split position (milliseconds)', 'تقسیم کی جگہ (ملی سیکنڈ)'))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(_t('Cancel'))),
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
         FilledButton(onPressed: () => Navigator.pop(dialogContext, int.tryParse(controller.text)),
-          child: Text(_t('Split track'))),
+          child: Text(appText(context, 'Split track', 'ٹریک تقسیم کریں'))),
       ],
     ));
     controller.dispose();
@@ -566,26 +566,26 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     var duration = 30;
     final request = await showDialog<bool>(context: context, builder: (dialogContext) => StatefulBuilder(
       builder: (context, setDialogState) => AlertDialog(
-        title: Text(_t('Generate replacement section')),
+        title: Text(appText(context, 'Generate replacement section', 'متبادل حصہ تیار کریں')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: title, decoration: InputDecoration(labelText: _t('Section name'))),
+          TextField(controller: title, decoration: InputDecoration(labelText: appText(context, 'Section name', 'حصے کا نام'))),
           TextField(controller: lyrics, minLines: 3, maxLines: 6,
-            decoration: InputDecoration(labelText: _t('Section lyrics (required for vocal projects)'))),
+            decoration: InputDecoration(labelText: appText(context, 'Section lyrics (required for vocal projects)', 'حصے کے بول (آواز والے پروجیکٹس کے لیے ضروری)'))),
           TextField(controller: direction, minLines: 2, maxLines: 4,
-            decoration: InputDecoration(labelText: _t('Musical direction'))),
+            decoration: InputDecoration(labelText: appText(context, 'Musical direction', 'موسیقی کی سمت'))),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: Text(_t('Clip duration'))),
+            Expanded(child: Text(appText(context, 'Clip duration', 'کلپ کا دورانیہ'))),
             DropdownButton<int>(value: duration,
               items: [15, 20, 30, 45, 60, 90, 120].map((v) => DropdownMenuItem(value: v, child: Text('${v}s'))).toList(),
               onChanged: (value) => setDialogState(() => duration = value ?? 30)),
           ]),
-          Text(_t('A new editable clip is added to the timeline. Your original master and existing tracks stay untouched.'),
+          Text(appText(context, 'A new editable clip is added to the timeline. Your original master and existing tracks stay untouched.', 'ٹائم لائن میں ایک نیا قابلِ ترمیم کلپ شامل ہوگا۔ اصل ماسٹر اور موجودہ ٹریکس تبدیل نہیں ہوں گے۔'),
             style: TextStyle(fontSize: 12)),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_t('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(_t('Generate clip'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Generate clip', 'کلپ تیار کریں'))),
         ],
       ),
     ));
@@ -740,7 +740,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
           Row(children: [
             CircleAvatar(child: Text('${index + 1}')),
             const SizedBox(width: 10),
-            Expanded(child: Text(row['display_name']?.toString() ?? _t('Audio track'),
+            Expanded(child: Text(row['display_name']?.toString() ?? appText(context, 'Audio track', 'آڈیو ٹریک'),
               maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w800))),
             IconButton(tooltip: appText(context, 'Preview track', 'Preview track'), onPressed: () async {
@@ -1028,18 +1028,18 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             const SizedBox(height: 20),
             Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
               crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_t('AI stem separation • Demucs v4.1'), style: TextStyle(fontWeight: FontWeight.w900)),
+                Text(appText(context, 'AI stem separation • Demucs v4.1', 'AI اسٹیم علیحدگی • Demucs v4.1'), style: TextStyle(fontWeight: FontWeight.w900)),
                 const SizedBox(height: 6),
-                Text(_t('Separates a selected recording into real vocals, drums, bass and other stems entirely on this phone. First use downloads a verified 55 MB model; it stays in Documents/MyFinance/AIModels and is not bundled into the APK.'), style: TextStyle(fontSize: 12)),
+                Text(appText(context, 'Separates a selected recording into real vocals, drums, bass and other stems entirely on this phone. First use downloads a verified 55 MB model; it stays in Documents/MyFinance/AIModels and is not bundled into the APK.', 'منتخب ریکارڈنگ کو اسی فون پر آواز، ڈرمز، باس اور دیگر حصوں میں الگ کرتا ہے۔ پہلی بار استعمال پر تصدیق شدہ 55 MB ماڈل ڈاؤن لوڈ ہوگا؛ یہ Documents/MyFinance/AIModels میں محفوظ رہے گا اور APK میں شامل نہیں ہوگا۔'), style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 10),
                 DropdownButton<String>(
                   isExpanded: true,
                   value: _tracks.any((row) => row['id']?.toString() == _stemSourceTrackId)
                       ? _stemSourceTrackId : null,
-                  hint: Text(_t('Select source audio track')),
+                  hint: Text(appText(context, 'Select source audio track', 'اصل آڈیو ٹریک منتخب کریں')),
                   items: _tracks.map((row) => DropdownMenuItem<String>(
                     value: row['id']?.toString(),
-                    child: Text(row['display_name']?.toString() ?? _t('Audio track'), overflow: TextOverflow.ellipsis),
+                    child: Text(row['display_name']?.toString() ?? appText(context, 'Audio track', 'آڈیو ٹریک'), overflow: TextOverflow.ellipsis),
                   )).toList(),
                   onChanged: _stemBusy ? null : (value) => setState(() => _stemSourceTrackId = value),
                 ),

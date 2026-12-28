@@ -270,6 +270,137 @@ class LoansScreenState extends State<LoansScreen> {
     return false;
   }
 
+  Future<bool> _addLoanAdjustment(LoansModel loan, BuildContext pageContext) async {
+    if (loan.id == null || loan.isAssetLinked) return false;
+    final amountController = TextEditingController();
+    String actionType = 'increase';
+    bool walletEnabled = true;
+    int? walletId;
+    final matchingWallets = _wallets.where((wallet) =>
+      (wallet['currency']?.toString() ?? 'PKR').toUpperCase() ==
+      loan.currency.toUpperCase()).toList();
+    if (matchingWallets.isNotEmpty) {
+      walletId = (matchingWallets.first['id'] as num).toInt();
+    }
+    DateTime actionDate = DateTime.now();
+    final notesController = TextEditingController();
+    try {
+      final saved = await showDialog<bool>(
+        context: pageContext,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Loan Adjustment'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: actionType,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Action Type'),
+                    items: const [
+                      DropdownMenuItem(value: 'increase', child: Text('Increase')),
+                      DropdownMenuItem(value: 'interest', child: Text('Interest')),
+                    ],
+                    onChanged: (value) => setDialogState(() {
+                      actionType = value ?? 'increase';
+                    }),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: amountController,
+                    autofocus: true,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(labelText: 'Amount (${loan.currency})'),
+                  ),
+                  if (actionType == 'increase') ...[
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Affect Wallet Balance'),
+                      value: walletEnabled,
+                      onChanged: (value) => setDialogState(() => walletEnabled = value),
+                    ),
+                    if (walletEnabled)
+                      DropdownButtonFormField<int>(
+                        value: walletId,
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Wallet *'),
+                        items: matchingWallets.map((wallet) => DropdownMenuItem<int>(
+                          value: (wallet['id'] as num).toInt(),
+                          child: Text('${wallet['name']} (${wallet['currency']})',
+                            overflow: TextOverflow.ellipsis),
+                        )).toList(),
+                        onChanged: (value) => setDialogState(() => walletId = value),
+                      ),
+                  ],
+                  const SizedBox(height: 8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Date'),
+                    subtitle: Text(_dateString(actionDate)),
+                    trailing: const Icon(Icons.calendar_month_outlined),
+                    onTap: () async {
+                      final picked = await _pickDate(actionDate);
+                      if (picked != null) setDialogState(() => actionDate = picked);
+                    },
+                  ),
+                  TextField(
+                    controller: notesController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(labelText: 'Notes (Optional)'),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (saved != true) return false;
+      final amount = double.tryParse(amountController.text.trim());
+      if (amount == null || !amount.isFinite || amount <= 0) {
+        _showMessage('Enter a valid amount.');
+        return false;
+      }
+      if (actionType == 'increase' && walletEnabled && walletId == null) {
+        _showMessage('Select a wallet or turn off Affect Wallet Balance.');
+        return false;
+      }
+      await LoansService.addLoanAdjustment(
+        loanId: loan.id!,
+        actionType: actionType,
+        amount: amount,
+        walletId: actionType == 'increase' && walletEnabled ? walletId! : 0,
+        actionDate: _dateString(actionDate),
+        notes: notesController.text.trim(),
+      );
+      await _loadData(showLoading: false);
+      final refreshed = _loans.where((item) => item.id == loan.id);
+      if (refreshed.isNotEmpty && pageContext.mounted) {
+        Navigator.pop(pageContext);
+        await _showLoanDetails(refreshed.first);
+      }
+      if (mounted) _showMessage('${actionType == 'increase' ? 'Increase' : 'Interest'} saved successfully.');
+      return true;
+    } catch (error) {
+      _showMessage('Could not save loan adjustment: $error');
+      return false;
+    } finally {
+      amountController.dispose();
+      notesController.dispose();
+    }
+  }
+
   Future<bool> _editLoan(LoansModel loan) async {
     if (loan.id == null || loan.isAssetLinked) {
       _showMessage('Asset-linked loans must be edited from Asset Section.');
@@ -588,9 +719,7 @@ class LoansScreenState extends State<LoansScreen> {
                               if (!loan.isAssetLinked)
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    onPressed: () {
-                                      _showMessage('Increase action form will be added in the next step.');
-                                    },
+                                    onPressed: () => _addLoanAdjustment(loan, pageContext),
                                     icon: const Icon(Icons.add_circle_outline, size: 18),
                                     label: const Text('Increase'),
                                     style: OutlinedButton.styleFrom(
@@ -606,6 +735,85 @@ class LoansScreenState extends State<LoansScreen> {
                       ],
                     ),
                   ),
+                ),
+                const SizedBox(height: 18),
+                Row(children: [
+                  Expanded(child: Text(
+                    'Loan Activity',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  )),
+                  FutureBuilder<List<Map<String, dynamic>>>(
+                    future: LoansService.getLoanAdjustments(loan.id!),
+                    builder: (context, snapshot) => Text(
+                      snapshot.hasData ? '${snapshot.data!.length} entries' : '',
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                FutureBuilder<List<Map<String, dynamic>>>(
+                  future: LoansService.getLoanAdjustments(loan.id!),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (snapshot.hasError) return Text('Could not load loan activity: ${snapshot.error}');
+                    final actions = snapshot.data ?? [];
+                    if (actions.isEmpty) {
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Center(child: Text('No increase or interest entries yet.',
+                            style: TextStyle(color: Theme.of(context).hintColor))),
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: actions.map((action) {
+                        final type = action['action_type']?.toString() ?? 'increase';
+                        final amount = (action['amount'] as num?)?.toDouble() ?? 0;
+                        final isInterest = type == 'interest';
+                        final color = isInterest
+                            ? (loan.loanType == 'given' ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.error)
+                            : Theme.of(context).colorScheme.primary;
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                            color: Theme.of(context).colorScheme.surface,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(isInterest ? Icons.percent_rounded : Icons.add_circle_outline, color: color),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(isInterest ? 'Interest' : 'Increase',
+                                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                                    Text(action['action_date']?.toString() ?? '',
+                                      style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
+                                    if ((action['notes']?.toString() ?? '').trim().isNotEmpty)
+                                      Text(action['notes'].toString(),
+                                        maxLines: 2, overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
+                                  ],
+                                ),
+                              ),
+                              Text(_moneyWithLoanCurrency(amount, loan),
+                                style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
                 ),
                 const SizedBox(height: 18),
                 Row(children: [

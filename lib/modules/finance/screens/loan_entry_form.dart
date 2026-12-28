@@ -225,23 +225,23 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         onChanged: (v) => setState(() => _walletId = v),
       ),
       Row(children:[
-        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: const Text('Lending date'), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), onTap: () => _pickDate(false))),
+        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Lending date', 'Lending date')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), onTap: () => _pickDate(false))),
         const SizedBox(width:12),
-        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: const Text('Due date'), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
+        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Due date', 'Due date')), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
       ]),
       TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: PopupMenuButton<String>(
-          tooltip: 'Add attachment',
+          tooltip: appText(context, 'Add attachment', 'Add attachment'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: _attachments,
           itemBuilder: (context) => const [
-            PopupMenuItem(value: 'camera', child: Text('Camera')),
-            PopupMenuItem(value: 'gallery', child: Text('Gallery')),
-            PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
+            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
+            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
           ],
         ))),
       if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
       const SizedBox(height: 16),
-      FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save Loan')),
+      FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Save Loan', 'Save Loan'))),
     ])));
   }
 }

@@ -183,9 +183,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
-      maxHeightFactor: .80,
-      keyboardHeightFactor: .95,
-      cornerRadius: 24,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

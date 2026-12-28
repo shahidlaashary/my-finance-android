@@ -55,7 +55,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       index: _SpaceTabNavigatorObserver(_onTabNavigationChanged),
   };
   int _selectedTabIndex = 5;
-  static const List<int> _swipeOrder = [1, 2, 3, 4, 5, 6];
+  static const List<int> _tabOrder = [1, 2, 3, 4, 5, 6];
   int? _catalogReturnTabIndex;
 
   // Shared labels keep the bottom navigation and AppBar in sync.
@@ -350,7 +350,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       ),
       body: IndexedStack(
         index: _selectedTabIndex - 1,
-        children: _swipeOrder.map(_buildTabNavigator).toList(),
+        children: _tabOrder.map(_buildTabNavigator).toList(),
       ),
       ),
       ),

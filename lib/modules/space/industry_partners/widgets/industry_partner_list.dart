@@ -8,7 +8,7 @@ import 'package:my_finance/modules/space/industry_partners/screens/industry_part
 extension IndustryPartnerLists on IndustryPartnersSectionState {
   Future<void> showIndustryPartnerDetails(
     Map<String, Object?> row, {
-    required String appText(context, fallbackTitle, fallbackTitle),
+    required String fallbackTitle,
     required List<(String, String)> fields,
   }) async {
     if (!mounted) return;
@@ -24,7 +24,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
             children: [
               Text(
-                row['name']?.toString() ?? fallbackTitle,
+                row['name']?.toString() ?? appText(sheet, fallbackTitle, fallbackTitle),
                 style: Theme.of(sheet).textTheme.titleLarge,
               ),
               const SizedBox(height: 14),
@@ -105,7 +105,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
                 if (action == 'edit') onEdit?.call();
                 if (action == 'delete') onDelete?.call();
               },
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
                 PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
               ],

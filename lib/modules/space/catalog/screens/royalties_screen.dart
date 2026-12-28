@@ -271,11 +271,11 @@ extension RoyaltiesRead on CatalogSectionState {
         onTap: () => openRoyaltyDetails(row, paid: false),
         leading: const CircleAvatar(child: Icon(Icons.call_received_rounded)),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('${appText(context, 'Received:', 'Received:')} ${row['received_date'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text('${appText(context, 'Received:', 'وصول شدہ:')} ${row['received_date'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('${row['currency_code'] ?? ''} ${((row['net_amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
           PopupMenuButton<String>(
-            tooltip: appText(context, 'Record actions', 'Record actions'),
+            tooltip: appText(context, 'Record actions', 'ریکارڈ کے اختیارات'),
             onSelected: (action) async {
               if (action == 'edit') {
                 await editRoyalty(row);
@@ -284,16 +284,16 @@ extension RoyaltiesRead on CatalogSectionState {
                   title: Text(appText(context, 'Delete royalty record?', 'رائلٹی ریکارڈ حذف کریں؟')),
                   content: Text(appText(context, 'This record will be permanently deleted.', 'یہ ریکارڈ مستقل طور پر حذف ہو جائے گا۔')),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
-                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
+                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'حذف کریں'))),
                   ],
                 ));
                 if (confirmed == true) { await deleteRoyaltyRecord(row); await loadRecords(); }
               }
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
-              PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
+              PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'ترمیم کریں'))),
+              PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'حذف کریں'))),
             ],
           ),
         ]),
@@ -318,11 +318,11 @@ extension RoyaltiesRead on CatalogSectionState {
           segments: [
             ButtonSegment(value: 'received', label: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(appText(context, 'Royalties Received', 'Royalties Received'), maxLines: 1, softWrap: false),
+              child: Text(appText(context, 'Royalties Received', 'وصول شدہ رائلٹیز'), maxLines: 1, softWrap: false),
             )),
             ButtonSegment(value: 'paid', label: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(appText(context, 'Royalties Paid', 'Royalties Paid'), maxLines: 1, softWrap: false),
+              child: Text(appText(context, 'Royalties Paid', 'ادا شدہ رائلٹیز'), maxLines: 1, softWrap: false),
             )),
           ],
           selected: {royaltyRecordsTab},
@@ -339,12 +339,12 @@ extension RoyaltiesRead on CatalogSectionState {
               autofocus: true,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: appText(context, 'Search royalties', 'Search royalties'),
+                hintText: appText(context, 'Search royalties', 'رائلٹیز تلاش کریں'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: searchController.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: appText(context, 'Clear search', 'Clear search'),
+                        tooltip: appText(context, 'Clear search', 'تلاش صاف کریں'),
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () {
                           searchController.clear();
@@ -462,7 +462,7 @@ extension RoyaltiesRead on CatalogSectionState {
                                           Expanded(child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text('${appText(context, 'Received total', 'Received total')} ($base)',
+                                              Text('${appText(context, 'Received total', 'کل وصولی')} ($base)',
                                                 style: Theme.of(context).textTheme.labelSmall),
                                               Text((data['received'] as double).toStringAsFixed(2),
                                                 style: Theme.of(context).textTheme.titleSmall),
@@ -472,7 +472,7 @@ extension RoyaltiesRead on CatalogSectionState {
                                           Expanded(child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text('${appText(context, 'Paid out total', 'Paid out total')} ($base)',
+                                              Text('${appText(context, 'Paid out total', 'کل ادا شدہ رقم')} ($base)',
                                                 style: Theme.of(context).textTheme.labelSmall),
                                               Text((data['paid'] as double).toStringAsFixed(2),
                                                 style: Theme.of(context).textTheme.titleSmall),
@@ -603,7 +603,7 @@ extension RoyaltiesRead on CatalogSectionState {
                 ],
               ),
               const SizedBox(height: 18),
-              Text(appText(context, 'Totals by currency', 'Totals by currency'), style: Theme.of(context).textTheme.titleMedium),
+              Text(appText(context, 'Totals by currency', 'کرنسی کے لحاظ سے کل رقم'), style: Theme.of(context).textTheme.titleMedium),
               if (reportTotals.isEmpty)
                 Card(child: Padding(
                   padding: EdgeInsets.all(14),
@@ -621,8 +621,8 @@ extension RoyaltiesRead on CatalogSectionState {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
                           const SizedBox(height: 8),
-                          Text('${appText(context, 'Royalty received:', 'Royalty received:')} ${entry.value['received']!.toStringAsFixed(2)}'),
-                          Text('${appText(context, 'Royalties paid:', 'Royalties paid:')} ${entry.value['paid']!.toStringAsFixed(2)}',
+                          Text('${appText(context, 'Royalty received:', 'وصول شدہ رائلٹی:')} ${entry.value['received']!.toStringAsFixed(2)}'),
+                          Text('${appText(context, 'Royalties paid:', 'ادا شدہ رائلٹیز:')} ${entry.value['paid']!.toStringAsFixed(2)}',
                             style: Theme.of(context).textTheme.titleMedium),
                         ]),
                       ),
@@ -666,7 +666,7 @@ extension RoyaltiesRead on CatalogSectionState {
                       children: [
                         Text('$currency ${amount.toStringAsFixed(2)}'),
                         PopupMenuButton<String>(
-                          tooltip: appText(context, 'Record actions', 'Record actions'),
+                          tooltip: appText(context, 'Record actions', 'ریکارڈ کے اختیارات'),
                           onSelected: (action) async {
                             if (action == 'edit') {
                               await openForm('Royalty', existing: <String, Object?>{
@@ -680,8 +680,8 @@ extension RoyaltiesRead on CatalogSectionState {
                                   title: Text(appText(context, 'Delete paid royalty?', 'ادا شدہ رائلٹی حذف کریں؟')),
                                   content: Text(appText(context, 'This payment and its linked finance transaction will be deleted.', 'یہ ادائیگی اور اس سے منسلک مالی لین دین حذف ہو جائے گا۔')),
                                   actions: [
-                                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
-                                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'Delete'))),
+                                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+                                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Delete', 'حذف کریں'))),
                                   ],
                                 ),
                               );
@@ -869,7 +869,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not load commission settings:', 'Could not load commission settings:')} $error')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not load commission settings:', 'کمیشن کی ترتیبات لوڈ نہیں ہو سکیں:')} $error')));
     }
   }
   Future<void> _save() async {
@@ -879,9 +879,9 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
       await _settings.setRoyaltyDefaultCommissionPercent(_defaultCommission);
       await _settings.setRoyaltyAutoDeduction(_autoDeduction);
       await _settings.setRoyaltyDefaultDeductionPercent(_defaultDeduction);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Royalty settings saved.', 'Royalty settings saved.'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Royalty settings saved.', 'رائلٹی کی ترتیبات محفوظ ہو گئیں۔'))));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not save commission settings:', 'Could not save commission settings:')} $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not save commission settings:', 'کمیشن کی ترتیبات محفوظ نہیں ہو سکیں:')} $error')));
     } finally { if (mounted) setState(() => _saving = false); }
   }
   @override
@@ -908,7 +908,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(appText(context, 'Default commission', 'Default commission'),
+                            Text(appText(context, 'Default commission', 'ڈیفالٹ کمیشن'),
                                 style: Theme.of(context).textTheme.labelLarge),
                             Text('$commission%',
                                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -921,7 +921,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(appText(context, 'Recipient share', 'Recipient share'),
+                          Text(appText(context, 'Recipient share', 'وصول کنندہ کا حصہ'),
                               style: Theme.of(context).textTheme.labelSmall),
                           Text('$share%',
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -942,7 +942,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                   ),
                   Row(
                     children: [
-                      Expanded(child: Text(appText(context, 'Auto Commission', 'Auto Commission'))),
+                      Expanded(child: Text(appText(context, 'Auto Commission', 'خودکار کمیشن'))),
                       Switch.adaptive(
                         value: _autoCommission,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -960,7 +960,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(appText(context, 'Default deduction', 'Default deduction'), style: Theme.of(context).textTheme.labelLarge),
+                            Text(appText(context, 'Default deduction', 'ڈیفالٹ کٹوتی'), style: Theme.of(context).textTheme.labelLarge),
                             Text('$deduction%', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                           ],
                         ),
@@ -977,7 +977,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                   ),
                   Row(
                     children: [
-                      Expanded(child: Text(appText(context, 'Auto Deduction', 'Auto Deduction'))),
+                      Expanded(child: Text(appText(context, 'Auto Deduction', 'خودکار کٹوتی'))),
                       Switch.adaptive(
                         value: _autoDeduction,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -993,7 +993,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                           ? const SizedBox(width: 16, height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.check_rounded, size: 18),
-                      label: Text(appText(context, 'Save', 'Save')),
+                      label: Text(appText(context, 'Save', 'محفوظ کریں')),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 32),
                         padding: const EdgeInsets.symmetric(horizontal: 12),

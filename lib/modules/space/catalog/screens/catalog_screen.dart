@@ -549,7 +549,6 @@ Future<void> openPlusSheet({int initialIndex = 2}) async {
       title: appText(context, 'Add to Catalog', 'Add to Catalog'),
       initialIndex: initialIndex,
       scrollableTabs: true,
-      showDragHandle: true,
       tabs: actions.entries.map((entry) {
         final displayName = entry.key == 'Artist' ? 'Creator' : entry.key;
         return AppBottomSheetTab(

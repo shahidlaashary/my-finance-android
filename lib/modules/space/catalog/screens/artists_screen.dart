@@ -216,7 +216,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
                 ].where((value) => value.trim().isNotEmpty).join(' • ')),
               )),
           ])),
-        ]),
+        ],
       )),
     );
   }

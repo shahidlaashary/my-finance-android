@@ -140,6 +140,12 @@ jobs:
             test "$actual_commit" = "$expected_commit"
             cp .github/qvac/finance-runtime.json "$qvac_source/packages/sdk-kotlin/qvac.config.json"
             (
+              cd "$qvac_source"
+              corepack enable
+              corepack prepare pnpm@11.28.2 --activate
+              pnpm install --filter @qvac/sdk... --frozen-lockfile --ignore-scripts
+            )
+            (
               cd "$qvac_source/packages/sdk-kotlin"
               bash ./gradlew publishSdkToBuildRepository -PqvacProfile=aio --no-daemon
             )

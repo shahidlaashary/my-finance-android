@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -227,7 +227,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (widget.asset != null) ...[
-        BottomSheet.header(title: appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'), onClose: () => Navigator.pop(context, false), padding: EdgeInsets.zero, showDragHandle: true),
+        AppBottomSheet.header(title: appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'), onClose: () => Navigator.pop(context, false), padding: EdgeInsets.zero, showDragHandle: true),
         const SizedBox(height: 8),
       ],
       TextFormField(controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),

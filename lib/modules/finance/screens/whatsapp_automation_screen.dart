@@ -165,7 +165,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
       final digits = phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
       final message = messageController.text.trim();
       if (digits.length < 10 || digits.length > 15 || message.isEmpty) {
-        _showMessage(appText(context, 'Valid party number aur message enter karein.', 'Valid party number aur message enter karein.'));
+        _showMessage(appText(context, 'Valid party number aur message enter karein.', 'درست پارٹی نمبر اور پیغام درج کریں۔'));
       } else {
         final uri = Uri.https('wa.me', '/$digits', {'text': message});
         final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -218,7 +218,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(appText(context, 'WhatsApp Automation', 'WhatsApp Automation'),
+        title: Text(appText(context, 'WhatsApp Automation', 'واٹس ایپ آٹومیشن'),
             style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: _loading
@@ -240,7 +240,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                           Icon(Icons.chat_rounded, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 27),
                           SizedBox(width: 9),
                           Expanded(
-                            child: Text(appText(context, 'Automatic Party Reminders', 'Automatic Party Reminders'),
+                            child: Text(appText(context, 'Automatic Party Reminders', 'پارٹی کو خودکار یاددہانیاں'),
                                 style: TextStyle(
                                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                                     fontSize: 17,
@@ -250,14 +250,14 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                       ),
                       SizedBox(height: 9),
                       Text(
-                        appText(context, 'Due payments, overdue reminders aur payment confirmations WhatsApp par bhejne ka control.', 'Due payments, overdue reminders aur payment confirmations WhatsApp par bhejne ka control.'),
+                        appText(context, 'Due payments, overdue reminders aur payment confirmations WhatsApp par bhejne ka control.', 'واٹس ایپ کے ذریعے واجب الادا ادائیگیوں، تاخیر کی یاددہانیوں اور ادائیگی کی تصدیق کے پیغامات بھیجنے کا کنٹرول۔'),
                         style: TextStyle(
                             color: Theme.of(context).colorScheme.onPrimaryContainer, fontSize: 12, height: 1.4),
                       ),
                     ],
                   ),
                 ),
-                _sectionTitle(appText(context, 'WhatsApp Connection', 'WhatsApp Connection')),
+                _sectionTitle(appText(context, 'WhatsApp Connection', 'واٹس ایپ کنکشن')),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
@@ -273,12 +273,12 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                             const SizedBox(width: 9),
                             Expanded(
                               child: Text(
-                                _connected ? appText(context, 'Connected', 'Connected') : (_phoneNumber.isEmpty ? appText(context, 'Not connected', 'Not connected') : appText(context, 'Number saved — verification pending', 'Number saved — verification pending')),
+                                _connected ? appText(context, 'Connected', 'منسلک ہے') : (_phoneNumber.isEmpty ? appText(context, 'Not connected', 'منسلک نہیں') : appText(context, 'Number saved — verification pending', 'نمبر محفوظ ہے — تصدیق باقی ہے')),
                                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                               ),
                             ),
                             Chip(
-                              label: Text(_connected ? appText(context, 'Connected', 'Connected') : appText(context, 'Not connected', 'Not connected'),
+                              label: Text(_connected ? appText(context, 'Connected', 'منسلک ہے') : appText(context, 'Not connected', 'منسلک نہیں'),
                                   style: TextStyle(fontSize: 10)),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -286,14 +286,14 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                         ),
                         if (_phoneNumber.isNotEmpty) ...[
                           const SizedBox(height: 6),
-                          Text('${appText(context, 'WhatsApp number', 'WhatsApp number')}: $_phoneNumber',
+                          Text('${appText(context, 'WhatsApp number', 'واٹس ایپ نمبر')}: $_phoneNumber',
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                         ],
                         const SizedBox(height: 8),
                         Text(
                           _connected
-                              ? appText(context, 'Your WhatsApp number is ready for automatic reminders.', 'Your WhatsApp number is ready for automatic reminders.')
-                              : appText(context, 'Connect your own WhatsApp number. Number verification will be completed securely through Meta.', 'Connect your own WhatsApp number. Number verification will be completed securely through Meta.'),
+                              ? appText(context, 'Your WhatsApp number is ready for automatic reminders.', 'آپ کا واٹس ایپ نمبر خودکار یاددہانیوں کے لیے تیار ہے۔')
+                              : appText(context, 'Connect your own WhatsApp number. Number verification will be completed securely through Meta.', 'اپنا واٹس ایپ نمبر منسلک کریں۔ نمبر کی تصدیق میٹا کے ذریعے محفوظ طریقے سے مکمل ہوگی۔'),
                           style: TextStyle(fontSize: 12, height: 1.45),
                         ),
                         const SizedBox(height: 12),
@@ -302,19 +302,19 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                           child: FilledButton.icon(
                             onPressed: _connected ? null : _showConnectNumberDialog,
                             icon: Icon(_phoneNumber.isEmpty ? Icons.message_rounded : Icons.verified_user_outlined),
-                            label: Text(_phoneNumber.isEmpty ? appText(context, 'Connect WhatsApp', 'Connect WhatsApp') : appText(context, 'Verify Number', 'Verify Number')),
+                            label: Text(_phoneNumber.isEmpty ? appText(context, 'Connect WhatsApp', 'واٹس ایپ منسلک کریں') : appText(context, 'Verify Number', 'نمبر کی تصدیق کریں')),
                           ),
                         ),
                         const SizedBox(height: 7),
                         Text(
-                          appText(context, 'Real verification and sending require the secure Meta connection service. This screen will not mark a number as connected until the backend confirms it.', 'Real verification and sending require the secure Meta connection service. This screen will not mark a number as connected until the backend confirms it.'),
+                          appText(context, 'Real verification and sending require the secure Meta connection service. This screen will not mark a number as connected until the backend confirms it.', 'اصل تصدیق اور پیغامات بھیجنے کے لیے میٹا کی محفوظ کنکشن سروس درکار ہے۔ بیک اینڈ کی تصدیق کے بغیر یہ اسکرین نمبر کو منسلک ظاہر نہیں کرے گی۔'),
                           style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor, height: 1.4),
                         ),
                       ],
                     ),
                   ),
                 ),
-                _sectionTitle(appText(context, 'Automation', 'Automation')),
+                _sectionTitle(appText(context, 'Automation', 'آٹومیشن')),
                 Card(
                   child: SwitchListTile(
                     value: _enabled,
@@ -324,16 +324,16 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                     } : null,
                     secondary: Icon(Icons.auto_awesome,
                         color: Theme.of(context).colorScheme.primary),
-                    title: Text(appText(context, 'Enable Auto Reminders', 'Enable Auto Reminders'),
+                    title: Text(appText(context, 'Enable Auto Reminders', 'خودکار یاددہانیاں فعال کریں'),
                         style: TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(
-                        _connected ? appText(context, 'Automatic reminders are available.', 'Automatic reminders are available.') : appText(context, 'Connect and verify WhatsApp first.', 'Connect and verify WhatsApp first.'),
+                        _connected ? appText(context, 'Automatic reminders are available.', 'خودکار یاددہانیاں دستیاب ہیں۔') : appText(context, 'Connect and verify WhatsApp first.', 'پہلے واٹس ایپ منسلک کرکے تصدیق کریں۔'),
                         style: TextStyle(fontSize: 12)),
                   ),
                 ),
                 _toggle(
-                  title: appText(context, 'Before Due Date', 'Before Due Date'),
-                  subtitle: appText(context, 'Send reminder 3 days before payment is due', 'Send reminder 3 days before payment is due'),
+                  title: appText(context, 'Before Due Date', 'آخری تاریخ سے پہلے'),
+                  subtitle: appText(context, 'Send reminder 3 days before payment is due', 'ادائیگی کی آخری تاریخ سے 3 دن پہلے یاددہانی بھیجیں'),
                   icon: Icons.notifications_active_outlined,
                   value: _beforeDue,
                   onChanged: (v) {
@@ -342,8 +342,8 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                   },
                 ),
                 _toggle(
-                  title: appText(context, 'On Due Date', 'On Due Date'),
-                  subtitle: appText(context, 'Send reminder on the payment due date', 'Send reminder on the payment due date'),
+                  title: appText(context, 'On Due Date', 'آخری تاریخ پر'),
+                  subtitle: appText(context, 'Send reminder on the payment due date', 'ادائیگی کی آخری تاریخ پر یاددہانی بھیجیں'),
                   icon: Icons.event_available_outlined,
                   value: _onDue,
                   onChanged: (v) {
@@ -352,8 +352,8 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                   },
                 ),
                 _toggle(
-                  title: appText(context, 'Overdue Reminder', 'Overdue Reminder'),
-                  subtitle: appText(context, 'Send reminder 3 days after the due date', 'Send reminder 3 days after the due date'),
+                  title: appText(context, 'Overdue Reminder', 'تاخیر شدہ ادائیگی کی یاددہانی'),
+                  subtitle: appText(context, 'Send reminder 3 days after the due date', 'آخری تاریخ کے 3 دن بعد یاددہانی بھیجیں'),
                   icon: Icons.warning_amber_rounded,
                   value: _afterDue,
                   onChanged: (v) {
@@ -362,8 +362,8 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                   },
                 ),
                 _toggle(
-                  title: appText(context, 'Payment Confirmation', 'Payment Confirmation'),
-                  subtitle: appText(context, 'Send a message when a party payment is recorded', 'Send a message when a party payment is recorded'),
+                  title: appText(context, 'Payment Confirmation', 'ادائیگی کی تصدیق'),
+                  subtitle: appText(context, 'Send a message when a party payment is recorded', 'پارٹی کی ادائیگی درج ہونے پر پیغام بھیجیں'),
                   icon: Icons.task_alt_rounded,
                   value: _paymentConfirmation,
                   onChanged: (v) {
@@ -371,14 +371,14 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                     _save(_paymentKey, v);
                   },
                 ),
-                _sectionTitle(appText(context, 'Message Preview', 'Message Preview')),
+                _sectionTitle(appText(context, 'Message Preview', 'پیغام کا پیش منظر')),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(appText(context, 'Payment due reminder', 'Payment due reminder'),
+                        Text(appText(context, 'Payment due reminder', 'واجب الادا ادائیگی کی یاددہانی'),
                             style: TextStyle(fontWeight: FontWeight.w800)),
                         const SizedBox(height: 8),
                         Text(
@@ -387,7 +387,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          appText(context, 'Placeholders actual party aur loan details se automatically replace honge.', 'Placeholders actual party aur loan details se automatically replace honge.'),
+                          appText(context, 'Placeholders actual party aur loan details se automatically replace honge.', 'متبادل الفاظ خودکار طور پر اصل پارٹی اور قرض کی تفصیلات سے بدل دیے جائیں گے۔'),
                           style: TextStyle(
                               fontSize: 11, color: Theme.of(context).hintColor),
                         ),
@@ -397,12 +397,12 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                           child: FilledButton.icon(
                             onPressed: _showManualSendDialog,
                             icon: Icon(Icons.send_rounded),
-                            label: Text(appText(context, 'Send Reminder on WhatsApp', 'Send Reminder on WhatsApp')),
+                            label: Text(appText(context, 'Send Reminder on WhatsApp', 'واٹس ایپ پر یاددہانی بھیجیں')),
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          appText(context, 'WhatsApp mein message khulega. Aap review karke khud Send press karein.', 'WhatsApp mein message khulega. Aap review karke khud Send press karein.'),
+                          appText(context, 'WhatsApp mein message khulega. Aap review karke khud Send press karein.', 'واٹس ایپ میں پیغام کھلے گا۔ جائزہ لے کر خود بھیجیں کا بٹن دبائیں۔'),
                           style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor),
                         ),
                       ],

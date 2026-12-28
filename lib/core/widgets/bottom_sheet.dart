@@ -25,6 +25,27 @@ abstract final class AppBottomSheet {
         borderSide: BorderSide(color: color, width: width),
       );
 
+  /// Applies the shared geometry and border styling to a field while
+  /// retaining its label, hint, icons, fill and validation presentation.
+  static InputDecoration fieldDecoration(
+    BuildContext context,
+    InputDecoration decoration, {
+    bool multiline = false,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return decoration.copyWith(
+      constraints: multiline ? null : fieldConstraints,
+      isDense: true,
+      contentPadding: fieldContentPadding,
+      border: fieldBorder(colors.outline),
+      enabledBorder: fieldBorder(colors.outline),
+      focusedBorder: fieldBorder(colors.primary),
+      disabledBorder: fieldBorder(colors.outline),
+      errorBorder: fieldBorder(colors.error),
+      focusedErrorBorder: fieldBorder(colors.error),
+    );
+  }
+
   /// Common Material input decoration defaults; field labels and affordances
   /// remain specific to each field.
   static InputDecorationTheme fieldDecorationTheme(

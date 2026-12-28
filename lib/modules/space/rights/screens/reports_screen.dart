@@ -46,7 +46,7 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(title: Text(widget.title), actions: [
-      IconButton(tooltip: appText(context, 'Refresh reports', 'Refresh reports'), onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
+      IconButton(tooltip: appText(context, 'Refresh reports', 'رپورٹس تازہ کریں'), onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
     ]),
     body: FutureBuilder<RightsReportSummary>(
       future: _future,
@@ -56,13 +56,13 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
         }
         if (snapshot.hasError) {
           return Center(child: TextButton.icon(onPressed: _refresh,
-            icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Unable to load reports. Retry', 'Unable to load reports. Retry'))));
+            icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Unable to load reports. Retry', 'رپورٹس لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں'))));
         }
         final data = snapshot.data!;
         return RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24), children: [
-            Text(appText(context, 'Rights overview', 'Rights overview'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(appText(context, 'Rights overview', 'حقوق کا جائزہ'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 9),
             _metric(context, 'Rights holders', data.holders, Icons.people_outline_rounded),
             const SizedBox(height: 7),
@@ -78,23 +78,23 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
             const SizedBox(height: 7),
             _metric(context, 'Evidence records', data.evidenceItems, Icons.attach_file_rounded),
             const SizedBox(height: 18),
-            Text(appText(context, 'Recent claim evidence', 'Recent claim evidence'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(appText(context, 'Recent claim evidence', 'حالیہ دعووں کے ثبوت'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             if (data.recentEvidence.isEmpty)
-              Card(child: Padding(padding: const EdgeInsets.all(14), child: Text(appText(context, 'No claim evidence has been attached yet.', 'No claim evidence has been attached yet.'))))
+              Card(child: Padding(padding: const EdgeInsets.all(14), child: Text(appText(context, 'No claim evidence has been attached yet.', 'ابھی کسی دعوے کے ساتھ ثبوت منسلک نہیں کیا گیا۔'))))
             else
               ...data.recentEvidence.map((item) => Card(
                 margin: const EdgeInsets.only(bottom: 7),
                 child: ListTile(
                   dense: true,
                   leading: const Icon(Icons.attach_file_rounded),
-                  title: Text(item['title']?.toString() ?? appText(context, 'Untitled evidence', 'Untitled evidence'), maxLines: 2, overflow: TextOverflow.ellipsis),
-                  subtitle: Text('${appText(context, 'Evidence type', 'Evidence type')}: ${item['evidence_type']} • ${appText(context, 'Claim', 'Claim')}: ${item['claim_title']} • ${item['claim_status']}',
+                  title: Text(item['title']?.toString() ?? appText(context, 'Untitled evidence', 'بلا عنوان ثبوت'), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text('${appText(context, 'Evidence type', 'ثبوت کی قسم')}: ${item['evidence_type']} • ${appText(context, 'Claim', 'دعویٰ')}: ${item['claim_title']} • ${item['claim_status']}',
                     maxLines: 3, overflow: TextOverflow.ellipsis),
                 ),
               )),
             const SizedBox(height: 8),
-            Text('${appText(context, 'Updated', 'Updated')} ${data.generatedAt.toLocal().toString().split('.').first}',
+            Text('${appText(context, 'Updated', 'اپ ڈیٹ کیا گیا')} ${data.generatedAt.toLocal().toString().split('.').first}',
               style: Theme.of(context).textTheme.bodySmall),
           ]),
         );

@@ -139,6 +139,18 @@ jobs:
             actual_commit="$(git -C "$qvac_source" rev-parse HEAD)"
             test "$actual_commit" = "$expected_commit"
             cp .github/qvac/finance-runtime.json "$qvac_source/packages/sdk-kotlin/qvac.config.json"
+            python3 - "$qvac_source/packages/sdk-kotlin/scripts/prepare-runtime.mjs" <<'PY'
+            from pathlib import Path
+            import sys
+
+            script = Path(sys.argv[1])
+            source = script.read_text()
+            old = "  quiet: true\\n})"
+            new = "  quiet: true,\\n  installMissingPrebuilds: true\\n})"
+            if old not in source:
+                raise SystemExit("Could not enable QVAC's pinned host-prebuild installer")
+            script.write_text(source.replace(old, new, 1))
+            PY
             (
               cd "$qvac_source"
               corepack enable

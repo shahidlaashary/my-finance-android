@@ -198,7 +198,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
         settings: const RouteSettings(name: 'catalog:Royalty Records'),
         builder: (_) => Scaffold(
           appBar: SpaceAppBar(
-            title: const Text('Royalty Records'),
+            title: Text(appText(context, 'Royalty Records', 'Royalty Records')),
             actions: [
               IconButton(
                 tooltip: searchOpen ? appText(context, 'Close search', 'Close search') : appText(context, 'Search Royalty Records', 'Search Royalty Records'),
@@ -323,10 +323,10 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
           decoration: InputDecoration(labelText: label),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, optional ? '' : controller.text.trim()), child: Text(optional ? 'Skip' : 'Save')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, 'Cancel', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, optional ? '' : controller.text.trim()), child: Text(optional ? appText(context, 'Skip', 'Skip') : appText(context, 'Save', 'Save'))),
           if (optional)
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Save')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: Text(appText(context, 'Save', 'Save'))),
         ],
       ),
     );
@@ -349,9 +349,9 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              ListTile(title: const Text('None'), onTap: () => Navigator.pop(dialogContext, '')),
+              ListTile(title: Text(appText(context, 'None', 'None')), onTap: () => Navigator.pop(dialogContext, '')),
               if (rows.isEmpty)
-                const ListTile(title: Text('No records added yet.'))
+                ListTile(title: Text(appText(context, 'No records added yet.', 'No records added yet.')))
               else
                 ...rows.map((row) => ListTile(
                   title: Text(row[nameKey]?.toString() ?? ''),
@@ -360,7 +360,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
             ],
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, 'Cancel', 'Cancel')))],
       ),
     );
   }
@@ -592,13 +592,13 @@ extension CatalogOverviewPage on CatalogSectionState {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Catalog could not be loaded'),
+              Text(appText(context, 'Catalog could not be loaded', 'Catalog could not be loaded')),
               const SizedBox(height: 8),
               Text(error!, textAlign: TextAlign.center),
               TextButton.icon(
                 onPressed: loadRecords,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Text(appText(context, 'Retry', 'Retry')),
               ),
             ],
           ),

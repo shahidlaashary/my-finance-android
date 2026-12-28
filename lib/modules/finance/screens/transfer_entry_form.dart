@@ -774,9 +774,9 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
             SizedBox(height: 14),
             if (isTransfer) ...[
               _walletField(),
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _destinationWalletField(),
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -786,7 +786,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                       child: _amountField(),
                     ),
                   ),
-                  SizedBox(width: 10),
+                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: Transform.translate(
                       offset: const Offset(0, -2),
@@ -848,7 +848,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                 ],
               ),
               if (transferFeeEnabled) ...[
-                SizedBox(height: 10),
+                SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 TextFormField(
                   controller: transferFeeController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -861,7 +861,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
               if (selectedWallet != null &&
                   selectedDestinationWallet != null &&
                   selectedWallet!['currency'] != selectedDestinationWallet!['currency']) ...[
-                SizedBox(height: 12),
+                SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 TextFormField(
                   controller: destinationAmountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -871,25 +871,25 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                   ),
                 ),
               ],
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _descriptionField(),
-              SizedBox(height: 10),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _notesField(),
             ] else ...[
               Row(
                 children: [
                   Expanded(child: _amountField()),
-                  SizedBox(width: 10),
+                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(child: _walletField()),
                 ],
               ),
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _descriptionField(),
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _categoryField(),
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _descriptionField(),
-              SizedBox(height: 12),
+              SizedBox(height: AppBottomSheet.fieldVerticalGap),
               _notesField(),
             ],
             SizedBox(height: 20),

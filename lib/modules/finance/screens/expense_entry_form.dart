@@ -33,6 +33,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
   final amountController = TextEditingController();
   final destinationAmountController = TextEditingController();
   final transferFeeController = TextEditingController();
+  final descriptionController = TextEditingController();
   final noteController = TextEditingController();
 
   final ImagePicker _imagePicker = ImagePicker();
@@ -75,6 +76,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     amountController.dispose();
     destinationAmountController.dispose();
     transferFeeController.dispose();
+    descriptionController.dispose();
     noteController.dispose();
     super.dispose();
   }
@@ -483,6 +485,14 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     );
   }
 
+  Widget _descriptionField() {
+    return TextFormField(
+      controller: descriptionController,
+      maxLines: 1,
+      decoration: decoration('Description (Optional)', icon: Icons.description_outlined),
+    );
+  }
+
   Widget _notesField() {
     return TextFormField(
       controller: noteController,
@@ -664,6 +674,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
         transferFee: transferFee,
         category: isTransfer ? '' : selectedCategory,
         note: noteController.text.trim(),
+        description: descriptionController.text.trim(),
         date: selectedDate.toIso8601String(),
       );
 
@@ -867,9 +878,13 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
             ] else ...[
               _amountField(),
               SizedBox(height: 12),
+              _descriptionField(),
+              SizedBox(height: 12),
               _walletField(),
               SizedBox(height: 12),
               _categoryField(),
+              SizedBox(height: 12),
+              _descriptionField(),
               SizedBox(height: 12),
               _notesField(),
             ],

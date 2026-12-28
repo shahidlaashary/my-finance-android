@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -158,7 +158,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         );
         return;
       }
-      await BottomSheet.show<void>(
+      await AppBottomSheet.show<void>(
         context: context,
         useRootNavigator: true,
         showDragHandle: true,
@@ -208,7 +208,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
   }
 
   Future<void> _showFilters() async {
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       showDragHandle: true,
@@ -300,7 +300,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         subtitle: Text('${appText(context, 'Agreement', 'معاہدہ')}${detail.isEmpty ? '' : ' • $detail'}',
             maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
-          BottomSheet.show<void>(
+          AppBottomSheet.show<void>(
             context: context,
             useRootNavigator: true,
             isScrollControlled: true,

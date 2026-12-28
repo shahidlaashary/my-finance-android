@@ -265,8 +265,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 constraints: const BoxConstraints.tightFor(width: 28, height: 28),
                                 icon: Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
                                 onPressed: () => AppBottomSheet.show<void>(
-                                  context: context, showDragHandle: true,
-                                  builder: (photoContext) => SafeArea(child: Wrap(children: [
+                                  context: context, builder: (photoContext) => SafeArea(child: Wrap(children: [
                                     ListTile(leading: Icon(Icons.photo_library_outlined), title: Text(appText(context, 'Choose from Gallery', 'گیلری سے منتخب کریں')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.gallery); }),
                                     ListTile(leading: Icon(Icons.camera_alt_outlined), title: Text(appText(context, 'Take Photo', 'تصویر لیں')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.camera); }),
                                     if (photoExists) ListTile(leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error), title: Text(appText(context, 'Remove Photo', 'تصویر ہٹائیں')), onTap: () { Navigator.pop(photoContext); setSheetState(() { pickedPhoto = null; profilePath = ''; }); }),
@@ -542,7 +541,6 @@ class _ManagePartiesState extends State<ManageParties> {
     await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: false,
       builder: (sheetContext) => SafeArea(
         top: false,
         child: SizedBox(

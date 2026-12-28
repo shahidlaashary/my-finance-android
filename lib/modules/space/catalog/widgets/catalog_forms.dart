@@ -528,7 +528,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         errorStyle: const TextStyle(height: 0, fontSize: 0),
         hintText: appText(context, 'MM/DD/YYYY', 'MM/DD/YYYY'),
         suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
-        suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: AppBottomSheet.fieldHeight),
+        suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
       )),
       validator: (value) =>
           required && (value == null || value.trim().isEmpty) ? 'Required' : null,
@@ -887,7 +887,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
-                    suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
+                    suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1595,7 +1595,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelText: appText(context, 'Territories', 'علاقے'),
           helperText: appText(context, 'Select regions or individual countries.', 'علاقے یا انفرادی ممالک منتخب کریں۔'),
           suffixIcon: const Icon(Icons.arrow_drop_down),
-          suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
+          suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
         )),
         child: _availableTerritories.isEmpty
             ? Text(appText(context, 'No territories added yet.', 'ابھی کوئی علاقہ شامل نہیں کیا گیا۔'))
@@ -1963,7 +1963,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                   labelText: scopeLabel,
                                   suffixIcon: const Icon(Icons.arrow_drop_down),
-                                  suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
+                                  suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
                                 )),
                                 child: Text(
                                   _availableTerritories.isEmpty

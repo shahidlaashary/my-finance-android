@@ -215,7 +215,6 @@ class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
     return Column(children: [
       AppBottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Ownership',
         onClose: () => Navigator.of(context).pop(),
-        titleStyle: Theme.of(context).textTheme.titleLarge),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'Ownership', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),
     ]);

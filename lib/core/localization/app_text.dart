@@ -1993,6 +1993,7 @@ const Map<String, Map<String, String>> _staffRecycleTranslations = {
     'Delete this staff member and their attendance history?': 'کیا تُساں ایں اسٹاف ممبر کوں اوں دی حاضری دے ریکارڈ سمیت ختم کرنا چاہندے او؟',
   },
   'skr': {
+
     'Staff Manager':'اسٹاف منیجر','Staff':'اسٹاف','Salary':'تنخواہ','Attendance':'حاضری',
     'Add Staff':'اسٹاف شامل کرو','Edit Staff':'اسٹاف وچ تبدیلی کرو','Save Staff':'اسٹاف محفوظ کرو',
     'Staff Name':'اسٹاف دا ناں','Phone':'فون','Job Title':'عہدہ','Monthly Salary':'ماہانہ تنخواہ',
@@ -2051,6 +2052,15 @@ const Map<String, Map<String, String>> _staffRecycleTranslations = {
     'Vehicle Fuel Log': 'گاڑی دے ایندھن دا ریکارڈ',
     'Delete Staff?': 'اسٹاف ختم کریے؟',
     'Delete this staff member and their attendance history?': 'کیا تُساں ایں اسٹاف ممبر کوں اوں دی حاضری دے ریکارڈ سمیت ختم کرنا چاہندے او؟',
+    'Budget': 'بجٹ',
+    'Recurring Transaction': 'وار وار تھیوݨ والا لین دین',
+    'Asset': 'اثاثہ',
+    'Savings Goal': 'بچت دا ہدف',
+    'Loan': 'قرض',
+    'Document': 'دستاویز',
+    'Vehicle': 'گاڑی',
+    'Vehicle Reminder': 'گاڑی دی یاددہانی',
+    'Vehicle Expense': 'گاڑی دا خرچہ',
   },
   'sd': {
     'Staff Manager':'اسٽاف مئنيجر','Staff':'اسٽاف','Salary':'پگهار','Attendance':'حاضري',
@@ -2529,6 +2539,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Savings goal deleted.': 'بچت دا ہدف حذف کر دتا گیا۔',
   },
   'skr': {
+
     "Filters": "فلٹر",
     "Record type": "ریکارڈ دی قسم",
     "Royalty received:": "وصول تھئی رائلٹی:",
@@ -2653,6 +2664,8 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Savings contribution added.': 'بچت دی رقم شامل کر ݙتی ڳئی۔',
     'Withdrawal completed.': 'رقم کڈھݨ دا عمل مکمل تھی ڳیا۔',
     'Savings goal deleted.': 'بچت دا ہدف مٹا ݙتا ڳیا۔',
+    'Changing the language also changes the app text direction.': 'ٻولی بدلݨ نال ایپ دے متن دی سمت وی بدل ویندی اے۔',
+    'Unable to save language:': 'ٻولی محفوظ کائنی تھی سڳی:',
   },
   'sd': {
     "Filters": "فلٽر",

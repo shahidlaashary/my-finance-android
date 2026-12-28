@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:flutter/services.dart';
@@ -234,7 +235,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
   Future<void> _showRecurringOptions() async {
     const options = ['None', 'Daily', 'Weekly', 'Monthly', 'Yearly'];
 
-    final selected = await showModalBottomSheet<String>(
+    final selected = await AppBottomSheet.show<String>(
       context: context,
       isScrollControlled: false,
       useSafeArea: true,

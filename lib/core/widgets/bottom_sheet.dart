@@ -55,7 +55,7 @@ class BottomSheet extends StatelessWidget {
       barrierLabel: barrierLabel,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
-      showDragHandle: showDragHandle,
+      showDragHandle: useSharedSurface ? false : showDragHandle,
       builder: (sheetContext) => BottomSheet._(
         child: builder(sheetContext),
         useSharedSurface: useSharedSurface,
@@ -126,22 +126,6 @@ class BottomSheet extends StatelessWidget {
                   ),
                 ],
               ),
-              if (showDragHandle)
-                Positioned(
-                  top: 6,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                      width: 36,
-                      height: 2,
-                      decoration: BoxDecoration(
-                        color: theme.dividerColor,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         );

@@ -51,7 +51,9 @@ abstract final class AppBottomSheet {
         final screenHeight = media.size.height;
         final keyboardHeight = media.viewInsets.bottom;
         final availableHeight =
-            (screenHeight - keyboardHeight).clamp(0.0, screenHeight);
+            (screenHeight - keyboardHeight)
+                .clamp(0.0, screenHeight)
+                .toDouble();
         final maxHeight = keyboardHeight > 0
             ? availableHeight * .80
             : screenHeight * .70;

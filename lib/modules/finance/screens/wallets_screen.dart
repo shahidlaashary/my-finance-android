@@ -282,44 +282,6 @@ class _WalletsPageState extends State<WalletsPage> {
           : Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 0),
-                  child: Row(
-                    children: [
-                      
-                      const SizedBox(width: 6),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 32),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        onPressed: () async {
-                          await financeNavigator(context).push(
-      MaterialPageRoute(
-                            builder: (_) => WalletManagementPage(
-                              hideBalances: hideBalances,
-                              numberFormat: numberFormat,
-                            ),
-                          ));
-                          await loadWallets(showLoading: false);
-                        },
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.tune_rounded, size: 18),
-                          const SizedBox(width: 2),
-                          Text(
-                            appText(context, 'Manage', 'انتظام کریں'),
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ]),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppPagePadding.defaultHorizontal, 8,
                     AppPagePadding.defaultHorizontal, 0,
@@ -430,6 +392,56 @@ class _WalletsPageState extends State<WalletsPage> {
                         ],
                       ),
                     ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppPagePadding.defaultHorizontal, 12,
+                    AppPagePadding.defaultHorizontal, 0,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          appText(context, 'Your Wallets', 'آپ کے والٹس'),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 32),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () async {
+                          await financeNavigator(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => WalletManagementPage(
+                                hideBalances: hideBalances,
+                                numberFormat: numberFormat,
+                              ),
+                            ),
+                          );
+                          await loadWallets(showLoading: false);
+                        },
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.tune_rounded, size: 18),
+                          const SizedBox(width: 2),
+                          Text(
+                            appText(context, 'Manage', 'انتظام کریں'),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(

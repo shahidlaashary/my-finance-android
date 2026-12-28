@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -211,31 +212,31 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
   Widget build(BuildContext context) => AlertDialog(
     title: Text(appText(context, 'Sell Asset', 'اثاثہ فروخت کریں')),
     content: SizedBox(width: 440, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      TextField(controller: _price, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: '${appText(context, 'Sale Price', 'فروخت کی قیمت')} ($_assetCurrency)')),
+      TextField(controller: _price, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Sale Price', 'فروخت کی قیمت')} ($_assetCurrency)'))),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
-        value: _paymentType, isExpanded: true, decoration: InputDecoration(labelText: appText(context, 'Payment Type', 'ادائیگی کی قسم')),
+        value: _paymentType, isExpanded: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Payment Type', 'ادائیگی کی قسم'))),
         items: ['Wallet', 'Loan'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
         onChanged: (v) => setState(() => _paymentType = v ?? 'Wallet'),
       ),
       const SizedBox(height: 8),
       if (_paymentType == 'Loan') ...[
         DropdownButtonFormField<int>(
-          value: _partyId, isExpanded: true, decoration: InputDecoration(labelText: appText(context, 'Buyer Party *', 'خریدار پارٹی *')),
+          value: _partyId, isExpanded: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Buyer Party *', 'خریدار پارٹی *'))),
           items: _matchingParties.map((p) => DropdownMenuItem<int>(value: (p['id'] as num).toInt(), child: Text('${p['name']} • ${p['currency'] ?? 'PKR'}', overflow: TextOverflow.ellipsis))).toList(),
           onChanged: (v) => setState(() => _partyId = v),
         ),
         Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: _createParty, icon: const Icon(Icons.person_add_alt_1, size: 18), label: Text(appText(context, 'Create Party', 'پارٹی بنائیں')))),
       ] else ...[
         DropdownButtonFormField<int>(
-          value: _walletId, isExpanded: true, decoration: InputDecoration(labelText: appText(context, 'Receiving Wallet', 'رقم وصول کرنے والا والٹ')),
+          value: _walletId, isExpanded: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Receiving Wallet', 'رقم وصول کرنے والا والٹ'))),
           items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text('${w['name']} (${w['currency'] ?? 'PKR'})'))).toList(),
           onChanged: (v) { setState(() { _walletId = v; _manualAmount = false; _manualWalletAmount.clear(); }); _loadRates(); },
         ),
         if (_walletCurrency != _assetCurrency) ...[
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Manual Wallet Amount', 'والٹ میں دستی رقم')), subtitle: Text(appText(context, 'Enter the exact amount received in the selected wallet', 'منتخب والٹ میں وصول ہونے والی بالکل درست رقم درج کریں')), value: _manualAmount, onChanged: (v) => setState(() => _manualAmount = v)),
           if (_manualAmount)
-            TextField(controller: _manualWalletAmount, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: '${appText(context, 'Amount Received', 'وصول شدہ رقم')} ($_walletCurrency)', suffixText: _walletCurrency)),
+            TextField(controller: _manualWalletAmount, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Amount Received', 'وصول شدہ رقم')} ($_walletCurrency)', suffixText: _walletCurrency))),
           if (!_manualAmount && (_assetRate == null || _walletRate == null))
             Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Exchange rate unavailable. Set rates or enter a manual wallet amount.', 'شرح تبادلہ دستیاب نہیں۔ شرح مقرر کریں یا والٹ کی رقم دستی درج کریں۔'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
           if (_manualAmount && _assetRate != null && _walletRate != null)

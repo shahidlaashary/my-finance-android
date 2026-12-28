@@ -229,7 +229,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
             ),
             child: Text(appText(context, 'Change', 'Change')),
           ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
         FilledButton.icon(
           onPressed: !_saving ? () => _save(received) : null,
           style: FilledButton.styleFrom(
@@ -317,7 +317,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
               ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -454,7 +454,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                   Row(
                     children: [
                       _modeTab(received: true, title: appText(context, 'Royalties Received', 'Royalties Received'), icon: Icons.south_west_rounded),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                       _modeTab(received: false, title: appText(context, 'Royalties Paid', 'Royalties Paid'), icon: Icons.north_east_rounded),
                     ],
                   ),

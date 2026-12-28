@@ -6,21 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 typedef RoyaltyFormSave = Future<void> Function(Map<String, Object?> values);
 typedef RoyaltyFormOptionsLoader = Future<Map<String, List<Map<String, Object?>>>> Function();
 
-// Shared layout controls for both royalty forms. Keep Notes content-driven.
-const double _royaltyFieldHeight = 48;
-const double _royaltyFieldVerticalGap = 10;
-const double _royaltyFieldHorizontalGap = 10;
-const double _royaltyFieldRadius = 4;
-const EdgeInsets _royaltyFieldContentPadding = EdgeInsets.symmetric(
-  horizontal: 12,
-  vertical: 8,
-);
 
 class RoyaltyForms extends StatefulWidget {
   const RoyaltyForms({
@@ -310,17 +302,12 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     }
   }
 
-  OutlineInputBorder _fieldBorder(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(_royaltyFieldRadius),
-    borderSide: BorderSide(color: color),
-  );
-
   Widget _dateField(TextEditingController controller, String label, {bool required = true}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
+    final outline = AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return SizedBox(
-      height: _royaltyFieldHeight,
+      height: AppBottomSheet.fieldHeight,
       child: Padding(
         padding: EdgeInsets.zero,
         child: TextFormField(
@@ -332,14 +319,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
             border: outline, enabledBorder: outline,
-            focusedBorder: _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
+            focusedBorder: AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
             disabledBorder: outline,
-            errorBorder: _fieldBorder(errorColor),
-            focusedErrorBorder: _fieldBorder(errorColor),
+            errorBorder: AppBottomSheet.fieldBorder(errorColor),
+            focusedErrorBorder: AppBottomSheet.fieldBorder(errorColor),
             errorStyle: const TextStyle(height: 0, fontSize: 0),
-            constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
+            constraints: AppBottomSheet.fieldConstraints,
         isDense: true,
-        contentPadding: _royaltyFieldContentPadding,
+        contentPadding: AppBottomSheet.fieldContentPadding,
             // Keep the calendar affordance compact so the floating label
             // does not force the date field taller than other 48px fields.
             suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 24),
@@ -367,7 +354,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
+    final outline = AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return Padding(
       padding: EdgeInsets.zero,
       child: TextFormField(
@@ -381,14 +368,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
           border: outline,
           enabledBorder: outline,
-          focusedBorder: _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
+          focusedBorder: AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
           disabledBorder: outline,
-          errorBorder: _fieldBorder(errorColor),
-          focusedErrorBorder: _fieldBorder(errorColor),
+          errorBorder: AppBottomSheet.fieldBorder(errorColor),
+          focusedErrorBorder: AppBottomSheet.fieldBorder(errorColor),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: lines == 1 ? const BoxConstraints.tightFor(height: _royaltyFieldHeight) : null,
+          constraints: lines == 1 ? AppBottomSheet.fieldConstraints : null,
           isDense: true,
-          contentPadding: _royaltyFieldContentPadding,
+          contentPadding: AppBottomSheet.fieldContentPadding,
           suffixIcon: suffixIcon,
           suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40)),
           helperText: helperText,
@@ -412,30 +399,30 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
+    final outline = AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return InputDecoration(
       labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
       labelStyle: hasError ? TextStyle(color: errorColor) : null,
       floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
       border: outline,
       enabledBorder: outline,
-      focusedBorder: _fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
+      focusedBorder: AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.primary),
       disabledBorder: outline,
-      errorBorder: _fieldBorder(errorColor),
-      focusedErrorBorder: _fieldBorder(errorColor),
+      errorBorder: AppBottomSheet.fieldBorder(errorColor),
+      focusedErrorBorder: AppBottomSheet.fieldBorder(errorColor),
       errorStyle: const TextStyle(height: 0, fontSize: 0),
-      constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
+      constraints: AppBottomSheet.fieldConstraints,
       isDense: true,
-      contentPadding: _royaltyFieldContentPadding,
+      contentPadding: AppBottomSheet.fieldContentPadding,
     );
   }
 
   Widget _fieldRow(Widget first, Widget second) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Expanded(child: SizedBox(height: _royaltyFieldHeight, child: first)),
-      const SizedBox(width: _royaltyFieldHorizontalGap),
-      Expanded(child: SizedBox(height: _royaltyFieldHeight, child: second)),
+      Expanded(child: SizedBox(height: AppBottomSheet.fieldHeight, child: first)),
+      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+      Expanded(child: SizedBox(height: AppBottomSheet.fieldHeight, child: second)),
     ],
   );
 
@@ -627,15 +614,15 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           return InputDecorator(
             decoration: InputDecoration(
               labelText: appText(context, 'Net Paid', 'Net Paid'),
-              border: _fieldBorder(Theme.of(context).colorScheme.outline),
-              enabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline),
-              focusedBorder: _fieldBorder(Theme.of(context).colorScheme.primary),
-              disabledBorder: _fieldBorder(Theme.of(context).colorScheme.outline),
-              errorBorder: _fieldBorder(Theme.of(context).colorScheme.error),
-              focusedErrorBorder: _fieldBorder(Theme.of(context).colorScheme.error),
+              border: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline),
+              enabledBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline),
+              focusedBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.primary),
+              disabledBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline),
+              errorBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.error),
+              focusedErrorBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.error),
               isDense: true,
-              contentPadding: _royaltyFieldContentPadding,
-              constraints: const BoxConstraints.tightFor(height: _royaltyFieldHeight),
+              contentPadding: AppBottomSheet.fieldContentPadding,
+              constraints: AppBottomSheet.fieldConstraints,
             ),
             child: Text(
               (gross - commission).toStringAsFixed(_roundingDecimals),
@@ -705,15 +692,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   @override
   Widget build(BuildContext context) {
     final appTheme = Theme.of(context);
-    final colors = appTheme.colorScheme;
-    final royaltyInputTheme = appTheme.inputDecorationTheme.copyWith(
-      border: _fieldBorder(colors.outline),
-      enabledBorder: _fieldBorder(colors.outline),
-      focusedBorder: _fieldBorder(colors.primary),
-      disabledBorder: _fieldBorder(colors.outline),
-      errorBorder: _fieldBorder(colors.error),
-      focusedErrorBorder: _fieldBorder(colors.error),
-    );
+    final royaltyInputTheme = AppBottomSheet.fieldDecorationTheme(context);
     return Theme(
       data: appTheme.copyWith(inputDecorationTheme: royaltyInputTheme),
       child: Form(
@@ -772,7 +751,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             ),
           ...(_type == 'received' ? _receivedFields() : _paidFields()),
           ].asMap().entries.map((entry) => Padding(
-                padding: const EdgeInsets.only(bottom: _royaltyFieldVerticalGap),
+                padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
                 child: entry.value,
               )),
         ],

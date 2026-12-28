@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 /// The single app-wide bottom-sheet entry point, layout and header system.

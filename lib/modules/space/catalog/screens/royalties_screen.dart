@@ -339,7 +339,7 @@ extension RoyaltiesRead on CatalogSectionState {
               controller: searchController,
               autofocus: true,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
+              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                 hintText: appText(context, 'Search royalties', 'رائلٹیز تلاش کریں'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: searchController.text.isEmpty
@@ -354,7 +354,7 @@ extension RoyaltiesRead on CatalogSectionState {
                       ),
                 border: const OutlineInputBorder(),
                 isDense: true,
-              ),
+              )),
               onChanged: (value) => updateView(() {
                 if (value.trim().isEmpty) {
                   tabSearchQueries.remove('Royalty Records');
@@ -549,13 +549,9 @@ extension RoyaltiesRead on CatalogSectionState {
                 DropdownButtonFormField<String>(
                   value: value,
                   isExpanded: true,
-                  decoration: InputDecoration(
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: label,
-                    border: const OutlineInputBorder(),
-                    constraints: const BoxConstraints.tightFor(height: 54),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
-                  ),
+                  )),
                   items: options.map((v) => DropdownMenuItem(
                     value: v,
                     child: Text(v, maxLines: 1, overflow: TextOverflow.ellipsis),

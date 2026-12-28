@@ -297,7 +297,7 @@ class LoansScreenState extends State<LoansScreen> {
                   DropdownButtonFormField<String>(
                     value: actionType,
                     isExpanded: true,
-                    decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Action Type')),
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Action Type')),
                     items: const [
                       DropdownMenuItem(value: 'increase', child: Text('Increase')),
                       DropdownMenuItem(value: 'interest', child: Text('Interest')),
@@ -325,7 +325,7 @@ class LoansScreenState extends State<LoansScreen> {
                       DropdownButtonFormField<int>(
                         value: walletId,
                         isExpanded: true,
-                        decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Wallet *')),
+                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Wallet *')),
                         items: matchingWallets.map((wallet) => DropdownMenuItem<int>(
                           value: (wallet['id'] as num).toInt(),
                           child: Text('${wallet['name']} (${wallet['currency']})',
@@ -348,7 +348,7 @@ class LoansScreenState extends State<LoansScreen> {
                   TextField(
                     controller: notesController,
                     maxLines: 2,
-                    decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
                   ),
                 ],
               ),
@@ -438,7 +438,7 @@ class LoansScreenState extends State<LoansScreen> {
                 TextField(
                   controller: notesController,
                   maxLines: 2,
-                  decoration: const AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
                 ),
               ],
             ),

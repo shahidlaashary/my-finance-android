@@ -116,8 +116,8 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: direction == 'sell' ? appText(context, 'Customer name *', 'گاہک کا نام *') : appText(context, 'Seller name *', 'فروخت کنندہ کا نام *'))),
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
-                                TextField(
                                   const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                TextField(
                                   controller: phone,
                                   keyboardType: TextInputType.phone,
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone number', 'فون نمبر'))),
@@ -169,8 +169,8 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                     if (d != null) setD(() => start = d);
                                   },
                                 ),
-                                TextField(
                                   const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                TextField(
                                   controller: notes,
                                   maxLines: 2,
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true),

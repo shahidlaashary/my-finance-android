@@ -1488,7 +1488,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 contentPadding: inputPadding,
                               ),
                               items: [
-                                const DropdownMenuItem<String?>(
+                                DropdownMenuItem<String?>(
                                   value: null,
                                   child: Text(appText(context, 'Select artist', 'فنکار منتخب کریں')),
                                 ),

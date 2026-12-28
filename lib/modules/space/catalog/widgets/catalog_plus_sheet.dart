@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 class CatalogPlusAction {
@@ -22,8 +22,9 @@ Future<void> showCatalogPlusSheet({
   required List<CatalogPlusAction> actions,
   int initialIndex = 0,
 }) async {
-  await AppFormSheet.show<void>(
-    context: context,
+  await BottomSheet.show<void>(
+      context: context,
+      useSharedSurface: true,
     useRootNavigator: true,
     showDragHandle: true,
     builder: (sheetContext) => _CatalogPlusSheet(
@@ -64,7 +65,7 @@ class _CatalogPlusSheetState extends State<_CatalogPlusSheet> {
 
     return Column(
       children: [
-        AppFormSheetHeader(
+        BottomSheet.header(
           title: selected.title ?? widget.title,
           onClose: () => Navigator.pop(context),
         ),

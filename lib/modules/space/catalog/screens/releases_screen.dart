@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -124,7 +124,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
         : '${releaseType[0].toUpperCase()}${releaseType.substring(1)}';
     final tracks = await service.releaseTracks(id);
     if (!mounted) return;
-    BottomSheet.show<void>(
+    AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -403,7 +403,7 @@ extension ReleaseTakedown on CatalogSectionState {
     var requests = await service.releaseTakedownRequests(releaseId);
     if (!mounted) return;
 
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

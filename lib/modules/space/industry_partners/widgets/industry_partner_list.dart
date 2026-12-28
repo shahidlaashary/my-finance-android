@@ -18,16 +18,18 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheet) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(sheet).height * .72,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-            children: [
-              Text(
-                row['name']?.toString() ?? appText(sheet, fallbackTitle, fallbackTitle),
-                style: Theme.of(sheet).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: row['name']?.toString() ?? appText(sheet, fallbackTitle, fallbackTitle),
+              onClose: () => Navigator.pop(sheet),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                children: [
               ...fields.where((field) =>
                 (row[field.$2]?.toString().trim() ?? '').isNotEmpty
               ).map((field) => Padding(
@@ -49,8 +51,10 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
                   ],
                 ),
               )),
-            ],
-          ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

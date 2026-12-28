@@ -46,8 +46,7 @@ Future<void> showAgreementFormSheet(
       context: context,
       useSharedSurface: true,
     builder: (_) => AgreementFormScreen(record: record),
-    showDragHandle: true,
-  );
+    );
 }
 
 /// Workspace agreement list and create/edit entry point for General and E-Stamp documents.
@@ -2207,7 +2206,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final selected = await AppBottomSheet.show<ManagedFontOption>(
       context: context,
       useRootNavigator: true,
-      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,

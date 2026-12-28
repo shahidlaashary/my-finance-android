@@ -94,7 +94,6 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       builder: (sheet) => StatefulBuilder(
         builder: (context, refresh) => Column(
           children: [
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             AppBottomSheet.header(
               title: member == null ? tr('Add Staff') : tr('Edit Staff'),
               onClose: () => Navigator.pop(sheet),

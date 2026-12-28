@@ -523,7 +523,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                 : appText(context, label, label),
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-            errorStyle: const TextStyle(height: 0, fontSize: 0),
             hintText: appText(context, 'MM/DD/YYYY', 'MM/DD/YYYY'),
             suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
           ),
@@ -558,7 +557,6 @@ class _CatalogFormsState extends State<CatalogForms> {
               : appText(context, label, label),
           labelStyle: hasError ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-          errorStyle: const TextStyle(height: 0, fontSize: 0),
         ),
         multiline: lines > 1,
       ),
@@ -592,7 +590,6 @@ class _CatalogFormsState extends State<CatalogForms> {
         labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : appText(context, 'Invalid', 'غلط')) : appText(context, label, label),
         labelStyle: hasError ? TextStyle(color: colors.error) : null,
         floatingLabelStyle: hasError ? TextStyle(color: colors.error) : null,
-        errorStyle: const TextStyle(height: 0, fontSize: 0),
       ), multiline: lines > 1),
       onChanged: (_) {
         if (_showValidationErrors) setState(() {});
@@ -619,7 +616,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                 : appText(context, label, label),
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-            errorStyle: const TextStyle(height: 0, fontSize: 0),
           ),
         ),
         items: items,
@@ -1127,7 +1123,6 @@ class _CatalogFormsState extends State<CatalogForms> {
               floatingLabelStyle: _showValidationErrors && _compositionType == 'medley' &&
                   _medleyCompositions[i]['title']!.text.trim().isEmpty
                   ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-              errorStyle: const TextStyle(height: 0, fontSize: 0),
             )),
             onChanged: (_) { if (_showValidationErrors) setState(() {}); },
             validator: (value) => _compositionType == 'medley' && (value == null || value.trim().isEmpty)

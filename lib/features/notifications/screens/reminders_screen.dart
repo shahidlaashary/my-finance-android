@@ -93,7 +93,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     autofocus: true,
                     decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Reminder title', 'یاددہانی کا عنوان'),
-                      border: OutlineInputBorder(),
                     )),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? appText(context, 'Title is required', 'عنوان درج کرنا ضروری ہے')
@@ -105,7 +104,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     maxLines: 2,
                     decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Notes (optional)', 'نوٹس (اختیاری)'),
-                      border: OutlineInputBorder(),
                     ), multiline: true),
                   ),
                   const SizedBox(height: 12),
@@ -113,7 +111,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     value: category,
                     decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Reminder type', 'یاددہانی کی قسم'),
-                      border: OutlineInputBorder(),
                     ), multiline: true),
                     items: const ['Personal', 'Bill payment', 'Loan payment',
                       'Budget review', 'Savings goal']

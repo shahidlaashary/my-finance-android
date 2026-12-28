@@ -140,11 +140,11 @@ Future<void> showRelease(Map<String, Object?> release) async {
               const SizedBox(height: 10),
               Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
               const SizedBox(height: 6),
-              Text('$displayReleaseType • ${appText(sheetContext, 'Release No.', 'Release No.')} ${release['release_number']}'),
+              Text('$displayReleaseType • ${appText(sheetContext, 'Release No.', 'ریلیز نمبر')} ${release['release_number']}'),
               if ((release['upc']?.toString() ?? '').isNotEmpty) Text('UPC/EAN: ${release['upc']}'),
-              Text('${appText(sheetContext, 'Label', 'Label')}: ${release['label_name'] ?? '—'}'),
-              Text('${appText(sheetContext, 'Company', 'Company')}: ${release['company_name'] ?? '—'}'),
-              Text('${appText(sheetContext, 'Distributor', 'Distributor')}: ${release['distributor_name'] ?? '—'}'),
+              Text('${appText(sheetContext, 'Label', 'لیبل')}: ${release['label_name'] ?? '—'}'),
+              Text('${appText(sheetContext, 'Company', 'کمپنی')}: ${release['company_name'] ?? '—'}'),
+              Text('${appText(sheetContext, 'Distributor', 'ڈسٹری بیوٹر')}: ${release['distributor_name'] ?? '—'}'),
               const SizedBox(height: 12),
               Text(appText(sheetContext, 'Tracks', 'Tracks'), style: Theme.of(sheetContext).textTheme.titleMedium),
               ...tracks.map((track) => Padding(
@@ -155,7 +155,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.music_note_outlined),
                     title: Text(track['title'].toString()),
-                    subtitle: Text('ISRC: ${track['isrc'] ?? appText(sheetContext, 'Not assigned', 'Not assigned')}'),
+                    subtitle: Text('ISRC: ${track['isrc'] ?? appText(sheetContext, 'Not assigned', 'مقرر نہیں')}'),
                   ),
                 ]),
               )),
@@ -164,7 +164,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.remove_circle_outline),
-                  title: Text(appText(context, 'Takedown status', 'Takedown status')),
+                  title: Text(appText(context, 'Takedown status', 'ہٹانے کی درخواست کی حیثیت')),
                   subtitle: Text(takedownStatusLabel(release['takedown_status'].toString())),
                 ),
               TextButton.icon(
@@ -173,7 +173,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
                   this.showReleaseTakedownHistory(release);
                 },
                 icon: const Icon(Icons.history),
-                label: Text(appText(context, 'Takedown History', 'Takedown History')),
+                label: Text(appText(context, 'Takedown History', 'ہٹانے کی درخواستوں کی تاریخ')),
               ),
             ],
           ),
@@ -293,7 +293,7 @@ extension ReleaseTakedown on CatalogSectionState {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(appText(context, 'Request Release Takedown', 'Request Release Takedown')),
+          title: Text(appText(context, 'Request Release Takedown', 'ریلیز ہٹانے کی درخواست دیں')),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -301,7 +301,7 @@ extension ReleaseTakedown on CatalogSectionState {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(appText(context, 'Reason', 'Reason')),
+                  Text(appText(context, 'Reason', 'وجہ')),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     value: selectedReason,
@@ -324,13 +324,13 @@ extension ReleaseTakedown on CatalogSectionState {
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => setDialogState(() {}),
                     decoration: InputDecoration(
-                      labelText: appText(context, 'Additional details', 'Additional details'),
-                      hintText: appText(context, 'Optional details about this request', 'Optional details about this request'),
+                      labelText: appText(context, 'Additional details', 'مزید تفصیلات'),
+                      hintText: appText(context, 'Optional details about this request', 'اس درخواست کے بارے میں اضافی تفصیلات (اختیاری)'),
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(appText(context, 'Stores / Platforms', 'Stores / Platforms')),
+                  Text(appText(context, 'Stores / Platforms', 'اسٹورز / پلیٹ فارمز')),
                   const SizedBox(height: 4),
                   ...availablePlatforms.map((platform) {
                     final id = platform['id'].toString();
@@ -361,7 +361,7 @@ extension ReleaseTakedown on CatalogSectionState {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(appText(context, 'Cancel', 'Cancel')),
+              child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
             ),
             FilledButton(
               onPressed: selectedPlatformIds.isEmpty ||
@@ -369,7 +369,7 @@ extension ReleaseTakedown on CatalogSectionState {
                           detailsController.text.trim().isEmpty)
                   ? null
                   : () => Navigator.pop(dialogContext, true),
-              child: Text(appText(context, 'Request Takedown', 'Request Takedown')),
+              child: Text(appText(context, 'Request Takedown', 'ہٹانے کی درخواست دیں')),
             ),
           ],
         ),
@@ -414,13 +414,13 @@ extension ReleaseTakedown on CatalogSectionState {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
             children: [
-              Text(appText(context, 'Takedown History', 'Takedown History'),
+              Text(appText(context, 'Takedown History', 'ہٹانے کی درخواستوں کی تاریخ'),
                   style: Theme.of(sheetContext).textTheme.titleLarge),
               const SizedBox(height: 4),
               Text(release['title']?.toString() ?? 'Release'),
               const SizedBox(height: 14),
               if (requests.isEmpty)
-                Text(appText(context, 'No takedown requests yet.', 'No takedown requests yet.'))
+                Text(appText(context, 'No takedown requests yet.', 'ابھی ہٹانے کی کوئی درخواست موجود نہیں۔'))
               else
                 ...requests.map((request) {
                   final status = request['status']?.toString() ?? 'requested';
@@ -454,7 +454,7 @@ extension ReleaseTakedown on CatalogSectionState {
                               ),
                               if (canUpdate)
                                 PopupMenuButton<String>(
-                                  tooltip: appText(context, 'Update request', 'Update request'),
+                                  tooltip: appText(context, 'Update request', 'درخواست اپ ڈیٹ کریں'),
                                   onSelected: (action) async {
                                     try {
                                       if (action == 'cancel') {
@@ -483,33 +483,33 @@ extension ReleaseTakedown on CatalogSectionState {
                                     if (status == 'requested')
                                       PopupMenuItem(
                                         value: 'in_progress',
-                                        child: Text(appText(context, 'Mark In Progress', 'Mark In Progress')),
+                                        child: Text(appText(context, 'Mark In Progress', 'زیرِ کارروائی نشان زد کریں')),
                                       ),
                                     PopupMenuItem(
                                       value: 'completed',
-                                      child: Text(appText(context, 'Mark Completed', 'Mark Completed')),
+                                      child: Text(appText(context, 'Mark Completed', 'مکمل نشان زد کریں')),
                                     ),
                                     PopupMenuItem(
                                       value: 'rejected',
-                                      child: Text(appText(context, 'Mark Rejected', 'Mark Rejected')),
+                                      child: Text(appText(context, 'Mark Rejected', 'مسترد نشان زد کریں')),
                                     ),
                                     if (status == 'requested')
                                       PopupMenuItem(
                                         value: 'cancel',
-                                        child: Text(appText(context, 'Cancel Request', 'Cancel Request')),
+                                        child: Text(appText(context, 'Cancel Request', 'درخواست منسوخ کریں')),
                                       ),
                                   ],
                                 ),
                             ],
                           ),
-                          Text('${appText(context, 'Reason', 'Reason')}: ${request['reason'] ?? '—'}'),
+                          Text('${appText(context, 'Reason', 'وجہ')}: ${request['reason'] ?? '—'}'),
                           if ((request['reason_details']?.toString() ?? '')
                               .isNotEmpty)
-                            Text('${appText(context, 'Details', 'Details')}: ${request['reason_details']}'),
+                            Text('${appText(context, 'Details', 'تفصیلات')}: ${request['reason_details']}'),
                           if (platformNames.isNotEmpty)
-                            Text('${appText(context, 'Platforms', 'Platforms')}: $platformNames'),
+                            Text('${appText(context, 'Platforms', 'پلیٹ فارمز')}: $platformNames'),
                           if (date != null)
-                            Text('${appText(context, 'Requested', 'Requested')}: ${date.toLocal().toString().split(' ').first}'),
+                            Text('${appText(context, 'Requested', 'درخواست کی تاریخ')}: ${date.toLocal().toString().split(' ').first}'),
                         ],
                       ),
                     ),

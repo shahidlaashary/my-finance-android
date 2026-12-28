@@ -310,6 +310,25 @@ jobs:
                   print(f"  {entry.file_size / 1_000_000:8.2f} MB  {entry.filename}")
               if abis != {"arm64-v8a"}:
                   raise SystemExit(f"Unexpected native ABIs in ARM64 release APK: {sorted(abis)}")
+              native_names = {entry.filename.rsplit("/", 1)[-1] for entry in entries if entry.filename.startswith("lib/")}
+              if "libqvac-ggml-vulkan.so" not in native_names:
+                  raise SystemExit("QVAC audio-generation native runtime is missing from the APK.")
+              removed_capabilities = {
+                  "libqvac-diffusion-ggml-vulkan.so",
+                  "libqvac__translation-nmtcpp.0.28.1.so",
+                  "libqvac__ocr-ggml.0.36.1.so",
+              }
+              bundled_removed = native_names.intersection(removed_capabilities)
+              if bundled_removed:
+                  raise SystemExit("Unused QVAC capabilities remain bundled: " + ", ".join(sorted(bundled_removed)))
+              import json
+              qvac_profile = json.loads(archive.read("assets/qvac/profile.json"))
+              expected_plugins = {
+                  "@qvac/sdk/audiogen-ggml/plugin",
+                  "@qvac/sdk/llamacpp-completion/plugin",
+              }
+              if set(qvac_profile.get("plugins", [])) != expected_plugins:
+                  raise SystemExit("APK contains an unexpected QVAC runtime profile.")
               model_assets = []
               for entry in entries:
                   name = entry.filename.lower()

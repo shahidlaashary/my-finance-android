@@ -233,10 +233,10 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
               contentPadding:const EdgeInsets.all(14), leading:const CircleAvatar(child:Icon(Icons.groups_2_outlined)),
               title:Text(c['name'].toString(),style:TextStyle(fontWeight:FontWeight.w800)),
               subtitle:Padding(padding:const EdgeInsets.only(top:6),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                Text('${c['frequency']} • ${c['actual_members']} members • ${c['status']}'),
-                const SizedBox(height:5), Text('Installment: ${c['currency'] ?? 'PKR'} ${money.format(c['installment_amount'])}'),
-                Text('Collected: ${money.format(collected)}   •   Paid out: ${money.format(paid)}'),
-                Text('Committee balance: ${money.format(c['available_balance'] ?? (collected-paid))} ${c['currency'] ?? 'PKR'}'),
+                Text('${appText(context, c['frequency'].toString(), c['frequency'] == 'Weekly' ? 'ہفتہ وار' : c['frequency'] == 'Bi-weekly' ? 'ہر دو ہفتے' : 'ماہانہ')} • ${c['actual_members']} ${appText(context, 'members', 'ارکان')} • ${appText(context, c['status'].toString(), c['status'] == 'Active' ? 'فعال' : c['status'] == 'Completed' ? 'مکمل' : c['status'].toString())}'),
+                const SizedBox(height:5), Text('${appText(context, 'Installment:', 'قسط:')} ${c['currency'] ?? 'PKR'} ${money.format(c['installment_amount'])}'),
+                Text('${appText(context, 'Collected:', 'وصول شدہ:')} ${money.format(collected)}   •   ${appText(context, 'Paid out:', 'ادا شدہ:')} ${money.format(paid)}'),
+                Text('${appText(context, 'Committee balance:', 'کمیٹی کا بیلنس:')} ${money.format(c['available_balance'] ?? (collected-paid))} ${c['currency'] ?? 'PKR'}'),
               ])),
               trailing:const Icon(Icons.chevron_right), onTap:()=>_open(c),
             ));
@@ -331,7 +331,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
         DropdownButtonFormField<int>(value:memberId,decoration:InputDecoration(labelText: appText(context, "Member", "رکن")),
           items:eligibleMembers.map((m)=>DropdownMenuItem(value:(m['id'] as num).toInt(),child:Text(m['name'].toString()))).toList(),
           onChanged:(v){if(v!=null)setD(()=>memberId=v);}),
-        TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText: 'Amount (${committeeData['currency'] ?? 'PKR'})')),
+        TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText: '${appText(context, 'Amount', 'رقم')} (${committeeData['currency'] ?? 'PKR'})')),
         DropdownButtonFormField<String>(value:paymentMethod,decoration:InputDecoration(labelText: appText(context, "Payment method", "ادائیگی کا طریقہ")),
           items:[
             DropdownMenuItem(value:'Without Wallet',child:Text(appText(context, "Record Without Wallet", "والٹ کے بغیر درج کریں"))),
@@ -403,9 +403,9 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     return ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,16,AppPagePadding.defaultHorizontal,16),children:[
       Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(c['status'].toString().toUpperCase(),style:TextStyle(fontWeight:FontWeight.bold,color:Theme.of(context).colorScheme.secondary)),
-        const SizedBox(height:8),Text('${c['frequency']} • ${members.length} members'),
-        Text('Installment: ${money.format(c['installment_amount'])} ${c['currency'] ?? 'PKR'}'),
-        Text('Start: ${DateFormat('dd MMM yyyy').format(DateTime.parse(c['start_date']))}'),
+        const SizedBox(height:8),Text('${appText(context, c['frequency'].toString(), c['frequency'] == 'Weekly' ? 'ہفتہ وار' : c['frequency'] == 'Bi-weekly' ? 'ہر دو ہفتے' : 'ماہانہ')} • ${members.length} ${appText(context, 'members', 'ارکان')}'),
+        Text('${appText(context, 'Installment:', 'قسط:')} ${money.format(c['installment_amount'])} ${c['currency'] ?? 'PKR'}'),
+        Text('${appText(context, 'Start:', 'آغاز:')} ${DateFormat('dd MMM yyyy').format(DateTime.parse(c['start_date']))}'),
       ]))),
       Row(children:[
         Expanded(child:_stat('Total collected',collected,Theme.of(context).colorScheme.secondary)),const SizedBox(width:8),
@@ -444,7 +444,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
         final paymentStatus=dueCount==0?'Upcoming':remaining<=0.000001?'Paid':paid>0?'Partial':'Overdue';
         return Card(child:ListTile(leading:CircleAvatar(child:Text(m['turn_no'].toString())),
           title:Text(m['name'].toString()),
-          subtitle:Text('$paymentStatus • Paid: ${money.format(paid)} • Due: ${money.format(dueAmount)} • Remaining: ${money.format(remaining)}\nPayout received: ${money.format(m['received'])}'),
+          subtitle:Text('$paymentStatus • ${appText(context, 'Paid:', 'ادا شدہ:')} ${money.format(paid)} • ${appText(context, 'Due:', 'واجب الادا:')} ${money.format(dueAmount)} • ${appText(context, 'Remaining:', 'باقی:')} ${money.format(remaining)}\n${appText(context, 'Payout received:', 'وصول شدہ ادائیگی:')} ${money.format(m['received'])}'),
           isThreeLine:true,
           onTap:()=>_showMemberLedger(m),
           trailing:entries.isEmpty?Row(mainAxisSize:MainAxisSize.min,children:[
@@ -466,7 +466,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(member['name'].toString(),style:Theme.of(ctx).textTheme.titleLarge),
           const SizedBox(height:8),
-          Text('Installments: ${money.format(paid)} • Payout received: ${money.format(received)}',
+          Text('${appText(context, 'Installments:', 'اقساط:')} ${money.format(paid)} • ${appText(context, 'Payout received:', 'وصول شدہ ادائیگی:')} ${money.format(received)}',
             style:TextStyle(fontWeight:FontWeight.w600)),
           const Divider(height:20),
           Expanded(child:rows.isEmpty?Center(child:Text(appText(context, "No entries for this member yet.", "اس رکن کا ابھی کوئی اندراج موجود نہیں۔"))):
@@ -480,7 +480,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
                 contentPadding:EdgeInsets.zero,
                 leading:Icon(deposit?Icons.call_received:Icons.call_made,color:deposit?Theme.of(context).colorScheme.secondary:Theme.of(context).colorScheme.tertiary),
                 title:Text('${e['entry_type']} • ${committeeData['currency']??'PKR'} ${money.format(e['amount'])}'),
-                subtitle:Text('${date==null?'':DateFormat('dd MMM yyyy').format(date)} • $method${(e['note']??'').toString().isEmpty?'':' • ${e['note']}'}'),
+                subtitle:Text('${date==null?'':DateFormat('dd MMM yyyy').format(date)} • ${appText(context, method, method == 'Wallet' ? 'والٹ' : 'والٹ کے بغیر')}${(e['note']??'').toString().isEmpty?'':' • ${e['note']}'}'),
                 trailing:Icon(deposit?Icons.add:Icons.remove,color:deposit?Theme.of(context).colorScheme.secondary:Theme.of(context).colorScheme.tertiary),
               );
             })),

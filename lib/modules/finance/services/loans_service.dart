@@ -948,7 +948,7 @@ class LoansService {
     required double amount,
     required String lendingDate,
     required String? dueDate,
-    required String description,
+    String description = '',
     required String notes,
   }) async {
     if (!amount.isFinite || amount <= 0) {

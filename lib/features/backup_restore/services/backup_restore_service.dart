@@ -259,18 +259,18 @@ class BackupRestoreService {
             support, previousSupportData,
             const {'databases', 'automatic_backups', 'studio'},
           );
+          supportUpdated = true;
           await _replaceDirectoryContentsExcept(
             support, appSupportSource,
             const {'databases', 'automatic_backups', 'studio'},
           );
-          supportUpdated = true;
         }
 
         if (await preferencesFile.exists()) {
+          preferencesUpdated = true;
           await _restorePreferences(
             Map<String, Object?>.from(jsonDecode(await preferencesFile.readAsString()) as Map),
           );
-          preferencesUpdated = true;
         }
 
         if (await previousManagedMedia.exists()) {

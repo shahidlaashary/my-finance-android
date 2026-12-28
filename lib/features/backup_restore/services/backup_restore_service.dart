@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:my_finance/core/database/finance_database.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -67,6 +68,17 @@ class BackupRestoreService {
       if (await attachments.exists()) {
         await _copyDirectory(attachments, Directory(p.join(work.path, _attachmentsFolderName)));
       }
+      // Snapshot the complete app-owned Documents tree, including files owned by
+      // modules that store media outside the legacy attachments folder.
+      await _copyDirectory(documents, Directory(p.join(work.path, 'app_documents')));
+
+      final support = await getApplicationSupportDirectory();
+      await _copyDirectoryExcludingTopLevel(
+        support,
+        Directory(p.join(work.path, 'app_support')),
+        const {'databases', 'automatic_backups', 'studio'},
+      );
+      await _writePreferencesBackup(File(p.join(work.path, 'preferences.json')));
 
       await MySpaceService.instance.copyIntoFullBackup(work);
 
@@ -74,7 +86,10 @@ class BackupRestoreService {
         'format': 'my_finance_full_backup',
         'version': _backupVersion,
         'created_at': DateTime.now().toIso8601String(),
-        'contents': [_databaseFileName, _aiMusicDatabaseFileName, _attachmentsFolderName, 'workspace', 'managed_media'],
+        'contents': [
+          _databaseFileName, _aiMusicDatabaseFileName, _attachmentsFolderName,
+          'workspace', 'managed_media', 'app_documents', 'app_support', 'preferences.json',
+        ],
       };
       await File(p.join(work.path, 'manifest.json')).writeAsString(jsonEncode(manifest));
 
@@ -177,9 +192,16 @@ class BackupRestoreService {
       final stagedDatabase = File('${staging.path}/${_databaseFileName}');
 
       final documents = await getApplicationDocumentsDirectory();
+      final appDocumentsSource = Directory(p.join(staging.path, 'app_documents'));
+      final previousDocuments = Directory('${documents.path}_restore_previous');
       final attachmentsDestination = Directory(p.join(documents.path, _attachmentsFolderName));
       final attachmentsSource = Directory(p.join(staging.path, _attachmentsFolderName));
       final previousAttachments = Directory('${attachmentsDestination.path}_restore_previous');
+      final support = await getApplicationSupportDirectory();
+      final appSupportSource = Directory(p.join(staging.path, 'app_support'));
+      final previousSupportData = Directory(p.join(staging.path, 'support_restore_previous'));
+      final preferencesFile = File(p.join(staging.path, 'preferences.json'));
+      final previousPreferences = await _readPreferences();
       final managedMediaDestination = await StorageManager().rootDirectory;
       final managedMediaSource = Directory(p.join(staging.path, 'managed_media'));
       final previousManagedMedia = Directory('${managedMediaDestination.path}_restore_previous');
@@ -192,6 +214,9 @@ class BackupRestoreService {
       var hadAiMusicDatabase = false;
       var hadAttachments = false;
       var hadManagedMedia = false;
+      var hadDocuments = false;
+      var supportUpdated = false;
+      var preferencesUpdated = false;
       try {
         if (await previousDatabase.exists()) await previousDatabase.delete();
         if (await destinationDatabase.exists()) {
@@ -207,17 +232,45 @@ class BackupRestoreService {
         }
         await stagedAiMusicDatabase.copy(destinationAiMusicDatabase.path);
 
-        if (await previousAttachments.exists()) {
-          await previousAttachments.delete(recursive: true);
-        }
-        if (await attachmentsDestination.exists()) {
-          await attachmentsDestination.rename(previousAttachments.path);
-          hadAttachments = true;
-        }
-        if (await attachmentsSource.exists()) {
-          await _copyDirectory(attachmentsSource, attachmentsDestination);
+        if (await appDocumentsSource.exists()) {
+          if (await previousDocuments.exists()) await previousDocuments.delete(recursive: true);
+          if (await documents.exists()) {
+            await documents.rename(previousDocuments.path);
+            hadDocuments = true;
+          }
+          await _copyDirectory(appDocumentsSource, documents);
         } else {
-          await attachmentsDestination.create(recursive: true);
+          // Retain compatibility with existing archives that only contain attachments.
+          if (await previousAttachments.exists()) await previousAttachments.delete(recursive: true);
+          if (await attachmentsDestination.exists()) {
+            await attachmentsDestination.rename(previousAttachments.path);
+            hadAttachments = true;
+          }
+          if (await attachmentsSource.exists()) {
+            await _copyDirectory(attachmentsSource, attachmentsDestination);
+          } else {
+            await attachmentsDestination.create(recursive: true);
+          }
+        }
+
+        if (await appSupportSource.exists()) {
+          if (await previousSupportData.exists()) await previousSupportData.delete(recursive: true);
+          await _copyDirectoryExcludingTopLevel(
+            support, previousSupportData,
+            const {'databases', 'automatic_backups', 'studio'},
+          );
+          await _replaceDirectoryContentsExcept(
+            support, appSupportSource,
+            const {'databases', 'automatic_backups', 'studio'},
+          );
+          supportUpdated = true;
+        }
+
+        if (await preferencesFile.exists()) {
+          await _restorePreferences(
+            Map<String, Object?>.from(jsonDecode(await preferencesFile.readAsString()) as Map),
+          );
+          preferencesUpdated = true;
         }
 
         if (await previousManagedMedia.exists()) {
@@ -236,6 +289,8 @@ class BackupRestoreService {
         await MySpaceService.instance.restoreFromFullBackup(staging);
         if (await previousDatabase.exists()) await previousDatabase.delete();
         if (await previousAttachments.exists()) await previousAttachments.delete(recursive: true);
+        if (await previousDocuments.exists()) await previousDocuments.delete(recursive: true);
+        if (await previousSupportData.exists()) await previousSupportData.delete(recursive: true);
         if (await previousAiMusicDatabase.exists()) await previousAiMusicDatabase.delete();
         if (await previousManagedMedia.exists()) await previousManagedMedia.delete(recursive: true);
       } catch (_) {
@@ -247,12 +302,22 @@ class BackupRestoreService {
         if (hadAiMusicDatabase && await previousAiMusicDatabase.exists()) {
           await previousAiMusicDatabase.rename(destinationAiMusicDatabase.path);
         }
-        if (await attachmentsDestination.exists()) {
-          await attachmentsDestination.delete(recursive: true);
+        if (hadDocuments) {
+          if (await documents.exists()) await documents.delete(recursive: true);
+          if (await previousDocuments.exists()) await previousDocuments.rename(documents.path);
+        } else {
+          if (await attachmentsDestination.exists()) await attachmentsDestination.delete(recursive: true);
+          if (hadAttachments && await previousAttachments.exists()) {
+            await previousAttachments.rename(attachmentsDestination.path);
+          }
         }
-        if (hadAttachments && await previousAttachments.exists()) {
-          await previousAttachments.rename(attachmentsDestination.path);
+        if (supportUpdated) {
+          await _replaceDirectoryContentsExcept(
+            support, previousSupportData,
+            const {'databases', 'automatic_backups', 'studio'},
+          );
         }
+        if (preferencesUpdated) await _restorePreferences(previousPreferences);
         if (await managedMediaDestination.exists()) await managedMediaDestination.delete(recursive: true);
         if (hadManagedMedia && await previousManagedMedia.exists()) {
           await previousManagedMedia.rename(managedMediaDestination.path);
@@ -277,6 +342,78 @@ class BackupRestoreService {
       } else if (entity is File) {
         await Directory(p.dirname(target)).create(recursive: true);
         await entity.copy(target);
+      }
+    }
+  }
+
+  Future<void> _copyDirectoryExcludingTopLevel(
+    Directory source, Directory destination, Set<String> excluded,
+  ) async {
+    if (!await source.exists()) return;
+    await destination.create(recursive: true);
+    await for (final entity in source.list(followLinks: false)) {
+      if (excluded.contains(p.basename(entity.path))) continue;
+      final target = p.join(destination.path, p.basename(entity.path));
+      if (entity is Directory) {
+        await _copyDirectory(entity, Directory(target));
+      } else if (entity is File) {
+        await entity.copy(target);
+      }
+    }
+  }
+
+  Future<void> _replaceDirectoryContentsExcept(
+    Directory destination, Directory source, Set<String> excluded,
+  ) async {
+    await destination.create(recursive: true);
+    await for (final entity in destination.list(followLinks: false)) {
+      if (excluded.contains(p.basename(entity.path))) continue;
+      if (entity is Directory) {
+        await entity.delete(recursive: true);
+      } else if (entity is File) {
+        await entity.delete();
+      }
+    }
+    if (!await source.exists()) return;
+    await for (final entity in source.list(followLinks: false)) {
+      final target = p.join(destination.path, p.basename(entity.path));
+      if (entity is Directory) {
+        await _copyDirectory(entity, Directory(target));
+      } else if (entity is File) {
+        await entity.copy(target);
+      }
+    }
+  }
+
+  Future<Map<String, Object?>> _readPreferences() async {
+    final preferences = await SharedPreferences.getInstance();
+    return {
+      for (final key in preferences.getKeys())
+        if (preferences.get(key) != null) key: preferences.get(key),
+    };
+  }
+
+  Future<void> _writePreferencesBackup(File file) async {
+    await file.writeAsString(jsonEncode(await _readPreferences()), flush: true);
+  }
+
+  Future<void> _restorePreferences(Map<String, Object?> values) async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.clear();
+    for (final entry in values.entries) {
+      final value = entry.value;
+      if (value is String) {
+        await preferences.setString(entry.key, value);
+      } else if (value is bool) {
+        await preferences.setBool(entry.key, value);
+      } else if (value is int) {
+        await preferences.setInt(entry.key, value);
+      } else if (value is double) {
+        await preferences.setDouble(entry.key, value);
+      } else if (value is List) {
+        await preferences.setStringList(entry.key, value.map((item) => item.toString()).toList());
+      } else {
+        throw FormatException('Unsupported saved preference type for ${entry.key}.');
       }
     }
   }

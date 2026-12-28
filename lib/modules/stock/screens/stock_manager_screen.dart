@@ -60,10 +60,10 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
       title:Text(type=='IN'?'${tr('Stock In')} • ${item.name}':'${tr('Stock Out')} • ${item.name}'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
         Text('${tr('Available:')} ${_qty(item.quantity)} ${item.unit}'),
-        TextField(controller:qty,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText: tr('Quantity *'))),
-        TextField(controller:price,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText:type=='IN'?tr('Purchase Price per Unit'):tr('Sale Price per Unit'))),
+        TextField(controller:qty,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Quantity *')))),
+        TextField(controller:price,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:type=='IN'?tr('Purchase Price per Unit'):tr('Sale Price per Unit')))),
         ListTile(contentPadding:EdgeInsets.zero,title:Text(tr('Date')),subtitle:Text(fmt(date)),trailing:const Icon(Icons.calendar_month),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:date,firstDate:DateTime(2000),lastDate:DateTime(2100));if(d!=null)setD(()=>date=d);}),
-        TextField(controller:note,decoration:InputDecoration(labelText: tr('Note'))),
+        TextField(controller:note,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Note')))),
       ])),
       actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "منسوخ کریں"))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(type=='IN'?tr('Add Stock'):tr('Remove Stock')))],
     )));
@@ -84,7 +84,7 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
       body:_loading?const Center(child:CircularProgressIndicator()):RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,12,AppPagePadding.defaultHorizontal,100),children:[
         Row(children:[Expanded(child:_summary(tr('Total Items'),'${_items.length}',Icons.inventory_2_outlined)),const SizedBox(width:10),Expanded(child:_summary(tr('Low Stock'),'$lowCount',Icons.warning_amber_rounded,color:lowCount>0?Theme.of(context).colorScheme.tertiary:null))]),
         const SizedBox(height:12),
-        TextField(onChanged:(v)=>setState(()=>_search=v),decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText: tr('Search item, SKU or category'),border:OutlineInputBorder())),
+        TextField(onChanged:(v)=>setState(()=>_search=v),decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(prefixIcon:Icon(Icons.search),hintText: tr('Search item, SKU or category'),border:OutlineInputBorder()))),
         const SizedBox(height:10),
         SwitchListTile(contentPadding:const EdgeInsets.symmetric(horizontal:12),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)),tileColor:Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha:.45),title:Text(tr('Show low-stock items only')),value:_lowOnly,onChanged:(v)=>setState(()=>_lowOnly=v)),
         const SizedBox(height:8),
@@ -162,13 +162,13 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
   }
 
   InputDecoration _decoration(String label, IconData icon, {String? helper}) {
-    return InputDecoration(
+    return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: Icon(icon),
       helperText: helper,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
-    );
+    ));
   }
 
   String? _requiredName(String? value) {

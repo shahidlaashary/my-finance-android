@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -206,7 +206,7 @@ class _ManagePartiesState extends State<ManageParties> {
       Expanded(child: a), const SizedBox(width: 7), Expanded(child: b),
     ]);
 
-    final saved = await BottomSheet.show<bool>(
+    final saved = await AppBottomSheet.show<bool>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -244,7 +244,7 @@ class _ManagePartiesState extends State<ManageParties> {
           return Form(
                 key: formKey,
                 child: Column(children: [
-                  BottomSheet.header(
+                  AppBottomSheet.header(
                     title: party == null ? appText(context, 'Add New Party', 'نئی پارٹی شامل کریں') : appText(context, 'Edit Party', 'پارٹی میں ترمیم کریں'),
                     onClose: () => Navigator.pop(sheetContext, false),
 
@@ -265,7 +265,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 visualDensity: VisualDensity.compact,
                                 constraints: const BoxConstraints.tightFor(width: 28, height: 28),
                                 icon: Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
-                                onPressed: () => BottomSheet.show<void>(
+                                onPressed: () => AppBottomSheet.show<void>(
                                   context: context, showDragHandle: true,
                                   builder: (photoContext) => SafeArea(child: Wrap(children: [
                                     ListTile(leading: Icon(Icons.photo_library_outlined), title: Text(appText(context, 'Choose from Gallery', 'گیلری سے منتخب کریں')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.gallery); }),
@@ -541,7 +541,7 @@ class _ManagePartiesState extends State<ManageParties> {
     final id = (party['id'] as num).toInt();
     final loans = await PartyService.getLoansForParty(id);
     if (!mounted) return;
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,

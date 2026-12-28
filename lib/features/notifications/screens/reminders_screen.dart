@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -67,7 +67,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     DateTime selectedDate = DateTime.now().add(const Duration(hours: 1));
     TimeOfDay selectedTime = TimeOfDay.fromDateTime(selectedDate);
     String category = 'Personal';
-    final result = await BottomSheet.show<bool>(
+    final result = await AppBottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       isScrollControlled: true,
@@ -83,7 +83,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BottomSheet.header(
+                  AppBottomSheet.header(
                     title: appText(context, 'New Reminder', 'نئی یاددہانی'),
                     onClose: () => Navigator.pop(sheetContext, false),
                   ),

@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
@@ -158,7 +158,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13), isDense: true);
 
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       maxHeightFactor: .80,
@@ -167,7 +167,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  BottomSheet.header(title: goal == null ? appText(context, 'New Goal', 'نیا ہدف') : appText(context, 'Edit Goal', 'ہدف میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
+                  AppBottomSheet.header(title: goal == null ? appText(context, 'New Goal', 'نیا ہدف') : appText(context, 'Edit Goal', 'ہدف میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
                   const SizedBox(height: 10),
                   TextFormField(controller: nameController, decoration: decoration('Goal Name', Icons.flag_outlined),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter goal name', 'ہدف کا نام درج کریں') : null),

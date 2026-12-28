@@ -305,7 +305,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _dateField(TextEditingController controller, String label, {bool required = true}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return SizedBox(
       height: AppBottomSheet.fieldHeight,
       child: Padding(
@@ -346,7 +345,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return Padding(
       padding: EdgeInsets.zero,
       child: TextFormField(
@@ -382,7 +380,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
     return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
       labelStyle: hasError ? TextStyle(color: errorColor) : null,

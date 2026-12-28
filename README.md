@@ -1,74 +1,102 @@
 # My Finance
 
-My Finance is a personal and business management app. It brings financial records, business tools, personal documents, music production and rights management together in one application.
+My Finance is a Flutter application for personal and business finance, with a modular Workspace for documents, music, catalog and rights workflows.
 
-## Main Finance Navigation
+## Finance
 
-- **Home** — financial overview, balances and key summaries.
-- **Assets** — manage assets, purchases, sales and valuations.
-- **Budgets** — plan and track spending.
-- **Goals** — manage savings goals and contributions.
-- **Loans** — track loans, repayments and outstanding balances.
-- **Stats** — financial reports, trends and analytics.
-- **Transactions** — record and review income, expenses and transfers.
-- **Wallets** — manage wallets, currencies and balances.
-- **+ Add** — quick forms for income, expense, transfer, loan, asset, budget and goal.
+The main Finance navigation provides:
+
+- **Home** — financial overview and dashboard.
+- **Assets** — view and manage assets.
+- **Budgets** — create and track budgets.
+- **Goals** — manage savings goals.
+- **Loans** — manage loans and repayment activity.
+- **Stats** — financial statistics and reports.
+- **Txns** — review and manage financial transactions.
+- **Wallets** — manage wallets and balances.
+- **+ Add** — open the shared add sheet for **Income**, **Expense**, **Transfer**, **Loan** and **Asset** entries.
 
 ## Workspace
 
-Workspace brings together personal files, music-business records and agreements. Its main sections are:
+Workspace is an optional top-level app module and is enabled by default. It contains six main tabs:
 
-- **Docs** — manage document records, details and attachments.
-- **Studio** — AI Music creation, lyrics, recording and music-production tools.
-- **Work** — create and manage General and E-Stamp agreements, parties, clauses, templates, vendor stamps and agreement PDFs. Shared PDFs can optionally use the Scanned PDF Effect.
-- **Catalog** — manage artists, labels, companies, publishers, distributors, releases, compositions and royalties. Includes distribution platforms and delivery management.
-- **Content ID** — media library, audio/video matching, composition matching, fingerprints, reference library, media comparison, processing queue and reports.
+- **AI Music** — music creation, lyrics, projects, recording and audio-production workflows.
+- **Catalog** — manage Creators, compositions, releases, tracks, royalties, stores and distribution platforms.
+- **C-ID** — Content ID media library and related audio/video identification, fingerprinting, matching and processing workflows.
+- **Rights** — manage rights holders, ownership, licenses, claims, territories and rights reports.
+- **Docs** — manage documents and their attachments.
+- **Work** — manage General and E-Stamp agreements, agreement records and related vendor-stamp workflows.
 
-Workspace also provides shared search and management tools for its records and content.
+Workspace also provides shared search and an Operations Center. Its add menu provides shortcuts to add a document, create an agreement or add a Catalog record.
 
-## App Modules
+## Optional App Modules
 
-Available from **App Modules**:
+Open **App Modules** to access enabled modules. Optional modules can be enabled or disabled in **Settings → App Modules**:
 
-- **Properties Manager** — properties, owners, tenants, contracts, rent, maintenance and reports.
-- **Staff Manager** — staff profiles, attendance and salary records.
-- **Stock Manager** — inventory, stock movements and quantity tracking.
-- **Vehicle Manager** — vehicles, fuel, expenses, service records and reports.
-- **Installment Manager** — installment contracts, schedules and payments.
-- **Committee** — committee members, contribution cycles, turns and payouts.
-- **My Partners** — partner profiles and linked records.
+- **Workspace** — documents, agreements and music-business workflows. Enabled by default.
+- **Properties Manager** — properties, tenants, contracts and related records.
+- **Staff Manager** — staff details and related records.
+- **Stock Manager** — inventory, purchases and stock levels.
+- **Vehicle Manager** — vehicles and related expenses.
+- **Installment Manager** — installment plans and payment schedules.
+- **Committee** — committee members and contribution records.
+- **My Partners** — partner details and shared records.
 - **Manage Parties** — centralized party and contact records.
-- **Exchange Rates** — view and manage currency exchange rates.
-- **Recycle Bin** — restore supported deleted records or permanently remove them.
 
-## Studio & AI Music
-
-Studio provides a music-creation workspace with:
-
-- AI-assisted song and lyrics generation, including Urdu and Saraiki guidance.
-- Recording and a music library.
-- Multitrack audio editing, MIDI piano roll and WAV/MIDI export.
-- Audio stem separation.
-- User-imported ONNX-based RVC voice-conversion workflows, subject to permission.
-- Handoff of generated or recorded media to Workspace Content ID.
+**Exchange Rates** and **Recycle Bin** are available from App Modules independently of the optional-module switches.
 
 ## Shared App Features
 
-- App-wide search and navigation.
-- Multi-currency wallets, transaction conversion details and exchange-rate management.
-- General preferences, language, appearance and fonts.
-- App lock with PIN and supported biometric unlock.
-- Reminders and notifications.
-- Shared form-sheet experience for supported create/edit forms.
-- Recycle Bin for supported record types.
+- Global navigation and shared search.
+- App settings, language and appearance preferences.
+- Local database-backed records and app-managed files.
+- Backup and Restore for app data.
+- Recycle Bin for supported deleted records.
+- Shared create/edit bottom-sheet infrastructure for supported forms.
+- App-wide notifications and security features where supported.
+
+## Technology
+
+- **Flutter / Dart** application.
+- **SQLite** local storage using `sqflite`.
+- **Shared Preferences** and **Flutter Secure Storage** for local preferences and protected values.
+- Firebase packages for the app's configured authentication and callable-function integrations.
+- PDF generation, file selection, printing and attachment handling.
+- Audio/video processing and playback packages for media workflows.
+- Android native integration for supported AI Music runtime capabilities.
+
+The dependency manifest in [`pubspec.yaml`](pubspec.yaml) is the source of truth for package versions and dependencies.
+
+## Development
+
+Requirements and platform setup depend on the target platform. For the current development target, install Flutter and the Android toolchain, then run these commands from the repository root:
+
+```bash
+flutter pub get
+flutter run
+```
+
+Run static analysis and automated tests:
+
+```bash
+flutter analyze
+flutter test
+```
+
+Build a release APK:
+
+```bash
+flutter build apk --release --no-tree-shake-icons
+```
+
+Android is the active development and APK-testing target. Other platform builds and workflows require their own toolchain and validation; a configured CI workflow alone does not establish release readiness.
 
 ## Developer Documentation
 
-Technical setup, code organization, testing, CI and platform guidance are maintained separately:
-
-- [Developer Guide](docs/DEVELOPER_GUIDE.md)
-- [Cross-platform Architecture](docs/CROSS_PLATFORM_ARCHITECTURE.md)
-- [Application Architecture](lib/README.md)
+- [Developer Guide](docs/DEVELOPER_GUIDE.md) — setup, source organization, tests, CI and platform status.
+- [Cross-platform Architecture](docs/CROSS_PLATFORM_ARCHITECTURE.md) — shared-codebase principles and platform validation.
+- [Application Architecture](lib/README.md) — source structure, module ownership and data boundaries.
+- [AI Music engine setup](docs/AI_MUSIC_ENGINE_SETUP.md) — AI Music runtime and setup notes.
 - [All technical documents](docs/)
 
 ## Repository

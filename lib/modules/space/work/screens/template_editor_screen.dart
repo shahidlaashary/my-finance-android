@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -111,7 +111,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       );
       return;
     }
-    final selected = await BottomSheet.show<ManagedFontOption>(
+    final selected = await AppBottomSheet.show<ManagedFontOption>(
       context: context,
       useRootNavigator: true,
       showDragHandle: true,
@@ -135,7 +135,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   }
 
   Future<void> _chooseField() async {
-    final field = await BottomSheet.show<MapEntry<String, String>>(
+    final field = await AppBottomSheet.show<MapEntry<String, String>>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -287,7 +287,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         }
       } catch (_) {}
     }
-    final selected = await BottomSheet.show<String>(
+    final selected = await AppBottomSheet.show<String>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -679,7 +679,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       'Payment Schedule': ['Payment', 'Due Date', 'Amount', 'Status'],
       'Properties': ['Property', 'Location', 'Monthly Rent', 'Term'],
     };
-    final selected = await BottomSheet.show<String>(
+    final selected = await AppBottomSheet.show<String>(
       context: context,
       useRootNavigator: true,
       showDragHandle: true,
@@ -837,7 +837,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       );
       return;
     }
-    final selected = await BottomSheet.show<Map<String, dynamic>>(
+    final selected = await AppBottomSheet.show<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -1469,7 +1469,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onPressed: embedContext.readOnly ? null : () async {
-            final action = await BottomSheet.show<String>(
+            final action = await AppBottomSheet.show<String>(
               context: context,
       useRootNavigator: true,
               showDragHandle: true,

@@ -176,7 +176,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       controller: targetController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: decoration('Target Amount', Icons.savings_outlined),
-                      validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid target amount' : null; },
+                      validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid target amount', 'درست ہدف کی رقم درج کریں۔') : null; },
                     )),
                     SizedBox(width: 10),
                     Expanded(child: DropdownButtonFormField<int?>(
@@ -259,7 +259,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       onPressed: () async {
                         if (!formKey.currentState!.validate()) return;
                         if (startDate.isAfter(targetDate)) {
-                          _message('Start date cannot be after target date.');
+                          _message(appText(context, 'Start date cannot be after target date.', 'آغاز کی تاریخ ہدف کی تاریخ کے بعد نہیں ہو سکتی۔'));
                           return;
                         }
                         try {
@@ -290,7 +290,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           if (!sheetContext.mounted) return;
                           Navigator.pop(sheetContext);
                           await _loadData(showLoading: false);
-                          _message(goal == null ? 'Savings goal created.' : 'Savings goal updated.');
+                          _message(goal == null ? appText(context, 'Savings goal created.', 'بچت کا ہدف بنا دیا گیا۔') : appText(context, 'Savings goal updated.', 'بچت کا ہدف اپ ڈیٹ ہو گیا۔'));
                         } catch (e) { _message('Error: $e'); }
                       }))]),
                 ]))));;
@@ -303,7 +303,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
   ) async {
     if (goal.id == null) return;
     if (goal.walletId == null) {
-      _message('Please edit this goal and select a linked wallet first.');
+      _message(appText(context, 'Please edit this goal and select a linked wallet first.', 'پہلے اس ہدف میں ترمیم کریں اور منسلک والٹ منتخب کریں۔'));
       return;
     }
     final controller = TextEditingController();
@@ -351,7 +351,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       } else {
       }
       await _loadData(showLoading: false);
-      _message('Savings contribution added.');
+      _message(appText(context, 'Savings contribution added.', 'بچت کی رقم شامل کر دی گئی۔'));
     } catch (e) {
       _message('Error adding savings: $e');
     }
@@ -398,7 +398,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         amount: amount,
       );
       await _loadData(showLoading: false);
-      _message('Withdrawal completed.');
+      _message(appText(context, 'Withdrawal completed.', 'رقم نکالنے کا عمل مکمل ہو گیا۔'));
     } catch (e) {
       _message('Error withdrawing savings: $e');
     }
@@ -433,7 +433,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     try {
       await GoalsService.deleteGoal(goal.id!);
       await _loadData(showLoading: false);
-      _message('Savings goal deleted.');
+      _message(appText(context, 'Savings goal deleted.', 'بچت کا ہدف حذف کر دیا گیا۔'));
     } catch (e) {
       _message('Error deleting goal: $e');
     }

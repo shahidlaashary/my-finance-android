@@ -37,6 +37,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
   final transferFeeController = TextEditingController();
   final foreignAmountController = TextEditingController();
   final exchangeRateController = TextEditingController();
+  final descriptionController = TextEditingController();
   final noteController = TextEditingController();
 
   final ImagePicker _imagePicker = ImagePicker();
@@ -86,6 +87,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     transferFeeController.dispose();
     foreignAmountController.dispose();
     exchangeRateController.dispose();
+    descriptionController.dispose();
     noteController.dispose();
     super.dispose();
   }
@@ -739,6 +741,14 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     );
   }
 
+  Widget _descriptionField() {
+    return TextFormField(
+      controller: descriptionController,
+      maxLines: 1,
+      decoration: decoration('Description (Optional)', icon: Icons.description_outlined),
+    );
+  }
+
   Widget _notesField() {
     return TextFormField(
       controller: noteController,
@@ -928,6 +938,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
         transferFee: transferFee,
         category: isTransfer ? '' : selectedCategory,
         note: noteController.text.trim(),
+        description: descriptionController.text.trim(),
         date: selectedDate.toIso8601String(),
         foreignCurrency: foreignIncomeEnabled ? selectedForeignCurrency : null,
         foreignAmount: foreignAmount,
@@ -1131,9 +1142,13 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                 ),
               ],
               SizedBox(height: 12),
+              _descriptionField(),
+              SizedBox(height: 12),
               _notesField(),
             ] else ...[
               foreignIncomeEnabled ? _walletAmountField() : _amountField(),
+              const SizedBox(height: 12),
+              _descriptionField(),
               const SizedBox(height: 12),
               _walletField(),
               const SizedBox(height: 12),

@@ -322,7 +322,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
         Expanded(
           child: SizedBox(
             height: 50,

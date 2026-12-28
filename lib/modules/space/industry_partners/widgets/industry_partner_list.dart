@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -12,7 +13,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
     required List<(String, String)> fields,
   }) async {
     if (!mounted) return;
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

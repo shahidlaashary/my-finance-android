@@ -1304,7 +1304,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   Future<void> _delete(Map<String,dynamic> wallet) async {
     final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
       title: Text(appText(context,'Delete Wallet?','والٹ حذف کریں؟')),
-      content: Text('Delete "${wallet['name']}"? This cannot be undone here.'),
+      content: Text('${appText(context, 'Delete', 'حذف کریں')} "${wallet['name']}"؟ ${appText(context, 'This cannot be undone here.', 'یہ عمل یہاں واپس نہیں ہو سکتا۔')}'),
       actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(appText(context,'Cancel','منسوخ کریں'))),
         FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(appText(context,'Delete','حذف کریں')))]));
     if(yes!=true)return;

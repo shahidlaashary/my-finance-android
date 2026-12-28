@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -640,7 +640,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     );
 
   Future<void> _showDeviceModelsSheet() async {
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

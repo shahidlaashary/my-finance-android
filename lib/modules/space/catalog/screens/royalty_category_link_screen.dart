@@ -273,7 +273,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                 color: colors.onPrimaryContainer,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

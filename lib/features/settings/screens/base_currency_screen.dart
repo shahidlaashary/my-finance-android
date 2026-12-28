@@ -194,7 +194,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                   .compareTo(_currencyCountries[b] ?? b));
             return Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisSize: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppBottomSheet.header(
                   title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),

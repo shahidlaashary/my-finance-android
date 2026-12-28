@@ -2674,6 +2674,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Your PIN is stored as a salted hash in secure device storage. Biometric unlock uses the security system built into your device; your PIN remains available as a backup.': 'تہاݙا PIN محفوظ ڈیوائس سٹوریج وچ salted hash دی صورت وچ محفوظ اے۔ بایومیٹرک ان لاک ڈیوائس دے سکیورٹی نظام نوں ورتدا اے؛ تہاݙا PIN متبادل دے طور تے موجود رہندا اے۔',
     'Keep your records safe with regular backups.': 'باقاعدہ بیک اپ نال اپݨا ریکارڈ محفوظ رکھو۔',
     'Keeps 7 newest backups. A due backup runs when the app starts.': 'نویے 7 بیک اپ رکھدا اے۔ مقررہ بیک اپ ایپ شروع تھیوݨ تے چلدے۔',
+    'Net Savings': 'خالص بچت',
     'Unable to save language:': 'ٻولی محفوظ کائنی تھی سڳی:',
   },
   'sd': {

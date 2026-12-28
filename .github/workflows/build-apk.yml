@@ -25,6 +25,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Setup Node for the pinned QVAC worker build
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -39,34 +43,11 @@ jobs:
           fi
       - name: Apply repository Android configuration
         run: python3 .github/scripts/configure_android.py
-      - name: Restore pinned QVAC Android runtime cache
+      - name: Restore minimal QVAC Android runtime cache
         uses: actions/cache@v4
         with:
           path: android/qvac-maven
-          key: qvac-android-0.25.2-f225f30adad309d0e23d8dc7e814f54b90c5f4ae0146c8afd83f9545414bfea8
-      - name: Download and verify pinned QVAC Android all-capabilities runtime
-        run: |
-          set -euo pipefail
-          if [ -s android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom ]; then
-            echo "Using checksum-keyed cached QVAC Maven runtime."
-          else
-            archive="$RUNNER_TEMP/qvac-sdk-android-0.25.2-maven.zip"
-            extracted="$RUNNER_TEMP/qvac-sdk-android"
-            mkdir -p "$extracted" android/qvac-maven
-            curl --fail --location --retry 3 --retry-delay 2 \
-              "https://github.com/tetherto/qvac/releases/download/sdk-v0.25.2/qvac-sdk-android-0.25.2-maven.zip" \
-              --output "$archive"
-            echo "f225f30adad309d0e23d8dc7e814f54b90c5f4ae0146c8afd83f9545414bfea8  $archive" | sha256sum --check
-            unzip -q "$archive" -d "$extracted"
-            pom="$(find "$extracted" -path '*/io/tether/qvac-sdk-android/0.25.2/*.pom' -print -quit)"
-            if [ -z "$pom" ]; then
-              echo "Pinned QVAC Android runtime Maven artifact was not found in the verified archive."
-              exit 1
-            fi
-            repository_root="${pom%%/io/tether/qvac-sdk-android/*}"
-            cp -a "$repository_root"/. android/qvac-maven/
-          fi
-          test -s android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom
+          key: qvac-android-0.25.2-finance-${{ hashFiles('.github/qvac/finance-runtime.json') }}-30698063cdc04c52772eca2c6ac2275bc7a4f9c0
       - name: Save generated Android project to repository
         run: |
           if [ -z "$(git ls-files android)" ]; then
@@ -143,6 +124,47 @@ jobs:
           else
             echo "Using cached Android NDK 29.0.14206865 and CMake 3.22.1."
           fi
+      - name: Build minimal QVAC audio-generation and lyrics runtime
+        run: |
+          set -euo pipefail
+          runtime_pom="android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom"
+          if [ ! -s "$runtime_pom" ]; then
+            qvac_source="$RUNNER_TEMP/qvac-sdk-source"
+            git clone --depth 1 --branch sdk-v0.25.2 https://github.com/tetherto/qvac.git "$qvac_source"
+            expected_commit="30698063cdc04c52772eca2c6ac2275bc7a4f9c0"
+            actual_commit="$(git -C "$qvac_source" rev-parse HEAD)"
+            test "$actual_commit" = "$expected_commit"
+            cp .github/qvac/finance-runtime.json "$qvac_source/packages/sdk-kotlin/qvac.config.json"
+            (
+              cd "$qvac_source/packages/sdk-kotlin"
+              bash ./gradlew publishSdkToBuildRepository -PqvacProfile=aio --no-daemon
+            )
+            source_repository="$qvac_source/packages/sdk-kotlin/build/maven-repository"
+            test -s "$source_repository/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom"
+            mkdir -p android/qvac-maven
+            cp -a "$source_repository"/. android/qvac-maven/
+          else
+            echo "Using cached minimal QVAC runtime built from the pinned source and profile."
+          fi
+          test -s "$runtime_pom"
+          runtime_aar="android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.aar"
+          test -s "$runtime_aar"
+          python3 - "$runtime_aar" <<'PY'
+          import json
+          import sys
+          import zipfile
+
+          expected = {
+              "@qvac/sdk/audiogen-ggml/plugin",
+              "@qvac/sdk/llamacpp-completion/plugin",
+          }
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              profile = json.loads(archive.read("assets/qvac/profile.json"))
+          actual = set(profile.get("plugins", []))
+          if actual != expected:
+              raise SystemExit(f"Unexpected QVAC plugins: {sorted(actual)}")
+          print("Verified minimal QVAC profile: on-device audio generation + LLM lyrics only.")
+          PY
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v6
         with:

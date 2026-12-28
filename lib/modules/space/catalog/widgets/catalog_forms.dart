@@ -871,7 +871,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
-                    suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1579,7 +1578,6 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelText: appText(context, 'Territories', 'علاقے'),
           helperText: appText(context, 'Select regions or individual countries.', 'علاقے یا انفرادی ممالک منتخب کریں۔'),
           suffixIcon: const Icon(Icons.arrow_drop_down),
-          suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
         )),
         child: _availableTerritories.isEmpty
             ? Text(appText(context, 'No territories added yet.', 'ابھی کوئی علاقہ شامل نہیں کیا گیا۔'))
@@ -1947,7 +1945,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                   labelText: scopeLabel,
                                   suffixIcon: const Icon(Icons.arrow_drop_down),
-                                  suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
                                 )),
                                 child: Text(
                                   _availableTerritories.isEmpty

@@ -2675,6 +2675,11 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Keep your records safe with regular backups.': 'باقاعدہ بیک اپ نال اپݨا ریکارڈ محفوظ رکھو۔',
     'Keeps 7 newest backups. A due backup runs when the app starts.': 'نویے 7 بیک اپ رکھدا اے۔ مقررہ بیک اپ ایپ شروع تھیوݨ تے چلدے۔',
     'Net Savings': 'خالص بچت',
+    'Edit Loan': 'قرض وچ تبدیلی کرو',
+    'Start': 'شروع',
+    'Set Due Date': 'واجب تاریخ مقرر کرو',
+    'Due': 'واجب',
+    'Could not load payment entries': 'ادائیگی دے اندراج لوڈ کائنی تھی سکئے',
     'Unable to save language:': 'ٻولی محفوظ کائنی تھی سڳی:',
   },
   'sd': {

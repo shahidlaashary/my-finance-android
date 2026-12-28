@@ -481,12 +481,6 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   Widget _releaseTitleField() {
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
-      borderSide: BorderSide(
-        color: _releaseTitleRequiredError ? errorColor : Theme.of(context).colorScheme.outline,
-      ),
-    );
     return Padding(
       padding: EdgeInsets.zero,
       child: TextFormField(
@@ -514,46 +508,6 @@ class _CatalogFormsState extends State<CatalogForms> {
       {bool required = false}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
-    return Padding(
-    padding: EdgeInsets.zero,
-    child: TextFormField(
-      controller: controller,
-      readOnly: true,
-      onTap: () => _pickDate(controller),
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
-        labelText: hasError ? appText(context, 'Required', 'ضروری ہے') : appText(context, label, label),
-        labelStyle: hasError ? TextStyle(color: errorColor) : null,
-        floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-        errorStyle: const TextStyle(height: 0, fontSize: 0),
-        hintText: appText(context, 'MM/DD/YYYY', 'MM/DD/YYYY'),
-        suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
-        suffixIconConstraints: AppBottomSheet.fieldSuffixIconConstraints,
-      )),
-      validator: (value) =>
-          required && (value == null || value.trim().isEmpty) ? 'Required' : null,
-    ),
-  );
-  }
-
-  Widget _field(TextEditingController c, String label, {bool required = false,
-    int lines = 1, TextInputType? keyboard,
-    TextCapitalization capitalization = TextCapitalization.sentences,
-    String? Function(String?)? validator}) => Padding(
-      padding: EdgeInsets.zero,
-      child: TextFormField(
-        controller: c, maxLines: lines, keyboardType: keyboard,
-        textCapitalization: capitalization,
-        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
-          labelText: _showValidationErrors && required && c.text.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : appText(context, label, label),
-          labelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-          floatingLabelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-          errorStyle: const TextStyle(height: 0, fontSize: 0),
-        ), multiline: lines > 1),
-        onChanged: (_) { if (_showValidationErrors) setState(() {}); },
-        validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
-      ),
-    );
   Widget _artistField(
     TextEditingController controller,
     String label, {
@@ -565,8 +519,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     final validationMessage = _showValidationErrors ? validator?.call(controller.text) : null;
     final hasError = validationMessage != null;
     final colors = Theme.of(context).colorScheme;
-    OutlineInputBorder border(Color color) => AppBottomSheet.fieldBorder(color);
-    final outline = border(hasError ? colors.error : colors.outline);
     return TextFormField(
       controller: controller,
       maxLines: lines,
@@ -590,27 +542,6 @@ class _CatalogFormsState extends State<CatalogForms> {
       ValueChanged<T?> onChanged, {bool required = false}) {
     final hasError = _showValidationErrors && required && value == null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(
-      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
-    ));
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: DropdownButtonFormField<T>(
-        initialValue: value, isExpanded: true,
-        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
-          labelText: hasError ? appText(context, 'Required', 'ضروری ہے') : appText(context, label, label),
-          labelStyle: hasError ? TextStyle(color: errorColor) : null,
-          floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-          errorStyle: const TextStyle(height: 0, fontSize: 0),
-        )),
-        items: items,
-        onChanged: (next) {
-          onChanged(next);
-          if (_showValidationErrors) setState(() {});
-        },
-        validator: (v) => required && v == null ? 'Required' : null,
-      ),
-    );
   }
 
   Widget _releaseArtistDropdown(String label, String? value, ValueChanged<String?> onChanged) =>

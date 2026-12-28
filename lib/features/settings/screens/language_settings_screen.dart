@@ -31,7 +31,7 @@ class LanguageSettingsScreen extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${appText(context, 'Unable to save language:', 'ٻولی محفوظ کائنی تھی سڳی:')} $error'),
+          content: Text('${appText(context, 'Unable to save language:', 'زبان محفوظ نہیں ہو سکی:')} $error'),
         ),
       );
     }
@@ -168,7 +168,7 @@ class LanguageSettingsScreen extends StatelessWidget {
                       appText(
                         context,
                         'Changing the language also changes the app text direction.',
-                        'ٻولی بدلݨ نال ایپ دے متن دی سمت وی بدل ویندی اے۔',
+                        'زبان تبدیل کرنے سے ایپ کے متن کی سمت بھی تبدیل ہو جاتی ہے۔',
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

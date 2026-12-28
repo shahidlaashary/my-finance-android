@@ -1344,9 +1344,9 @@ class _CatalogFormsState extends State<CatalogForms> {
           _releaseTitleField(),
           LayoutBuilder(
             builder: (context, constraints) {
-              const fieldHeight = AppBottomSheet.fieldHeight;
               const artworkSize =
-                  fieldHeight * 3 + AppBottomSheet.fieldVerticalGap * 2;
+                  AppBottomSheet.fieldHeight * 3 +
+                  AppBottomSheet.fieldVerticalGap * 2;
               final inputPadding = AppBottomSheet.fieldContentPadding;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

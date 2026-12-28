@@ -251,9 +251,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     }).toList();
   }
 
-  InputDecoration _decoration(String label, IconData icon) => AppBottomSheet.fieldDecoration(context, InputDecoration(
+  InputDecoration _decoration(String label, IconData icon, {bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(
     labelText: label, prefixIcon: Icon(icon, size: 19),
-  ));
+  ), multiline: multiline);
 
   Widget _sheetFrame(BuildContext context, Widget child) {
     return Padding(
@@ -306,7 +306,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               Expanded(child: InkWell(borderRadius: BorderRadius.circular(12), onTap: () async { final d = await showDatePicker(context: context, initialDate: purchaseDate, firstDate: DateTime(1950), lastDate: DateTime(2100)); if (d != null) setSheet(() => purchaseDate = d); }, child: InputDecorator(decoration: _decoration('Purchase Date', Icons.calendar_month_outlined), child: Text(DateFormat('dd MMM yyyy').format(purchaseDate), style: TextStyle(fontSize: 13))))),
             ]),
             SizedBox(height: AppBottomSheet.fieldVerticalGap),
-            TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes', Icons.notes_rounded)),
+            TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes', Icons.notes_rounded, multiline: true)),
             SizedBox(height: 16),
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "منسوخ کریں")))),
@@ -382,7 +382,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text('${w['name']} • ${w['currency']}'))).toList(),
               onChanged: (v) { if (v != null) setSheet(() => walletId = v); }),
             SizedBox(height: AppBottomSheet.fieldVerticalGap),
-            TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes / Memo', Icons.notes_rounded)),
+            TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes / Memo', Icons.notes_rounded, multiline: true)),
             SizedBox(height: 16),
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "منسوخ کریں")))),
@@ -454,7 +454,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             DropdownButtonFormField<int>(value: walletId, isExpanded: true, decoration: _decoration('Pay from Wallet', Icons.account_balance_wallet_outlined),
               items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text('${w['name']} • ${w['currency']}'))).toList(), onChanged: (v) { if (v != null) setSheet(() => walletId = v); }),
             SizedBox(height: AppBottomSheet.fieldVerticalGap),
-            TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes / Memo', Icons.notes_rounded)),
+            TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes / Memo', Icons.notes_rounded, multiline: true)),
             SizedBox(height: 16),
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "منسوخ کریں")))),
@@ -513,7 +513,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               Expanded(child: TextFormField(controller: dueOdo, keyboardType: TextInputType.number, decoration: _decoration('Due at KM (optional)', Icons.speed_rounded), validator: (v) { if ((v ?? '').trim().isEmpty) return null; final n = double.tryParse(v!); return n == null || !n.isFinite || n <= 0 ? 'Enter valid KM' : null; })),
             ]),
             SizedBox(height: AppBottomSheet.fieldVerticalGap),
-            TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes', Icons.notes_rounded)),
+            TextFormField(controller: notes, maxLines: 2, decoration: _decoration('Notes', Icons.notes_rounded, multiline: true)),
             SizedBox(height: 16),
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheet), child: Text(appText(context, "Cancel", "منسوخ کریں")))),
@@ -875,7 +875,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var vehicleType='Car', vehicleFuel='Petrol', fuelVehicle=_vehicles.isEmpty?0:_vehicles.first['id'] as int, fuelWallet=_wallets.isEmpty?0:_wallets.first['id'] as int, expenseVehicle=_vehicles.isEmpty?0:_vehicles.first['id'] as int, expenseWallet=_wallets.isEmpty?0:_wallets.first['id'] as int, reminderVehicle=_vehicles.isEmpty?0:_vehicles.first['id'] as int;
     var vehicleDate=DateTime.now(), fuelDate=DateTime.now(), expenseDate=DateTime.now(), reminderDate=DateTime.now().add(const Duration(days:30));
     var fullTank=true, unit='L', category=_expenseCategories.first;
-    Widget gap([double h=12])=>SizedBox(height:h);
+    Widget gap([double h=AppBottomSheet.fieldVerticalGap])=>SizedBox(height:h);
     Widget date(String label,DateTime value,void Function(DateTime) set,BuildContext c)=>InkWell(onTap:()async{final d=await showDatePicker(context:c,initialDate:value,firstDate:DateTime(1950),lastDate:DateTime(2100));if(d!=null)set(d);},child:InputDecorator(decoration:_decoration(label,Icons.calendar_month),child:Text(DateFormat('dd MMM yyyy').format(value))));
     String heading()=>switch(tab){'Vehicle'=>'Add Vehicle','Fuel'=>'Add Fuel Entry','Expense'=>'Add Vehicle Expense','Reminder'=>'Add Service Reminder',_=>'Add'};
     Widget form(BuildContext c,StateSetter upd){
@@ -884,7 +884,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         gap(),Row(children:[Expanded(child:DropdownButtonFormField<String>(value:vehicleType,decoration:_decoration('Vehicle Type',Icons.category),items:_vehicleTypes.map((x)=>DropdownMenuItem(value:x,child:Text(x))).toList(),onChanged:(x){if(x!=null)upd(()=>vehicleType=x);})),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:DropdownButtonFormField<String>(value:vehicleFuel,decoration:_decoration('Fuel Type',Icons.local_gas_station),items:_fuelTypes.map((x)=>DropdownMenuItem(value:x,child:Text(x))).toList(),onChanged:(x){if(x!=null)upd(()=>vehicleFuel=x);} ))]),
         gap(),Row(children:[Expanded(child:TextFormField(controller:cs[1],decoration:_decoration('Company / Model',Icons.car_repair))),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:TextFormField(controller:cs[2],decoration:_decoration('Registration Number',Icons.confirmation_number)))]),
         gap(),Row(children:[Expanded(child:TextFormField(controller:cs[3],keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:_decoration('Purchase Price (optional)',Icons.payments),validator:(v){if((v??'').isEmpty)return null;final n=double.tryParse(v!);return n==null||n<0?'Invalid price':null;})),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:date('Purchase Date',vehicleDate,(d)=>upd(()=>vehicleDate=d),c))]),
-        gap(),TextFormField(controller:cs[4],maxLines:2,decoration:_decoration('Notes',Icons.notes)),
+        gap(),TextFormField(controller:cs[4],maxLines:2,decoration:_decoration('Notes',Icons.notes, multiline:true)),
       ]));
       if(tab=='Fuel')return Form(key:keys[tab],child:Column(children:[
         if(_vehicles.isEmpty||_wallets.isEmpty)Text(_vehicles.isEmpty?'Please add a vehicle first.':'Please add a wallet first.')
@@ -894,7 +894,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         gap(6),Text('${appText(context, 'Total Fuel Cost', 'ایندھن کی کل لاگت')}: '+_amount((double.tryParse(cs[6].text)??0)*(double.tryParse(cs[7].text)??0)),style:TextStyle(color:_green,fontWeight:FontWeight.bold)),
         CheckboxListTile(contentPadding:EdgeInsets.zero,value:fullTank,onChanged:(v)=>upd(()=>fullTank=v??false),title:Text(appText(context, 'Full tank / charge', 'مکمل ٹینک / چارج')),dense:true),
         Row(children:[Expanded(child:TextFormField(controller:cs[8],decoration:_decoration('Fuel Station (optional)',Icons.store))),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:DropdownButtonFormField<int>(value:fuelWallet,decoration:_decoration('Pay from Wallet',Icons.account_balance_wallet),items:_wallets.map((w)=>DropdownMenuItem(value:w['id'] as int,child:Text(w['name'].toString()+' • '+w['currency'].toString()))).toList(),onChanged:(v){if(v!=null)upd(()=>fuelWallet=v);}))]),
-        gap(),TextFormField(controller:cs[9],maxLines:2,decoration:_decoration('Notes / Memo',Icons.notes)),
+        gap(),TextFormField(controller:cs[9],maxLines:2,decoration:_decoration('Notes / Memo',Icons.notes, multiline:true)),
       ]));
       if(tab=='Expense')return Form(key:keys[tab],child:Column(children:[
         if(_vehicles.isEmpty||_wallets.isEmpty)Text(_vehicles.isEmpty?'Please add a vehicle first.':'Please add a wallet first.')
@@ -902,14 +902,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         gap(),Row(children:[Expanded(child:TextFormField(controller:cs[10],keyboardType:TextInputType.number,decoration:_decoration('Amount',Icons.currency_exchange),validator:(v){final n=double.tryParse(v??'');return n==null||n<=0?'Enter amount':null;})),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:DropdownButtonFormField<String>(value:category,decoration:_decoration('Category',Icons.category),items:_expenseCategories.map((x)=>DropdownMenuItem(value:x,child:Text(x))).toList(),onChanged:(x){if(x!=null)upd(()=>category=x);} ))]),
         gap(),Row(children:[Expanded(child:TextFormField(controller:cs[11],keyboardType:TextInputType.number,decoration:_decoration('Odometer (KM)',Icons.speed),validator:(v){final n=double.tryParse(v??'');return n==null||n<0?'Enter KM':null;})),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:date('Date',expenseDate,(d)=>upd(()=>expenseDate=d),c))]),
         gap(),Row(children:[Expanded(child:TextFormField(controller:cs[12],decoration:_decoration('Workshop / Vendor',Icons.store))),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:DropdownButtonFormField<int>(value:expenseWallet,decoration:_decoration('Pay from Wallet',Icons.account_balance_wallet),items:_wallets.map((w)=>DropdownMenuItem(value:w['id'] as int,child:Text(w['name'].toString()+' • '+w['currency'].toString()))).toList(),onChanged:(v){if(v!=null)upd(()=>expenseWallet=v);}))]),
-        gap(),TextFormField(controller:cs[13],maxLines:2,decoration:_decoration('Notes / Memo',Icons.notes)),
+        gap(),TextFormField(controller:cs[13],maxLines:2,decoration:_decoration('Notes / Memo',Icons.notes, multiline:true)),
       ]));
       return Form(key:keys[tab],child:Column(children:[
         if(_vehicles.isEmpty)Text(appText(context, 'Please add a vehicle first.', 'براہِ کرم پہلے ایک گاڑی شامل کریں۔'))
         else DropdownButtonFormField<int>(value:reminderVehicle,decoration:_decoration('Vehicle',Icons.directions_car),items:_vehicles.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)upd(()=>reminderVehicle=v);}),
         gap(),TextFormField(controller:cs[14],decoration:_decoration('Reminder Title',Icons.notifications_active),validator:(v)=>(v??'').trim().isEmpty?'Enter title':null),
         gap(),Row(children:[Expanded(child:date('Due Date',reminderDate,(d)=>upd(()=>reminderDate=d),c)),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:TextFormField(controller:cs[15],keyboardType:TextInputType.number,decoration:_decoration('Due at KM (optional)',Icons.speed),validator:(v){if((v??'').trim().isEmpty)return null;final n=double.tryParse(v!);return n==null||n<=0?'Invalid KM':null;}))]),
-        gap(),TextFormField(controller:cs[16],maxLines:2,decoration:_decoration('Notes',Icons.notes)),
+        gap(),TextFormField(controller:cs[16],maxLines:2,decoration:_decoration('Notes',Icons.notes, multiline:true)),
       ]));
     }
     Future<void> saveTab(StateSetter upd, BuildContext sheet)async{
@@ -953,7 +953,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               ],
             ]);
           }),
-          const SizedBox(height:14),form(ctx,setSheet),const SizedBox(height:14),
+          const SizedBox(height: AppBottomSheet.fieldVerticalGap),form(ctx,setSheet),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           Row(children:[Expanded(child:OutlinedButton(onPressed:()=>Navigator.pop(sheet),child:Text(appText(context, 'Cancel', 'منسوخ کریں')))),const SizedBox(width: AppBottomSheet.fieldHorizontalGap),Expanded(child:ElevatedButton.icon(onPressed:_saving?null:()=>saveTab(setSheet,sheet),icon:const Icon(Icons.check_rounded),label:Text(appText(context, tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder', tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder')),style:ElevatedButton.styleFrom(backgroundColor:_green,foregroundColor:Theme.of(ctx).colorScheme.onPrimary,padding:const EdgeInsets.symmetric(vertical:13))))])
         ])));;
       }));

@@ -149,7 +149,7 @@ jobs:
               pnpm --filter @qvac/sdk exec tsc-alias -p tsconfig.alias.json
               prebuild_stage="$(mktemp -d)"
               trap 'rm -rf "$prebuild_stage"' EXIT
-              printf '%s\\n' '{"private":true}' > "$prebuild_stage/package.json"
+              printf '%s\n' '{"private":true}' > "$prebuild_stage/package.json"
               npm install --prefix "$prebuild_stage" --ignore-scripts --no-save --no-package-lock --legacy-peer-deps \\
                 @qvac/audiogen-ggml-android-arm64@0.12.1 \\
                 @qvac/fabric-android-arm64@0.34.0

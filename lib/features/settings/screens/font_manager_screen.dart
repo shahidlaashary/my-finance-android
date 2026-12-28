@@ -231,7 +231,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('Assign Categories - ${font.name}'),
+          title: Text('${appText(context, 'Assign Categories', 'زمرے مقرر کریں')} - ${font.name}'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: _categories.map((category) {
@@ -371,7 +371,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     });
     await _saveFonts();
     await _saveDeletedFonts();
-    _showMessage('${font.name} moved to Recently Deleted.');
+    _showMessage('${font.name} ${appText(context, 'moved to Recently Deleted.', 'حال ہی میں حذف شدہ فہرست میں منتقل ہو گیا۔')}');
   }
 
   Future<void> _restoreFont(_ManagedFont font) async {
@@ -391,7 +391,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(appText(context, "Delete Permanently?", "مستقل طور پر حذف کریں؟")),
-        content: Text('This will permanently remove "${font.name}" and cannot be undone.'),
+        content: Text('${appText(context, 'This will permanently remove', 'یہ مستقل طور پر حذف کر دے گا')} "${font.name}" ${appText(context, 'and cannot be undone.', 'اور یہ عمل واپس نہیں ہو سکتا۔')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "منسوخ کریں"))),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, "Delete Permanently", "مستقل طور پر حذف کریں"))),

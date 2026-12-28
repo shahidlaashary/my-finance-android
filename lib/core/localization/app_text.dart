@@ -2119,6 +2119,10 @@ const Map<String, Map<String, String>> _staffRecycleTranslations = {
 /// to English. Keep keys identical to the English source labels.
 const Map<String, Map<String, String>> _screenTranslations = {
   'ur': {
+    "Lending date": "قرض دینے کی تاریخ",
+    "Due date": "واپسی کی تاریخ",
+    "Add attachment": "منسلک فائل شامل کریں",
+    "Save Loan": "قرض محفوظ کریں",
     'Unable to load reports. Retry': "رپورٹس لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں",
     "Untitled evidence": "بلا عنوان ثبوت",
     "Evidence type": "ثبوت کی قسم",
@@ -2176,6 +2180,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ نہیں ہو سکا:'
   },
   'ar': {
+    "Lending date": "تاريخ الإقراض",
+    "Due date": "تاريخ الاستحقاق",
+    "Add attachment": "إضافة مرفق",
+    "Save Loan": "حفظ القرض",
     'Unable to load reports. Retry': "تعذر تحميل التقارير. حاول مرة أخرى",
     "Untitled evidence": "دليل بلا عنوان",
     "Evidence type": "نوع الدليل",
@@ -2233,6 +2241,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'تعذر حفظ الصنف:'
   },
   'hi': {
+    "Lending date": "ऋण देने की तारीख",
+    "Due date": "नियत तारीख",
+    "Add attachment": "अटैचमेंट जोड़ें",
+    "Save Loan": "ऋण सहेजें",
     'Unable to load reports. Retry': "रिपोर्ट लोड नहीं हो सकीं। फिर कोशिश करें",
     "Untitled evidence": "बिना शीर्षक का साक्ष्य",
     "Evidence type": "साक्ष्य का प्रकार",
@@ -2310,6 +2322,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ نئیں ہو سکیا:'
   },
   'skr': {
+    "Lending date": "قرض ݙیوݨ دی تاریخ",
+    "Due date": "واپسی دی تاریخ",
+    "Add attachment": "منسلک فائل شامل کرو",
+    "Save Loan": "قرض محفوظ کرو",
     'Unable to load reports. Retry': "رپورٹ لوڈ نہ تھی سڳیاں۔ ولدا کوشش کرو",
     "Untitled evidence": "بے عنوان ثبوت",
     "Evidence type": "ثبوت دی قسم",
@@ -2367,6 +2383,10 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ کائنی تھی سکیا:'
   },
   'sd': {
+    "Lending date": "قرض ڏيڻ جي تاريخ",
+    "Due date": "واپسي جي تاريخ",
+    "Add attachment": "منسلڪ فائل شامل ڪريو",
+    "Save Loan": "قرض محفوظ ڪريو",
     'Unable to load reports. Retry': "رپورٽون لوڊ نه ٿي سگهيون. ٻيهر ڪوشش ڪريو",
     "Untitled evidence": "بغير عنوان وارو ثبوت",
     "Evidence type": "ثبوت جو قسم",

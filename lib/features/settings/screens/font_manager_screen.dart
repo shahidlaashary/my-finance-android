@@ -415,17 +415,25 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   Future<void> _showRecentlyDeleted() async {
     await AppBottomSheet.show<void>(
       context: context,
-      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * 0.7,
-          child: _deletedFonts.isEmpty
-              ? Center(child: Text(appText(context, "Recently Deleted is empty.", "حال ہی میں حذف شدہ فہرست خالی ہے۔")))
-              : ListView(
-                  padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: appText(context, "Recently Deleted", "حال ہی میں حذف شدہ"),
+              onClose: () => Navigator.pop(sheetContext),
+            ),
+            if (_deletedFonts.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),
+                child: Text(appText(context, "Recently Deleted is empty.", "حال ہی میں حذف شدہ فہرست خالی ہے۔")),
+              )
+            else
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                   children: [
-                    Text(appText(context, "Recently Deleted", "حال ہی میں حذف شدہ"), style: Theme.of(sheetContext).textTheme.titleLarge),
-                    const SizedBox(height: 8),
                     Text(appText(context, "Fonts stay on this device until you permanently delete them.", "فونٹس اس ڈیوائس پر رہیں گے جب تک آپ انہیں مستقل طور پر حذف نہیں کرتے۔")),
                     const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                     ..._deletedFonts.map((font) => Card(
@@ -447,6 +455,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                     )),
                   ],
                 ),
+              ),
+          ],
         ),
       ),
     );
@@ -458,24 +468,29 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       if (!mounted) return;
       await AppBottomSheet.show<void>(
         context: context,
-        isScrollControlled: true,
         builder: (sheetContext) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(font.name,
-                  style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  )),
-                const SizedBox(height: 8),
-                Text(appText(context, "Included with app • ", "ایپ کے ساتھ شامل • ") + _categoriesForBuiltIn(font).join(' • ')),
-                const SizedBox(height: 14),
-                _fontPreviewSamples(font.family),
-              ],
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBottomSheet.header(
+                title: font.name,
+                onClose: () => Navigator.pop(sheetContext),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(appText(context, "Included with app • ", "ایپ کے ساتھ شامل • ") + _categoriesForBuiltIn(font).join(' • ')),
+                      const SizedBox(height: 14),
+                      _fontPreviewSamples(font.family),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -489,35 +504,40 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     if (!mounted) return;
     await AppBottomSheet.show<void>(
       context: context,
-      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(font.name,
-                  style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      )),
-              const SizedBox(height: 8),
-              Text('File: ${font.fileName}'),
-              Text('Format: ${p.extension(font.fileName).replaceFirst('.', '').toUpperCase()}'),
-              Text('Added: ${font.addedAt.toLocal().toString().split('.').first}'),
-              const SizedBox(height: 14),
-              _fontPreviewSamples(font.family),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pop(sheetContext);
-                  _editCategories(font);
-                },
-                icon: const Icon(Icons.category_outlined),
-                label: Text(appText(context, "Manage Categories", "زمرے منظم کریں")),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: font.name,
+              onClose: () => Navigator.pop(sheetContext),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('File: ${font.fileName}'),
+                    Text('Format: ${p.extension(font.fileName).replaceFirst('.', '').toUpperCase()}'),
+                    Text('Added: ${font.addedAt.toLocal().toString().split('.').first}'),
+                    const SizedBox(height: 14),
+                    _fontPreviewSamples(font.family),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(sheetContext);
+                        _editCategories(font);
+                      },
+                      icon: const Icon(Icons.category_outlined),
+                      label: Text(appText(context, "Manage Categories", "زمرے منظم کریں")),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -42,7 +42,7 @@ abstract final class AppBottomSheet {
       isDense: true,
       contentPadding: fieldContentPadding,
       suffixIconConstraints:
-          fieldSuffixIconConstraints,
+          decoration.suffixIconConstraints ?? fieldSuffixIconConstraints,
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),
       focusedBorder: fieldBorder(colors.primary),

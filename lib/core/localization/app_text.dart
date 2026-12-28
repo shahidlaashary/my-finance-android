@@ -1317,6 +1317,8 @@ const Map<String, Map<String, String>> _translations = {
     'Add an optional fee to this transfer': 'ایں منتقلی وچ اختیاری فیس شامل کرو',
     'Error loading assets:': 'اثاثے لوڈ کرݨ وچ خرابی:',
     'Unknown account': 'نامعلوم کھاتہ',
+    'Face / Finger Unlock': 'چہرے یا انگلی دے نشان نال ان لاک',
+    'अपने पक्षों और संपर्क रिकॉर्ड का प्रबंधन करें': 'آپݨیاں پارٹیاں تے رابطے دے ریکارڈ دا انتظام کرو',
   },
   'sd': {
     'Assets': 'اثاثا',

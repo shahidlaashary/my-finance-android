@@ -42,9 +42,6 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
       context: context,
       useSharedSurface: true,
       builder: (_) => StockItemFormScreen(item: item),
-      maxHeightFactor: .94,
-      keyboardHeightFactor: .95,
-      cornerRadius: 22,
     );
     if (saved == true && mounted) {
       await _load();

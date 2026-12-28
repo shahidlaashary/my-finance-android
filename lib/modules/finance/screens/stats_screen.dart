@@ -59,7 +59,6 @@ class _StatsScreenState extends State<StatsScreen> {
   List<Map<String, dynamic>> _trend = [];
   List<Map<String, dynamic>> _categories = [];
   Map<String, double> _totals = {'income': 0, 'expense': 0, 'net': 0};
-  int _transactionCount = 0;
   List<AssetsModel> _assets = [];
   List<BudgetsModel> _budgets = [];
   List<GoalsModel> _goals = [];
@@ -157,17 +156,6 @@ class _StatsScreenState extends State<StatsScreen> {
         endDate: end,
         currency: selected,
       );
-      final summary = await _reports.getSummary(
-        startDate: start,
-        endDate: end,
-      );
-      final selectedSummary = summary.where(
-        (row) => row['currency'].toString().toUpperCase() == selected.toUpperCase(),
-      );
-      final count = selectedSummary.isEmpty
-          ? 0
-          : (selectedSummary.first['transaction_count'] as num?)?.toInt() ?? 0;
-
       final trendStart = DateTime(DateTime.now().year, DateTime.now().month - 5, 1);
       final trend = await _reports.getMonthlyTrend(
         startDate: trendStart,
@@ -188,7 +176,6 @@ class _StatsScreenState extends State<StatsScreen> {
         _currency = selected;
         _balances = balances;
         _totals = totals;
-        _transactionCount = count;
         _trend = trend;
         _categories = categories;
         _assets = assets;
@@ -208,37 +195,6 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   String _money(Object? value) => _hideBalances ? '••••••' : _numberFormat.format((value as num?)?.toDouble() ?? 0);
-
-  Widget _metricCard({
-    required String title,
-    required String amount,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Expanded(
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(13),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: color, size: 21),
-              const SizedBox(height: 9),
-              Text(title, style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
-              const SizedBox(height: 4),
-              Text(
-                amount,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: color),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _sectionTitle(String title, {String? subtitle}) {
     return Padding(
@@ -801,22 +757,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           onChanged: (value) { if (value != null) setState(() => _currency = value); _loadData(); },
                         )),
                       ]),
-                      const SizedBox(height: 14),
-                      Text('$_currency overview', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 9),
-                      Row(children: [
-                        _metricCard(title: appText(context, 'Income', 'Income'), amount: _money(_totals['income']), icon: Icons.trending_up_rounded, color: Theme.of(context).colorScheme.secondary),
-                        const SizedBox(width: 9),
-                        _metricCard(title: appText(context, 'Expenses', 'Expenses'), amount: _money(_totals['expense']), icon: Icons.trending_down_rounded, color: Theme.of(context).colorScheme.error),
-                      ]),
-                      const SizedBox(height: 9),
-                      Row(children: [
-                        _metricCard(title: appText(context, 'Net Savings', 'Net Savings'), amount: _money(_totals['net']), icon: Icons.account_balance_wallet_outlined, color: Theme.of(context).colorScheme.primary),
-                        const SizedBox(width: 9),
-                        _metricCard(title: appText(context, 'Transactions', 'Transactions'), amount: _transactionCount.toString(), icon: Icons.receipt_long_outlined, color: Theme.of(context).colorScheme.secondary),
-                      ]),
-                      const SizedBox(height: 18),
-                      Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const SizedBox(height: 18),                      Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         _sectionTitle(appText(context, 'Monthly Trend', 'Monthly Trend'), subtitle: appText(context, 'Last 6 months', 'Last 6 months')),
                         _buildTrend(),
                       ]))),

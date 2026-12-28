@@ -8,6 +8,9 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 /// the app-wide sizing and optional shared surface/header styling.
 abstract final class AppBottomSheet {
   /// Shared geometry and decoration for every bottom-sheet form field.
+  static const double sheetRadius = 20;
+  static const double maxHeightFactor = .70;
+  static const double keyboardMaxHeightFactor = .80;
   static const double fieldHeight = 48;
   static const double fieldVerticalGap = 10;
   static const double fieldHorizontalGap = 10;
@@ -38,8 +41,7 @@ abstract final class AppBottomSheet {
     InputDecoration decoration, {
     bool multiline = false,
   }) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     final sharedDecorationTheme = fieldDecorationTheme(context);
     TextStyle? sharedTextStyle(TextStyle? override, TextStyle? shared) {
       return shared?.copyWith(color: override?.color) ?? override;
@@ -67,22 +69,23 @@ abstract final class AppBottomSheet {
   /// Common Material input decoration defaults; field labels and affordances
   /// remain specific to each field.
   static InputDecorationTheme fieldDecorationTheme(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Theme.of(context).inputDecorationTheme.copyWith(
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return theme.inputDecorationTheme.copyWith(
       constraints: fieldConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
       prefixIconConstraints: fieldPrefixIconConstraints,
       suffixIconConstraints: fieldSuffixIconConstraints,
-      labelStyle: Theme.of(context).inputDecorationTheme.labelStyle ??
-          Theme.of(context).textTheme.bodySmall,
+      labelStyle: theme.inputDecorationTheme.labelStyle ??
+          theme.textTheme.bodySmall,
       floatingLabelStyle:
-          Theme.of(context).inputDecorationTheme.floatingLabelStyle ??
-              Theme.of(context).textTheme.bodySmall,
-      hintStyle: Theme.of(context).inputDecorationTheme.hintStyle ??
-          Theme.of(context).textTheme.bodySmall,
-      helperStyle: Theme.of(context).inputDecorationTheme.helperStyle ??
-          Theme.of(context).textTheme.bodySmall,
+          theme.inputDecorationTheme.floatingLabelStyle ??
+              theme.textTheme.bodySmall,
+      hintStyle: theme.inputDecorationTheme.hintStyle ??
+          theme.textTheme.bodySmall,
+      helperStyle: theme.inputDecorationTheme.helperStyle ??
+          theme.textTheme.bodySmall,
       errorStyle: const TextStyle(height: 0, fontSize: 0),
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),
@@ -137,8 +140,8 @@ abstract final class AppBottomSheet {
                 .clamp(0.0, screenHeight)
                 .toDouble();
         final maxHeight = keyboardHeight > 0
-            ? availableHeight * .80
-            : screenHeight * .70;
+            ? availableHeight * AppBottomSheet.keyboardMaxHeightFactor
+            : screenHeight * AppBottomSheet.maxHeightFactor;
 
         Widget content = builder(sheetContext);
         content = Theme(
@@ -166,7 +169,7 @@ abstract final class AppBottomSheet {
                   ? Theme.of(sheetContext).colorScheme.surface
                   : backgroundColor,
               borderRadius: BorderRadius.vertical(
-                top: Radius.circular(20),
+                top: Radius.circular(sheetRadius),
               ),
             ),
             clipBehavior: Clip.antiAlias,

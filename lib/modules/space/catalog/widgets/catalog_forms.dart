@@ -720,7 +720,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
         Expanded(
           child: Column(
             children: [

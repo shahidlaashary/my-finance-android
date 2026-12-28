@@ -105,7 +105,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               }),
             DropdownButtonFormField<String>(
               value: provider.isEmpty ? null : provider,
-              decoration: InputDecoration(labelText: method == 'direct' ? appText(context, 'Store / Platform', 'Store / Platform') : appText(context, 'Distributor', 'Distributor')),
+              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: method == 'direct' ? appText(context, 'Store / Platform', 'Store / Platform') : appText(context, 'Distributor', 'Distributor'))),
               items: providers.map((p) => DropdownMenuItem(value: p['id'].toString(), child: Text(p['name'].toString()))).toList(),
               onChanged: (v) => refresh(() => provider = v ?? ''),
               validator: (v) => v == null ? appText(context, 'Select a provider', 'Select a provider') : null,
@@ -137,12 +137,12 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                   }).toList(),
               ),
             ],
-            TextFormField(controller: name, decoration: InputDecoration(labelText: appText(context, 'Integration Name', 'Integration Name')),
+            TextFormField(controller: name, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Integration Name', 'Integration Name'))),
               validator: (v) => (v ?? '').trim().isEmpty ? appText(context, 'Required', 'Required') : null),
-            TextFormField(controller: account, decoration: InputDecoration(labelText: appText(context, 'Account / Partner Name', 'Account / Partner Name'))),
-            TextFormField(controller: url, decoration: InputDecoration(labelText: appText(context, 'API Base URL', 'API Base URL')), keyboardType: TextInputType.url),
+            TextFormField(controller: account, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Account / Partner Name', 'Account / Partner Name')))),
+            TextFormField(controller: url, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'API Base URL', 'API Base URL'))), keyboardType: TextInputType.url),
             DropdownButtonFormField<String>(
-              value: auth, decoration: InputDecoration(labelText: appText(context, 'Authentication Type', 'Authentication Type')),
+              value: auth, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Authentication Type', 'Authentication Type'))),
               items: [
                 DropdownMenuItem(value: 'api_key', child: Text(appText(context, 'API Key', 'API Key'))),
                 DropdownMenuItem(value: 'oauth2', child: Text(appText(context, 'OAuth 2.0', 'OAuth 2.0'))),
@@ -151,28 +151,28 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               ],
               onChanged: (v) => refresh(() => auth = v ?? 'api_key'),
             ),
-            TextFormField(controller: client, decoration: InputDecoration(labelText: appText(context, 'Client ID / Public Key', 'Client ID / Public Key'))),
-            TextFormField(controller: scopes, decoration: InputDecoration(labelText: appText(context, 'OAuth Scopes', 'OAuth Scopes'), hintText: appText(context, 'Separate multiple scopes with spaces', 'Separate multiple scopes with spaces'))),
+            TextFormField(controller: client, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Client ID / Public Key', 'Client ID / Public Key')))),
+            TextFormField(controller: scopes, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'OAuth Scopes', 'OAuth Scopes'), hintText: appText(context, 'Separate multiple scopes with spaces', 'Separate multiple scopes with spaces')))),
             const Divider(height: 24),
             Text(appText(context, 'Authorization & API Credentials', 'Authorization & API Credentials'), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 6),
             if (auth == 'oauth2') ...[
-              TextFormField(controller: authorizationUrl, decoration: InputDecoration(labelText: appText(context, 'Authorization URL', 'Authorization URL')), keyboardType: TextInputType.url),
-              TextFormField(controller: tokenUrl, decoration: InputDecoration(labelText: appText(context, 'Token URL', 'Token URL')), keyboardType: TextInputType.url),
-              TextFormField(controller: redirectUri, decoration: InputDecoration(labelText: appText(context, 'Redirect / Callback URI', 'Redirect / Callback URI')), keyboardType: TextInputType.url),
-              TextFormField(controller: clientSecret, obscureText: true, decoration: InputDecoration(labelText: appText(context, 'Client Secret', 'Client Secret'), helperText: appText(context, 'Leave blank to keep the previously saved secret.', 'Leave blank to keep the previously saved secret.'))),
+              TextFormField(controller: authorizationUrl, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Authorization URL', 'Authorization URL'))), keyboardType: TextInputType.url),
+              TextFormField(controller: tokenUrl, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Token URL', 'Token URL'))), keyboardType: TextInputType.url),
+              TextFormField(controller: redirectUri, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Redirect / Callback URI', 'Redirect / Callback URI'))), keyboardType: TextInputType.url),
+              TextFormField(controller: clientSecret, obscureText: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Client Secret', 'Client Secret'), helperText: appText(context, 'Leave blank to keep the previously saved secret.', 'Leave blank to keep the previously saved secret.')))),
             ],
             if (auth == 'api_key')
-              TextFormField(controller: apiKey, obscureText: true, decoration: InputDecoration(labelText: appText(context, 'API Key / Access Token', 'API Key / Access Token'), helperText: appText(context, 'Stored in encrypted device secure storage; leave blank to keep the saved value.', 'Stored in encrypted device secure storage; leave blank to keep the saved value.'))),
+              TextFormField(controller: apiKey, obscureText: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'API Key / Access Token', 'API Key / Access Token'), helperText: appText(context, 'Stored in encrypted device secure storage; leave blank to keep the saved value.', 'Stored in encrypted device secure storage; leave blank to keep the saved value.')))),
             if (auth == 'basic') ...[
-              TextFormField(controller: username, decoration: InputDecoration(labelText: appText(context, 'Username', 'Username'), helperText: appText(context, 'Leave blank to keep the saved value.', 'Leave blank to keep the saved value.'))),
-              TextFormField(controller: password, obscureText: true, decoration: InputDecoration(labelText: appText(context, 'Password', 'Password'), helperText: appText(context, 'Leave blank to keep the saved password.', 'Leave blank to keep the saved password.'))),
+              TextFormField(controller: username, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Username', 'Username'), helperText: appText(context, 'Leave blank to keep the saved value.', 'Leave blank to keep the saved value.')))),
+              TextFormField(controller: password, obscureText: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Password', 'Password'), helperText: appText(context, 'Leave blank to keep the saved password.', 'Leave blank to keep the saved password.')))),
             ],
             if (auth == 'custom') ...[
-              TextFormField(controller: apiKey, obscureText: true, decoration: InputDecoration(labelText: appText(context, 'Provider Secret / Token', 'Provider Secret / Token'), helperText: appText(context, 'Stored in encrypted device secure storage.', 'Stored in encrypted device secure storage.'))),
-              TextFormField(controller: authorizationUrl, decoration: InputDecoration(labelText: appText(context, 'Authorization Endpoint (if required)', 'Authorization Endpoint (if required)')), keyboardType: TextInputType.url),
-              TextFormField(controller: tokenUrl, decoration: InputDecoration(labelText: appText(context, 'Token Endpoint (if required)', 'Token Endpoint (if required)')), keyboardType: TextInputType.url),
-              TextFormField(controller: redirectUri, decoration: InputDecoration(labelText: appText(context, 'Callback URI (if required)', 'Callback URI (if required)')), keyboardType: TextInputType.url),
+              TextFormField(controller: apiKey, obscureText: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Provider Secret / Token', 'Provider Secret / Token'), helperText: appText(context, 'Stored in encrypted device secure storage.', 'Stored in encrypted device secure storage.')))),
+              TextFormField(controller: authorizationUrl, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Authorization Endpoint (if required)', 'Authorization Endpoint (if required)'))), keyboardType: TextInputType.url),
+              TextFormField(controller: tokenUrl, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Token Endpoint (if required)', 'Token Endpoint (if required)'))), keyboardType: TextInputType.url),
+              TextFormField(controller: redirectUri, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Callback URI (if required)', 'Callback URI (if required)'))), keyboardType: TextInputType.url),
             ],
             SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Enable connection', 'Enable connection')), value: enabled, onChanged: (v) => refresh(() => enabled = v)),
             Text(appText(context, 'API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.', 'API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.'), style: TextStyle(fontSize: 12)),
@@ -304,8 +304,8 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                                     const SizedBox(height: 8),
                                     DropdownButtonFormField<String>(
                                       value: method,
-                                      decoration: InputDecoration(
-                                        labelText: appText(context, 'Delivery Method', 'Delivery Method')),
+                                      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                                        labelText: appText(context, 'Delivery Method', 'Delivery Method'))),
                                       items: [
                                         DropdownMenuItem(value: 'direct', child: Text(appText(context, 'Direct Store Integration', 'Direct Store Integration'))),
                                         DropdownMenuItem(value: 'distributor', child: Text(appText(context, 'Distributor / Aggregator', 'Distributor / Aggregator'))),
@@ -318,8 +318,8 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                                     const SizedBox(height: 8),
                                     DropdownButtonFormField<String>(
                                       value: selectedExists ? selected : null,
-                                      decoration: InputDecoration(
-                                        labelText: appText(context, 'Integration Profile (optional)', 'Integration Profile (optional)')),
+                                      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                                        labelText: appText(context, 'Integration Profile (optional)', 'Integration Profile (optional)'))),
                                       items: available.map((row) =>
                                         DropdownMenuItem(
                                           value: row['id'].toString(),

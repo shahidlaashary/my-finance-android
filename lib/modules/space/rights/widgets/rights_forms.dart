@@ -229,7 +229,7 @@ class _RightsFormsState extends State<RightsForms> {
     padding: EdgeInsets.zero,
     child: InkWell(
       onTap: _selectTerritories,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
       child: InputDecorator(
         decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
           labelText: _t('Territory'),

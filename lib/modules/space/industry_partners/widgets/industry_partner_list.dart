@@ -150,7 +150,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
       child: TextField(
         controller: searchController,
         autofocus: true,
-        decoration: InputDecoration(
+        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
           hintText: '${appText(context, 'Search', 'Search')} ${appText(context, tabName, tabName)}',
           prefixIcon: const Icon(Icons.search),
           suffixIcon: query.isEmpty ? null : IconButton(
@@ -161,7 +161,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
             icon: const Icon(Icons.clear),
           ),
           border: const OutlineInputBorder(),
-        ),
+        )),
         onChanged: (value) => updateView(() => tabSearchQueries[tabName] = value),
       ),
     ) : null;

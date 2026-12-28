@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
-import 'package:flutter/services.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:intl/intl.dart';
@@ -24,9 +23,7 @@ class VehiclesScreen extends StatefulWidget {
 }
 
 class _VehiclesScreenState extends State<VehiclesScreen> {
-  late final PageController _pageController;
   int _selectedTabIndex = 0;
-  bool _suppressNextPageHaptic = false;
   bool _loading = true;
   bool _hideBalances = false;
   bool _saving = false;
@@ -51,7 +48,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: _selectedTabIndex);
     GeneralPreferences.instance.revision.addListener(_onPreferencesChanged);
     AppRefreshController.revision.addListener(_onAppDataChanged);
     _load();
@@ -61,22 +57,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   void dispose() {
     GeneralPreferences.instance.revision.removeListener(_onPreferencesChanged);
     AppRefreshController.revision.removeListener(_onAppDataChanged);
-    _pageController.dispose();
     super.dispose();
-  }
-
-  void _pageChanged(int index) {
-    if (mounted && _selectedTabIndex == index) {
-      _suppressNextPageHaptic = false;
-      return;
-    }
-    if (mounted && _selectedTabIndex != index) {
-      if (!_suppressNextPageHaptic) {
-        HapticFeedback.selectionClick();
-      }
-      _suppressNextPageHaptic = false;
-      setState(() => _selectedTabIndex = index);
-    }
   }
 
   void _onAppDataChanged() { if (mounted) _load(); }
@@ -837,7 +818,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         onTap: () {
           if (_selectedTabIndex == index) return;
           _suppressNextPageHaptic = true;
-          _pageController.jumpToPage(index);
           setState(() => _selectedTabIndex = index);
         },
         child: SizedBox(
@@ -1035,10 +1015,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       ),
       body: _loading
           ? Center(child: CircularProgressIndicator())
-          : PageView(
-              controller: _pageController,
-              physics: const PageScrollPhysics(),
-              onPageChanged: _pageChanged,
+          : IndexedStack(
+              index: _selectedTabIndex,
               children: [
                 _dashboard(),
                 _vehiclesTab(),

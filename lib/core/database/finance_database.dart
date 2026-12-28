@@ -70,6 +70,7 @@ class FinanceDB {
         foreign_rate_source TEXT,
         balance_delta REAL,
         category TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL DEFAULT '',
         note TEXT NOT NULL DEFAULT '',
         date TEXT NOT NULL,
         created_at TEXT NOT NULL

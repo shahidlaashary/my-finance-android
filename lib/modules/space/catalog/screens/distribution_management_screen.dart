@@ -74,8 +74,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     final password = TextEditingController();
     final form = GlobalKey<FormState>();
     await AppBottomSheet.show<void>(
-      context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
-      builder: (sheet) => StatefulBuilder(builder: (context, refresh) => Padding(
+      context: context, isScrollControlled: true, useSafeArea: true, builder: (sheet) => StatefulBuilder(builder: (context, refresh) => Padding(
         padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, MediaQuery.viewInsetsOf(context).bottom + 20),
         child: Form(key: form, child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [

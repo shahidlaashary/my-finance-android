@@ -187,7 +187,7 @@ class _WalletsPageState extends State<WalletsPage> {
       setState(() => loading = false);
       if (showLoading) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Wallets load nahi ho sake: ${e.toString()}')),
+        SnackBar(content: Text('${appText(context, 'Wallets load nahi ho sake:', 'والٹس لوڈ نہیں ہو سکے:')} ${e.toString()}')),
       );
       }
     }
@@ -1406,7 +1406,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       : _loadError != null
         ? Center(child:Padding(padding:const EdgeInsets.all(20),child:Column(
             mainAxisSize:MainAxisSize.min,children:[
-              Text('Wallets could not be loaded: $_loadError',textAlign:TextAlign.center),
+              Text('${appText(context, 'Wallets could not be loaded:', 'والٹس لوڈ نہیں ہو سکے:')} $_loadError',textAlign:TextAlign.center),
               const SizedBox(height:12),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
             ])))
         : TabBarView(controller:_tabs,children:[_activeList(),_hiddenList()]),

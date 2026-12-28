@@ -2680,6 +2680,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Set Due Date': 'واجب تاریخ مقرر کرو',
     'Due': 'واجب',
     'Could not load payment entries': 'ادائیگی دے اندراج لوڈ کائنی تھی سکئے',
+    'Device & AI models': 'ڈیوائس تے اے آئی ماڈل',
     'Unable to save language:': 'ٻولی محفوظ کائنی تھی سڳی:',
   },
   'sd': {

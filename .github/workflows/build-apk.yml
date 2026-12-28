@@ -150,7 +150,7 @@ jobs:
             )
             (
               cd "$qvac_source/packages/sdk-kotlin"
-              bash ./gradlew publishSdkToBuildRepository -PqvacProfile=aio --no-daemon
+              bash ./gradlew publishSdkToBuildRepository -PqvacProfile=aio -x :android-barekit:buildWorkspaceSdk --no-daemon
             )
             source_repository="$qvac_source/packages/sdk-kotlin/build/maven-repository"
             test -s "$source_repository/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom"

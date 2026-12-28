@@ -646,7 +646,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                               _removeManualPair(pair['id'] as int);
                             }
                           },
-                          itemBuilder: (context) => const [
+                          itemBuilder: (context) => [
                             PopupMenuItem<String>(
                               value: 'edit',
                               child: Row(

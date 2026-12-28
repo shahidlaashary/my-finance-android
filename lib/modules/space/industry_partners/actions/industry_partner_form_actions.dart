@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/space/industry_partners/widgets/industry_partner_forms.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_record_actions.dart';
@@ -17,8 +17,9 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
 
   Future<void> openIndustryPartnerForm(String kind, {Map<String, Object?>? existing}) async {
     final initialValues = industryPartnerFormInitialValues(kind, existing);
-    await AppFormSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
+      useSharedSurface: true,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
@@ -27,7 +28,7 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
       maxHeightFactor: .80,
       manageKeyboardInsets: true,
       builder: (sheet) => Column(children: [
-        AppFormSheetHeader(
+        BottomSheet.header(
           title: '${existing == null ? 'Add' : 'Edit'} $kind',
           onClose: () => Navigator.pop(sheet),
 

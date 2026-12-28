@@ -246,7 +246,6 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
       builder: (sheet) => StatefulBuilder(
         builder: (context, refresh) => Padding(
           padding: EdgeInsets.fromLTRB(

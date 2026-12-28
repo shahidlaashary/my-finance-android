@@ -18,6 +18,10 @@ abstract final class AppBottomSheet {
   );
   static const BoxConstraints fieldConstraints =
       BoxConstraints.tightFor(height: fieldHeight);
+  static const BoxConstraints fieldMultilineConstraints =
+      BoxConstraints(minHeight: fieldHeight);
+  static const BoxConstraints fieldSuffixIconConstraints =
+      BoxConstraints.tightFor(width: 40, height: fieldHeight);
   static const BoxConstraints fieldSuffixIconConstraints =
       BoxConstraints.tightFor(width: 40, height: fieldHeight);
 
@@ -36,9 +40,7 @@ abstract final class AppBottomSheet {
   }) {
     final colors = Theme.of(context).colorScheme;
     return decoration.copyWith(
-      constraints: multiline
-          ? const BoxConstraints(minHeight: fieldHeight)
-          : fieldConstraints,
+      constraints: multiline ? fieldMultilineConstraints : fieldConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
       suffixIconConstraints:
@@ -57,7 +59,7 @@ abstract final class AppBottomSheet {
   static InputDecorationTheme fieldDecorationTheme(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Theme.of(context).inputDecorationTheme.copyWith(
-      constraints: fieldConstraints,
+      constraints: fieldMultilineConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
       suffixIconConstraints: fieldSuffixIconConstraints,

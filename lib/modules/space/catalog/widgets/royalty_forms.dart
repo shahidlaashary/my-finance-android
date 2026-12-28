@@ -314,7 +314,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           controller: controller,
           readOnly: true,
           onTap: () => _pickDate(controller),
-          decoration: InputDecoration(
+          decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
             labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -330,7 +330,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             // Keep the calendar affordance compact so the floating label
             // does not force the date field taller than other 48px fields.
             suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 24),
-            suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20)),
+            suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20))),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
       ),
@@ -362,7 +362,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         readOnly: readOnly,
         keyboardType: keyboard,
         maxLines: lines,
-        decoration: InputDecoration(
+        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
           labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'Required') : appText(context, 'Invalid', 'Invalid')) : appText(context, label, label),
           labelStyle: hasError ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -379,7 +379,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           suffixIcon: suffixIcon,
           suffixIconConstraints: suffixIconConstraints ?? (suffixIcon == null ? null : const BoxConstraints.tightFor(width: 40)),
           helperText: helperText,
-        ),
+        ), multiline: true),
         onChanged: (_) {
           if (controller == _paymentAmount && !_commissionWasEdited && !widget.isEditing && _autoCommissionEnabled) {
             _applyDefaultCommission();
@@ -400,7 +400,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = AppBottomSheet.fieldBorder(hasError ? errorColor : Theme.of(context).colorScheme.outline);
-    return InputDecoration(
+    return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
       labelStyle: hasError ? TextStyle(color: errorColor) : null,
       floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -414,7 +414,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       constraints: AppBottomSheet.fieldConstraints,
       isDense: true,
       contentPadding: AppBottomSheet.fieldContentPadding,
-    );
+    ));
   }
 
   Widget _fieldRow(Widget first, Widget second) => Row(
@@ -612,7 +612,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0;
           final commission = double.tryParse(_CommissionFee.text.trim()) ?? 0;
           return InputDecorator(
-            decoration: InputDecoration(
+            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, 'Net Paid', 'Net Paid'),
               border: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline),
               enabledBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline),
@@ -623,7 +623,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               isDense: true,
               contentPadding: AppBottomSheet.fieldContentPadding,
               constraints: AppBottomSheet.fieldConstraints,
-            ),
+            )),
             child: Text(
               (gross - commission).toStringAsFixed(_roundingDecimals),
               style: Theme.of(context).textTheme.titleMedium,

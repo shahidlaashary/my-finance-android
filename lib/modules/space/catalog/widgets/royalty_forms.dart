@@ -520,7 +520,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                   ),
                 ],
               ),
-        suffixIconConstraints: const BoxConstraints(maxWidth: 156, minHeight: 32),
       ),
     ];
   }

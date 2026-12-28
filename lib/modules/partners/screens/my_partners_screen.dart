@@ -486,7 +486,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
             ));
             if (confirmed == true) {
               try {  await _service.deletePartner(widget.partnerId);  if (mounted) Navigator.pop(context); }
-              catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete partner: $e'))); }
+              catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not delete partner:', 'پارٹنر حذف نہیں ہو سکا:')} $e'))); }
             }
           }
         }, itemBuilder: (_) => [

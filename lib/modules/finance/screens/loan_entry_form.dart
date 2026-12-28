@@ -233,7 +233,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
           tooltip: appText(context, 'Add attachment', 'Add attachment'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: _attachments,
-          itemBuilder: (context) => const [
+          itemBuilder: (context) => [
             PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
             PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
             PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),

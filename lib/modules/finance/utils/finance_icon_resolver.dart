@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class FinanceIconResolver {
   FinanceIconResolver._();
 
-  static const Map<int, IconData> _icons = {
+  static final Map<int, IconData> _icons = {
     Icons.account_balance_wallet_outlined.codePoint: Icons.account_balance_wallet_outlined,
     Icons.account_balance_outlined.codePoint: Icons.account_balance_outlined,
     Icons.savings_outlined.codePoint: Icons.savings_outlined,

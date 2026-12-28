@@ -310,7 +310,7 @@ class _WalletsPageState extends State<WalletsPage> {
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                           Row(
                             children: [
                               Expanded(
@@ -454,7 +454,7 @@ class _WalletsPageState extends State<WalletsPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.account_balance_wallet_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
-                              SizedBox(height: 10),
+                              SizedBox(height: AppBottomSheet.fieldVerticalGap),
                               Text(
                                 appText(context, 'No wallets added yet',
                                     'ابھی کوئی والٹ شامل نہیں کیا گیا'),
@@ -908,7 +908,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                   const SizedBox(height: 4),
                   Text(appText(context, 'Search by name or code', 'نام یا کوڈ سے تلاش کریں'), maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   TextField(
                     autofocus: true,
                     onChanged: (v) => setDialogState(() => query = v),
@@ -920,7 +920,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       fillColor: theme.colorScheme.surfaceContainerHighest,
                     )),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Expanded(child: ListView.separated(
                     itemCount: filtered.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 4),
@@ -1045,7 +1045,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         padding: EdgeInsets.zero,
                         showDragHandle: true,
                       ),
-                      SizedBox(height: 10),
+                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
 
                       // Pehli row mein wallet ka naam aur qisam.
                       IntrinsicHeight(
@@ -1068,7 +1068,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                 },
                               ),
                             ),
-                            SizedBox(width: 10),
+                            SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                             Expanded(
                               flex: 3,
                               child: InkWell(
@@ -1162,7 +1162,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             ),
                             ),
                           ),
-                          SizedBox(width: 10),
+                          SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                           Expanded(
                             flex: 1,
                             child: TextFormField(
@@ -1245,7 +1245,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                               child: Text(appText(context, 'Cancel', 'منسوخ کریں')), 
                             ),
                           ),
-                          SizedBox(width: 10),
+                          SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                           Expanded(
                             flex: 2,
                             child: FilledButton(
@@ -1498,7 +1498,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         ? Center(child:Padding(padding:const EdgeInsets.all(20),child:Column(
             mainAxisSize:MainAxisSize.min,children:[
               Text('${appText(context, 'Wallets could not be loaded:', 'والٹس لوڈ نہیں ہو سکے:')} $_loadError',textAlign:TextAlign.center),
-              const SizedBox(height:12),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
             ])))
         : TabBarView(controller:_tabs,children:[_activeList(),_hiddenList()]),
   );

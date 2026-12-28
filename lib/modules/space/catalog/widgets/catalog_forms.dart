@@ -1355,9 +1355,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                     flex: 3,
                     child: Column(
                       children: [
-                          SizedBox(
-                            height: fieldHeight,
-                            child: DropdownButtonFormField<String?>(
+                          DropdownButtonFormField<String?>(
                               initialValue: _releaseMainArtistId,
                               isExpanded: true,
                               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
@@ -1382,11 +1380,8 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 () => _releaseMainArtistId = value,
                               ),
                             ),
-                          ),
                           const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-                          SizedBox(
-                            height: fieldHeight,
-                            child: DropdownButtonFormField<String?>(
+                          DropdownButtonFormField<String?>(
                               initialValue: _distributorId,
                               isExpanded: true,
                               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
@@ -1411,18 +1406,14 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 () => _distributorId = value,
                               ),
                             ),
-                          ),
                           const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-                          SizedBox(
-                            height: fieldHeight,
-                            child: TextFormField(
+                          TextFormField(
                               controller: _upc,
                               keyboardType: TextInputType.number,
                               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                 labelText: appText(context, 'UPC', 'UPC'),
                               )),
                             ),
-                          ),
                         ],
                     ),
                   ),

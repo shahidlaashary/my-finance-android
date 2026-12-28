@@ -22,8 +22,6 @@ abstract final class AppBottomSheet {
       BoxConstraints(minHeight: fieldHeight);
   static const BoxConstraints fieldSuffixIconConstraints =
       BoxConstraints.tightFor(width: 40, height: fieldHeight);
-  static const BoxConstraints fieldSuffixIconConstraints =
-      BoxConstraints.tightFor(width: 40, height: fieldHeight);
 
   static OutlineInputBorder fieldBorder(Color color, {double width = 1}) =>
       OutlineInputBorder(
@@ -44,7 +42,7 @@ abstract final class AppBottomSheet {
       isDense: true,
       contentPadding: fieldContentPadding,
       suffixIconConstraints:
-          decoration.suffixIconConstraints ?? fieldSuffixIconConstraints,
+          fieldSuffixIconConstraints,
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),
       focusedBorder: fieldBorder(colors.primary),

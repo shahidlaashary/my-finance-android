@@ -551,7 +551,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   @override Widget build(BuildContext context){
     final pages=[overview(),listing(properties,'Properties'),listing(tenants,'Tenants'),listing(contracts,'Contracts'),listing(owners,'Owners'),listing(maintenanceItems,'Maintenance'),reports()];
     return Scaffold(appBar:AppBar(title:Text(tr('Properties Manager')),actions:[IconButton(tooltip:tr('Financial Reports'),onPressed:()=>_tabs.index=6,icon:const Icon(Icons.assessment_outlined)),IconButton(onPressed:load,icon:const Icon(Icons.refresh))]),
-      body:loading?const Center(child:CircularProgressIndicator()):TabBarView(controller:_tabs,children:pages),
+      body:loading?const Center(child:CircularProgressIndicator()):TabBarView(physics:const NeverScrollableScrollPhysics(),controller:_tabs,children:pages),
       bottomNavigationBar:Container(
         color:Theme.of(context).colorScheme.surface,
         child:SafeArea(top:false,child:Row(children:[

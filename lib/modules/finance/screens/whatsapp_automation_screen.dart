@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -60,13 +61,13 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
     final number = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Connect WhatsApp'),
+        title: Text(appText(dialogContext, 'Connect WhatsApp', 'Connect WhatsApp')),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.phone,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'WhatsApp number',
+          decoration: InputDecoration(
+            labelText: appText(dialogContext, 'WhatsApp number', 'WhatsApp number'),
             hintText: '+92 300 1234567',
             prefixIcon: Icon(Icons.phone_rounded),
           ),
@@ -74,7 +75,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text('Cancel'),
+            child: Text(appText(dialogContext, 'Cancel', 'Cancel')),
           ),
           FilledButton(
             onPressed: () {
@@ -83,7 +84,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
               if (digits.length < 10 || digits.length > 15) return;
               Navigator.pop(dialogContext, value);
             },
-            child: Text('Continue'),
+            child: Text(appText(dialogContext, 'Continue', 'Continue')),
           ),
         ],
       ),
@@ -97,14 +98,14 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Verification setup required'),
+        title: Text(appText(dialogContext, 'Verification setup required', 'Verification setup required')),
         content: Text(
-          'Your number has been saved as pending. The official Meta verification service is not connected yet, so an OTP or WhatsApp connection cannot be started from this app build. Your number will not be marked Connected until Meta confirms it.',
+          appText(dialogContext, 'Your number has been saved as pending. The official Meta verification service is not connected yet, so an OTP or WhatsApp connection cannot be started from this app build. Your number will not be marked Connected until Meta confirms it.', 'Your number has been saved as pending. The official Meta verification service is not connected yet, so an OTP or WhatsApp connection cannot be started from this app build. Your number will not be marked Connected until Meta confirms it.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text('OK'),
+            child: Text(appText(dialogContext, 'OK', 'OK')),
           ),
         ],
       ),
@@ -119,7 +120,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Send WhatsApp Reminder'),
+        title: Text(appText(dialogContext, 'Send WhatsApp Reminder', 'Send WhatsApp Reminder')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -127,10 +128,10 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
               TextField(
                 controller: phoneController,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Party WhatsApp number',
+                decoration: InputDecoration(
+                  labelText: appText(dialogContext, 'Party WhatsApp number', 'Party WhatsApp number'),
                   hintText: '923001234567',
-                  helperText: 'Country code ke sath number likhein',
+                  helperText: appText(dialogContext, 'Country code ke sath number likhein', 'Country code ke sath number likhein'),
                 ),
               ),
               const SizedBox(height: 12),
@@ -138,8 +139,8 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                 controller: messageController,
                 minLines: 3,
                 maxLines: 6,
-                decoration: const InputDecoration(
-                  labelText: 'Message',
+                decoration: InputDecoration(
+                  labelText: appText(dialogContext, 'Message', 'Message'),
                   alignLabelWithHint: true,
                   border: OutlineInputBorder(),
                 ),
@@ -150,12 +151,12 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Cancel'),
+            child: Text(appText(dialogContext, 'Cancel', 'Cancel')),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
             icon: Icon(Icons.open_in_new_rounded),
-            label: Text('Open WhatsApp'),
+            label: Text(appText(dialogContext, 'Open WhatsApp', 'Open WhatsApp')),
           ),
         ],
       ),
@@ -164,7 +165,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
       final digits = phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
       final message = messageController.text.trim();
       if (digits.length < 10 || digits.length > 15 || message.isEmpty) {
-        _showMessage('Valid party number aur message enter karein.');
+        _showMessage(appText(context, 'Valid party number aur message enter karein.', 'Valid party number aur message enter karein.'));
       } else {
         final uri = Uri.https('wa.me', '/$digits', {'text': message});
         final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -217,7 +218,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('WhatsApp Automation',
+        title: Text(appText(context, 'WhatsApp Automation', 'WhatsApp Automation'),
             style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: _loading
@@ -239,7 +240,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                           Icon(Icons.chat_rounded, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 27),
                           SizedBox(width: 9),
                           Expanded(
-                            child: Text('Automatic Party Reminders',
+                            child: Text(appText(context, 'Automatic Party Reminders', 'Automatic Party Reminders'),
                                 style: TextStyle(
                                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                                     fontSize: 17,
@@ -249,14 +250,14 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                       ),
                       SizedBox(height: 9),
                       Text(
-                        'Due payments, overdue reminders aur payment confirmations WhatsApp par bhejne ka control.',
+                        appText(context, 'Due payments, overdue reminders aur payment confirmations WhatsApp par bhejne ka control.', 'Due payments, overdue reminders aur payment confirmations WhatsApp par bhejne ka control.'),
                         style: TextStyle(
                             color: Theme.of(context).colorScheme.onPrimaryContainer, fontSize: 12, height: 1.4),
                       ),
                     ],
                   ),
                 ),
-                _sectionTitle('WhatsApp Connection'),
+                _sectionTitle(appText(context, 'WhatsApp Connection', 'WhatsApp Connection')),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
@@ -272,12 +273,12 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                             const SizedBox(width: 9),
                             Expanded(
                               child: Text(
-                                _connected ? 'Connected' : (_phoneNumber.isEmpty ? 'Not connected' : 'Number saved — verification pending'),
+                                _connected ? appText(context, 'Connected', 'Connected') : (_phoneNumber.isEmpty ? appText(context, 'Not connected', 'Not connected') : appText(context, 'Number saved — verification pending', 'Number saved — verification pending')),
                                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                               ),
                             ),
                             Chip(
-                              label: Text(_connected ? 'Connected' : 'Not connected',
+                              label: Text(_connected ? appText(context, 'Connected', 'Connected') : appText(context, 'Not connected', 'Not connected'),
                                   style: TextStyle(fontSize: 10)),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -285,14 +286,14 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                         ),
                         if (_phoneNumber.isNotEmpty) ...[
                           const SizedBox(height: 6),
-                          Text('WhatsApp number: $_phoneNumber',
+                          Text('${appText(context, 'WhatsApp number', 'WhatsApp number')}: $_phoneNumber',
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                         ],
                         const SizedBox(height: 8),
                         Text(
                           _connected
-                              ? 'Your WhatsApp number is ready for automatic reminders.'
-                              : 'Connect your own WhatsApp number. Number verification will be completed securely through Meta.',
+                              ? appText(context, 'Your WhatsApp number is ready for automatic reminders.', 'Your WhatsApp number is ready for automatic reminders.')
+                              : appText(context, 'Connect your own WhatsApp number. Number verification will be completed securely through Meta.', 'Connect your own WhatsApp number. Number verification will be completed securely through Meta.'),
                           style: TextStyle(fontSize: 12, height: 1.45),
                         ),
                         const SizedBox(height: 12),
@@ -301,19 +302,19 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                           child: FilledButton.icon(
                             onPressed: _connected ? null : _showConnectNumberDialog,
                             icon: Icon(_phoneNumber.isEmpty ? Icons.message_rounded : Icons.verified_user_outlined),
-                            label: Text(_phoneNumber.isEmpty ? 'Connect WhatsApp' : 'Verify Number'),
+                            label: Text(_phoneNumber.isEmpty ? appText(context, 'Connect WhatsApp', 'Connect WhatsApp') : appText(context, 'Verify Number', 'Verify Number')),
                           ),
                         ),
                         const SizedBox(height: 7),
                         Text(
-                          'Real verification and sending require the secure Meta connection service. This screen will not mark a number as connected until the backend confirms it.',
+                          appText(context, 'Real verification and sending require the secure Meta connection service. This screen will not mark a number as connected until the backend confirms it.', 'Real verification and sending require the secure Meta connection service. This screen will not mark a number as connected until the backend confirms it.'),
                           style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor, height: 1.4),
                         ),
                       ],
                     ),
                   ),
                 ),
-                _sectionTitle('Automation'),
+                _sectionTitle(appText(context, 'Automation', 'Automation')),
                 Card(
                   child: SwitchListTile(
                     value: _enabled,
@@ -323,16 +324,16 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                     } : null,
                     secondary: Icon(Icons.auto_awesome,
                         color: Theme.of(context).colorScheme.primary),
-                    title: Text('Enable Auto Reminders',
+                    title: Text(appText(context, 'Enable Auto Reminders', 'Enable Auto Reminders'),
                         style: TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(
-                        _connected ? 'Automatic reminders are available.' : 'Connect and verify WhatsApp first.',
+                        _connected ? appText(context, 'Automatic reminders are available.', 'Automatic reminders are available.') : appText(context, 'Connect and verify WhatsApp first.', 'Connect and verify WhatsApp first.'),
                         style: TextStyle(fontSize: 12)),
                   ),
                 ),
                 _toggle(
-                  title: 'Before Due Date',
-                  subtitle: 'Send reminder 3 days before payment is due',
+                  title: appText(context, 'Before Due Date', 'Before Due Date'),
+                  subtitle: appText(context, 'Send reminder 3 days before payment is due', 'Send reminder 3 days before payment is due'),
                   icon: Icons.notifications_active_outlined,
                   value: _beforeDue,
                   onChanged: (v) {
@@ -341,8 +342,8 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                   },
                 ),
                 _toggle(
-                  title: 'On Due Date',
-                  subtitle: 'Send reminder on the payment due date',
+                  title: appText(context, 'On Due Date', 'On Due Date'),
+                  subtitle: appText(context, 'Send reminder on the payment due date', 'Send reminder on the payment due date'),
                   icon: Icons.event_available_outlined,
                   value: _onDue,
                   onChanged: (v) {
@@ -351,8 +352,8 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                   },
                 ),
                 _toggle(
-                  title: 'Overdue Reminder',
-                  subtitle: 'Send reminder 3 days after the due date',
+                  title: appText(context, 'Overdue Reminder', 'Overdue Reminder'),
+                  subtitle: appText(context, 'Send reminder 3 days after the due date', 'Send reminder 3 days after the due date'),
                   icon: Icons.warning_amber_rounded,
                   value: _afterDue,
                   onChanged: (v) {
@@ -361,8 +362,8 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                   },
                 ),
                 _toggle(
-                  title: 'Payment Confirmation',
-                  subtitle: 'Send a message when a party payment is recorded',
+                  title: appText(context, 'Payment Confirmation', 'Payment Confirmation'),
+                  subtitle: appText(context, 'Send a message when a party payment is recorded', 'Send a message when a party payment is recorded'),
                   icon: Icons.task_alt_rounded,
                   value: _paymentConfirmation,
                   onChanged: (v) {
@@ -370,14 +371,14 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                     _save(_paymentKey, v);
                   },
                 ),
-                _sectionTitle('Message Preview'),
+                _sectionTitle(appText(context, 'Message Preview', 'Message Preview')),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Payment due reminder',
+                        Text(appText(context, 'Payment due reminder', 'Payment due reminder'),
                             style: TextStyle(fontWeight: FontWeight.w800)),
                         const SizedBox(height: 8),
                         Text(
@@ -386,7 +387,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Placeholders actual party aur loan details se automatically replace honge.',
+                          appText(context, 'Placeholders actual party aur loan details se automatically replace honge.', 'Placeholders actual party aur loan details se automatically replace honge.'),
                           style: TextStyle(
                               fontSize: 11, color: Theme.of(context).hintColor),
                         ),
@@ -396,12 +397,12 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                           child: FilledButton.icon(
                             onPressed: _showManualSendDialog,
                             icon: Icon(Icons.send_rounded),
-                            label: Text('Send Reminder on WhatsApp'),
+                            label: Text(appText(context, 'Send Reminder on WhatsApp', 'Send Reminder on WhatsApp')),
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'WhatsApp mein message khulega. Aap review karke khud Send press karein.',
+                          appText(context, 'WhatsApp mein message khulega. Aap review karke khud Send press karein.', 'WhatsApp mein message khulega. Aap review karke khud Send press karein.'),
                           style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor),
                         ),
                       ],

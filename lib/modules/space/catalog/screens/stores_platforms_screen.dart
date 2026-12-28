@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
@@ -61,7 +62,7 @@ extension PlatformCrud on CatalogSectionState {
 
 
 extension StoresPlatformsRead on CatalogSectionState {
-  Widget storesPlatformsPage() => catalogList(visibleRows(platforms, 'Stores / Platforms'), (row) => namedEntityListTile(row: row, kind: 'Platform', title: row['name'].toString(), subtitle: '${switch (row['platform_type']) { 'streaming' => 'Streaming', 'download_store' => 'Download Store', 'video_platform' => 'Video Platform', _ => 'Platform' }} • ${row['is_active'] == 1 ? 'Active' : 'Inactive'}', icon: Icons.public_outlined, onTap: () {}, onEdit: () => openForm('Platform', existing: row)), 'No stores / platforms yet', 'Manage streaming services, download stores and video platforms.', Icons.public_outlined, tabName: 'Stores / Platforms', listLayout: true);
+  Widget storesPlatformsPage() => catalogList(visibleRows(platforms, 'Stores / Platforms'), (row) => namedEntityListTile(row: row, kind: 'Platform', title: row['name'].toString(), subtitle: '${switch (row['platform_type']) { 'streaming' => appText(context, 'Streaming', 'Streaming'), 'download_store' => appText(context, 'Download Store', 'Download Store'), 'video_platform' => appText(context, 'Video Platform', 'Video Platform'), _ => appText(context, 'Platform', 'Platform') }} • ${row['is_active'] == 1 ? appText(context, 'Active', 'Active') : appText(context, 'Inactive', 'Inactive')}', icon: Icons.public_outlined, onTap: () {}, onEdit: () => openForm('Platform', existing: row)), appText(context, 'No stores / platforms yet', 'No stores / platforms yet'), appText(context, 'Manage streaming services, download stores and video platforms.', 'Manage streaming services, download stores and video platforms.'), Icons.public_outlined, tabName: 'Stores / Platforms', listLayout: true);
 }
 
 /// Dedicated entry page for Stores / Platforms records.

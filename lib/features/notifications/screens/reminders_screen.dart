@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -82,41 +83,41 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppFormSheetHeader(
-                    title: 'New Reminder',
+                    title: appText(context, 'New Reminder', 'New Reminder'),
                     onClose: () => Navigator.pop(sheetContext, false),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: title,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Reminder title',
+                    decoration: InputDecoration(
+                      labelText: appText(context, 'Reminder title', 'Reminder title'),
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Title is required'
+                        ? appText(context, 'Title is required', 'Title is required')
                         : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: note,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes (optional)',
+                    decoration: InputDecoration(
+                      labelText: appText(context, 'Notes (optional)', 'Notes (optional)'),
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: category,
-                    decoration: const InputDecoration(
-                      labelText: 'Reminder type',
+                    decoration: InputDecoration(
+                      labelText: appText(context, 'Reminder type', 'Reminder type'),
                       border: OutlineInputBorder(),
                     ),
                     items: const ['Personal', 'Bill payment', 'Loan payment',
                       'Budget review', 'Savings goal']
                         .map((value) => DropdownMenuItem(
-                          value: value, child: Text(value),
+                          value: value, child: Text(appText(context, value, value)),
                         )).toList(),
                     onChanged: (value) {
                       if (value != null) setSheetState(() => category = value);
@@ -126,7 +127,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.calendar_month_outlined),
-                    title: const Text('Date'),
+                    title: Text(appText(context, 'Date', 'Date')),
                     subtitle: Text(DateFormat('EEE, dd MMM yyyy').format(selectedDate)),
                     onTap: () async {
                       final picked = await showDatePicker(
@@ -144,7 +145,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.access_time),
-                    title: const Text('Time'),
+                    title: Text(appText(context, 'Time', 'Time')),
                     subtitle: Text(selectedTime.format(context)),
                     onTap: () async {
                       final picked = await showTimePicker(
@@ -167,7 +168,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         }
                       },
                       icon: const Icon(Icons.notifications_active_outlined),
-                      label: const Text('Schedule Reminder'),
+                      label: Text(appText(context, 'Schedule Reminder', 'Schedule Reminder')),
                     ),
                   ),
                 ],
@@ -212,14 +213,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications & Reminders')),
+      appBar: AppBar(title: Text(appText(context, 'Notifications & Reminders', 'Notifications & Reminders'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _saving ? null : _addReminder,
         icon: _saving
             ? const SizedBox(width: 18, height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.add_alert),
-        label: const Text('Add Reminder'),
+        label: Text(appText(context, 'Add Reminder', 'Add Reminder')),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -230,9 +231,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       const SizedBox(height: 100),
                       Icon(Icons.notifications_none, size: 58, color: Theme.of(context).hintColor),
                       const SizedBox(height: 12),
-                      const Center(child: Text('No reminders scheduled yet.')),
+                      Center(child: Text(appText(context, 'No reminders scheduled yet.', 'No reminders scheduled yet.'))),
                       const SizedBox(height: 8),
-                      const Center(child: Text('Add a reminder for bills, loans or savings goals.')),
+                      Center(child: Text(appText(context, 'Add a reminder for bills, loans or savings goals.', 'Add a reminder for bills, loans or savings goals.'))),
                     ])
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 100),
@@ -255,7 +256,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                             ),
                             isThreeLine: (item['note'] as String).isNotEmpty,
                             trailing: IconButton(
-                              tooltip: 'Delete reminder',
+                              tooltip: appText(context, 'Delete reminder', 'Delete reminder'),
                               icon: const Icon(Icons.delete_outline),
                               onPressed: () => _delete(item),
                             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
@@ -43,7 +44,7 @@ class _CatalogIdentifierControlsScreenState
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load identifier profiles: $error')),
+        SnackBar(content: Text('${appText(context, 'Could not load identifier profiles', 'Could not load identifier profiles')}: $error')),
       );
     }
   }
@@ -103,7 +104,7 @@ class _CatalogIdentifierControlsScreenState
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save $kind profiles: $error')),
+          SnackBar(content: Text('${appText(context, 'Could not save', 'Could not save')} $kind profiles: $error')),
         );
       }
     } finally {
@@ -138,8 +139,8 @@ class _CatalogIdentifierControlsScreenState
                       tooltip: profiles.length >= 10
                           ? 'Maximum 10 profiles'
                           : isUpc
-                              ? 'Add UPC Profile'
-                              : 'Add ISRC Profile',
+                              ? appText(context, 'Add UPC Profile', 'Add UPC Profile')
+                              : appText(context, 'Add ISRC Profile', 'Add ISRC Profile'),
                       onPressed: profiles.length >= 10
                           ? null
                           : () => _addProfile(kind),
@@ -170,7 +171,7 @@ class _CatalogIdentifierControlsScreenState
                   ),
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'Remove profile',
+                    tooltip: appText(context, 'Remove profile', 'Remove profile'),
                     onPressed: () => setState(() => profiles.removeAt(i)),
                     icon: const Icon(Icons.delete_outline),
                   ),
@@ -218,7 +219,7 @@ class _CatalogIdentifierControlsScreenState
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           constraints: const BoxConstraints.tightFor(height: 48),
-                          labelText: isUpc ? 'Next UPC Sequence' : 'Next ISRC Sequence',
+                          labelText: isUpc ? appText(context, 'Next UPC Sequence', 'Next UPC Sequence') : appText(context, 'Next ISRC Sequence', 'Next ISRC Sequence'),
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -232,7 +233,7 @@ class _CatalogIdentifierControlsScreenState
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   visualDensity: VisualDensity.compact,
-                  tooltip: isUpc ? 'Add UPC Profile' : 'Add ISRC Profile',
+                  tooltip: isUpc ? appText(context, 'Add UPC Profile', 'Add UPC Profile') : appText(context, 'Add ISRC Profile', 'Add ISRC Profile'),
                   onPressed: () => _addProfile(kind),
                   icon: const Icon(Icons.add),
                 ),
@@ -250,7 +251,7 @@ class _CatalogIdentifierControlsScreenState
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(isUpc ? 'Save UPC Profiles' : 'Save ISRC Profiles'),
+                    : Text(isUpc ? appText(context, 'Save UPC Profiles', 'Save UPC Profiles') : appText(context, 'Save ISRC Profiles', 'Save ISRC Profiles')),
               ),
             ),
           ],
@@ -261,7 +262,7 @@ class _CatalogIdentifierControlsScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const SpaceAppBar(title: Text('Identifiers')),
+        appBar: SpaceAppBar(title: Text(appText(context, 'Identifiers', 'Identifiers'))),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(

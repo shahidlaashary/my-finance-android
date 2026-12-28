@@ -21,28 +21,28 @@ class IndustryPartnersScreen extends StatelessWidget {
           children: [
             SpaceManagementCard(
               icon: Icons.business_outlined,
-              title: 'Companies',
+              title: appText(context, 'Companies', 'Companies'),
               subtitle: appText(context, 'Manage your own companies', 'اپنی کمپنیوں کا انتظام کریں'),
               onTap: () => pushSpacePage(context, const CompaniesScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.queue_music_outlined,
-              title: 'Distributors',
+              title: appText(context, 'Distributors', 'Distributors'),
               subtitle: appText(context, 'Manage external distribution partners', 'بیرونی ڈسٹری بیوشن شراکت داروں کا انتظام کریں'),
               onTap: () => pushSpacePage(context, const DistributorsScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.library_music_outlined,
-              title: 'Labels',
+              title: appText(context, 'Labels', 'Labels'),
               subtitle: appText(context, 'Manage labels linked to your companies', 'اپنی کمپنیوں سے منسلک لیبلز کا انتظام کریں'),
               onTap: () => pushSpacePage(context, const LabelsScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.account_balance_outlined,
-              title: 'Publishers',
+              title: appText(context, 'Publishers', 'Publishers'),
               subtitle: appText(context, 'Manage independent publishing companies', 'آزاد پبلشنگ کمپنیوں کا انتظام کریں'),
               onTap: () => pushSpacePage(context, const PublishersScreen()),
             ),

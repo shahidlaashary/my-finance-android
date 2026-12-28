@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
@@ -61,13 +62,13 @@ class _AssetGraphScreenState extends State<AssetGraphScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading && _entries.isEmpty) return const _LoadingPage(title: 'Assets Analytics');
-    if (_error != null && _entries.isEmpty) return _ErrorPage(title: 'Assets Analytics', message: _error!);
+    if (_loading && _entries.isEmpty) return _LoadingPage(title: appText(context, 'Assets Analytics', 'Assets Analytics'));
+    if (_error != null && _entries.isEmpty) return _ErrorPage(title: appText(context, 'Assets Analytics', 'Assets Analytics'), message: _error!);
     final data = _entries.map((a) => _Entry(
       name: a.name, currency: a.currency, amount: a.isSold ? (a.salePrice ?? 0) : a.currentValue,
       base: a.purchasePrice, status: a.isSold ? 'Sold' : 'Active', type: a.category,
     )).toList();
-    return _Dashboard(title: 'Assets Analytics', subtitle: 'Portfolio overview and asset performance',
+    return _Dashboard(title: appText(context, 'Assets Analytics', 'Assets Analytics'), subtitle: appText(context, 'Portfolio overview and asset performance', 'Portfolio overview and asset performance'),
       icon: Icons.account_balance_rounded, entries: data, hide: widget.hideBalances, assets: true);
   }
 }
@@ -123,14 +124,14 @@ class _LoanGraphScreenState extends State<LoanGraphScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading && _entries.isEmpty) return const _LoadingPage(title: 'Loans Analytics');
-    if (_error != null && _entries.isEmpty) return _ErrorPage(title: 'Loans Analytics', message: _error!);
+    if (_loading && _entries.isEmpty) return _LoadingPage(title: appText(context, 'Loans Analytics', 'Loans Analytics'));
+    if (_error != null && _entries.isEmpty) return _ErrorPage(title: appText(context, 'Loans Analytics', 'Loans Analytics'), message: _error!);
     final data = _entries.map((l) => _Entry(
       name: 'Loan #${l.id ?? '-'}', currency: l.currency, amount: l.remainingAmount, base: l.amount,
       status: l.isOverdue ? 'Overdue' : (l.isPaid ? 'Paid' : 'Active'),
       type: l.loanType == 'given' ? 'Receivable' : 'Payable',
     )).toList();
-    return _Dashboard(title: 'Loans Analytics', subtitle: 'Outstanding balances and repayment position',
+    return _Dashboard(title: appText(context, 'Loans Analytics', 'Loans Analytics'), subtitle: appText(context, 'Outstanding balances and repayment position', 'Outstanding balances and repayment position'),
       icon: Icons.account_balance_wallet_rounded, entries: data, hide: widget.hideBalances, assets: false);
   }
 }
@@ -167,7 +168,7 @@ class _DashboardState extends State<_Dashboard> {
     final visible = all.where((e) => filter == 'All' || e.status == filter || e.type == filter).toList();
     final currencies = visible.map((e) => e.currency.toUpperCase()).toSet().toList()..sort();
     final currencySet = all.map((e) => e.currency.toUpperCase()).toSet();
-    final heroValue = widget.hide ? '••••••' : (currencySet.length == 1 ? money(sum(all, (e) => e.amount)) : 'Multiple currencies');
+    final heroValue = widget.hide ? '••••••' : (currencySet.length == 1 ? money(sum(all, (e) => e.amount)) : appText(context, 'Multiple currencies', 'Multiple currencies'));
     final labels = widget.assets ? ['All', 'Active', 'Sold'] : ['All', 'Receivable', 'Payable', 'Active', 'Overdue', 'Paid'];
     final metric = compareBase ? (widget.assets ? 'Purchase value' : 'Original amount')
       : (widget.assets ? 'Current / sale value' : 'Outstanding');
@@ -179,35 +180,35 @@ class _DashboardState extends State<_Dashboard> {
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
         children: [
           _Hero(icon: widget.icon, subtitle: widget.subtitle,
-            label: widget.assets ? 'PORTFOLIO VALUE' : 'TOTAL OUTSTANDING',
+            label: widget.assets ? appText(context, 'PORTFOLIO VALUE', 'PORTFOLIO VALUE') : appText(context, 'TOTAL OUTSTANDING', 'TOTAL OUTSTANDING'),
             value: heroValue, count: all.length,
             currencyCount: currencySet.length),
           const SizedBox(height: 13),
           Row(children: [
-            Expanded(child: _Kpi(label: 'Active', value: '$active', color: Theme.of(context).colorScheme.primary, icon: Icons.radio_button_checked_rounded)),
+            Expanded(child: _Kpi(label: appText(context, 'Active', 'Active'), value: '$active', color: Theme.of(context).colorScheme.primary, icon: Icons.radio_button_checked_rounded)),
             const SizedBox(width: 8),
-            Expanded(child: _Kpi(label: widget.assets ? 'Sold' : 'Paid', value: '$closed', color: Theme.of(context).colorScheme.secondary, icon: Icons.check_circle_outline_rounded)),
+            Expanded(child: _Kpi(label: widget.assets ? appText(context, 'Sold', 'Sold') : appText(context, 'Paid', 'Paid'), value: '$closed', color: Theme.of(context).colorScheme.secondary, icon: Icons.check_circle_outline_rounded)),
             if (!widget.assets) ...[
               const SizedBox(width: 8),
-              Expanded(child: _Kpi(label: 'Overdue', value: '$overdue', color: Theme.of(context).colorScheme.error, icon: Icons.warning_amber_rounded)),
+              Expanded(child: _Kpi(label: appText(context, 'Overdue', 'Overdue'), value: '$overdue', color: Theme.of(context).colorScheme.error, icon: Icons.warning_amber_rounded)),
             ],
           ]),
           const SizedBox(height: 20),
-          const _Heading(title: 'Analytics overview', subtitle: 'Status distribution across all records'),
+          _Heading(title: appText(context, 'Analytics overview', 'Analytics overview'), subtitle: appText(context, 'Status distribution across all records', 'Status distribution across all records')), 
           const SizedBox(height: 10),
           _StatusCard(active: active, closed: closed, overdue: overdue, total: all.length, assets: widget.assets),
           const SizedBox(height: 20),
-          const _Heading(title: 'Currency analysis', subtitle: 'Currencies are never combined or converted'),
+          _Heading(title: appText(context, 'Currency analysis', 'Currency analysis'), subtitle: appText(context, 'Currencies are never combined or converted', 'Currencies are never combined or converted')), 
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('FILTER RECORDS', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.w900)),
+              Text(appText(context, 'FILTER RECORDS', 'FILTER RECORDS'), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
                 for (final f in labels) ...[
-                  ChoiceChip(label: Text(f), selected: filter == f, onSelected: (_) => setState(() => filter = f),
+                  ChoiceChip(label: Text(appText(context, f, f)), selected: filter == f, onSelected: (_) => setState(() => filter = f),
                     showCheckmark: false, selectedColor: Theme.of(context).colorScheme.primary,
                     backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh, side: BorderSide(color: filter == f ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant),
                     labelStyle: TextStyle(color: filter == f ? Theme.of(context).scaffoldBackgroundColor : Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800),
@@ -219,7 +220,7 @@ class _DashboardState extends State<_Dashboard> {
               Container(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(height: 9),
               Row(children: [
-                Expanded(child: Text('Compare values', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 10, fontWeight: FontWeight.w700))),
+                Expanded(child: Text(appText(context, 'Compare values', 'Compare values'), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 10, fontWeight: FontWeight.w700))),
                 _Toggle(label: widget.assets ? 'Current / Sale' : 'Outstanding', selected: !compareBase,
                   onTap: () => setState(() => compareBase = false)),
                 const SizedBox(width: 5),
@@ -332,14 +333,14 @@ class _StatusCard extends StatelessWidget {
         SizedBox(width: 110, height: 110, child: CustomPaint(painter: _RingPainter(values: vals.map((v) => v.toDouble()).toList(), colors: cols, lineColor: Theme.of(context).colorScheme.surfaceContainerHighest),
           child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('$total', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 24, fontWeight: FontWeight.w900)),
-            Text('RECORDS', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 8, letterSpacing: .8)),
+            Text(appText(context, 'RECORDS', 'RECORDS'), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 8, letterSpacing: .8)),
           ])))),
         const SizedBox(width: 16),
         Expanded(child: Column(children: [
-          _StatusLine(color: Theme.of(context).colorScheme.primary, label: 'Active', count: active, total: total),
+          _StatusLine(color: Theme.of(context).colorScheme.primary, label: appText(context, 'Active', 'Active'), count: active, total: total),
           const SizedBox(height: 12),
           _StatusLine(color: Theme.of(context).colorScheme.secondary, label: assets ? 'Sold' : 'Paid', count: closed, total: total),
-          if (!assets) ...[const SizedBox(height: 12), _StatusLine(color: Theme.of(context).colorScheme.error, label: 'Overdue', count: overdue, total: total)],
+          if (!assets) ...[const SizedBox(height: 12), _StatusLine(color: Theme.of(context).colorScheme.error, label: appText(context, 'Overdue', 'Overdue'), count: overdue, total: total)],
         ])),
       ]),
     );
@@ -479,15 +480,15 @@ class _NoMatches extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(24),
     decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
-    child: Center(child: Text('No records match this filter.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))));
+    child: Center(child: Text(appText(context, 'No records match this filter.', 'No records match this filter.'), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))));
 }
 class _Empty extends StatelessWidget {
   const _Empty();
   @override
   Widget build(BuildContext context) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
     Icon(Icons.query_stats_rounded, color: Theme.of(context).colorScheme.primary, size: 48), SizedBox(height: 12),
-    Text('Nothing to analyse yet', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w800)),
-    SizedBox(height: 5), Text('Add records to see your analytics here.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11)),
+    Text(appText(context, 'Nothing to analyse yet', 'Nothing to analyse yet'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w800)),
+    SizedBox(height: 5), Text(appText(context, 'Add records to see your analytics here.', 'Add records to see your analytics here.'), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11)),
   ]));
 }
 class _LoadingPage extends StatelessWidget {
@@ -505,5 +506,5 @@ class _ErrorPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     appBar: AppBar(title: Text(title), backgroundColor: Theme.of(context).scaffoldBackgroundColor, foregroundColor: Theme.of(context).colorScheme.onSurface),
     body: Center(child: Padding(padding: const EdgeInsets.all(24),
-      child: Text('Could not load analytics: $message', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)))));
+      child: Text('${appText(context, 'Could not load analytics', 'Could not load analytics')}: $message', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)))));
 }

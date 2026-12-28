@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
@@ -103,7 +104,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not load category links: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not load category links', 'Could not load category links')}: $error')));
     }
   }
 
@@ -119,7 +120,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
     final key = received ? _company : _recipient;
     final category = received ? _incomeCategory : _expenseCategory;
     if (key == null || category == null || category.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select both fields first.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Select both fields first.', 'Select both fields first.'))));
       return;
     }
     setState(() => _saving = true);
@@ -128,11 +129,11 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
       await _persist();
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Category link saved.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Category link saved.', 'Category link saved.'))));
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save link: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not save link', 'Could not save link')}: $error')));
     }
   }
 
@@ -158,11 +159,11 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
         if (received) { _incomeCategory = null; } else { _expenseCategory = null; }
         _saving = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Category link removed.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Category link removed.', 'Category link removed.'))));
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not unlink category: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not unlink category', 'Could not unlink category')}: $error')));
     }
   }
 
@@ -229,7 +230,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 7),
             ),
             icon: const Icon(Icons.link_off_rounded, size: 16),
-            label: const Text('Unlink'),
+            label: Text(appText(context, 'Unlink', 'Unlink')),
           ),
         const Spacer(),
         if (linked)
@@ -240,7 +241,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 13),
               visualDensity: VisualDensity.compact,
             ),
-            child: const Text('Change'),
+            child: Text(appText(context, 'Change', 'Change')),
           ),
         const SizedBox(width: 8),
         FilledButton.icon(
@@ -251,7 +252,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
             visualDensity: VisualDensity.compact,
           ),
           icon: Icon(_saving ? Icons.hourglass_top_rounded : Icons.check_rounded, size: 16),
-          label: Text(_saving ? 'Saving' : linked ? 'Update' : 'Save'),
+          label: Text(_saving ? appText(context, 'Saving', 'Saving') : linked ? appText(context, 'Update', 'Update') : appText(context, 'Save', 'Save')),
         ),
       ],
     );
@@ -291,9 +292,9 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(appText(context, title, title), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   Text(
-                    received ? 'Connect a company to an income category' : 'Connect a recipient to an expense category',
+                    received ? appText(context, 'Connect a company to an income category', 'Connect a company to an income category') : appText(context, 'Connect a recipient to an expense category', 'Connect a recipient to an expense category'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
@@ -316,7 +317,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        'Linked',
+                        appText(context, 'Linked', 'Linked'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -335,7 +336,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _selector(
-              label: received ? 'Company' : 'Recipient',
+              label: received ? appText(context, 'Company', 'Company') : appText(context, 'Recipient', 'Recipient'),
               value: selected,
               items: _entityItems(entities),
               onChanged: (v) => setState(() {
@@ -345,7 +346,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
             ),
             const SizedBox(width: 6),
             _selector(
-              label: received ? 'Income Category' : 'Expense Category',
+              label: received ? appText(context, 'Income Category', 'Income Category') : appText(context, 'Expense Category', 'Expense Category'),
               value: received ? _incomeCategory : _expenseCategory,
               items: _categoryItems(categories),
               onChanged: (v) => setState(() {
@@ -359,7 +360,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 3),
             child: Text(
-              'Currently linked: $linkedCategory',
+              '${appText(context, 'Currently linked', 'Currently linked')}: $linkedCategory',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
@@ -435,9 +436,9 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Category Link', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                Text(appText(context, 'Category Link', 'Category Link'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 Text(
-                  'Connect royalty records with finance categories',
+                  appText(context, 'Connect royalty records with finance categories', 'Connect royalty records with finance categories'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
@@ -446,7 +447,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Close',
+            tooltip: appText(context, 'Close', 'Close'),
             visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close_rounded),
@@ -466,14 +467,14 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                 children: [
                   Row(
                     children: [
-                      _modeTab(received: true, title: 'Royalties Received', icon: Icons.south_west_rounded),
+                      _modeTab(received: true, title: appText(context, 'Royalties Received', 'Royalties Received'), icon: Icons.south_west_rounded),
                       const SizedBox(width: 8),
-                      _modeTab(received: false, title: 'Royalties Paid', icon: Icons.north_east_rounded),
+                      _modeTab(received: false, title: appText(context, 'Royalties Paid', 'Royalties Paid'), icon: Icons.north_east_rounded),
                     ],
                   ),
                   const SizedBox(height: 18),
                   _section(
-                    title: _receivedTab ? 'Income Category' : 'Expense Category',
+                    title: _receivedTab ? appText(context, 'Income Category', 'Income Category') : appText(context, 'Expense Category', 'Expense Category'),
                     received: _receivedTab,
                     entities: _receivedTab ? _companies : _recipients,
                     categories: _receivedTab ? _income : _expense,

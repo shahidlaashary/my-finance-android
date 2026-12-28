@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
@@ -73,12 +74,12 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
   };
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (widget.kind == 'Label' && (_companyId == null || _companyId!.isEmpty)) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a Company for this Label.'))); return; }
+    if (widget.kind == 'Label' && (_companyId == null || _companyId!.isEmpty)) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Select a Company for this Label.', 'Select a Company for this Label.')))); return; }
     setState(() => _saving = true);
     try {
       await widget.onSave({...{for(final e in _fields.entries) e.key:e.value.text.trim()}, 'labelCompanyId':_companyId});
     } catch(error) {
-      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not save ${widget.kind}. $error')));
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('${appText(context, 'Could not save', 'Could not save')} ${appText(context, widget.kind, widget.kind)}. $error')));
     } finally { if(mounted) setState(()=>_saving=false); }
   }
   @override
@@ -100,9 +101,9 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
             DropdownButtonFormField<String?>(
               initialValue:_companyId,
               isExpanded:true,
-              decoration:const InputDecoration(labelText:'Company',border:OutlineInputBorder()),
+              decoration:InputDecoration(labelText:appText(context, 'Company', 'Company'),border:OutlineInputBorder()),
               items:[
-                const DropdownMenuItem<String?>(value:null,child:Text('Select Company')),
+                DropdownMenuItem<String?>(value:null,child:Text(appText(context, 'Select Company', 'Select Company'))),
                 ..._availableCompanies.map((c)=>DropdownMenuItem<String?>(value:c['id'].toString(),child:Text(c['name'].toString()))),
               ],
               onChanged:(value)=>setState(()=>_companyId=value),
@@ -116,7 +117,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
       Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,12,AppPagePadding.defaultHorizontal,16),child:SizedBox(width:double.infinity,child:FilledButton.icon(
         onPressed:_saving?null:_submit,
         icon:_saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save_outlined),
-        label:Text(_saving?'Saving…':'Save ${widget.kind}'),
+        label:Text(_saving?appText(context, 'Saving…', 'Saving…'):'${appText(context, 'Save', 'Save')} ${appText(context, widget.kind, widget.kind)}'),
       ))),
     ]),
   );

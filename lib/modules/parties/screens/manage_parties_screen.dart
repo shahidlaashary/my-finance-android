@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
@@ -126,7 +127,7 @@ class _ManagePartiesState extends State<ManageParties> {
             decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
             child: Icon(Icons.groups_2_rounded, color: Theme.of(context).colorScheme.onPrimary, size: 21)),
           const SizedBox(width: 10),
-          Expanded(child: Text('Parties Overview', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 15, fontWeight: FontWeight.w800))),
+          Expanded(child: Text(appText(context, 'Parties Overview', 'Parties Overview'), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 15, fontWeight: FontWeight.w800))),
           Text('${activeParties.length} Active • $archivedCount Archived', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .9), fontSize: 11, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 13),
@@ -226,7 +227,7 @@ class _ManagePartiesState extends State<ManageParties> {
               final selected = await picker.pickImage(source: source, imageQuality: 82, maxWidth: 900);
               if (selected != null) setSheetState(() => pickedPhoto = selected);
             } catch (e) {
-              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Photo select error: $e')));
+              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('${appText(context, 'Photo select error', 'Photo select error')}: $e')));
             }
           }
           Future<void> chooseNoteImage(ImageSource source) async {
@@ -234,7 +235,7 @@ class _ManagePartiesState extends State<ManageParties> {
               final selected = await picker.pickImage(source: source, imageQuality: 85);
               if (selected != null) setSheetState(() => selectedNoteImage = selected);
             } catch (e) {
-              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Image select nahi ho saki: $e')));
+              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('${appText(context, 'Image select failed', 'Image select failed')}: $e')));
             }
           }
           Future<void> chooseNotePdfs() async {
@@ -244,14 +245,14 @@ class _ManagePartiesState extends State<ManageParties> {
                 setSheetState(() => selectedNotePdfs.addAll(result.files.where((file) => file.path != null)));
               }
             } catch (e) {
-              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('PDF select nahi ho saki: $e')));
+              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('${appText(context, 'PDF select failed', 'PDF select failed')}: $e')));
             }
           }
           return Form(
                 key: formKey,
                 child: Column(children: [
                   AppFormSheetHeader(
-                    title: party == null ? 'Add New Party' : 'Edit Party',
+                    title: party == null ? appText(context, 'Add New Party', 'Add New Party') : appText(context, 'Edit Party', 'Edit Party'),
                     onClose: () => Navigator.pop(sheetContext, false),
 
                   ),
@@ -274,16 +275,16 @@ class _ManagePartiesState extends State<ManageParties> {
                                 onPressed: () => showModalBottomSheet<void>(
                                   context: context, showDragHandle: true,
                                   builder: (photoContext) => SafeArea(child: Wrap(children: [
-                                    ListTile(leading: Icon(Icons.photo_library_outlined), title: Text('Choose from Gallery'), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.gallery); }),
-                                    ListTile(leading: Icon(Icons.camera_alt_outlined), title: Text('Take Photo'), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.camera); }),
-                                    if (photoExists) ListTile(leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error), title: Text('Remove Photo'), onTap: () { Navigator.pop(photoContext); setSheetState(() { pickedPhoto = null; profilePath = ''; }); }),
+                                    ListTile(leading: Icon(Icons.photo_library_outlined), title: Text(appText(context, 'Choose from Gallery', 'Choose from Gallery')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.gallery); }),
+                                    ListTile(leading: Icon(Icons.camera_alt_outlined), title: Text(appText(context, 'Take Photo', 'Take Photo')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.camera); }),
+                                    if (photoExists) ListTile(leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error), title: Text(appText(context, 'Remove Photo', 'Remove Photo')), onTap: () { Navigator.pop(photoContext); setSheetState(() { pickedPhoto = null; profilePath = ''; }); }),
                                   ])),
                                 ),
                               ),
                             ),
                           ]),
                           const SizedBox(height: 3),
-                          Text('Party Profile Photo', style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
+                          Text(appText(context, 'Party Profile Photo', 'Party Profile Photo'), style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
                         ])),
                         section('Basic Information', Icons.person_outline_rounded),
                         Row(
@@ -296,8 +297,8 @@ class _ManagePartiesState extends State<ManageParties> {
                                 isExpanded: true,
                                 decoration: inputDecoration('Party Type', Icons.category_outlined),
                                 items: const [
-                                  DropdownMenuItem(value: 'Individual', child: Text('Individual', overflow: TextOverflow.ellipsis)),
-                                  DropdownMenuItem(value: 'Business', child: Text('Business', overflow: TextOverflow.ellipsis)),
+                                  DropdownMenuItem(value: 'Individual', child: Text(appText(context, 'Individual', 'Individual'), overflow: TextOverflow.ellipsis)),
+                                  DropdownMenuItem(value: 'Business', child: Text(appText(context, 'Business', 'Business'), overflow: TextOverflow.ellipsis)),
                                 ],
                                 onChanged: (value) { if (value != null) setSheetState(() => partyType = value); },
                               ),
@@ -332,7 +333,7 @@ class _ManagePartiesState extends State<ManageParties> {
                           maxLines: 2,
                           decoration: inputDecoration('Notes', Icons.sticky_note_2_outlined).copyWith(
                             suffixIcon: PopupMenuButton<String>(
-                              tooltip: 'Add attachment',
+                              tooltip: appText(context, 'Add attachment', 'Add attachment'),
                               icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
                               onSelected: (value) {
                                 if (value == 'camera') {
@@ -344,9 +345,9 @@ class _ManagePartiesState extends State<ManageParties> {
                                 }
                               },
                               itemBuilder: (context) => const [
-                                PopupMenuItem(value: 'camera', child: Text('Camera')),
-                                PopupMenuItem(value: 'gallery', child: Text('Gallery')),
-                                PopupMenuItem(value: 'pdf', child: Text('Add PDFs')),
+                                PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
+                                PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
+                                PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
                               ],
                             ),
                             suffixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 40),
@@ -366,7 +367,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                     Icon(Icons.attach_file, size: 15),
                                     const SizedBox(width: 6),
                                     Expanded(child: Text(item.fileName, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                    Text('Saved', style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary)),
+                                    Text(appText(context, 'Saved', 'Saved'), style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary)),
                                   ]),
                                 )),
                                 if (selectedNoteImage != null) Padding(
@@ -407,7 +408,7 @@ class _ManagePartiesState extends State<ManageParties> {
                       style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
                       onPressed: () { if (formKey.currentState!.validate()) Navigator.pop(sheetContext, true); },
                       icon: Icon(Icons.check_rounded, size: 18),
-                      label: Text(party == null ? 'Save Party' : 'Update Party', style: TextStyle(fontWeight: FontWeight.w700)),
+                      label: Text(party == null ? appText(context, 'Save Party', 'Save Party') : appText(context, 'Update Party', 'Update Party'), style: TextStyle(fontWeight: FontWeight.w700)),
                     )),
                   ),
                 ]),
@@ -469,19 +470,19 @@ class _ManagePartiesState extends State<ManageParties> {
               context: this.context,
               builder: (dialogContext) => AlertDialog(
                 icon: const Icon(Icons.error_outline_rounded),
-                title: const Text('Party Already Exists'),
+                title: Text(appText(context, 'Party Already Exists', 'Party Already Exists')),
                 content: Text(message.replaceFirst('Exception: ', '')),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext),
-                    child: const Text('OK'),
+                    child: Text(appText(context, 'OK', 'OK')),
                   ),
                 ],
               ),
             );
           } else {
             ScaffoldMessenger.of(this.context).showSnackBar(
-              SnackBar(content: Text('Could not save party: $error')),
+              SnackBar(content: Text('${appText(context, 'Could not save party', 'Could not save party')}: $error')),
             );
           }
         }
@@ -498,7 +499,7 @@ class _ManagePartiesState extends State<ManageParties> {
       await _loadParties();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(archive ? 'Party moved to Archived.' : 'Party restored to Active.')),
+          SnackBar(content: Text(archive ? appText(context, 'Party moved to Archived.', 'Party moved to Archived.') : appText(context, 'Party restored to Active.', 'Party restored to Active.'))),
         );
       }
     } catch (error) {
@@ -514,19 +515,19 @@ class _ManagePartiesState extends State<ManageParties> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete Party?'),
+        title: Text(appText(context, 'Delete Party?', 'Delete Party?')),
         content: Text(
           'Delete "${party['name']}"? Parties linked to any loan cannot be deleted, so loan history remains safe.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Cancel'),
+            child: Text(appText(context, 'Cancel', 'Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-            child: Text('Delete'),
+            child: Text(appText(context, 'Delete', 'Delete')),
           ),
         ],
       ),
@@ -537,7 +538,7 @@ class _ManagePartiesState extends State<ManageParties> {
       await _loadParties();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Party deleted')),
+          SnackBar(content: Text(appText(context, 'Party deleted', 'Party deleted'))),
         );
       }
     } catch (error) {
@@ -580,7 +581,7 @@ class _ManagePartiesState extends State<ManageParties> {
               ),
               Expanded(
                 child: loans.isEmpty
-                    ? Center(child: Text('No loan history for this party.'))
+                    ? Center(child: Text(appText(context, 'No loan history for this party.', 'No loan history for this party.')))
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                         itemCount: loans.length,
@@ -696,10 +697,10 @@ class _ManagePartiesState extends State<ManageParties> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        title: Text('Manage Parties'),
+        title: Text(appText(context, 'Manage Parties', 'Manage Parties')),
         actions: [
           IconButton(
-            tooltip: _searchVisible ? 'Close search' : 'Search parties',
+            tooltip: _searchVisible ? appText(context, 'Close search', 'Close search') : appText(context, 'Search parties', 'Search parties'),
             onPressed: () => setState(() {
               _searchVisible = !_searchVisible;
               if (!_searchVisible) _search = '';
@@ -707,7 +708,7 @@ class _ManagePartiesState extends State<ManageParties> {
             icon: Icon(_searchVisible ? Icons.close_rounded : Icons.search_rounded),
           ),
           IconButton(
-            tooltip: 'Add Party',
+            tooltip: appText(context, 'Add Party', 'Add Party'),
             onPressed: () => _editParty(),
             icon: Icon(Icons.person_add_alt_1_rounded),
           ),
@@ -723,7 +724,7 @@ class _ManagePartiesState extends State<ManageParties> {
                 autofocus: true,
                 onChanged: (value) => setState(() => _search = value),
                 decoration: InputDecoration(
-                  hintText: 'Search name, phone, email or city',
+                  hintText: appText(context, 'Search name, phone, email or city', 'Search name, phone, email or city'),
                   prefixIcon: Icon(Icons.search_rounded, color: Theme.of(context).colorScheme.primary),
                   suffixIcon: _search.isEmpty ? null : IconButton(
                     tooltip: 'Clear search',

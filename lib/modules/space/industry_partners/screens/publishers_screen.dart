@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/industry_partners/widgets/industry_partner_list.dart';
@@ -25,7 +26,7 @@ extension PublishersRead on IndustryPartnersSectionState {
         visibleRows(publishers, 'Publishers'),
         (row) => namedEntityListTile(
           row: row, kind: 'Publisher', title: row['name'].toString(),
-          subtitle: 'Publishing company', icon: Icons.account_balance_outlined,
+          subtitle: appText(context, 'Publishing company', 'Publishing company'), icon: Icons.account_balance_outlined,
           onTap: () => showPublisher(row),
           onEdit: () => openIndustryPartnerForm('Publisher', existing: row),
           onDelete: () => deletePublishersRecord(row),

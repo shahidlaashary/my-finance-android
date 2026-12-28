@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
@@ -21,7 +22,7 @@ extension LabelDetails on IndustryPartnersSectionState {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
             children: [
-              Text(row['name']?.toString() ?? 'Label',
+              Text(row['name']?.toString() ?? appText(context, 'Label', 'Label'),
                 style: Theme.of(sheet).textTheme.titleLarge),
               const SizedBox(height: 14),
               ...< (String, String)>[
@@ -50,7 +51,7 @@ extension LabelDetails on IndustryPartnersSectionState {
               )),
               if (linkedReleases.isNotEmpty) ...[
                 const Divider(height: 24),
-                Text('Linked Releases', style: Theme.of(sheet).textTheme.titleMedium),
+                Text(appText(sheet, 'Linked Releases', 'Linked Releases'), style: Theme.of(sheet).textTheme.titleMedium),
                 ...linkedReleases.map((release) => ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(child: Text(release['release_number'].toString())),
@@ -80,12 +81,12 @@ extension LabelsRead on IndustryPartnersSectionState {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(release['title']?.toString() ?? 'Release',
+              Text(release['title']?.toString() ?? appText(context, 'Release', 'Release'),
                 style: Theme.of(sheet).textTheme.titleLarge),
               const SizedBox(height: 12),
-              Text('Release number: ${release['release_number'] ?? '—'}'),
-              Text('Type: ${release['release_type'] ?? '—'}'),
-              Text('Tracks: ${release['track_count'] ?? '0'}'),
+              Text('${appText(context, 'Release number', 'Release number')}: ${release['release_number'] ?? '—'}'),
+              Text('${appText(context, 'Type', 'Type')}: ${release['release_type'] ?? '—'}'),
+              Text('${appText(context, 'Tracks', 'Tracks')}: ${release['track_count'] ?? '0'}'),
             ],
           ),
         ),
@@ -97,7 +98,7 @@ extension LabelsRead on IndustryPartnersSectionState {
         visibleRows(labels, 'Labels'),
         (row) => namedEntityListTile(
           row: row, kind: 'Label', title: row['name'].toString(),
-          subtitle: 'Company: ${row['company_name'] ?? '—'}',
+          subtitle: '${appText(context, 'Company', 'Company')}: ${row['company_name'] ?? '—'}',
           icon: Icons.label_outline, onTap: () => showLabel(row),
           onEdit: () => openIndustryPartnerForm('Label', existing: row),
           onDelete: () => deleteLabelsRecord(row),

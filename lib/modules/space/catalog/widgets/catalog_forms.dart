@@ -1712,7 +1712,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: appText(context, 'Territories', 'Territories'),
-          helperText: 'Select regions or individual countries.',
+          helperText: appText(context, 'Select regions or individual countries.', 'Select regions or individual countries.'),
           border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
           constraints: const BoxConstraints.tightFor(height: 48),
           isDense: true,

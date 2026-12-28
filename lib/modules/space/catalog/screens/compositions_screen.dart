@@ -222,7 +222,7 @@ extension CompositionsRead on CatalogSectionState {
               row: composition,
               kind: 'Composition',
               title: composition['title'].toString(),
-              subtitle: 'ISWC: ${composition['iswc'] ?? appText(context, 'Not assigned', 'Not assigned')} • Publisher: ${composition['publisher_name'] ?? '—'}',
+              subtitle: 'ISWC: ${composition['iswc'] ?? appText(context, 'Not assigned', 'Not assigned')} • ${appText(context, 'Publisher', 'Publisher')}: ${composition['publisher_name'] ?? '—'}',
               icon: Icons.library_music_outlined,
               onTap: () => showComposition(composition),
               onEdit: () => openForm('Composition', existing: composition),

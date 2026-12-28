@@ -225,13 +225,13 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete media file?'),
+        title: Text(appText(dialogContext, 'Delete media file?', 'Delete media file?')),
         content: Text(file.isSharedSource
             ? 'Remove "${file.originalName}" and its generated fingerprints from Content ID? The original Studio recording will remain in AI Music.'
             : 'Delete "${file.originalName}" and its generated fingerprints from Content ID storage? This cannot be undone.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Keep')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(dialogContext, 'Keep', 'Keep'))),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(dialogContext, 'Delete', 'Delete'))),
         ],
       ),
     );
@@ -300,7 +300,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 10),
-                          Text('Embedded audio metadata',
+                          Text(appText(context, 'Embedded audio metadata', 'Embedded audio metadata'),
                               style: Theme.of(context).textTheme.titleSmall),
                           const SizedBox(height: 4),
                           ...values.where((entry) =>
@@ -319,7 +319,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                 ),
                 if (file.checksumSha256 != null) ...[
                   const SizedBox(height: 8),
-                  Text('SHA-256', style: Theme.of(context).textTheme.labelLarge),
+                  Text(appText(context, 'SHA-256', 'SHA-256'), style: Theme.of(context).textTheme.labelLarge),
                   const SizedBox(height: 4),
                   SelectableText(
                     file.checksumSha256!,
@@ -329,7 +329,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                Text('Managed file', style: Theme.of(context).textTheme.labelLarge),
+                Text(appText(context, 'Managed file', 'Managed file'), style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 4),
                 SelectableText(file.storagePath,
                     style: Theme.of(context).textTheme.bodySmall),
@@ -351,7 +351,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
         title: Text(appText(context, 'Media Library', 'میڈیا لائبریری')),
         actions: [
           PopupMenuButton<MediaType>(
-                    tooltip: 'Import media',
+                    tooltip: appText(context, 'Import media', 'Import media'),
                     onSelected: _pickAndImport,
                     padding: EdgeInsets.zero,
                     menuPadding: const EdgeInsets.symmetric(vertical: 3),
@@ -365,7 +365,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                             Icon(Icons.audio_file_outlined,
                                 size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             const SizedBox(width: 9),
-                            const Text('Import Audio', style: TextStyle(fontSize: 13)),
+                            Text(appText(context, 'Import Audio', 'Import Audio'), style: TextStyle(fontSize: 13)),
                           ],
                         ),
                       ),
@@ -377,7 +377,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                             Icon(Icons.video_file_outlined,
                                 size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             const SizedBox(width: 9),
-                            const Text('Import Video', style: TextStyle(fontSize: 13)),
+                            Text(appText(context, 'Import Video', 'Import Video'), style: TextStyle(fontSize: 13)),
                           ],
                         ),
                       ),
@@ -389,7 +389,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                             Icon(Icons.image_outlined,
                                 size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             const SizedBox(width: 9),
-                            const Text('Import Image', style: TextStyle(fontSize: 13)),
+                            Text(appText(context, 'Import Image', 'Import Image'), style: TextStyle(fontSize: 13)),
                           ],
                         ),
                       ),
@@ -397,7 +397,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     icon: const Icon(Icons.add_rounded),
           ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: appText(context, 'Refresh', 'Refresh'),
             onPressed: _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -410,7 +410,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search media',
+                hintText: appText(context, 'Search media', 'Search media'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
@@ -532,7 +532,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                                             ),
                                           ),
                                         IconButton(
-                                          tooltip: 'Delete media',
+                                          tooltip: appText(context, 'Delete media', 'Delete media'),
                                           onPressed: () => _deleteMedia(file),
                                           icon: const Icon(Icons.delete_outline_rounded),
                                         ),
@@ -593,7 +593,7 @@ class _EmptyState extends StatelessWidget {
                 size: 54,
                 color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 14),
-            Text('No media files yet',
+            Text(appText(context, 'No media files yet', 'No media files yet'),
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             const Text(

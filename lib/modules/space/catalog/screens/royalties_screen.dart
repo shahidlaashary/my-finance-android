@@ -275,7 +275,7 @@ extension RoyaltiesRead on CatalogSectionState {
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('${row['currency_code'] ?? ''} ${((row['net_amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
           PopupMenuButton<String>(
-            tooltip: 'Record actions',
+            tooltip: appText(context, 'Record actions', 'Record actions'),
             onSelected: (action) async {
               if (action == 'edit') {
                 await editRoyalty(row);
@@ -339,12 +339,12 @@ extension RoyaltiesRead on CatalogSectionState {
               autofocus: true,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search royalties',
+                hintText: appText(context, 'Search royalties', 'Search royalties'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: searchController.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: appText(context, 'Clear search', 'Clear search'),
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () {
                           searchController.clear();
@@ -666,7 +666,7 @@ extension RoyaltiesRead on CatalogSectionState {
                       children: [
                         Text('$currency ${amount.toStringAsFixed(2)}'),
                         PopupMenuButton<String>(
-                          tooltip: 'Record actions',
+                          tooltip: appText(context, 'Record actions', 'Record actions'),
                           onSelected: (action) async {
                             if (action == 'edit') {
                               await openForm('Royalty', existing: <String, Object?>{

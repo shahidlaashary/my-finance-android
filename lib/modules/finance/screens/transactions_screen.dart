@@ -391,7 +391,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 decoration: InputDecoration(
                   labelText: appText(context, 'Balance change (+ / -)', 'بیلنس میں تبدیلی (+ / -)'),
-                  helperText: 'Use + to increase and - to decrease the wallet balance',
+                  helperText: appText(context, 'Use + to increase and - to decrease the wallet balance', 'Use + to increase and - to decrease the wallet balance'),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -1602,7 +1602,7 @@ class TransactionDetailScreen extends StatelessWidget {
               const SizedBox(height: 18),
               _detailSection(
                 context,
-                title: 'Transaction Information',
+                title: appText(context, 'Transaction Information', 'Transaction Information'),
                 icon: Icons.receipt_long_outlined,
                 children: details,
               ),

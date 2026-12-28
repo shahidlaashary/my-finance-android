@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -215,7 +216,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             query: query,
             type: 'Loans',
             title: title,
-            subtitle: '${loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken'}  ·  Remaining ${loan.remainingAmount}',
+            subtitle: '${loan.loanType == 'given' ? appText(context, 'Loan Given', 'Loan Given') : appText(context, 'Loan Taken', 'Loan Taken')}  ·  ${appText(context, 'Remaining', 'Remaining')} ${loan.remainingAmount}',
             icon: Icons.handshake_outlined,
             data: data,
           );
@@ -226,8 +227,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             found,
             query: query,
             type: 'Loans',
-            title: party['name']?.toString() ?? 'Party',
-            subtitle: 'Loan party  ·  ${party['phone'] ?? ''}',
+            title: party['name']?.toString() ?? appText(context, 'Party', 'Party'),
+            subtitle: '${appText(context, 'Loan party', 'Loan party')}  ·  ${party['phone'] ?? ''}',
             icon: Icons.people_outline,
             data: data,
           );
@@ -257,7 +258,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             query: query,
             type: 'Goals',
             title: item.name,
-            subtitle: 'Savings goal  ·  Target ${item.targetAmount}',
+            subtitle: '${appText(context, 'Savings goal', 'Savings goal')}  ·  ${appText(context, 'Target', 'Target')} ${item.targetAmount}',
             icon: Icons.flag_outlined,
             data: data,
           );
@@ -272,7 +273,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             query: query,
             type: 'Assets',
             title: item.name,
-            subtitle: 'Asset  ·  ${item.category}${item.isSold ? '  ·  Sold' : ''}',
+            subtitle: '${appText(context, 'Asset', 'Asset')}  ·  ${item.category}${item.isSold ? '  ·  ${appText(context, 'Sold', 'Sold')}' : ''}',
             icon: Icons.real_estate_agent_outlined,
             data: data,
           );
@@ -298,7 +299,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             query: query,
             type: 'Stock',
             title: item.name,
-            subtitle: 'Stock  ·  ${item.category}  ·  Qty ${item.quantity} ${item.unit}',
+            subtitle: '${appText(context, 'Stock', 'Stock')}  ·  ${item.category}  ·  ${appText(context, 'Qty', 'Qty')} ${item.quantity} ${item.unit}',
             icon: Icons.inventory_2_outlined,
             data: data,
           );
@@ -312,8 +313,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             found,
             query: query,
             type: 'Staff',
-            title: data['name']?.toString() ?? 'Staff',
-            subtitle: 'Staff  ·  ${data['role'] ?? ''}  ·  ${data['phone'] ?? ''}',
+            title: data['name']?.toString() ?? appText(context, 'Staff', 'Staff'),
+            subtitle: '${appText(context, 'Staff', 'Staff')}  ·  ${data['role'] ?? ''}  ·  ${data['phone'] ?? ''}',
             icon: Icons.badge_outlined,
             data: data,
           );
@@ -327,8 +328,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             found,
             query: query,
             type: 'Installments',
-            title: data['item_name']?.toString() ?? 'Installment',
-            subtitle: 'Installment  ·  ${data['party_name'] ?? ''}  ·  ${data['direction'] ?? ''}',
+            title: data['item_name']?.toString() ?? appText(context, 'Installment', 'Installment'),
+            subtitle: '${appText(context, 'Installment', 'Installment')}  ·  ${data['party_name'] ?? ''}  ·  ${data['direction'] ?? ''}',
             icon: Icons.payments_outlined,
             data: data,
           );
@@ -346,7 +347,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             query: query,
             type: 'Committee',
             title: committeeName,
-            subtitle: 'Committee  ·  ${committee['frequency'] ?? ''}  ·  ${committee['status'] ?? ''}',
+            subtitle: '${appText(context, 'Committee', 'Committee')}  ·  ${committee['frequency'] ?? ''}  ·  ${committee['status'] ?? ''}',
             icon: Icons.groups_2_outlined,
             data: committeeData,
           );
@@ -360,8 +361,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               found,
               query: query,
               type: 'Committee',
-              title: member['name']?.toString() ?? 'Committee member',
-              subtitle: 'Member  ·  $committeeName  ·  ${member['phone'] ?? ''}',
+              title: member['name']?.toString() ?? appText(context, 'Committee member', 'Committee member'),
+              subtitle: '${appText(context, 'Member', 'Member')}  ·  $committeeName  ·  ${member['phone'] ?? ''}',
               icon: Icons.person_outline_rounded,
               data: data,
             );
@@ -376,8 +377,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               found,
               query: query,
               type: 'Committee',
-              title: entry['member_name']?.toString() ?? 'Committee entry',
-              subtitle: '${entry['entry_type'] ?? 'Entry'}  ·  $committeeName  ·  ${entry['amount'] ?? ''}  ·  ${entry['entry_date'] ?? ''}',
+              title: entry['member_name']?.toString() ?? appText(context, 'Committee entry', 'Committee entry'),
+              subtitle: '${entry['entry_type'] ?? appText(context, 'Entry', 'Entry')}  ·  $committeeName  ·  ${entry['amount'] ?? ''}  ·  ${entry['entry_date'] ?? ''}',
               icon: Icons.payments_outlined,
               data: data,
             );
@@ -392,8 +393,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             found,
             query: query,
             type: 'Vehicles',
-            title: data['name']?.toString() ?? data['model']?.toString() ?? 'Vehicle',
-            subtitle: 'Vehicle  ·  ${data['registration'] ?? data['registration_number'] ?? data['make'] ?? ''}',
+            title: data['name']?.toString() ?? data['model']?.toString() ?? appText(context, 'Vehicle', 'Vehicle'),
+            subtitle: '${appText(context, 'Vehicle', 'Vehicle')}  ·  ${data['registration'] ?? data['registration_number'] ?? data['make'] ?? ''}',
             icon: Icons.directions_car_outlined,
             data: data,
           );
@@ -494,12 +495,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               onChanged: _scheduleSearch,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search transactions, wallets, categories...',
+                hintText: appText(context, 'Search transactions, wallets, categories...', 'Search transactions, wallets, categories...'),
                 prefixIcon: Icon(Icons.search_rounded),
                 suffixIcon: query.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: appText(context, 'Clear search', 'Clear search'),
                         onPressed: () {
                           _searchDebounce?.cancel();
                           _searchRequest++;
@@ -824,7 +825,7 @@ class _SearchRecordDetailScreen extends StatelessWidget {
             child: details.isEmpty
                 ? Padding(
                     padding: EdgeInsets.all(18),
-                    child: Text('No additional details available.'),
+                    child: Text(appText(context, 'No additional details available.', 'No additional details available.')),
                   )
                 : Column(
                     children: [

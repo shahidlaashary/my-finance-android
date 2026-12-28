@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
@@ -34,7 +35,7 @@ class RightsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SpaceAppBar(title: const Text('Rights')),
+      appBar: SpaceAppBar(title: Text(appText(context, 'Rights', 'Rights'))),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 24),
         itemCount: _recordTypes.length + 1,
@@ -46,9 +47,9 @@ class RightsScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 leading: const Icon(Icons.analytics_outlined),
-                title: const Text('Rights Reports'),
+                title: Text(appText(context, 'Rights Reports', 'Rights Reports')),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => pushSpacePage(context, const rights_reports.RightsReportsScreen(title: 'Rights Reports')),
+                onTap: () => pushSpacePage(context, rights_reports.RightsReportsScreen(title: appText(context, 'Rights Reports', 'Rights Reports'))),
               ),
             );
           }
@@ -58,7 +59,7 @@ class RightsScreen extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: Icon(record.icon, color: Theme.of(context).colorScheme.primary),
-              title: Text(record.title),
+              title: Text(appText(context, record.title, record.title)),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => pushSpacePage(context, _pageForKey(record.key)),
             ),

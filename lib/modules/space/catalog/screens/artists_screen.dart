@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -178,10 +179,10 @@ Future<void> showArtist(Map<String,Object?> artist) async {
           const Divider(height: 1),
           Expanded(child: ListView(children: [
             if (details.isEmpty)
-              const Padding(padding: EdgeInsets.all(18), child: Text('No additional creator details'))
+              Padding(padding: const EdgeInsets.all(18), child: Text(appText(sheet, 'No additional creator details', 'No additional creator details')))
             else ...[
               const Padding(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 4),
-                child: Text('Creator Details', style: TextStyle(fontWeight: FontWeight.w700))),
+                child: Text(appText(sheet, 'Creator Details', 'Creator Details'), style: TextStyle(fontWeight: FontWeight.w700))),
               ...details.map((field) => ListTile(
                 dense: true, title: Text(field.$1),
                 subtitle: Text(roleDetailLabels.containsKey(field.$2)
@@ -192,12 +193,12 @@ Future<void> showArtist(Map<String,Object?> artist) async {
             const Divider(height: 1),
             const Padding(
               padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 14, AppPagePadding.defaultHorizontal, 4),
-              child: Text('Agreements', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(appText(sheet, 'Agreements', 'Agreements'), style: TextStyle(fontWeight: FontWeight.w700)),
             ),
             if (linkedAgreements.isEmpty)
               const Padding(
                 padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 18),
-                child: Text('No agreements linked to this Artist'),
+                child: Text(appText(sheet, 'No agreements linked to this Artist', 'No agreements linked to this Artist')),
               )
             else
               ...linkedAgreements.map((agreement) => ListTile(

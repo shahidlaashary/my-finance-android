@@ -94,7 +94,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
             keyboardType:spec.$3,
             textCapitalization:spec.$3==TextInputType.emailAddress||spec.$3==TextInputType.url?TextCapitalization.none:TextCapitalization.sentences,
             maxLines:spec.$1=='notes'||spec.$1=='address'?2:1,
-            decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:spec.$2,), multiline: true),
+            decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:spec.$2,), multiline: spec.$1=='notes'||spec.$1=='address'),
             validator:spec.$1=='name'?(v)=>v==null||v.trim().isEmpty?'Required':null:null,
           ),
           const SizedBox(height: AppBottomSheet.fieldVerticalGap),

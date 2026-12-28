@@ -236,13 +236,12 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(56),
+        preferredSize: const Size.fromHeight(44),
         child: Material(
           color: theme.colorScheme.surface,
           child: AppBottomSheet.header(
             title: _isEditing ? tr('Edit Stock Item') : tr('Add Stock Item'),
             onClose: () => Navigator.of(context).pop(false),
-            height: 56,
           ),
         ),
       ),

@@ -570,7 +570,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             TextField(controller: replaceController,
               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Replace with',))),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text(appText(context, "Replace all occurrences", "Replace all occurrences")),
@@ -1650,7 +1650,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                   (value) => setDialogState(() => nextCellPadding = value)),
                 _tableSlider('Border thickness', nextBorderWidth, 0.5, 3,
                   (value) => setDialogState(() => nextBorderWidth = value)),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 DropdownButtonFormField<String>(
                   value: nextAlignment,
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Cell text alignment',)),
@@ -1661,7 +1661,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                   ],
                   onChanged: (value) => setDialogState(() => nextAlignment = value ?? 'left'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 DropdownButtonFormField<String>(
                   value: nextBorderColor,
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Border color',)),
@@ -1673,7 +1673,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                   ],
                   onChanged: (value) => setDialogState(() => nextBorderColor = value ?? 'outline'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 DropdownButtonFormField<String>(
                   value: nextHeaderColor,
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Header background',)),

@@ -686,17 +686,6 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
       child: Icon(icon, size: 19),
     ),
     prefixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 40),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
-    ),
-    contentPadding: const EdgeInsetsDirectional.only(start: 5, end: 8, top: 13, bottom: 13),
-    isDense: true,
   ));
 
   @override

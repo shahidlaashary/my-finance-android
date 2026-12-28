@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -184,8 +184,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       return failed;
     }
 
-    await AppFormSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
+      useSharedSurface: true,
       maxHeightFactor: .80,
       keyboardHeightFactor: .95,
       cornerRadius: 24,
@@ -193,7 +194,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  AppFormSheetHeader(title: budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Edit Budget', 'بجٹ میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
+                  BottomSheet.header(title: budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Edit Budget', 'بجٹ میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
                   const SizedBox(height: 10),
                   TextFormField(controller: nameController, decoration: decoration('Budget Name', Icons.pie_chart_outline),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter budget name', 'بجٹ کا نام درج کریں') : null),

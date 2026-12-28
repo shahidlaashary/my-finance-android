@@ -82,7 +82,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
         builder: (ctx, setD) {
           return Column(
                     children: [
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                       Container(
                         width: 38,
                         height: 4,
@@ -135,7 +135,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Each installment *', 'ہر قسط کی رقم *'))),
                                 ),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                 DropdownButtonFormField<int>(
                                   value: walletId,
                                   isExpanded: true,
@@ -182,7 +182,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                 child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                             Expanded(
                               child: FilledButton(
                                 onPressed: () {
@@ -330,7 +330,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           if (filtered.isEmpty) Container(padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18)),
             child: Column(children: [Icon(Icons.receipt_long_outlined, size: 42, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 10), Text(appText(context, 'No installment plans yet', 'ابھی کوئی اقساطی منصوبہ موجود نہیں'), style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap), Text(appText(context, 'No installment plans yet', 'ابھی کوئی اقساطی منصوبہ موجود نہیں'), style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 4), Text(appText(context, 'Create a plan to track buying or selling on installments.', 'قسطوں پر خرید و فروخت کا ریکارڈ رکھنے کے لیے منصوبہ بنائیں۔'), textAlign: TextAlign.center)]))
           else ...filtered.map((c) => _contractCard(c)),
         ])),
@@ -364,7 +364,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           const SizedBox(height: 13),
           Row(children: [Expanded(child: _metric(appText(context, 'Total', 'کل'), '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
             Expanded(child: _metric(appText(context, 'Paid', 'ادا شدہ'), _cash(paid))), Expanded(child: _metric(appText(context, 'Remaining', 'باقی'), _cash(remaining)))]),
-          const SizedBox(height: 10), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress, minHeight: 7, color: color)),
+          const SizedBox(height: AppBottomSheet.fieldVerticalGap), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress, minHeight: 7, color: color)),
           const SizedBox(height: 7),
           Row(children: [Text('${(progress * 100).toStringAsFixed(0)}% ${appText(context, 'complete', 'مکمل')}', style: const TextStyle(fontSize: 11)), 
             const Spacer(), Text('${_cash((c['installment_amount'] as num).toDouble())} / ${appText(context, c['frequency'].toString(), c['frequency'] == 'Weekly' ? 'ہفتہ وار' : c['frequency'] == 'Bi-weekly' ? 'ہر دو ہفتے' : 'ماہانہ')}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))]),
@@ -378,7 +378,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     AppBottomSheet.show(context: context, showDragHandle: true, builder: (ctx) => SafeArea(child: Padding(
       padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         ListTile(leading: const CircleAvatar(child: Icon(Icons.north_east_rounded)), title: Text(appText(context, 'Give / Sell on Installments', 'قسطوں پر دیں / فروخت کریں')),
           subtitle: Text(appText(context, 'Track payments you will receive', 'وصول ہونے والی ادائیگیوں کا ریکارڈ رکھیں')), onTap: () { Navigator.pop(ctx); _addContract('sell'); }),
         ListTile(leading: const CircleAvatar(child: Icon(Icons.south_west_rounded)), title: Text(appText(context, 'Take / Buy on Installments', 'قسطوں پر لیں / خریدیں')),

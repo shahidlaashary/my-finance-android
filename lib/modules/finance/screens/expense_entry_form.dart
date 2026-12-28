@@ -225,7 +225,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
               SizedBox(height: 15),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text(appText(context, "Recurring", "Recurring"),
+                child: Text(appText(context, "Recurring", "بار بار ہونے والا"),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                 ),
               ),
@@ -271,7 +271,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(appText(context, "Date", "Date"), style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
+                    Text(appText(context, "Date", "تاریخ"), style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
                     SizedBox(height: 3),
                     Row(
                       children: [
@@ -302,7 +302,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(appText(context, "Time", "Time"), style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
+                    Text(appText(context, "Time", "وقت"), style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
                     SizedBox(height: 3),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -334,7 +334,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(appText(context, "Recurring", "Recurring"), style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
+                    Text(appText(context, "Recurring", "بار بار ہونے والا"), style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
                     SizedBox(height: 3),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -488,7 +488,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
       maxLines: 2,
       decoration: decoration('Notes (Optional)', icon: Icons.notes_rounded).copyWith(
         suffixIcon: PopupMenuButton<String>(
-          tooltip: appText(context, 'Add attachment', 'Add attachment'),
+          tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: (value) {
             if (value == 'camera') {
@@ -500,9 +500,9 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
             }
           },
           itemBuilder: (context) => [
-            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
-            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
-            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
+            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'کیمرہ'))),
+            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
+            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
           ],
         ),
       ),
@@ -521,7 +521,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Image could not be selected', 'Image could not be selected')}: $e')),
+        SnackBar(content: Text('${appText(context, 'Image could not be selected', 'تصویر منتخب نہیں ہو سکی')}: $e')),
       );
     }
   }
@@ -539,7 +539,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'PDF could not be selected', 'PDF could not be selected')}: $e')),
+        SnackBar(content: Text('${appText(context, 'PDF could not be selected', 'PDF منتخب نہیں ہو سکی')}: $e')),
       );
     }
   }
@@ -801,14 +801,14 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    appText(context, "Transfer Fee", "Transfer Fee"),
+                                    appText(context, "Transfer Fee", "منتقلی کی فیس"),
                                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    appText(context, "Add fee (Optional)", "Add fee (Optional)"),
+                                    appText(context, "Add fee (Optional)", "فیس شامل کریں (اختیاری)"),
                                     style: TextStyle(
                                       fontSize: 10,
                                       color: Theme.of(context).hintColor,
@@ -891,7 +891,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
                         strokeWidth: 2,
                       ),
                     )
-                  : Text(appText(context, "Save Transaction", "Save Transaction"),
+                  : Text(appText(context, "Save Transaction", "لین دین محفوظ کریں"),
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                     ),
             ),

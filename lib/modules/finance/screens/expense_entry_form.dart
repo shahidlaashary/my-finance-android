@@ -125,14 +125,14 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
 
   InputDecoration decoration(String label, {IconData? icon}) {
-    return InputDecoration(
+    return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
-    );
+    ));
   }
 
   Future<void> _pickDate() async {

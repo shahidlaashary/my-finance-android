@@ -83,7 +83,7 @@ Future<bool?> showEStampVendorEditor({
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: AppBottomSheet.fieldVerticalGap),
+                      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                       Expanded(
                         child: TextFormField(
                           controller: serialController,
@@ -117,7 +117,7 @@ Future<bool?> showEStampVendorEditor({
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: AppBottomSheet.fieldVerticalGap),
+                      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                       Expanded(
                         child: TextFormField(
                           controller: cityCodeController,

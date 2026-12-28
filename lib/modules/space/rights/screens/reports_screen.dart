@@ -88,13 +88,13 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
                 child: ListTile(
                   dense: true,
                   leading: const Icon(Icons.attach_file_rounded),
-                  title: Text(item['title']?.toString() ?? 'Untitled evidence', maxLines: 2, overflow: TextOverflow.ellipsis),
-                  subtitle: Text('${item['evidence_type']} • Claim: ${item['claim_title']} • ${item['claim_status']}',
+                  title: Text(item['title']?.toString() ?? appText(context, 'Untitled evidence', 'Untitled evidence'), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text('${appText(context, 'Evidence type', 'Evidence type')}: ${item['evidence_type']} • ${appText(context, 'Claim', 'Claim')}: ${item['claim_title']} • ${item['claim_status']}',
                     maxLines: 3, overflow: TextOverflow.ellipsis),
                 ),
               )),
             const SizedBox(height: 8),
-            Text('Updated ${data.generatedAt.toLocal().toString().split('.').first}',
+            Text('${appText(context, 'Updated', 'Updated')} ${data.generatedAt.toLocal().toString().split('.').first}',
               style: Theme.of(context).textTheme.bodySmall),
           ]),
         );

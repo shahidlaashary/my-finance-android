@@ -2834,10 +2834,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   onPressed: () => setState(() => _stageTwo = false),
                 )
               : null,
-          titleStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-          ),
           padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 0),
         ),
         Expanded(

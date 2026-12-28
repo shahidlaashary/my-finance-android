@@ -500,19 +500,6 @@ class _CatalogFormsState extends State<CatalogForms> {
           floatingLabelStyle: _releaseTitleRequiredError
               ? TextStyle(color: errorColor)
               : null,
-          border: outline,
-          enabledBorder: outline,
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
-            borderSide: BorderSide(
-              color: _releaseTitleRequiredError
-                  ? errorColor
-                  : Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          constraints: AppBottomSheet.fieldConstraints,
-          isDense: true,
-          contentPadding: AppBottomSheet.fieldContentPadding,
         )),
         onChanged: (value) {
           if (_releaseTitleRequiredError && value.trim().isNotEmpty) {
@@ -539,12 +526,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         errorStyle: const TextStyle(height: 0, fontSize: 0),
-        border: outline, enabledBorder: outline,
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         hintText: appText(context, 'MM/DD/YYYY', 'MM/DD/YYYY'),
-        constraints: AppBottomSheet.fieldConstraints,
-        isDense: true,
-        contentPadding: AppBottomSheet.fieldContentPadding,
         suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
         suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: AppBottomSheet.fieldHeight),
       )),
@@ -566,15 +548,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelText: _showValidationErrors && required && c.text.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : appText(context, label, label),
           labelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
           floatingLabelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: lines == 1
-              ? const BoxConstraints.tightFor(height: AppBottomSheet.fieldHeight)
-              : const BoxConstraints(minHeight: AppBottomSheet.fieldHeight),
-          isDense: true,
-          contentPadding: AppBottomSheet.fieldContentPadding,
         ), multiline: true),
         onChanged: (_) { if (_showValidationErrors) setState(() {}); },
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
@@ -602,18 +576,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : appText(context, 'Invalid', 'غلط')) : appText(context, label, label),
         labelStyle: hasError ? TextStyle(color: colors.error) : null,
         floatingLabelStyle: hasError ? TextStyle(color: colors.error) : null,
-        border: outline,
-        enabledBorder: outline,
-        focusedBorder: border(hasError ? colors.error : colors.primary),
-        disabledBorder: outline,
-        errorBorder: border(colors.error),
-        focusedErrorBorder: border(colors.error),
         errorStyle: const TextStyle(height: 0, fontSize: 0),
-        constraints: lines == 1
-            ? const BoxConstraints.tightFor(height: AppBottomSheet.fieldHeight)
-            : null,
-        isDense: true,
-        contentPadding: AppBottomSheet.fieldContentPadding,
       ), multiline: true),
       onChanged: (_) {
         if (_showValidationErrors) setState(() {});
@@ -638,14 +601,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelText: hasError ? appText(context, 'Required', 'ضروری ہے') : appText(context, label, label),
           labelStyle: hasError ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-          border: outline, enabledBorder: outline,
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(
-            color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
-          )),
           errorStyle: const TextStyle(height: 0, fontSize: 0),
-          constraints: AppBottomSheet.fieldConstraints,
-          isDense: true,
-          contentPadding: AppBottomSheet.fieldContentPadding,
         )),
         items: items,
         onChanged: (next) {
@@ -840,10 +796,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     textCapitalization: TextCapitalization.characters,
     decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: appText(context, 'ISWC', 'ISWC'),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-      constraints: AppBottomSheet.fieldConstraints,
-      isDense: true,
-      contentPadding: AppBottomSheet.fieldContentPadding,
     )),
   );
 
@@ -855,10 +807,6 @@ class _CatalogFormsState extends State<CatalogForms> {
       isExpanded: true,
       decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
         labelText: appText(context, 'Publisher / Publishing Company', 'پبلشر / اشاعتی کمپنی'),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-        constraints: AppBottomSheet.fieldConstraints,
-        isDense: true,
-        contentPadding: AppBottomSheet.fieldContentPadding,
       )),
       items: [
         DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'No publisher selected', 'کوئی پبلشر منتخب نہیں'))),
@@ -939,10 +887,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
-                    border: const OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                    constraints: AppBottomSheet.fieldConstraints,
-                    isDense: true,
-                    contentPadding: AppBottomSheet.fieldContentPadding,
                     suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1008,10 +952,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                   textCapitalization: TextCapitalization.characters,
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: appText(context, 'ISRC', 'ISRC'),
-                    border: const OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                    constraints: AppBottomSheet.fieldConstraints,
-                    isDense: true,
-                    contentPadding: AppBottomSheet.fieldContentPadding,
                   )),
                 ),
               ),
@@ -1021,14 +961,6 @@ class _CatalogFormsState extends State<CatalogForms> {
           InputDecorator(
             decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, 'AI Content', 'AI مواد'),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
-              ),
-              constraints: BoxConstraints.tightFor(
-                height: AppBottomSheet.fieldHeight,
-              ),
-              isDense: true,
-              contentPadding: AppBottomSheet.fieldContentPadding,
             )),
             child: Align(
               alignment: Alignment.centerRight,
@@ -1056,9 +988,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           ] else
             InputDecorator(
               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
-                labelText: appText(context, 'Track Artist', 'ٹریک کا فنکار'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                constraints: AppBottomSheet.fieldConstraints, isDense: true,
-                contentPadding: AppBottomSheet.fieldContentPadding,
+                labelText: appText(context, 'Track Artist', 'ٹریک کا فنکار'),
               )),
               child: Text(_artistName(_releaseMainArtistId)),
             ),
@@ -1178,22 +1108,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               floatingLabelStyle: _showValidationErrors && _compositionType == 'medley' &&
                   _medleyCompositions[i]['title']!.text.trim().isEmpty
                   ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(color:
-                _showValidationErrors && _compositionType == 'medley' &&
-                _medleyCompositions[i]['title']!.text.trim().isEmpty
-                  ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(color:
-                _showValidationErrors && _compositionType == 'medley' &&
-                _medleyCompositions[i]['title']!.text.trim().isEmpty
-                  ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius), borderSide: BorderSide(color:
-                _showValidationErrors && _compositionType == 'medley' &&
-                _medleyCompositions[i]['title']!.text.trim().isEmpty
-                  ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
               errorStyle: const TextStyle(height: 0, fontSize: 0),
-              constraints: AppBottomSheet.fieldConstraints,
-              isDense: true,
-              contentPadding: AppBottomSheet.fieldContentPadding,
             )),
             onChanged: (_) { if (_showValidationErrors) setState(() {}); },
             validator: (value) => _compositionType == 'medley' && (value == null || value.trim().isEmpty)
@@ -1204,10 +1119,6 @@ class _CatalogFormsState extends State<CatalogForms> {
             controller: _medleyCompositions[i]['composer'],
             decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, 'Composer', 'کمپوزر'),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-              constraints: AppBottomSheet.fieldConstraints,
-        isDense: true,
-        contentPadding: AppBottomSheet.fieldContentPadding,
             )),
           )),
           if (_medleyCompositions.length > 2)
@@ -1468,10 +1379,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                               isExpanded: true,
                               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                 labelText: appText(context, 'Main Artist', 'مرکزی فنکار'),
-                                border: const OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                                constraints: BoxConstraints.tightFor(height: fieldHeight),
-                                isDense: true,
-                                contentPadding: inputPadding,
                               )),
                               items: [
                                 DropdownMenuItem<String?>(
@@ -1501,12 +1408,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                               isExpanded: true,
                               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                 labelText: appText(context, 'Distributor', 'ڈسٹری بیوٹر'),
-                                border: const OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                                constraints: BoxConstraints.tightFor(
-                                  height: fieldHeight,
-                                ),
-                                isDense: true,
-                                contentPadding: inputPadding,
                               )),
                               items: [
                                 DropdownMenuItem<String?>(
@@ -1536,12 +1437,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                               keyboardType: TextInputType.number,
                               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                 labelText: appText(context, 'UPC', 'UPC'),
-                                border: const OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                                constraints: BoxConstraints.tightFor(
-                                  height: fieldHeight,
-                                ),
-                                isDense: true,
-                                contentPadding: inputPadding,
                               )),
                             ),
                           ),
@@ -1699,10 +1594,6 @@ class _CatalogFormsState extends State<CatalogForms> {
         decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
           labelText: appText(context, 'Territories', 'علاقے'),
           helperText: appText(context, 'Select regions or individual countries.', 'علاقے یا انفرادی ممالک منتخب کریں۔'),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-          constraints: AppBottomSheet.fieldConstraints,
-          isDense: true,
-          contentPadding: AppBottomSheet.fieldContentPadding,
           suffixIcon: const Icon(Icons.arrow_drop_down),
           suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
         )),
@@ -1819,8 +1710,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                             setDialogState(() {});
                           },
                         ),
-                        border: const OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                        isDense: true,
                       )),
                       onChanged: (_) => setDialogState(() {}),
                     ),
@@ -2034,10 +1923,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                             isExpanded: true,
                             decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                               labelText: appText(context, 'Distribution Territory', 'تقسیم کا علاقہ'),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                              constraints: BoxConstraints.tightFor(height: AppBottomSheet.fieldHeight),
-                              isDense: true,
-                              contentPadding: AppBottomSheet.fieldContentPadding,
                             )),
                             items: [
                               DropdownMenuItem(
@@ -2077,10 +1962,6 @@ class _CatalogFormsState extends State<CatalogForms> {
                                   InputDecorator(
                                 decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                                   labelText: scopeLabel,
-                                                                    border: const OutlineInputBorder(borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius)),
-                                  constraints: const BoxConstraints.tightFor(height: AppBottomSheet.fieldHeight),
-                                  isDense: true,
-                                  contentPadding: AppBottomSheet.fieldContentPadding,
                                   suffixIcon: const Icon(Icons.arrow_drop_down),
                                   suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 48),
                                 )),

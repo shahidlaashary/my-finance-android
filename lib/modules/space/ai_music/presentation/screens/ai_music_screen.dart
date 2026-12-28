@@ -643,7 +643,6 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),

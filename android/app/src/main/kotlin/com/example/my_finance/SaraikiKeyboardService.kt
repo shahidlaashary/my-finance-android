@@ -20,7 +20,7 @@ class SaraikiKeyboardService : InputMethodService() {
     private val keyColor = Color.WHITE
     private val accentColor = Color.rgb(21, 101, 92)
     private val textColor = Color.rgb(28, 36, 44)
-    private val saraikiTypeface by lazy { runCatching { Typeface.createFromAsset(assets, "Saraiki.ttf") }.getOrDefault(Typeface.DEFAULT) }
+    private val saraikiTypeface by lazy { runCatching { Typeface.createFromAsset(assets, "flutter_assets/assets/fonts/languages/saraiki/Saraiki.ttf") }.getOrDefault(Typeface.DEFAULT) }
 
     override fun onCreateInputView(): View = buildKeyboard()
 

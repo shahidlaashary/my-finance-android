@@ -61,17 +61,17 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     final key = GlobalKey<FormState>();
     final result = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(
       builder: (dialogContext, setDialogState) => AlertDialog(
-        title: Text(appText(context, 'Create Party', 'Create Party')),
+        title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: name, decoration: InputDecoration(labelText: appText(context, 'Party name *', 'Party name *')), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'Enter party name.') : null),
-          TextFormField(controller: phone, decoration: InputDecoration(labelText: appText(context, 'Phone', 'Phone')), keyboardType: TextInputType.phone),
-          DropdownButtonFormField<String>(value: currency, decoration: InputDecoration(labelText: appText(context, 'Currency', 'Currency')),
+          TextFormField(controller: name, decoration: InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *')), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
+          TextFormField(controller: phone, decoration: InputDecoration(labelText: appText(context, 'Phone', 'فون')), keyboardType: TextInputType.phone),
+          DropdownButtonFormField<String>(value: currency, decoration: InputDecoration(labelText: appText(context, 'Currency', 'کرنسی')),
             items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'Cancel'))),
-          FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(dialogContext, true); }, child: Text(appText(context, 'Save', 'Save'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+          FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(dialogContext, true); }, child: Text(appText(context, 'Save', 'محفوظ کریں'))),
         ],
       ),
     ));
@@ -123,7 +123,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       if (_image != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: _image!.path, originalFileName: _image!.name);
       for (final f in _pdfs) { if (f.path != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: f.path!, originalFileName: f.name); }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Loan saved successfully.', 'Loan saved successfully.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Loan saved successfully.', 'قرض کامیابی سے محفوظ ہو گیا۔'))));
       Navigator.pop(context, true);
     } catch (e) {  if (mounted) { _msg(e); setState(() => _saving = false); } }
   }
@@ -131,7 +131,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_wallets.isEmpty) return Center(child: Text(appText(context, 'Add a wallet first.', 'Add a wallet first.')));
+    if (_wallets.isEmpty) return Center(child: Text(appText(context, 'Add a wallet first.', 'پہلے ایک والٹ شامل کریں۔')));
     return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SegmentedButton<String>(
         showSelectedIcon: false,
@@ -149,14 +149,14 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
             value: 'given',
             label: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(appText(context, 'Given', 'Given'), maxLines: 1, softWrap: false),
+              child: Text(appText(context, 'Given', 'دیا گیا'), maxLines: 1, softWrap: false),
             ),
           ),
           ButtonSegment(
             value: 'taken',
             label: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(appText(context, 'Taken', 'Taken'), maxLines: 1, softWrap: false),
+              child: Text(appText(context, 'Taken', 'لیا گیا'), maxLines: 1, softWrap: false),
             ),
           ),
         ],
@@ -167,8 +167,8 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       DropdownButtonFormField<String>(
         value: _partyId?.toString(),
         isExpanded: true,
-        decoration: _dec(appText(context, 'Party *', 'Party *'), icon: Icons.person_outline),
-        hint: Text(_parties.isEmpty ? appText(context, 'Create Party', 'Create Party') : appText(context, 'Select Party', 'Select Party')),
+        decoration: _dec(appText(context, 'Party *', 'پارٹی *'), icon: Icons.person_outline),
+        hint: Text(_parties.isEmpty ? appText(context, 'Create Party', 'پارٹی بنائیں') : appText(context, 'Select Party', 'پارٹی منتخب کریں')),
         items: [
           ..._parties.map((p) => DropdownMenuItem<String>(
             value: (p['id'] as num).toInt().toString(),
@@ -179,7 +179,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.person_add_alt_1, size: 18),
               SizedBox(width: 8),
-              Text(appText(context, 'Create Party', 'Create Party')),
+              Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
             ]),
           ),
         ],
@@ -201,23 +201,23 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
             }
           });
         },
-        validator: (_) => _partyId == null ? appText(context, 'Select a party.', 'Select a party.') : null,
+        validator: (_) => _partyId == null ? appText(context, 'Select a party.', 'پارٹی منتخب کریں۔') : null,
       ),
       const SizedBox(height: 12),
       TextFormField(
         controller: _amount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: _dec(appText(context, 'Amount', 'Amount'), icon: Icons.payments_outlined),
+        decoration: _dec(appText(context, 'Amount', 'رقم'), icon: Icons.payments_outlined),
         validator: (v) {
           final n = double.tryParse(v?.trim() ?? '');
-          return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'Enter a valid amount.') : null;
+          return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'درست رقم درج کریں۔') : null;
         },
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<int>(
         value: _walletId,
         isExpanded: true,
-        decoration: _dec(appText(context, 'Wallet', 'Wallet'), icon: Icons.account_balance_wallet_outlined),
+        decoration: _dec(appText(context, 'Wallet', 'والٹ'), icon: Icons.account_balance_wallet_outlined),
         items: _wallets.map((w) => DropdownMenuItem<int>(
           value: w['id'] as int,
           child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis),
@@ -225,23 +225,23 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         onChanged: (v) => setState(() => _walletId = v),
       ),
       Row(children:[
-        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Lending date', 'Lending date')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), onTap: () => _pickDate(false))),
+        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Lending date', 'قرض دینے کی تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), onTap: () => _pickDate(false))),
         const SizedBox(width:12),
-        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Due date', 'Due date')), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
+        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Due date', 'واپسی کی آخری تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
       ]),
       TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: PopupMenuButton<String>(
-          tooltip: appText(context, 'Add attachment', 'Add attachment'),
+          tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: _attachments,
           itemBuilder: (context) => [
-            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
-            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
-            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
+            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'کیمرہ'))),
+            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
+            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
           ],
         ))),
       if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
       const SizedBox(height: 16),
-      FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Save Loan', 'Save Loan'))),
+      FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Save Loan', 'قرض محفوظ کریں'))),
     ])));
   }
 }

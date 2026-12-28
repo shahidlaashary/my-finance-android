@@ -160,8 +160,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
     final photoPath = artist['photo_path']?.toString();
     AppBottomSheet.show<void>(
       context: context,
-      useRootNavigator: true, isScrollControlled: true, showDragHandle: true,
-      builder: (sheet) => SafeArea(child: SizedBox(
+      useRootNavigator: true, isScrollControlled: true, builder: (sheet) => SafeArea(child: SizedBox(
         height: MediaQuery.sizeOf(sheet).height * .82,
         child: Column(children: [
           ListTile(

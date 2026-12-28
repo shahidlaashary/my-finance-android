@@ -4,7 +4,7 @@ import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
@@ -295,8 +295,9 @@ class AssetsScreenState extends State<AssetsScreen> {
   }) async {
     if (asset.isSold || asset.id == null) return;
 
-    final saved = await AppFormSheet.show<bool>(
+    final saved = await BottomSheet.show<bool>(
       context: context,
+      useSharedSurface: true,
       maxHeightFactor: .80,
       keyboardHeightFactor: .95,
       cornerRadius: 24,

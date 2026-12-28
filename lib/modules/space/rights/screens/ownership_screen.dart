@@ -41,7 +41,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
     await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
-      useSafeArea: true, showDragHandle: true, backgroundColor: Colors.transparent,
+      useSafeArea: true, backgroundColor: Colors.transparent,
       manageKeyboardInsets: true,
       builder: (_) => _OwnershipScreenEntry(record: record),
     );

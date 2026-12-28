@@ -10,7 +10,7 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -42,8 +42,9 @@ Future<void> showAgreementFormSheet(
   BuildContext context, {
   Map<String, Object?>? record,
 }) async {
-  await AppFormSheet.show<void>(
-    context: context,
+  await BottomSheet.show<void>(
+      context: context,
+      useSharedSurface: true,
     builder: (_) => AgreementFormScreen(record: record),
     showDragHandle: true,
     maxHeightFactor: .80,
@@ -620,7 +621,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   Future<void> _showDetails(BuildContext context, Map<String, Object?> row) async {
     final pageFormat = await AgreementPdfService.instance.resolvePageFormat(row);
     if (!context.mounted) return;
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -1801,7 +1802,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!mounted) return;
     final searchController = TextEditingController();
     try {
-      final selected = await AppBottomSheet.show<Map<String, Object?>>(
+      final selected = await BottomSheet.show<Map<String, Object?>>(
         context: context, isScrollControlled: true, useSafeArea: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         shape: const RoundedRectangleBorder(
@@ -2213,7 +2214,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       );
       return;
     }
-    final selected = await AppBottomSheet.show<ManagedFontOption>(
+    final selected = await BottomSheet.show<ManagedFontOption>(
       context: context,
       useRootNavigator: true,
       showDragHandle: true,
@@ -2833,7 +2834,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     return Column(
       children: [
-        AppFormSheetHeader(
+        BottomSheet.header(
           title: _stageTwo
               ? 'Agreement Details'
               : _isEStampFormat ? 'E-Stamp Details' : 'General Details',

@@ -5,7 +5,6 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 
 InputDecoration eStampVendorInputDecoration(BuildContext context, String label) {
-  final outline = AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline);
   return AppBottomSheet.fieldDecoration(context, InputDecoration(
     labelText: label,
     errorStyle: const TextStyle(height: 0, fontSize: 0),

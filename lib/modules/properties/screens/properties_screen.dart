@@ -234,6 +234,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
       DropdownButtonFormField<String>(value:ownership,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Ownership'),)),items:['Owned','Rented','Leased','Jointly Owned'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>ownership=v);}),
       const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(area,'Area & Unit'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(price,'Purchase Price',keyboard:TextInputType.number),
       ListTile(contentPadding:EdgeInsets.zero,title:Text(tr('Purchase Date')),subtitle:Text(date==null?tr('Select date'):MaterialLocalizations.of(ctx).formatMediumDate(date!)),trailing:const Icon(Icons.calendar_month),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:date??DateTime.now(),firstDate:DateTime(1900),lastDate:DateTime(2100));if(d!=null)refresh(()=>date=d);}),
+       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       field(value,'Current Value',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(value:status,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Active','Vacant','Rented','Sold','Archived'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),

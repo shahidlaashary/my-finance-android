@@ -88,6 +88,13 @@ class _StatsScreenState extends State<StatsScreen> {
     }
   }
 
+  bool get _usesDailyTrend => _endDate.difference(_startDate).inDays <= 31;
+
+  String get _trendHeading => _usesDailyTrend ? 'Daily Trend' : 'Monthly Trend';
+
+  String get _cashFlowHeading =>
+      _usesDailyTrend ? 'Daily Cash Flow Waves' : 'Monthly Cash Flow Waves';
+
   DateTime get _endDate {
     final now = DateTime.now();
     if (_period == 'Last Month') {
@@ -799,7 +806,7 @@ class _StatsScreenState extends State<StatsScreen> {
                         )),
                       ]),
                       const SizedBox(height: 18),                      Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        _sectionTitle(appText(context, 'Monthly Trend', 'Monthly Trend'), subtitle: _period == 'This Week' ? 'Last 7 days' : _period == 'Custom' ? '${DateFormat('dd MMM').format(_startDate)} – ${DateFormat('dd MMM').format(_endDate)}' : _period),
+                        _sectionTitle(appText(context, _trendHeading, _trendHeading), subtitle: _period == 'This Week' ? 'Last 7 days' : _period == 'Custom' ? '${DateFormat('dd MMM').format(_startDate)} – ${DateFormat('dd MMM').format(_endDate)}' : _period),
                         _buildTrend(),
                       ]))),
                       const SizedBox(height: 14),
@@ -809,7 +816,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       ]))),
                       const SizedBox(height: 14),
                       Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        _sectionTitle(appText(context, 'Cash Flow Waves', 'Cash Flow Waves'), subtitle: _period == 'This Week' ? 'Last 7 days' : _period == 'Custom' ? '${DateFormat('dd MMM').format(_startDate)} – ${DateFormat('dd MMM').format(_endDate)}' : _period),
+                        _sectionTitle(appText(context, _cashFlowHeading, _cashFlowHeading), subtitle: _period == 'This Week' ? 'Last 7 days' : _period == 'Custom' ? '${DateFormat('dd MMM').format(_startDate)} – ${DateFormat('dd MMM').format(_endDate)}' : _period),
                         _buildCashFlowWave(),
                       ]))),
                       const SizedBox(height: 14),

@@ -676,7 +676,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
     super.dispose();
   }
 
-  InputDecoration decoration(String label, IconData icon) => InputDecoration(
+  InputDecoration decoration(String label, IconData icon) => AppBottomSheet.fieldDecoration(context, InputDecoration(
     label: Padding(
       padding: const EdgeInsetsDirectional.only(start: 15),
       child: Text(label),
@@ -697,7 +697,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
     ),
     contentPadding: const EdgeInsetsDirectional.only(start: 5, end: 8, top: 13, bottom: 13),
     isDense: true,
-  );
+  ));
 
   @override
   Widget build(BuildContext context) {

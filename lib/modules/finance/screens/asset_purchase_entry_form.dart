@@ -70,7 +70,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),));
+  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
   Map<String, dynamic>? get _wallet { for (final w in _wallets) { if (w['id'] == _walletId) return w; } return null; }
 
   Future<void> _createParty() async {
@@ -296,7 +296,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       Row(children:[
         Expanded(child:TextFormField(controller: _purchase, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Purchase price *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid purchase price.' : null; })),
-        const SizedBox(width:12),
+        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
         Expanded(child:TextFormField(controller: _current, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Current value *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n < 0 ? 'Enter a valid current value.' : null; })),
       ]),
       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
@@ -349,7 +349,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         ),
       ]),
       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: PopupMenuButton<String>(
+      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: _attachments,

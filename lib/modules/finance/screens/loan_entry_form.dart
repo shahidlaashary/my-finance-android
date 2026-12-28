@@ -32,7 +32,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   String _type = 'given';
   DateTime _date = DateTime.now(), _due = DateTime.now().add(const Duration(days: 30));
   XFile? _image;
-  bool _loading = true, _saving = false;
+  bool _loading = true, _saving = false, _walletEnabled = true;
 
   @override
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
@@ -114,13 +114,13 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   Future<void> _save() async {
     if (!_key.currentState!.validate()) return;
     final amount = double.tryParse(_amount.text.trim());
-    if (amount == null || amount <= 0 || _walletId == null || _partyId == null) return;
+    if (amount == null || amount <= 0 || _partyId == null || (_walletEnabled && _walletId == null)) return;
     final party = _parties.firstWhere((p) => (p['id'] as num).toInt() == _partyId);
     final currency = (party['currency']?.toString() ?? 'PKR').toUpperCase();
-    if ((_wallet?['currency']?.toString() ?? 'PKR').toUpperCase() != currency) { _msg('Select a $currency wallet.'); return; }
+    if (_walletEnabled && (_wallet?['currency']?.toString() ?? 'PKR').toUpperCase() != currency) { _msg('Select a $currency wallet.'); return; }
     setState(() => _saving = true);
     try {
-      final id = await LoansService.addLoan(LoansModel(partyId: _partyId, loanType: _type, amount: amount, remainingAmount: amount, walletId: _walletId!, currency: currency, lendingDate: DateFormat('yyyy-MM-dd').format(_date), dueDate: DateFormat('yyyy-MM-dd').format(_due), description: _description.text.trim(), notes: _notes.text.trim(), createdAt: DateTime.now().toIso8601String()));
+      final id = await LoansService.addLoan(LoansModel(partyId: _partyId, loanType: _type, amount: amount, remainingAmount: amount, walletId: _walletEnabled ? _walletId! : 0, currency: currency, lendingDate: DateFormat('yyyy-MM-dd').format(_date), dueDate: DateFormat('yyyy-MM-dd').format(_due), description: _description.text.trim(), notes: _notes.text.trim(), createdAt: DateTime.now().toIso8601String()));
       if (_image != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: _image!.path, originalFileName: _image!.name);
       for (final f in _pdfs) { if (f.path != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: f.path!, originalFileName: f.name); }
       if (!mounted) return;
@@ -132,7 +132,6 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_wallets.isEmpty) return Center(child: Text(appText(context, 'Add a wallet first.', 'پہلے ایک والٹ شامل کریں۔')));
     return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SegmentedButton<String>(
         showSelectedIcon: false,
@@ -221,16 +220,26 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         decoration: _dec(appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'), icon: Icons.description_outlined),
       ),
       const SizedBox(height: 12),
-      DropdownButtonFormField<int>(
-        value: _walletId,
-        isExpanded: true,
-        decoration: _dec(appText(context, 'Wallet', 'والٹ'), icon: Icons.account_balance_wallet_outlined),
-        items: _wallets.map((w) => DropdownMenuItem<int>(
-          value: w['id'] as int,
-          child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis),
-        )).toList(),
-        onChanged: (v) => setState(() => _walletId = v),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں')),
+        value: _walletEnabled,
+        onChanged: (value) => setState(() => _walletEnabled = value),
       ),
+      if (_walletEnabled)
+        DropdownButtonFormField<int>(
+          value: _walletId,
+          isExpanded: true,
+          decoration: _dec(appText(context, 'Wallet *', 'والٹ *'), icon: Icons.account_balance_wallet_outlined),
+          items: _wallets.map((w) => DropdownMenuItem<int>(
+            value: (w['id'] as num).toInt(),
+            child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis),
+          )).toList(),
+          onChanged: (v) => setState(() => _walletId = v),
+          validator: (_) => _walletEnabled && _walletId == null
+              ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔')
+              : null,
+        ),
       Row(children:[
         Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Lending date', 'قرض دینے کی تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), onTap: () => _pickDate(false))),
         const SizedBox(width:12),

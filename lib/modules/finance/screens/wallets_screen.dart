@@ -794,17 +794,17 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     borderRadius: BorderRadius.circular(4),
                   ))),
                   const SizedBox(height: 14),
-                  Text(appText(context, 'Choose currency', 'Choose currency'), maxLines: 1, overflow: TextOverflow.ellipsis,
+                  Text(appText(context, 'Choose currency', 'کرنسی منتخب کریں'), maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text(appText(context, 'Search by name or code', 'Search by name or code'), maxLines: 1, overflow: TextOverflow.ellipsis,
+                  Text(appText(context, 'Search by name or code', 'نام یا کوڈ سے تلاش کریں'), maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 12),
                   TextField(
                     autofocus: true,
                     onChanged: (v) => setDialogState(() => query = v),
                     decoration: InputDecoration(
-                      hintText: appText(context, 'Search...', 'Search...'),
+                      hintText: appText(context, 'Search...', 'تلاش کریں...'),
                       prefixIcon: const Icon(Icons.search_rounded, size: 19),
                       prefixIconConstraints: const BoxConstraints(minWidth: 36),
                       filled: true,
@@ -1024,7 +1024,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       ],
 
                       SizedBox(height: 8),
-                      Text(appText(context, "Wallet Icon", "Wallet Icon"),
+                      Text(appText(context, "Wallet Icon", "والٹ کا آئیکن"),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -1116,7 +1116,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(appText(context, "Exclude from Total Balance", "Exclude from Total Balance"),
+                            child: Text(appText(context, "Exclude from Total Balance", "کل بیلنس میں شامل نہ کریں"),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -1175,7 +1175,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : Text(appText(context, "Save Wallet", "Save Wallet"),
+                                  : Text(appText(context, "Save Wallet", "والٹ محفوظ کریں"),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 15,
@@ -1324,13 +1324,13 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       subtitle: Text(_money(w),style: const TextStyle(fontSize:11)),
       trailing: Row(mainAxisSize:MainAxisSize.min,children:[
         IconButton(
-          tooltip: appText(context, 'Edit Wallet', 'Edit Wallet'),
+          tooltip: appText(context, 'Edit Wallet', 'والٹ میں ترمیم کریں'),
           visualDensity: VisualDensity.compact,
           onPressed: () => _edit(w),
           icon: const Icon(Icons.edit_outlined),
         ),
         IconButton(
-          tooltip: appText(context, 'Delete Wallet', 'Delete Wallet'),
+          tooltip: appText(context, 'Delete Wallet', 'والٹ حذف کریں'),
           visualDensity: VisualDensity.compact,
           onPressed: () => _delete(w),
           icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
@@ -1407,7 +1407,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         ? Center(child:Padding(padding:const EdgeInsets.all(20),child:Column(
             mainAxisSize:MainAxisSize.min,children:[
               Text('Wallets could not be loaded: $_loadError',textAlign:TextAlign.center),
-              const SizedBox(height:12),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'Retry'))),
+              const SizedBox(height:12),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
             ])))
         : TabBarView(controller:_tabs,children:[_activeList(),_hiddenList()]),
   );

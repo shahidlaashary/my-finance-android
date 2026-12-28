@@ -189,6 +189,7 @@ class LoansService {
         source_id INTEGER,
         lending_date TEXT NOT NULL,
         due_date TEXT,
+        description TEXT NOT NULL DEFAULT '',
         notes TEXT NOT NULL DEFAULT '',
         status TEXT NOT NULL DEFAULT 'active',
         created_at TEXT NOT NULL
@@ -1135,7 +1136,7 @@ class LoansService {
           loan_type TEXT NOT NULL DEFAULT 'given', amount REAL NOT NULL,
           remaining_amount REAL NOT NULL, wallet_id INTEGER NOT NULL,
           lending_date TEXT NOT NULL, due_date TEXT,
-          notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'active',
+          description TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'active',
           created_at TEXT NOT NULL)''');
         await txn.execute('''CREATE TABLE IF NOT EXISTS loan_repayments (
           id INTEGER PRIMARY KEY AUTOINCREMENT, loan_id INTEGER NOT NULL,

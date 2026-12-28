@@ -387,7 +387,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
         PopupMenuItem(value:'installment',child:Text(appText(context, "Record installment", "قسط درج کریں"))),
         PopupMenuItem(value:'payout',child:Text(appText(context, "Record payout", "رقم کی ادائیگی درج کریں"))),
       ]),
-    body:loading?Center(child:CircularProgressIndicator()):TabBarView(controller:tabs,children:[
+    body:loading?Center(child:CircularProgressIndicator()):TabBarView(physics:const NeverScrollableScrollPhysics(),controller:tabs,children:[
       _overview(c),_members(),_schedule(c),_history(),
     ]));
   }

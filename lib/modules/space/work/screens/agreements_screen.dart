@@ -1824,8 +1824,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           );
                         },
                       )),
-                ]),
-              ),
+                    ]),
+                  ),
+                ),
+              ],
             );
           },
         ),

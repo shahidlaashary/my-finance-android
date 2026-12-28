@@ -738,12 +738,12 @@ class _ManagementScreenState extends State<ManagementScreen>
                                 retry: value == 'retry'),
                             itemBuilder: (_) => [
                               if (canRetry)
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'retry',
                                   child: Text(appText(context, 'Return to queue', 'Return to queue')),
                                 ),
                               if (canCancel)
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'cancel',
                                   child: Text(appText(context, 'Mark cancelled', 'Mark cancelled')),
                                 ),

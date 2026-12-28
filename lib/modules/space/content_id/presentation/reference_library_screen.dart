@@ -521,9 +521,9 @@ class _ReferenceLibraryScreenState
                         }
                       },
                       itemBuilder: (context) => [
-                        const PopupMenuItem(value: 'details',
+                        PopupMenuItem(value: 'details',
                             child: Text(appText(context, 'View details', 'View details'))),
-                        const PopupMenuItem(value: 'delete',
+                        PopupMenuItem(value: 'delete',
                             child: Text(appText(context, 'Remove reference', 'Remove reference'))),
                       ],
                     ),

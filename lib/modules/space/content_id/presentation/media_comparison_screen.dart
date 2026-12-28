@@ -104,7 +104,7 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
           Text(appText(context, 'Compare two imported files without generating permanent fingerprints or Reference Library entries.', 'Compare two imported files without generating permanent fingerprints or Reference Library entries.'), style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 16),
           SegmentedButton<MediaType>(
-            segments: const [
+            segments: [
               ButtonSegment(value: MediaType.audio, label: Text(appText(context, 'Audio', 'Audio')), icon: Icon(Icons.graphic_eq_rounded)),
               ButtonSegment(value: MediaType.video, label: Text(appText(context, 'Video', 'Video')), icon: Icon(Icons.videocam_outlined)),
               ButtonSegment(value: MediaType.image, label: Text(appText(context, 'Image', 'Image')), icon: Icon(Icons.image_outlined)),

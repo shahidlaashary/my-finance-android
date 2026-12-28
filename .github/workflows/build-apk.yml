@@ -124,6 +124,10 @@ jobs:
           else
             echo "Using cached Android NDK 29.0.14206865 and CMake 3.22.1."
           fi
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
       - name: Build minimal QVAC audio-generation and lyrics runtime
         run: |
           set -euo pipefail
@@ -165,10 +169,6 @@ jobs:
               raise SystemExit(f"Unexpected QVAC plugins: {sorted(actual)}")
           print("Verified minimal QVAC profile: on-device audio generation + LLM lyrics only.")
           PY
-      - name: Setup Gradle Cache
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
       - name: Install dependencies
         run: flutter pub get
       - name: Align video_thumbnail Android plugin with host Gradle configuration

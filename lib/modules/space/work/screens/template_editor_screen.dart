@@ -567,7 +567,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: findController, autofocus: true,
               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Find text',))),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             TextField(controller: replaceController,
               decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Replace with',))),
             const SizedBox(height: 8),
@@ -739,7 +739,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 DropdownMenuItem(value: label, child: Text(label))).toList(),
               onChanged: (value) => setDialogState(() => selectedLabel = value ?? selectedLabel),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             TextField(
               controller: contentController,
               minLines: 3,
@@ -1046,11 +1046,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             itemBuilder: (_) => [
               PopupMenuItem<bool>(value: false, child: Row(children: [
                 Icon(_rawCodeMode ? Icons.menu : Icons.check, size: 18),
-                const SizedBox(width: 10), Text(appText(context, "Readability", "Readability")),
+                const SizedBox(width: AppBottomSheet.fieldHorizontalGap), Text(appText(context, "Readability", "Readability")),
               ])),
               PopupMenuItem<bool>(value: true, child: Row(children: [
                 Icon(_rawCodeMode ? Icons.check : Icons.menu, size: 18),
-                const SizedBox(width: 10), Text(appText(context, "Raw Code", "Raw Code")),
+                const SizedBox(width: AppBottomSheet.fieldHorizontalGap), Text(appText(context, "Raw Code", "Raw Code")),
               ])),
             ],
           ),
@@ -1638,7 +1638,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                         ),
                       ),
                   ]),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 _tableSlider('Overall table width', nextColumnWidth * cells.first.length,
                   cells.first.length * 76, cells.first.length * 240,
                   (value) => setDialogState(() => nextColumnWidth = value / cells.first.length)),
@@ -1685,7 +1685,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                   ],
                   onChanged: (value) => setDialogState(() => nextHeaderColor = value ?? 'surface'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 Wrap(spacing: 6, children: [
                   OutlinedButton.icon(
                     onPressed: cells.length >= 20 ? null : () => setDialogState(() =>

@@ -231,7 +231,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                         fillColor: theme.colorScheme.surfaceContainerHighest,
                       )),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                     Expanded(child: ListView.separated(
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       itemCount: filtered.length,
@@ -346,7 +346,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 Material(
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
                   shape: RoundedRectangleBorder(

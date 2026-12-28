@@ -10,8 +10,8 @@ class AppFormSheet extends StatelessWidget {
   const AppFormSheet({
     super.key,
     required this.child,
-    this.maxHeightFactor = .80,
-    this.keyboardHeightFactor = .95,
+    this.maxHeightFactor = .70,
+    this.keyboardHeightFactor = .80,
     this.cornerRadius = 24,
     this.backgroundColor,
     this.manageKeyboardInsets = true,
@@ -27,8 +27,8 @@ class AppFormSheet extends StatelessWidget {
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,
-    double maxHeightFactor = .80,
-    double keyboardHeightFactor = .95,
+    double maxHeightFactor = .70,
+    double keyboardHeightFactor = .80,
     double cornerRadius = 24,
     Color? backgroundColor,
     bool manageKeyboardInsets = true,
@@ -67,8 +67,8 @@ class AppFormSheet extends StatelessWidget {
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     // Sheet geometry is app-wide; per-form constructor values are retained
     // only for source compatibility and do not create screen-specific layouts.
-    const sheetMaxHeightFactor = .80;
-    const sheetKeyboardHeightFactor = .95;
+    const sheetMaxHeightFactor = .70;
+    const sheetKeyboardHeightFactor = .80;
     const sheetCornerRadius = 20.0;
     // Keyboard insets are owned by the shared sheet. Legacy forms that still
     // contain their own inset padding receive a zero viewInsets MediaQuery so
@@ -95,7 +95,7 @@ class AppFormSheet extends StatelessWidget {
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
+              color: backgroundColor ?? Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(sheetCornerRadius),
               ),
@@ -104,6 +104,48 @@ class AppFormSheet extends StatelessWidget {
             child: sheetChild,
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+/// Shared entry point for every modal bottom sheet in the app.
+/// Content keeps its natural height and is capped by [AppFormSheet]'s
+/// app-wide limits, including when the keyboard is visible.
+class AppBottomSheet {
+  static Future<T?> show<T>({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    bool isScrollControlled = true,
+    bool useSafeArea = true,
+    Color? backgroundColor,
+    Color? barrierColor,
+    double? elevation,
+    ShapeBorder? shape,
+    Clip? clipBehavior,
+    BoxConstraints? constraints,
+    String? barrierLabel,
+    bool isDismissible = true,
+    bool enableDrag = true,
+    bool showDragHandle = false,
+    bool useRootNavigator = true,
+  }) {
+    return showModalBottomSheet<T>(
+      context: context,
+      useRootNavigator: useRootNavigator,
+      isScrollControlled: true,
+      useSafeArea: useSafeArea,
+      backgroundColor: Colors.transparent,
+      barrierColor: barrierColor,
+      elevation: elevation,
+      isDismissible: isDismissible,
+      enableDrag: enableDrag,
+      showDragHandle: false,
+      barrierLabel: barrierLabel,
+      builder: (sheetContext) => AppFormSheet(
+        backgroundColor: backgroundColor,
+        child: builder(sheetContext),
       ),
     );
   }

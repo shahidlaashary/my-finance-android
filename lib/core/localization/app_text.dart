@@ -2119,6 +2119,7 @@ const Map<String, Map<String, String>> _staffRecycleTranslations = {
 /// to English. Keep keys identical to the English source labels.
 const Map<String, Map<String, String>> _screenTranslations = {
   'ur': {
+    'Unable to load reports. Retry': "رپورٹس لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں",
     "Untitled evidence": "بلا عنوان ثبوت",
     "Evidence type": "ثبوت کی قسم",
     "Claim": "دعویٰ",
@@ -2175,6 +2176,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ نہیں ہو سکا:'
   },
   'ar': {
+    'Unable to load reports. Retry': "تعذر تحميل التقارير. حاول مرة أخرى",
     "Untitled evidence": "دليل بلا عنوان",
     "Evidence type": "نوع الدليل",
     "Claim": "المطالبة",
@@ -2231,6 +2233,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'تعذر حفظ الصنف:'
   },
   'hi': {
+    'Unable to load reports. Retry': "रिपोर्ट लोड नहीं हो सकीं। फिर कोशिश करें",
     "Untitled evidence": "बिना शीर्षक का साक्ष्य",
     "Evidence type": "साक्ष्य का प्रकार",
     "Claim": "दावा",
@@ -2307,6 +2310,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ نئیں ہو سکیا:'
   },
   'skr': {
+    'Unable to load reports. Retry': "رپورٹ لوڈ نہ تھی سڳیاں۔ ولدا کوشش کرو",
     "Untitled evidence": "بے عنوان ثبوت",
     "Evidence type": "ثبوت دی قسم",
     "Claim": "دعویٰ",
@@ -2363,6 +2367,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Could not save item:':'آئٹم محفوظ کائنی تھی سکیا:'
   },
   'sd': {
+    'Unable to load reports. Retry': "رپورٽون لوڊ نه ٿي سگهيون. ٻيهر ڪوشش ڪريو",
     "Untitled evidence": "بغير عنوان وارو ثبوت",
     "Evidence type": "ثبوت جو قسم",
     "Claim": "دعويٰ",

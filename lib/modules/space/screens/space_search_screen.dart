@@ -220,11 +220,16 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       useRootNavigator: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(appText(context, 'Document filters', 'دستاویز کے فلٹرز'), style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBottomSheet.header(
+                title: appText(context, 'Document filters', 'دستاویز کے فلٹرز'),
+                onClose: () => Navigator.pop(sheetContext),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(appText(context, 'Category', 'زمرہ'), style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: _categories.map((value) => ChoiceChip(
@@ -249,8 +254,9 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                   if (_controller.text.trim().isNotEmpty) _runSearch();
                   setState(() {});
                 }, child: Text(appText(context, 'Apply', 'لاگو کریں'))),
-              ]),
-            ]),
+                ]),
+              ),
+            ],
           ),
         ),
       ),

@@ -107,7 +107,6 @@ abstract final class AppBottomSheet {
     bool useSharedSurface = false,
     bool isScrollControlled = true,
     bool useSafeArea = true,
-    bool showDragHandle = false,
     bool isDismissible = true,
     bool enableDrag = true,
     bool useRootNavigator = true,
@@ -128,7 +127,7 @@ abstract final class AppBottomSheet {
       barrierLabel: barrierLabel,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
-      showDragHandle: useSharedSurface ? false : showDragHandle,
+      showDragHandle: false,
       builder: (sheetContext) {
         final media = MediaQuery.of(sheetContext);
         final screenHeight = media.size.height;
@@ -189,7 +188,6 @@ abstract final class AppBottomSheet {
     int initialIndex = 0,
     bool scrollableTabs = false,
     bool equalTabWidths = true,
-    bool showDragHandle = false,
     bool useRootNavigator = true,
   }) {
     if (tabs.isEmpty) {
@@ -198,7 +196,6 @@ abstract final class AppBottomSheet {
     return show<T>(
       context: context,
       useSharedSurface: true,
-      showDragHandle: showDragHandle,
       useRootNavigator: useRootNavigator,
       builder: (_) => _AppBottomSheetTabbedContent(
         title: title,

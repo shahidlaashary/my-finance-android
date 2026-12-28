@@ -778,7 +778,7 @@ class LoansScreenState extends State<LoansScreen> {
                                     label: Text(
                                       loan.loanType == 'given'
                                           ? 'Receive Repayment'
-                                          : 'Pay Back Loan',
+                                          : 'Make Repayment',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),

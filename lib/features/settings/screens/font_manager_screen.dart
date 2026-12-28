@@ -285,7 +285,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: InputDecoration(labelText: appText(context, "Font name", "فونٹ کا نام")),
+          decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Font name", "فونٹ کا نام"))),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Cancel", "منسوخ کریں"))),

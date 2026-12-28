@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -42,7 +42,7 @@ Future<void> showAgreementFormSheet(
   BuildContext context, {
   Map<String, Object?>? record,
 }) async {
-  await BottomSheet.show<void>(
+  await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
     builder: (_) => AgreementFormScreen(record: record),
@@ -621,7 +621,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   Future<void> _showDetails(BuildContext context, Map<String, Object?> row) async {
     final pageFormat = await AgreementPdfService.instance.resolvePageFormat(row);
     if (!context.mounted) return;
-    BottomSheet.show<void>(
+    AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -1802,7 +1802,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!mounted) return;
     final searchController = TextEditingController();
     try {
-      final selected = await BottomSheet.show<Map<String, Object?>>(
+      final selected = await AppBottomSheet.show<Map<String, Object?>>(
         context: context, isScrollControlled: true, useSafeArea: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         shape: const RoundedRectangleBorder(
@@ -2214,7 +2214,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       );
       return;
     }
-    final selected = await BottomSheet.show<ManagedFontOption>(
+    final selected = await AppBottomSheet.show<ManagedFontOption>(
       context: context,
       useRootNavigator: true,
       showDragHandle: true,
@@ -2834,7 +2834,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     return Column(
       children: [
-        BottomSheet.header(
+        AppBottomSheet.header(
           title: _stageTwo
               ? 'Agreement Details'
               : _isEStampFormat ? 'E-Stamp Details' : 'General Details',

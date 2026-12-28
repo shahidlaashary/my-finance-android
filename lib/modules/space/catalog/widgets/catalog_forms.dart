@@ -944,7 +944,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                   )),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
               Expanded(
                 flex: 2,
                 child: TextFormField(
@@ -995,7 +995,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           Row(children: [
             Expanded(child: _releaseContributorDropdown('composer', _releaseTrackComposerIds[i],
               (value) => setState(() => _releaseTrackComposerIds[i] = value))),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _releaseContributorDropdown('lyricist', _releaseTrackLyricistIds[i],
               (value) => setState(() => _releaseTrackLyricistIds[i] = value))),
           ]),
@@ -1443,7 +1443,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                         ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(
                     flex: 2,
                     child: SizedBox(
@@ -1567,7 +1567,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: _iswcField()),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
         Expanded(child: _publisherField()),
       ],
     ));

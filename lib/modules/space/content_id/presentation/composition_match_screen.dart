@@ -86,8 +86,8 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(
-      title: Text(appText(context, 'Composition Match', 'Composition Match')),
-      actions: [IconButton(tooltip: appText(context, 'Refresh', 'Refresh'), onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh_rounded))],
+      title: Text(appText(context, 'Composition Match', 'کمپوزیشن کی مماثلت')),
+      actions: [IconButton(tooltip: appText(context, 'Refresh', 'تازہ کریں'), onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh_rounded))],
     ),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
@@ -103,11 +103,11 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       const SizedBox(height: 90),
       Icon(Icons.error_outline_rounded, size: 42, color: Theme.of(context).colorScheme.error),
       const SizedBox(height: 12),
-      Text(appText(context, 'Composition Match could not load', 'Composition Match could not load'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+      Text(appText(context, 'Composition Match could not load', 'کمپوزیشن مماثلت لوڈ نہیں ہو سکی'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 6),
-      Text(_error ?? appText(context, 'An unexpected error occurred.', 'An unexpected error occurred.'), textAlign: TextAlign.center),
+      Text(_error ?? appText(context, 'An unexpected error occurred.', 'ایک غیر متوقع خرابی پیش آئی۔'), textAlign: TextAlign.center),
       const SizedBox(height: 16),
-      Center(child: OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Try again', 'Try again')))),
+      Center(child: OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Try again', 'دوبارہ کوشش کریں')))),
     ],
   );
 
@@ -117,14 +117,14 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
     children: [
       _intro(),
       const SizedBox(height: 16),
-      Text(appText(context, 'Audio sources', 'Audio sources'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Text(appText(context, 'Audio sources', 'آڈیو ذرائع'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
-      Text('${_files.length} imported audio/video sources', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      Text('${_files.length} ${appText(context, 'imported audio/video sources', 'درآمد شدہ آڈیو / ویڈیو ذرائع')}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 9),
       if (_files.isEmpty)
-        Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'Import audio files in Media Library before running Composition Match.', 'Import audio files in Media Library before running Composition Match.')))),
+        Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'Import audio files in Media Library before running Composition Match.', 'کمپوزیشن مماثلت چلانے سے پہلے میڈیا لائبریری میں آڈیو فائلیں درآمد کریں۔')))),
       if (_files.isNotEmpty && _files.where(_supports).isEmpty)
-        Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'No supported audio sources are available. Supported formats include MP3, OGG, WAV, M4A, AAC and FLAC.', 'No supported audio sources are available. Supported formats include MP3, OGG, WAV, M4A, AAC and FLAC.')))),
+        Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'No supported audio sources are available. Supported formats include MP3, OGG, WAV, M4A, AAC and FLAC.', 'کوئی معاون آڈیو ذریعہ دستیاب نہیں۔ معاون فارمیٹس میں MP3، OGG، WAV، M4A، AAC اور FLAC شامل ہیں۔')))),
       ..._files.map(_fileTile),
       if (_busy) ...[
         const SizedBox(height: 12),
@@ -133,27 +133,27 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
           child: Row(children: [
             const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2)),
             const SizedBox(width: 11),
-            Expanded(child: Text(_progress ?? appText(context, 'Analyzing composition…', 'Analyzing composition…'))),
+            Expanded(child: Text(_progress ?? appText(context, 'Analyzing composition…', 'کمپوزیشن کا تجزیہ جاری ہے…'))),
           ]),
         )),
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton.icon(onPressed: () => setState(() => _cancel = true), icon: const Icon(Icons.stop_circle_outlined), label: Text(appText(context, 'Stop scan', 'Stop scan'))),
+          child: TextButton.icon(onPressed: () => setState(() => _cancel = true), icon: const Icon(Icons.stop_circle_outlined), label: Text(appText(context, 'Stop scan', 'اسکین روکیں'))),
         ),
       ],
       if (_summary != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_summary!, style: Theme.of(context).textTheme.bodySmall)),
       if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       if (_matches.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text('${appText(context, 'Potential composition matches', 'Potential composition matches')} (${_matches.length})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text('${appText(context, 'Potential composition matches', 'ممکنہ کمپوزیشن مماثلتیں')} (${_matches.length})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         ..._matches.map(_candidateTile),
       ],
       if (_summary != null && _matches.isEmpty)
-        Card(margin: const EdgeInsets.only(top: 10), child: Padding(padding: const EdgeInsets.all(14), child: Text(appText(context, 'No candidates crossed the current similarity threshold. This does not prove that the composition is original.', 'No candidates crossed the current similarity threshold. This does not prove that the composition is original.')))),
+        Card(margin: const EdgeInsets.only(top: 10), child: Padding(padding: const EdgeInsets.all(14), child: Text(appText(context, 'No candidates crossed the current similarity threshold. This does not prove that the composition is original.', 'کوئی امیدوار موجودہ مماثلت کی حد تک نہیں پہنچا۔ اس سے یہ ثابت نہیں ہوتا کہ کمپوزیشن اصل ہے۔')))),
       if (_history.isNotEmpty) ...[
         const SizedBox(height: 18),
-        Text(appText(context, 'Recent scans', 'Recent scans'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(appText(context, 'Recent scans', 'حالیہ اسکین'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 7),
         ..._history.take(5).map(_historyTile),
       ],
@@ -179,7 +179,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
           ),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(appText(context, 'Musical composition analysis', 'Musical composition analysis'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(appText(context, 'Musical composition analysis', 'موسیقی کی کمپوزیشن کا تجزیہ'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
               'Transcribe overlapping notes, chords and melodies, then compare note sequences across imported tracks.',
@@ -205,7 +205,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
                 ? 'Video source • embedded audio analysis'
                 : (media.fileExtension ?? 'Audio').toUpperCase()),
         trailing: IconButton.filledTonal(
-          tooltip: supported ? appText(context, 'Run Composition Match', 'Run Composition Match') : appText(context, 'Unsupported source', 'Unsupported source'),
+          tooltip: supported ? appText(context, 'Run Composition Match', 'کمپوزیشن مماثلت چلائیں') : appText(context, 'Unsupported source', 'غیر معاون ذریعہ'),
           onPressed: _busy || !supported ? null : () => _scan(media),
           icon: const Icon(Icons.graphic_eq_rounded),
         ),
@@ -236,8 +236,8 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       child: ListTile(
         dense: true,
         leading: const Icon(Icons.history_rounded),
-        title: Text(row['query_name']?.toString() ?? appText(context, 'Composition scan', 'Composition scan'), maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('${row['matches_count'] ?? 0} candidates • ${row['compared_count'] ?? 0} compared • $dateLabel'),
+        title: Text(row['query_name']?.toString() ?? appText(context, 'Composition scan', 'کمپوزیشن اسکین'), maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text('${row['matches_count'] ?? 0} ${appText(context, 'candidates', 'امیدوار')} • ${row['compared_count'] ?? 0} ${appText(context, 'compared', 'موازنہ شدہ')} • $dateLabel'),
       ),
     );
   }

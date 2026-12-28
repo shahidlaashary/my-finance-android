@@ -206,10 +206,15 @@ class ReportsService {
       arguments.add(currency);
     }
 
+    final dailyBuckets = endDate.difference(startDate).inDays <= 31;
+    final bucketExpression = dailyBuckets
+        ? 'SUBSTR(t.date, 1, 10)'
+        : 'SUBSTR(t.date, 1, 7)';
+
     final rows = await db.rawQuery(
       '''
       SELECT
-        SUBSTR(t.date, 1, 7) AS month,
+        $bucketExpression AS period,
         COALESCE(a.currency, 'PKR') AS currency,
 
         SUM(
@@ -234,10 +239,10 @@ class ReportsService {
       WHERE ${conditions.join(' AND ')}
 
       GROUP BY
-        SUBSTR(t.date, 1, 7),
+        $bucketExpression,
         COALESCE(a.currency, 'PKR')
 
-      ORDER BY month ASC
+      ORDER BY period ASC
       ''',
       arguments,
     );
@@ -247,7 +252,8 @@ class ReportsService {
       final expense = _number(row['expense']);
 
       return {
-        'month': row['month'],
+        'period': row['period'],
+        'month': row['period'],
         'currency': row['currency'],
         'income': income,
         'expense': expense,

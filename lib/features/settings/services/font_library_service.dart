@@ -38,7 +38,6 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/shared/Nafees Regular.ttf'),
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
     BuiltInFontOption(name: 'Saraiki', family: 'Saraiki', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki.ttf'),
-    BuiltInFontOption(name: 'Sindhi', family: 'Sindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Sindhi.ttf'),
     BuiltInFontOption(name: 'Arabic', family: 'Arabic', category: 'App Languages', assetPath: 'assets/fonts/languages/arabic/Arabic.ttf'),
     BuiltInFontOption(name: 'Hindi', family: 'Hindi', category: 'App Languages', assetPath: 'assets/fonts/languages/hindi/Hindi.ttf'),
     BuiltInFontOption(name: 'Allura', family: 'AgreementSignatureFont0', category: 'Signatures', assetPath: 'assets/fonts/signatures/allura.json', jsonKey: 'allura'),
@@ -101,7 +100,6 @@ class FontLibraryService {
     final preferredFamily = switch (languageCode) {
       'ur' => 'Urdu',
       'skr' => 'Saraiki',
-      'sd' => 'Sindhi',
       'ar' => 'Arabic',
       'hi' => 'Hindi',
       _ => 'Nafees',

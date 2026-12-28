@@ -308,7 +308,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       const SizedBox(height: 12),
       Row(children: [
         Expanded(
-          child: InkWell,
+          child: InkWell(
             onTap: _pickDate,
             borderRadius: BorderRadius.circular(12),
             child: InputDecorator(

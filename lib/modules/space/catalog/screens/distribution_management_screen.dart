@@ -111,7 +111,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               validator: (v) => v == null ? appText(context, 'Select a provider', 'Select a provider') : null,
             ),
             if (method == 'distributor') ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
               Text(appText(context, 'Stores Supported by This Distributor', 'Stores Supported by This Distributor')),
               const SizedBox(height: 6),
               Wrap(
@@ -176,7 +176,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
             ],
             SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Enable connection', 'Enable connection')), value: enabled, onChanged: (v) => refresh(() => enabled = v)),
             Text(appText(context, 'API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.', 'API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.'), style: TextStyle(fontSize: 12)),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             FilledButton(onPressed: providers.isEmpty ? null : () async {
               if (!form.currentState!.validate()) return;
               await _service.save(id: row?['id']?.toString(), method: method, name: name.text,
@@ -201,7 +201,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
   Widget _methodCard(String title, String subtitle, String method, IconData icon) {
     final rows = _rows.where((r) => r['method'] == method).toList();
     return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Icon(icon), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Icon(icon), const SizedBox(width: AppBottomSheet.fieldHorizontalGap), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(appText(context, title, title), style: Theme.of(context).textTheme.titleMedium), Text(appText(context, subtitle, subtitle), style: Theme.of(context).textTheme.bodySmall),
       ])), IconButton(tooltip: appText(context, 'Add Integration', 'Add Integration'), onPressed: () => _edit(method), icon: const Icon(Icons.add))]),
       if (rows.isEmpty) Text(appText(context, 'No integrations added yet.', 'No integrations added yet.')),
@@ -260,7 +260,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                     style: Theme.of(context).textTheme.titleLarge),
                 Text(release['title']?.toString() ?? appText(context, 'Release', 'Release'),
                     style: Theme.of(context).textTheme.bodyMedium),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 Expanded(
                   child: platformIds.isEmpty
                       ? Center(child: Text(appText(context, 'No stores/platforms selected for this release.', 'No stores/platforms selected for this release.')))
@@ -432,7 +432,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               appText(context, 'Track the saved delivery route for each release and store. Status changes require the secure backend.', 'Track the saved delivery route for each release and store. Status changes require the secure backend.'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -561,7 +561,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
       onRefresh: _load, child: ListView(padding: const EdgeInsets.all(12), children: [
         Text(appText(context, 'Set up how releases will be delivered. Both methods remain available for selection.', 'Set up how releases will be delivered. Both methods remain available for selection.')),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         _providerCapabilities(),
         _releaseRoutingSection(),
         _deliveryQueueSection(),

@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
@@ -216,7 +216,7 @@ class _RecurringTransactionsScreenState
       return;
     }
 
-    final result = await BottomSheet.show<bool>(
+    final result = await AppBottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       isScrollControlled: true,
@@ -929,7 +929,7 @@ class _RecurringTransactionDialogState
   Widget build(BuildContext context) {
     final categories = _availableCategories;
     return Column(children: [
-        BottomSheet.header(
+        AppBottomSheet.header(
           title: widget.existing == null ? appText(context, 'Add Schedule', 'Add Schedule') : appText(context, 'Edit Schedule', 'Edit Schedule'),
           onClose: _saving ? null : () => Navigator.pop(context, false),
           showDragHandle: true,

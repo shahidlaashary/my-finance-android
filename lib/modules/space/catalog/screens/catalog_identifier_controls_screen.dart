@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -192,16 +193,12 @@ class _CatalogIdentifierControlsScreenState
                         maxLength: isUpc ? 10 : 5,
                         onChanged: (value) =>
                             _updateProfile(kind, i, 'prefix', value),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          constraints: const BoxConstraints.tightFor(height: 48),
+                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                           labelText: isUpc
                               ? 'GS1 Company Prefix'
                               : 'ISRC Registrant Prefix',
-                          border: const OutlineInputBorder(),
                           counterText: '',
-                        ),
+                        )),
                       ),
                     ),
                   ),
@@ -215,13 +212,9 @@ class _CatalogIdentifierControlsScreenState
                         keyboardType: TextInputType.number,
                         onChanged: (value) =>
                             _updateProfile(kind, i, 'nextSerial', value),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          constraints: const BoxConstraints.tightFor(height: 48),
+                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                           labelText: isUpc ? appText(context, 'Next UPC Sequence', 'Next UPC Sequence') : appText(context, 'Next ISRC Sequence', 'Next ISRC Sequence'),
-                          border: const OutlineInputBorder(),
-                        ),
+                        )),
                       ),
                     ),
                   ),

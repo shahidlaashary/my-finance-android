@@ -258,9 +258,6 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
     final theme = Theme.of(context);
     final picked = await AppBottomSheet.show<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: theme.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (sheetContext) {
         var query = '';
         return StatefulBuilder(builder: (context, setSheetState) {
@@ -269,26 +266,25 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
             final q = query.trim().toLowerCase();
             return q.isEmpty || code.toLowerCase().contains(q) || name.toLowerCase().contains(q);
           }).toList();
-          return Padding(
-            padding: EdgeInsets.only(left: 18, right: 18, top: 12,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 18),
-            child: SizedBox(height: MediaQuery.of(context).size.height * .72,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Center(child: Container(width: 38, height: 4,
-                  decoration: BoxDecoration(color: theme.colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(4)))),
-                const SizedBox(height: 18),
-                Text(appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBottomSheet.header(
+                title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
+                onClose: () => Navigator.pop(sheetContext),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const SizedBox(height: 4),
                 Text(appText(context, 'Search by currency name or code', 'کرنسی کے نام یا کوڈ سے تلاش کریں'), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 14),
                 TextField(autofocus: true, onChanged: (v) => setSheetState(() => query = v),
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
-                    prefixIcon: const Icon(Icons.search_rounded), filled: true,
-                    fillColor: theme.colorScheme.surfaceContainerHighest,)),
+                    prefixIcon: const Icon(Icons.search_rounded),)),
                 ),
                 const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-                Expanded(child: ListView.separated(itemCount: filtered.length,
+                Flexible(child: ListView.separated(shrinkWrap: true, itemCount: filtered.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 4),
                   itemBuilder: (context, index) {
                     final code = filtered[index]; final selected = code == _currency;
@@ -311,8 +307,9 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                       ),
                     );
                   })),
-              ]),
-            ),
+                ]),
+              ),
+            ],
           );
         });
       });

@@ -806,7 +806,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(height: 10),
+                          SizedBox(height: AppBottomSheet.fieldVerticalGap),
                           Row(
                             children: [
                               Expanded(
@@ -845,7 +845,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                             ],
                           ),
                           if ((_documentCategoryFields[category] ?? []).isNotEmpty) ...[
-                            SizedBox(height: 12),
+                            SizedBox(height: AppBottomSheet.fieldVerticalGap),
                             ...List.generate(_documentCategoryFields[category]!.length, (index) {
                               final fields = _documentCategoryFields[category]!;
                               final field = fields[index];
@@ -875,7 +875,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   child: Row(
                                     children: [
                                       Expanded(child: buildCategoryField(field)),
-                                      SizedBox(width: 10),
+                                      SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                                       Expanded(child: buildCategoryField(fields[index + 1])),
                                     ],
                                   ),
@@ -894,7 +894,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   child: Row(
                                     children: [
                                       Expanded(child: buildCategoryField(field)),
-                                      SizedBox(width: 10),
+                                      SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                                       Expanded(child: buildCategoryField(fields[index + 1])),
                                     ],
                                   ),
@@ -915,15 +915,15 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                             controller: numberController,
                             decoration: decoration('Document Number (Optional)', Icons.numbers_rounded),
                           ),
-                          SizedBox(height: 12),
+                          SizedBox(height: AppBottomSheet.fieldVerticalGap),
                           Row(
                             children: [
                               dateField('Issue Date', issueDate, false),
-                              SizedBox(width: 10),
+                              SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                               dateField('Expiry Date', expiryDate, true),
                             ],
                           ),
-                          SizedBox(height: 12),
+                          SizedBox(height: AppBottomSheet.fieldVerticalGap),
                           DropdownButtonFormField<int>(
                             value: reminderDays,
                             isExpanded: true,
@@ -939,7 +939,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                               if (value != null) setState(() => reminderDays = value);
                             },
                           ),
-                          SizedBox(height: 12),
+                          SizedBox(height: AppBottomSheet.fieldVerticalGap),
                           TextFormField(
                             controller: notesController,
                             minLines: 2,
@@ -984,7 +984,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
                                 ),
                               ),
-                              SizedBox(width: 10),
+                              SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                               Expanded(
                                 child: ElevatedButton.icon(
                                   icon: Icon(Icons.check_rounded),
@@ -1082,7 +1082,7 @@ class _DocumentDetailsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary),
-          SizedBox(width: 10),
+          SizedBox(width: AppBottomSheet.fieldHorizontalGap),
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

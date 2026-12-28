@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -235,7 +235,7 @@ class LoansScreenState extends State<LoansScreen> {
   }
 
   Future<void> _showRepaymentAttachments(int repaymentId) async {
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -488,7 +488,7 @@ class LoansScreenState extends State<LoansScreen> {
     DateTime? dueDate = loan.dueDate == null ? null : DateTime.tryParse(loan.dueDate!);
     bool saved = false;
     try {
-      saved = await BottomSheet.show<bool>(
+      saved = await AppBottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
         isScrollControlled: true,
@@ -501,7 +501,7 @@ class LoansScreenState extends State<LoansScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    BottomSheet.header(
+                    AppBottomSheet.header(
                       title: appText(context, 'Edit Loan', 'قرض میں ترمیم کریں'),
                       onClose: () => Navigator.pop(sheetContext, false),
                       padding: EdgeInsets.zero,

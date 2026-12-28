@@ -17,7 +17,24 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
   @override void dispose(){AppRefreshController.revision.removeListener(_onAppDataChanged);super.dispose();}
   /// Stock service se items aur current stock quantities load karta hai.
   Future<void> _load() async {try{final v=await StockService.getItems();if(mounted)setState(()=>_items=v);}catch(e){_msg('${tr('Unable to load stock:')} $e');}finally{if(mounted)setState(()=>_loading=false);}}
-  String tr(String value) => appText(context, value, value);
+  String tr(String value) => appText(context, value, const {
+    'Unable to load stock:': 'اسٹاک لوڈ نہیں ہو سکا:',
+    'Stock item added.': 'اسٹاک آئٹم شامل کر دیا گیا۔',
+    'Stock item updated.': 'اسٹاک آئٹم اپ ڈیٹ کر دیا گیا۔',
+    'Stock In': 'اسٹاک میں اضافہ',
+    'Stock Out': 'اسٹاک سے اخراج',
+    'Available:': 'دستیاب:',
+    'Quantity *': 'مقدار *',
+    'Purchase Price per Unit': 'فی یونٹ خریداری قیمت',
+    'Sale Price per Unit': 'فی یونٹ فروخت قیمت',
+    'Cancel': 'منسوخ کریں',
+    'Save': 'محفوظ کریں',
+    'No stock movements yet.': 'ابھی اسٹاک کی کوئی نقل و حرکت درج نہیں۔',
+    'Movement History': 'نقل و حرکت کی تاریخ',
+    'No SKU': 'SKU موجود نہیں',
+    'Alert at:': 'انتباہ کی حد:',
+    'Could not save item:': 'آئٹم محفوظ نہیں ہو سکا:',
+  }[value] ?? value);
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
   String _qty(double n)=>n==n.roundToDouble()?n.toStringAsFixed(0):n.toStringAsFixed(2);
   Future<void> _edit([StockItem? item]) async {
@@ -55,7 +72,7 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
   Future<void> _history(StockItem item) async {
     await showDialog<void>(context:context,builder:(ctx)=>Dialog(child:SizedBox(width:480,child:Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
       Row(children:[Expanded(child:Text('${item.name} • ${tr('Movement History')}',style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold))),IconButton(onPressed:()=>Navigator.pop(ctx),icon:const Icon(Icons.close))]),
-      Flexible(child:FutureBuilder<List<StockMovement>>(future:StockService.getMovements(item.id!),builder:(context,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Text('Error: ${s.error}');final rows=s.data??[];if(rows.isEmpty)return Padding(padding:EdgeInsets.all(20),child:Text(appText(context, "No stock movements yet.", "No stock movements yet.")));return ListView(shrinkWrap:true,children:rows.map((m)=>ListTile(leading:Icon(m.type=='IN'?Icons.south_west:Icons.north_east,color:m.type=='IN'?Theme.of(context).colorScheme.secondary:Theme.of(context).colorScheme.tertiary),title:Text('${m.type=='IN'?tr('Stock In'):tr('Stock Out')} • ${_qty(m.quantity)} ${item.unit}'),subtitle:Text('${m.date} • ${m.note}'),trailing:Text(m.unitPrice.toStringAsFixed(2)))).toList());})),
+      Flexible(child:FutureBuilder<List<StockMovement>>(future:StockService.getMovements(item.id!),builder:(context,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Text('Error: ${s.error}');final rows=s.data??[];if(rows.isEmpty)return Padding(padding:EdgeInsets.all(20),child:Text(appText(context, 'No stock movements yet.', 'ابھی اسٹاک کی کوئی نقل و حرکت درج نہیں۔')));return ListView(shrinkWrap:true,children:rows.map((m)=>ListTile(leading:Icon(m.type=='IN'?Icons.south_west:Icons.north_east,color:m.type=='IN'?Theme.of(context).colorScheme.secondary:Theme.of(context).colorScheme.tertiary),title:Text('${m.type=='IN'?tr('Stock In'):tr('Stock Out')} • ${_qty(m.quantity)} ${item.unit}'),subtitle:Text('${m.date} • ${m.note}'),trailing:Text(m.unitPrice.toStringAsFixed(2)))).toList());})),
     ])))));
   }
   @override Widget build(BuildContext context){

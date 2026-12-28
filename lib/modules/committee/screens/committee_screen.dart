@@ -448,35 +448,65 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
   }
 
   Future<void> _showMemberLedger(Map<String,dynamic> member) async {
-    final memberId=(member['id'] as num).toInt();
-    final rows=entries.where((e)=>(e['member_id'] as num).toInt()==memberId).toList();
-    final paid=rows.where((e)=>e['entry_type']=='Installment').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
-    final received=rows.where((e)=>e['entry_type']=='Payout').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
-    await AppBottomSheet.show<void>(context:context,isScrollControlled:true,builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,0,AppPagePadding.defaultHorizontal,20),child:SizedBox(
-        height:MediaQuery.of(ctx).size.height*0.72,
-        child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(member['name'].toString(),style:Theme.of(ctx).textTheme.titleLarge),
-          const SizedBox(height:8),
-          Text('${appText(context, 'Installments:', 'اقساط:')} ${money.format(paid)} • ${appText(context, 'Payout received:', 'وصول شدہ ادائیگی:')} ${money.format(received)}',
-            style:TextStyle(fontWeight:FontWeight.w600)),
-          const Divider(height:20),
-          Expanded(child:rows.isEmpty?Center(child:Text(appText(context, "No entries for this member yet.", "اس رکن کا ابھی کوئی اندراج موجود نہیں۔"))):
-            ListView.builder(itemCount:rows.length,itemBuilder:(context,index){
-              final e=rows[index];final deposit=e['entry_type']=='Installment';
-              final date=DateTime.tryParse(e['entry_date']?.toString()??'');
-              final method=e['payment_method']=='Wallet'
-                ? 'Wallet: ${e['wallet_name']??'Unavailable'}'
-                : 'Without Wallet';
-              return ListTile(
-                contentPadding:EdgeInsets.zero,
-                leading:Icon(deposit?Icons.call_received:Icons.call_made,color:deposit?Theme.of(context).colorScheme.secondary:Theme.of(context).colorScheme.tertiary),
-                title:Text('${e['entry_type']} • ${committeeData['currency']??'PKR'} ${money.format(e['amount'])}'),
-                subtitle:Text('${date==null?'':DateFormat('dd MMM yyyy').format(date)} • ${appText(context, method, method == 'Wallet' ? 'والٹ' : 'والٹ کے بغیر')}${(e['note']??'').toString().isEmpty?'':' • ${e['note']}'}'),
-                trailing:Icon(deposit?Icons.add:Icons.remove,color:deposit?Theme.of(context).colorScheme.secondary:Theme.of(context).colorScheme.tertiary),
-              );
-            })),
-        ]),
-      ))));
+    final memberId = (member['id'] as num).toInt();
+    final rows = entries.where((e) => (e['member_id'] as num).toInt() == memberId).toList();
+    final paid = rows.where((e) => e['entry_type'] == 'Installment')
+        .fold<double>(0, (s, e) => s + (e['amount'] as num).toDouble());
+    final received = rows.where((e) => e['entry_type'] == 'Payout')
+        .fold<double>(0, (s, e) => s + (e['amount'] as num).toDouble());
+    await AppBottomSheet.show<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: member['name'].toString(),
+              onClose: () => Navigator.pop(ctx),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 20),
+                children: [
+                  Text(
+                    '${appText(context, 'Installments:', 'اقساط:')} ${money.format(paid)} • ${appText(context, 'Payout received:', 'وصول شدہ ادائیگی:')} ${money.format(received)}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const Divider(height: 20),
+                  if (rows.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Text(appText(context, "No entries for this member yet.", "اس رکن کا ابھی کوئی اندراج موجود نہیں۔")),
+                    )
+                  else
+                    ...rows.map((e) {
+                      final deposit = e['entry_type'] == 'Installment';
+                      final date = DateTime.tryParse(e['entry_date']?.toString() ?? '');
+                      final method = e['payment_method'] == 'Wallet'
+                          ? 'Wallet: ${e['wallet_name'] ?? 'Unavailable'}'
+                          : 'Without Wallet';
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          deposit ? Icons.call_received : Icons.call_made,
+                          color: deposit ? Theme.of(context).colorScheme.secondary : Theme.of(context).colorScheme.tertiary,
+                        ),
+                        title: Text('${e['entry_type']} • ${committeeData['currency'] ?? 'PKR'} ${money.format(e['amount'])}'),
+                        subtitle: Text('${date == null ? '' : DateFormat('dd MMM yyyy').format(date)} • ${appText(context, method, method == 'Wallet' ? 'والٹ' : 'والٹ کے بغیر')}${(e['note'] ?? '').toString().isEmpty ? '' : ' • ${e['note']}'}'),
+                        trailing: Icon(
+                          deposit ? Icons.add : Icons.remove,
+                          color: deposit ? Theme.of(context).colorScheme.secondary : Theme.of(context).colorScheme.tertiary,
+                        ),
+                      );
+                    }),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   int _dueCycles(Map<String,dynamic> c){

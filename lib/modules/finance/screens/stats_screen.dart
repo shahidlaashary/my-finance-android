@@ -41,6 +41,8 @@ class _StatsScreenState extends State<StatsScreen> {
   bool _hideBalances = false;
   String? _error;
   String _period = 'This Month';
+  DateTime? _customStartDate;
+  DateTime? _customEndDate;
   String _currency = 'PKR';
   String _trendView = 'Both';
   bool _showAllCategories = false;
@@ -68,6 +70,9 @@ class _StatsScreenState extends State<StatsScreen> {
   DateTime get _startDate {
     final now = DateTime.now();
     switch (_period) {
+      case 'This Week':
+        final today = DateTime(now.year, now.month, now.day);
+        return today.subtract(Duration(days: today.weekday - DateTime.monday));
       case 'Last Month':
         return DateTime(now.year, now.month - 1, 1);
       case 'This Year':
@@ -76,6 +81,8 @@ class _StatsScreenState extends State<StatsScreen> {
         return DateTime(now.year, now.month - 5, 1);
       case 'All Time':
         return DateTime(2000, 1, 1);
+      case 'Custom':
+        return _customStartDate ?? DateTime(now.year, now.month, 1);
       default:
         return DateTime(now.year, now.month, 1);
     }
@@ -86,7 +93,40 @@ class _StatsScreenState extends State<StatsScreen> {
     if (_period == 'Last Month') {
       return DateTime(now.year, now.month, 0);
     }
+    if (_period == 'Custom') {
+      return _customEndDate ?? DateTime(now.year, now.month, now.day);
+    }
     return DateTime(now.year, now.month, now.day);
+  }
+
+  Future<void> _changePeriod(String? value) async {
+    if (value == null) return;
+
+    if (value == 'Custom') {
+      final now = DateTime.now();
+      final initialStart = _customStartDate ?? DateTime(now.year, now.month, 1);
+      final initialEnd = _customEndDate ?? DateTime(now.year, now.month, now.day);
+      final picked = await showDateRangePicker(
+        context: context,
+        firstDate: DateTime(2000, 1, 1),
+        lastDate: DateTime(2100, 12, 31),
+        initialDateRange: DateTimeRange(
+          start: initialStart,
+          end: initialEnd.isBefore(initialStart) ? initialStart : initialEnd,
+        ),
+        helpText: 'Select custom period',
+        saveText: 'Apply',
+      );
+      if (picked == null || !mounted) return;
+      setState(() {
+        _period = 'Custom';
+        _customStartDate = DateTime(picked.start.year, picked.start.month, picked.start.day);
+        _customEndDate = DateTime(picked.end.year, picked.end.month, picked.end.day);
+      });
+    } else {
+      setState(() => _period = value);
+    }
+    _loadData();
   }
 
   @override
@@ -743,9 +783,9 @@ class _StatsScreenState extends State<StatsScreen> {
                           value: _period,
                           isExpanded: true,
                           decoration: InputDecoration(labelText: appText(context, "Period", "Period"), prefixIcon: Icon(Icons.date_range), isDense: true),
-                          items: const ['This Month', 'Last Month', 'Last 6 Months', 'This Year', 'All Time']
+                          items: const ['This Week', 'This Month', 'Last Month', 'Last 6 Months', 'This Year', 'All Time', 'Custom']
                               .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-                          onChanged: (value) { if (value != null) setState(() => _period = value); _loadData(); },
+                          onChanged: _changePeriod,
                         )),
                         const SizedBox(width: 10),
                         Expanded(child: DropdownButtonFormField<String>(

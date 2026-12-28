@@ -3,7 +3,7 @@ import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import '../services/rights_management_service.dart';
 import '../widgets/rights_forms.dart';
 
@@ -38,8 +38,9 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
   String _subtitle(Map<String, Object?> row) => '${row['asset_type'] ?? 'Asset'} • ${row['share_percent'] ?? 0}% • ${row['territory'] ?? 'Worldwide'}';
 
   Future<void> _openForm({Map<String, Object?>? record}) async {
-    await AppFormSheet.show<void>(
-      context: context, useRootNavigator: true, isScrollControlled: true,
+    await BottomSheet.show<void>(
+      context: context,
+      useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
       useSafeArea: true, showDragHandle: true, backgroundColor: Colors.transparent,
       manageKeyboardInsets: true,
       builder: (_) => _OwnershipScreenEntry(record: record),
@@ -212,7 +213,7 @@ class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
   Widget build(BuildContext context) {
     final editing = widget.record != null;
     return Column(children: [
-      AppFormSheetHeader(title: '${editing ? 'Edit' : 'Add'} Ownership',
+      BottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Ownership',
         onClose: () => Navigator.of(context).pop(),
         titleStyle: Theme.of(context).textTheme.titleLarge),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,

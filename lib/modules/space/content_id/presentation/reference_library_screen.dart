@@ -199,7 +199,7 @@ class _ReferenceLibraryScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(appText(context, 'Reference details', 'Reference details'),
+                  Text(appText(context, 'Reference details', 'ریفرنس کی تفصیلات'),
                       style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 6),
                   Text(mediaName),
@@ -231,7 +231,7 @@ class _ReferenceLibraryScreenState
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Could not load reference details', 'Could not load reference details')}: $error')),
+        SnackBar(content: Text('${appText(context, 'Could not load reference details', 'ریفرنس کی تفصیلات لوڈ نہیں ہو سکیں')}: $error')),
       );
     }
   }
@@ -255,13 +255,13 @@ class _ReferenceLibraryScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(appText(context, 'Remove reference?', 'Remove reference?')),
-        content: Text('${appText(context, 'Remove the fingerprint for', 'Remove the fingerprint for')} "$name"? ${appText(context, 'The imported media file will remain in the Content ID Media Library.', 'The imported media file will remain in the Content ID Media Library.')}'),
+        title: Text(appText(context, 'Remove reference?', 'ریفرنس ہٹائیں؟')),
+        content: Text('${appText(context, 'Remove the fingerprint for', 'اس کا فنگر پرنٹ ہٹا دیں')} "$name"? ${appText(context, 'The imported media file will remain in the Content ID Media Library.', 'درآمد شدہ میڈیا فائل Content ID میڈیا لائبریری میں موجود رہے گی۔')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false),
-              child: Text(appText(context, 'Keep', 'Keep'))),
+              child: Text(appText(context, 'Keep', 'برقرار رکھیں'))),
           FilledButton(onPressed: () => Navigator.pop(context, true),
-              child: Text(appText(context, 'Remove', 'Remove'))),
+              child: Text(appText(context, 'Remove', 'ہٹائیں'))),
         ],
       ),
     );
@@ -276,12 +276,12 @@ class _ReferenceLibraryScreenState
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(appText(context, 'Reference removed. Original media was kept.', 'Reference removed. Original media was kept.'))),
+        SnackBar(content: Text(appText(context, 'Reference removed. Original media was kept.', 'ریفرنس ہٹا دیا گیا۔ اصل میڈیا برقرار رکھا گیا۔'))),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Could not remove reference', 'Could not remove reference')}: $error')),
+        SnackBar(content: Text('${appText(context, 'Could not remove reference', 'ریفرنس نہیں ہٹایا جا سکا')}: $error')),
       );
     }
   }
@@ -296,10 +296,10 @@ class _ReferenceLibraryScreenState
 
     return Scaffold(
       appBar: SpaceAppBar(
-        title: Text(appText(context, 'Reference Library', 'Reference Library')),
+        title: Text(appText(context, 'Reference Library', 'ریفرنس لائبریری')),
         actions: [
           IconButton(
-            tooltip: appText(context, 'Refresh references', 'Refresh references'),
+            tooltip: appText(context, 'Refresh references', 'ریفرنسز تازہ کریں'),
             onPressed: _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -318,13 +318,13 @@ class _ReferenceLibraryScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(appText(context, 'Content ID references', 'Content ID references'),
+                    Text(appText(context, 'Content ID references', 'Content ID ریفرنسز'),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                             )),
                     const SizedBox(height: 3),
                     Text(
-                      appText(context, 'Fingerprints generated from your managed Content ID media. Audio and visual references stay indexed independently.', 'Fingerprints generated from your managed Content ID media. Audio and visual references stay indexed independently.'),
+                      appText(context, 'Fingerprints generated from your managed Content ID media. Audio and visual references stay indexed independently.', 'آپ کے زیرِ انتظام Content ID میڈیا سے بنائے گئے فنگر پرنٹس۔ آڈیو اور بصری ریفرنسز الگ الگ انڈیکس ہوتے ہیں۔'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
@@ -332,9 +332,9 @@ class _ReferenceLibraryScreenState
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        _metric(context, appText(context, 'Loaded references', 'Loaded references'), _fingerprints.length),
+                        _metric(context, appText(context, 'Loaded references', 'لوڈ شدہ ریفرنسز'), _fingerprints.length),
                         const SizedBox(width: 18),
-                        _metric(context, appText(context, 'Duplicates loaded', 'Duplicates loaded'), duplicateCount),
+                        _metric(context, appText(context, 'Duplicates loaded', 'لوڈ شدہ ڈپلیکیٹس'), duplicateCount),
                       ],
                     ),
                   ],
@@ -345,7 +345,7 @@ class _ReferenceLibraryScreenState
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: appText(context, 'Search media or algorithm', 'Search media or algorithm'),
+                hintText: appText(context, 'Search media or algorithm', 'میڈیا یا الگورتھم تلاش کریں'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _search.isEmpty
                     ? null
@@ -407,7 +407,7 @@ class _ReferenceLibraryScreenState
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.error_outline_rounded),
-                  title: Text(appText(context, 'Reference library could not load', 'Reference library could not load')),
+                  title: Text(appText(context, 'Reference library could not load', 'ریفرنس لائبریری لوڈ نہیں ہو سکی')),
                   subtitle: Text(_error!),
                   trailing: IconButton(
                     onPressed: _load,
@@ -453,7 +453,7 @@ class _ReferenceLibraryScreenState
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.expand_more_rounded),
-                    label: Text(_loadingMore ? appText(context, 'Loading…', 'Loading…') : appText(context, 'Load more references', 'Load more references')),
+                    label: Text(_loadingMore ? appText(context, 'Loading…', 'لوڈ ہو رہا ہے…') : appText(context, 'Load more references', 'مزید ریفرنسز لوڈ کریں')),
                   ),
                 ),
             ]
@@ -512,7 +512,7 @@ class _ReferenceLibraryScreenState
                     ),
                     onTap: () => _showDetails(fingerprint),
                     trailing: PopupMenuButton<String>(
-                      tooltip: appText(context, 'Reference actions', 'Reference actions'),
+                      tooltip: appText(context, 'Reference actions', 'ریفرنس کے اختیارات'),
                       onSelected: (action) {
                         if (action == 'details') {
                           _showDetails(fingerprint);
@@ -522,9 +522,9 @@ class _ReferenceLibraryScreenState
                       },
                       itemBuilder: (context) => [
                         PopupMenuItem(value: 'details',
-                            child: Text(appText(context, 'View details', 'View details'))),
+                            child: Text(appText(context, 'View details', 'تفصیلات دیکھیں'))),
                         PopupMenuItem(value: 'delete',
-                            child: Text(appText(context, 'Remove reference', 'Remove reference'))),
+                            child: Text(appText(context, 'Remove reference', 'ریفرنس ہٹائیں'))),
                       ],
                     ),
                   ),
@@ -542,7 +542,7 @@ class _ReferenceLibraryScreenState
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.expand_more_rounded),
-                    label: Text(_loadingMore ? appText(context, 'Loading…', 'Loading…') : appText(context, 'Load more references', 'Load more references')),
+                    label: Text(_loadingMore ? appText(context, 'Loading…', 'لوڈ ہو رہا ہے…') : appText(context, 'Load more references', 'مزید ریفرنسز لوڈ کریں')),
                   ),
                 ),
             ],

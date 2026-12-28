@@ -143,8 +143,6 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                 AppBottomSheet.header(
                   title: '${editing ? 'Edit' : 'Add'} $displayKind',
                   onClose: () => Navigator.pop(sheet),
-
-                  titleStyle: Theme.of(sheet).textTheme.titleLarge,
                 ),
                 Expanded(child: CatalogForms(
                   kind: formKind, artists: artists, contributors: formContributors, labels: labels, companies: companies,

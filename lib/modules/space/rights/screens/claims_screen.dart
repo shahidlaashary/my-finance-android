@@ -81,7 +81,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
         title: _searchOpen
           ? TextField(controller: _searchController, autofocus: true,
               onChanged: (value) => setState(() => _searchQuery = value),
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(hintText: appText(context, 'Search Claim', 'دعویٰ تلاش کریں'), border: InputBorder.none)))
+              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(hintText: appText(context, 'Search Claim', 'دعویٰ تلاش کریں'),)))
           : Text(appText(context, 'Claims', 'دعویٰ جات')),
         actions: [
           IconButton(

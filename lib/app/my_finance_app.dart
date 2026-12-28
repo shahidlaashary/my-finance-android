@@ -40,7 +40,6 @@ class MyFinanceApp extends StatelessWidget {
               Locale('ar'),
               Locale('hi'),
               Locale('skr'),
-              Locale('sd'),
             ],
             localizationsDelegates: [
               ...GlobalMaterialLocalizations.delegates,
@@ -70,7 +69,7 @@ class MyFinanceApp extends StatelessWidget {
             themeMode: ThemeMode.light,
             routes: routes,
             builder: (context, child) => Directionality(
-              textDirection: const {'ur', 'ar', 'skr', 'sd'}
+              textDirection: const {'ur', 'ar', 'skr'}
                       .contains(locale.languageCode)
                   ? TextDirection.rtl
                   : TextDirection.ltr,

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -211,7 +211,7 @@ class _WalletsPageState extends State<WalletsPage> {
     Map<String, dynamic>? wallet,
   ]) async {
     // Wallet ka form aik behtar bottom sheet mein kholta hai.
-    final saved = await BottomSheet.show<bool>(
+    final saved = await AppBottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       builder: (_) => WalletFormDialog(wallet: wallet),
@@ -1058,7 +1058,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BottomSheet.header(
+                      AppBottomSheet.header(
                         title: isEditing ? 'Edit Wallet' : 'Add Wallet',
                         onClose: saving ? null : () => Navigator.pop(context, false),
                         padding: EdgeInsets.zero,
@@ -1399,7 +1399,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   }
 
   Future<void> _edit(Map<String, dynamic> wallet) async {
-    final saved = await BottomSheet.show<bool>(
+    final saved = await AppBottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       builder: (_) => WalletFormDialog(wallet: wallet),

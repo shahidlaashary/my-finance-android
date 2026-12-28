@@ -570,6 +570,31 @@ class _CatalogFormsState extends State<CatalogForms> {
       ValueChanged<T?> onChanged, {bool required = false}) {
     final hasError = _showValidationErrors && required && value == null;
     final errorColor = Theme.of(context).colorScheme.error;
+    return Padding(
+      padding: EdgeInsets.zero,
+      child: DropdownButtonFormField<T>(
+        initialValue: value,
+        isExpanded: true,
+        decoration: AppBottomSheet.fieldDecoration(
+          context,
+          InputDecoration(
+            labelText: hasError
+                ? appText(context, 'Required', 'ضروری ہے')
+                : appText(context, label, label),
+            labelStyle: hasError ? TextStyle(color: errorColor) : null,
+            floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+            errorStyle: const TextStyle(height: 0, fontSize: 0),
+          ),
+        ),
+        items: items,
+        onChanged: (next) {
+          onChanged(next);
+          if (_showValidationErrors) setState(() {});
+        },
+        validator: (next) =>
+            required && next == null ? 'Required' : null,
+      ),
+    );
   }
 
   Widget _releaseArtistDropdown(String label, String? value, ValueChanged<String?> onChanged) =>

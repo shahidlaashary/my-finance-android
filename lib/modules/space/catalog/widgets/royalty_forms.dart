@@ -305,11 +305,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _dateField(TextEditingController controller, String label, {bool required = true}) {
     final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
-    return SizedBox(
-      height: AppBottomSheet.fieldHeight,
-      child: Padding(
-        padding: EdgeInsets.zero,
-        child: TextFormField(
+    return Padding(
+      padding: EdgeInsets.zero,
+      child: TextFormField(
           controller: controller,
           readOnly: true,
           onTap: () => _pickDate(controller),
@@ -321,7 +319,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20))),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
-      ),
     );
   }
 
@@ -387,9 +384,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _fieldRow(Widget first, Widget second) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Expanded(child: SizedBox(height: AppBottomSheet.fieldHeight, child: first)),
+      Expanded(child: first),
       const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
-      Expanded(child: SizedBox(height: AppBottomSheet.fieldHeight, child: second)),
+      Expanded(child: second),
     ],
   );
 

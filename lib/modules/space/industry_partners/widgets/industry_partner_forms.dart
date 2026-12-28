@@ -94,7 +94,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
             keyboardType:spec.$3,
             textCapitalization:spec.$3==TextInputType.emailAddress||spec.$3==TextInputType.url?TextCapitalization.none:TextCapitalization.sentences,
             maxLines:spec.$1=='notes'||spec.$1=='address'?2:1,
-            decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:spec.$2,border:const OutlineInputBorder()), multiline: true),
+            decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:spec.$2,), multiline: true),
             validator:spec.$1=='name'?(v)=>v==null||v.trim().isEmpty?'Required':null:null,
           ),
           const SizedBox(height:12),
@@ -102,7 +102,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
             DropdownButtonFormField<String?>(
               initialValue:_companyId,
               isExpanded:true,
-              decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:appText(context, 'Company', 'Company'),border:OutlineInputBorder())),
+              decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:appText(context, 'Company', 'Company'),)),
               items:[
                 DropdownMenuItem<String?>(value:null,child:Text(appText(context, 'Select Company', 'Select Company'))),
                 ..._availableCompanies.map((c)=>DropdownMenuItem<String?>(value:c['id'].toString(),child:Text(c['name'].toString()))),

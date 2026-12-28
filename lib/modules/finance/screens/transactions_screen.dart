@@ -493,6 +493,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       text: money(item['amount'], conceal: false),
     );
 
+    final descriptionController = TextEditingController(
+      text: item['description']?.toString() ?? '',
+    );
     final noteController = TextEditingController(
       text: item['note']?.toString() ?? '',
     );
@@ -645,11 +648,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         },
                       ),
                     ],
+                    TextField(
+                      controller: descriptionController,
+                      maxLines: 1,
+                      decoration: InputDecoration(
+                        labelText: appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
                     SizedBox(height: 14),
                     TextField(
                       controller: noteController,
+                      maxLines: 2,
                       decoration: InputDecoration(
-                        labelText: appText(context, "Description", "Description"),
+                        labelText: appText(context, 'Notes (Optional)', 'نوٹس (اختیاری)'),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -748,6 +760,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         category:
                             type == 'transfer' ? null : category,
                         note: noteController.text.trim(),
+                        description: descriptionController.text.trim(),
                         date: selectedDate.toIso8601String(),
                       );
                       if (await GeneralPreferences.instance.hapticFeedback) {
@@ -776,6 +789,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
     amountController.dispose();
     destinationAmountController.dispose();
+    descriptionController.dispose();
     noteController.dispose();
 
     if (result == true) {

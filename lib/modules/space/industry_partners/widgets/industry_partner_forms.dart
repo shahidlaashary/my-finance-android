@@ -97,7 +97,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
             decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:spec.$2,), multiline: true),
             validator:spec.$1=='name'?(v)=>v==null||v.trim().isEmpty?'Required':null:null,
           ),
-          const SizedBox(height:12),
+          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           if(widget.kind=='Label' && spec.$1=='name') ...[
             DropdownButtonFormField<String?>(
               initialValue:_companyId,
@@ -110,7 +110,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
               onChanged:(value)=>setState(()=>_companyId=value),
               validator:(value)=>value==null?'Required':null,
             ),
-            const SizedBox(height:12),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           ],
         ],
       ])),

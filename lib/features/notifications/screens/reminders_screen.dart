@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
@@ -67,8 +67,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
     DateTime selectedDate = DateTime.now().add(const Duration(hours: 1));
     TimeOfDay selectedTime = TimeOfDay.fromDateTime(selectedDate);
     String category = 'Personal';
-    final result = await AppFormSheet.show<bool>(
+    final result = await BottomSheet.show<bool>(
       context: context,
+      useSharedSurface: true,
       isScrollControlled: true,
       useSafeArea: true,
       manageKeyboardInsets: true,
@@ -82,7 +83,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppFormSheetHeader(
+                  BottomSheet.header(
                     title: appText(context, 'New Reminder', 'نئی یاددہانی'),
                     onClose: () => Navigator.pop(sheetContext, false),
                   ),

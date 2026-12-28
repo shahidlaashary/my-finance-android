@@ -127,7 +127,6 @@ Future<void> showComposition(Map<String, Object?> composition) async {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: true,
       useSafeArea: true,
       builder: (sheetContext) => SizedBox(
         height: MediaQuery.of(sheetContext).size.height * .78,

@@ -239,7 +239,6 @@ class LoansScreenState extends State<LoansScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 20),
@@ -504,8 +503,6 @@ class LoansScreenState extends State<LoansScreen> {
                     AppBottomSheet.header(
                       title: appText(context, 'Edit Loan', 'قرض میں ترمیم کریں'),
                       onClose: () => Navigator.pop(sheetContext, false),
-                      padding: EdgeInsets.zero,
-                      showDragHandle: true,
                     ),
                     const SizedBox(height: 8),
                     TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Loan Amount', 'قرض کی رقم')} (${loan.currency})'))),
@@ -630,7 +627,6 @@ class LoansScreenState extends State<LoansScreen> {
                           if (!loan.isAssetLinked)
                             PopupMenuButton<String>(
                             tooltip: appText(context, 'Loan options', 'قرض کے اختیارات'),
-                            padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                             icon: Icon(Icons.more_vert_rounded, size: 21, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             onSelected: (value) async {
@@ -1092,7 +1088,6 @@ class LoansScreenState extends State<LoansScreen> {
                                             style: IconButton.styleFrom(
                                               minimumSize: const Size(30, 28),
                                               maximumSize: const Size(30, 28),
-                                              padding: EdgeInsets.zero,
                                               visualDensity: VisualDensity.compact,
                                             ),
                                             icon: Icon(
@@ -1321,7 +1316,6 @@ class LoansScreenState extends State<LoansScreen> {
                               tooltip: appText(context, 'View loans analytics', 'قرضوں کا تجزیہ دیکھیں'),
                               visualDensity: VisualDensity.compact,
                               constraints: const BoxConstraints.tightFor(width: 38, height: 38),
-                              padding: EdgeInsets.zero,
                               onPressed: () => financeNavigator(context).push<void>(
       MaterialPageRoute(builder: (_) => LoanGraphScreen(hideBalances: _hideBalances)),
                               ),
@@ -1624,7 +1618,6 @@ class LoansScreenState extends State<LoansScreen> {
                                         offset: const Offset(0, -9),
                                         child: PopupMenuButton<String>(
                                           tooltip: appText(context, 'Loan options', 'قرض کے اختیارات'),
-                                          padding: EdgeInsets.zero,
                                           constraints: const BoxConstraints(
                                             minWidth: 32,
                                             minHeight: 32,

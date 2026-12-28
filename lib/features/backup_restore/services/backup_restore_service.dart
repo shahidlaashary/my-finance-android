@@ -213,7 +213,6 @@ class BackupRestoreService {
       final support = await getApplicationSupportDirectory();
       final appSupportSource = Directory(p.join(staging.path, 'app_support'));
       final previousSupportData = Directory(p.join(staging.path, 'support_restore_previous'));
-      final preferencesFile = File(p.join(staging.path, 'preferences.json'));
       final previousPreferences = await _readPreferences();
       final managedMediaDestination = await StorageManager().rootDirectory;
       final managedMediaSource = Directory(p.join(staging.path, 'managed_media'));

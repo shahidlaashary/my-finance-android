@@ -683,6 +683,133 @@ class LoansService {
     return id;
   }
 
+  static Future<void> updateLoanAdjustment({
+    required int adjustmentId,
+    required double amount,
+    required String actionDate,
+    required String notes,
+  }) async {
+    if (!amount.isFinite || amount <= 0) throw Exception('Enter a valid amount.');
+    final db = await _database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('loan_adjustments',
+        where: 'id = ?', whereArgs: [adjustmentId], limit: 1);
+      if (rows.isEmpty) throw Exception('Loan activity entry was not found.');
+      final action = rows.first;
+      final loanRows = await txn.query('loans',
+        where: 'id = ?', whereArgs: [action['loan_id']], limit: 1);
+      if (loanRows.isEmpty) throw Exception('Related loan was not found.');
+      final loan = LoansModel.fromMap(loanRows.first);
+      final oldAmount = (action['amount'] as num).toDouble();
+      final difference = amount - oldAmount;
+      final nextRemaining = loan.remainingAmount + difference;
+      if (!nextRemaining.isFinite || nextRemaining < -0.000001) {
+        throw Exception('This entry cannot be reduced because part of it has already been repaid.');
+      }
+      if (action['action_type'] == 'increase') {
+        final walletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
+        if (walletId > 0 && difference != 0) {
+          await _applyWalletDeltasSafely(txn, {
+            walletId: loan.loanType == 'given' ? -difference : difference,
+          }, insufficientBalanceMessage: 'Insufficient wallet balance to update this Increase.');
+        }
+      }
+      await txn.update('loans', {
+        'amount': loan.amount + difference,
+        'remaining_amount': nextRemaining.clamp(0.0, loan.amount + difference).toDouble(),
+        'status': nextRemaining <= 0 ? 'paid' : 'active',
+      }, where: 'id = ?', whereArgs: [loan.id]);
+      await txn.update('loan_adjustments', {
+        'amount': amount,
+        'action_date': actionDate,
+        'notes': notes.trim(),
+      }, where: 'id = ?', whereArgs: [adjustmentId]);
+    });
+    AppRefreshController.notifyChanged();
+  }
+
+  static Future<void> deleteLoanAdjustment(int adjustmentId) async {
+    final db = await _database;
+    await RecycleBinArchiveService.ensureTable();
+    await db.transaction((txn) async {
+      final rows = await txn.query('loan_adjustments',
+        where: 'id = ?', whereArgs: [adjustmentId], limit: 1);
+      if (rows.isEmpty) return;
+      final action = rows.first;
+      final loanRows = await txn.query('loans',
+        where: 'id = ?', whereArgs: [action['loan_id']], limit: 1);
+      if (loanRows.isEmpty) throw Exception('Related loan was not found.');
+      final loan = LoansModel.fromMap(loanRows.first);
+      final amount = (action['amount'] as num).toDouble();
+      if (loan.remainingAmount + 0.000001 < amount) {
+        throw Exception('This entry cannot be deleted because part of it has already been repaid.');
+      }
+      if (action['action_type'] == 'increase') {
+        final walletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
+        if (walletId > 0) {
+          await _applyWalletDeltasSafely(txn, {
+            walletId: loan.loanType == 'given' ? amount : -amount,
+          }, insufficientBalanceMessage: 'Insufficient wallet balance to reverse this Increase.');
+        }
+      }
+      final party = loan.partyId == null ? null : await PartyService.getPartyById(
+        txn, loan.partyId!, columns: ['name']);
+      await txn.insert('recycle_bin', {
+        'entity_type': 'Loan Activity',
+        'entity_title': '${action['action_type'] == 'interest' ? 'Interest' : 'Increase'} • ${party?['name'] ?? 'Loan'}',
+        'source_table': 'loan_adjustments',
+        'source_id': adjustmentId.toString(),
+        'payload': jsonEncode(action),
+        'deleted_at': DateTime.now().toIso8601String(),
+        'expires_at': DateTime.now().add(const Duration(days: RecycleBinArchiveService.retentionDays)).toIso8601String(),
+      });
+      final nextAmount = loan.amount - amount;
+      final nextRemaining = (loan.remainingAmount - amount).clamp(0.0, nextAmount).toDouble();
+      await txn.update('loans', {
+        'amount': nextAmount,
+        'remaining_amount': nextRemaining,
+        'status': nextRemaining <= 0 ? 'paid' : 'active',
+      }, where: 'id = ?', whereArgs: [loan.id]);
+      await txn.delete('loan_adjustments', where: 'id = ?', whereArgs: [adjustmentId]);
+    });
+    AppRefreshController.notifyChanged();
+  }
+
+  static Future<void> restoreArchivedLoanAdjustment(
+    Transaction txn,
+    Map<String, dynamic> action,
+  ) async {
+    final loanId = (action['loan_id'] as num?)?.toInt();
+    final type = action['action_type']?.toString();
+    final amount = (action['amount'] as num?)?.toDouble() ?? 0;
+    final walletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
+    if (loanId == null || loanId <= 0 ||
+        (type != 'increase' && type != 'interest') ||
+        !amount.isFinite || amount <= 0 ||
+        (type == 'interest' && walletId != 0) || walletId < 0) {
+      throw Exception('The archived loan activity contains invalid details.');
+    }
+    final rows = await txn.query('loans', where: 'id = ?', whereArgs: [loanId], limit: 1);
+    if (rows.isEmpty) throw Exception('Restore the related loan first.');
+    final loan = LoansModel.fromMap(rows.first);
+    if (type == 'increase' && walletId > 0) {
+      final currency = await _getWalletCurrency(txn, walletId);
+      if (currency != loan.currency.toUpperCase()) throw Exception('The increase wallet currency has changed.');
+      final balance = await _getWalletBalance(txn, walletId);
+      if (loan.loanType == 'given' && balance + 0.000001 < amount) {
+        throw Exception('Insufficient wallet balance to restore this Increase.');
+      }
+      await _changeWalletBalance(txn, walletId: walletId,
+        amount: loan.loanType == 'given' ? -amount : amount);
+    }
+    await txn.update('loans', {
+      'amount': loan.amount + amount,
+      'remaining_amount': loan.remainingAmount + amount,
+      'status': 'active',
+    }, where: 'id = ?', whereArgs: [loanId]);
+    await txn.insert('loan_adjustments', action);
+  }
+
   static Future<List<Map<String, dynamic>>> getLoanAdjustments(int loanId) async {
     final db = await _database;
     return db.query(

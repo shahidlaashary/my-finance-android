@@ -214,7 +214,6 @@ class _ClaimsScreenEntryState extends State<_ClaimsScreenEntry> {
     return Column(children: [
       AppBottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Claim',
         onClose: () => Navigator.of(context).pop(),
-        titleStyle: Theme.of(context).textTheme.titleLarge),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'Claim', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),
     ]);

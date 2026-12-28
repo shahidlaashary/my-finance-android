@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
@@ -72,7 +73,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     final username = TextEditingController();
     final password = TextEditingController();
     final form = GlobalKey<FormState>();
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
       builder: (sheet) => StatefulBuilder(builder: (context, refresh) => Padding(
         padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, MediaQuery.viewInsetsOf(context).bottom + 20),
@@ -241,7 +242,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
       for (final id in platformIds)
         id: routeByPlatform[id]?['connection_id']?.toString(),
     };
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

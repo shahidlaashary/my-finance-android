@@ -187,7 +187,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(appText(context, 'Please enter your name to continue.', 'Please enter your name to continue.'))),
+        SnackBar(content: Text(appText(context, 'Please enter your name to continue.', 'جاری رکھنے کے لیے اپنا نام درج کریں۔'))),
       );
       return;
     }
@@ -239,7 +239,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Setup could not be saved', 'Setup could not be saved')}: $error')),
+        SnackBar(content: Text('${appText(context, 'Setup could not be saved', 'سیٹ اپ محفوظ نہیں ہو سکا')}: $error')),
       );
       setState(() => _saving = false);
     }
@@ -277,12 +277,12 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                   decoration: BoxDecoration(color: theme.colorScheme.outlineVariant,
                     borderRadius: BorderRadius.circular(4)))),
                 const SizedBox(height: 18),
-                Text(appText(context, 'Choose base currency', 'Choose base currency'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                Text(appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
-                Text(appText(context, 'Search by currency name or code', 'Search by currency name or code'), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Text(appText(context, 'Search by currency name or code', 'کرنسی کے نام یا کوڈ سے تلاش کریں'), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 14),
                 TextField(autofocus: true, onChanged: (v) => setSheetState(() => query = v),
-                  decoration: InputDecoration(hintText: appText(context, 'Search currencies...', 'Search currencies...'),
+                  decoration: InputDecoration(hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
                     prefixIcon: const Icon(Icons.search_rounded), filled: true,
                     fillColor: theme.colorScheme.surfaceContainerHighest,
                     contentPadding: const EdgeInsets.symmetric(vertical: 9),
@@ -386,7 +386,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  Text(appText(context, 'Username', 'Username'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(appText(context, 'Username', 'صارف نام'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 9),
                   TextField(
                     controller: _nameController,
@@ -395,13 +395,13 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _finish(),
                     decoration: InputDecoration(
-                      hintText: appText(context, 'Enter username', 'Enter username'),
+                      hintText: appText(context, 'Enter username', 'صارف نام درج کریں'),
                       prefixIcon: Icon(Icons.person_outline_rounded),
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 22),
-                  Text(appText(context, 'Base Currency', 'Base Currency'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(appText(context, 'Base Currency', 'بنیادی کرنسی'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 9),
                   Material(
                     color: theme.colorScheme.surfaceContainerLow,
@@ -442,11 +442,11 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                       child: _saving
                         ? const SizedBox(width: 22, height: 22,
                             child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(appText(context, 'Get Started', 'Get Started'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                        : Text(appText(context, 'Get Started', 'شروع کریں'), style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ),
                   const SizedBox(height: 13),
-                  Text(appText(context, 'You can change your name and currency anytime in Settings.', 'You can change your name and currency anytime in Settings.'),
+                  Text(appText(context, 'You can change your name and currency anytime in Settings.', 'آپ کسی بھی وقت ترتیبات میں اپنا نام اور کرنسی تبدیل کر سکتے ہیں۔'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant)),

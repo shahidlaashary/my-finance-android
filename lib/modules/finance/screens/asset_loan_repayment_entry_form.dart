@@ -160,10 +160,10 @@ class _AssetLoanRepaymentEntryFormState extends State<AssetLoanRepaymentEntryFor
     final amount = double.tryParse(_amount.text.trim());
     if (amount == null || !amount.isFinite || amount <= 0) return;
     final allowedOutstanding = _loan.remainingAmount + (widget.existingRepayment?.amount ?? 0);
-    if (amount > allowedOutstanding + 0.000001) { _message('Amount exceeds outstanding balance.'); return; }
-    if (_walletId == null) { _message('Please select a wallet.'); return; }
+    if (amount > allowedOutstanding + 0.000001) { _message(appText(context, 'Amount exceeds outstanding balance.', 'رقم بقایا واجب الادا رقم سے زیادہ ہے۔')); return; }
+    if (_walletId == null) { _message(appText(context, 'Please select a wallet.', 'براہ کرم والٹ منتخب کریں۔')); return; }
     final convertedAmount = _convertedAmount;
-    if (convertedAmount == null) { _message(_useManualRate ? 'Enter a valid wallet amount to deduct.' : 'Exchange rate is unavailable for the selected currencies.'); return; }
+    if (convertedAmount == null) { _message(appText(context, _useManualRate ? 'Enter a valid wallet amount to deduct.' : 'Exchange rate is unavailable for the selected currencies.', _useManualRate ? 'کٹوتی کے لیے والٹ کی درست رقم درج کریں۔' : 'منتخب کرنسیوں کے لیے شرحِ تبادلہ دستیاب نہیں۔')); return; }
     setState(() => _saving = true);
     try {
       final repayment = RepaymentModel(
@@ -190,7 +190,7 @@ class _AssetLoanRepaymentEntryFormState extends State<AssetLoanRepaymentEntryFor
         } catch (_) { failures++; }
       }
       if (!mounted) return;
-      if (failures > 0) _message('Repayment saved, but ' + failures.toString() + ' attachment(s) could not be added.');
+      if (failures > 0) _message(appText(context, 'Repayment saved, but some attachments could not be added.', 'رقم کی واپسی محفوظ ہو گئی، لیکن کچھ منسلک فائلیں شامل نہیں ہو سکیں۔'));
       Navigator.of(context).pop(true);
     } catch (e) { if (mounted) { setState(() => _saving = false); _message(e); } }
   }

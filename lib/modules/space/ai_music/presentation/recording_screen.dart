@@ -121,7 +121,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       if (mounted) {
         setState(() => _playingRecordingId = null);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${_t('Could not play recording')}: $error')),
+          SnackBar(content: Text('${appText(context, 'Could not play recording', 'ریکارڈنگ نہیں چلائی جا سکی')}: $error')),
         );
       }
     }
@@ -131,7 +131,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(_t('Delete recording?')),
+        title: Text(appText(context, 'Delete recording?', 'ریکارڈنگ حذف کریں؟')),
         content: Text(
           recording.contentIdMediaFileId == null
               ? 'Delete "${recording.originalName}" from AI Music?'
@@ -140,13 +140,13 @@ class _RecordingScreenState extends State<RecordingScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(_t('Keep')),
+            child: Text(appText(context, 'Keep', 'برقرار رکھیں')),
           ),
           FilledButton(
             onPressed: recording.contentIdMediaFileId == null
                 ? () => Navigator.pop(dialogContext, true)
                 : null,
-            child: Text(_t('Delete')),
+            child: Text(appText(context, 'Delete', 'حذف کریں')),
           ),
         ],
       ),
@@ -164,13 +164,13 @@ class _RecordingScreenState extends State<RecordingScreen> {
           if (_recordings.isEmpty) _elapsed = Duration.zero;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_t('Recording deleted.'))),
+          SnackBar(content: Text(appText(context, 'Recording deleted.', 'ریکارڈنگ حذف کر دی گئی۔'))),
         );
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${_t('Could not delete recording')}: $error')),
+          SnackBar(content: Text('${appText(context, 'Could not delete recording', 'ریکارڈنگ حذف نہیں ہو سکی')}: $error')),
         );
       }
     }
@@ -350,7 +350,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       await _loadRecordings();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_t('Recording linked to Content ID without copying the audio.'))),
+          SnackBar(content: Text(appText(context, 'Recording linked to Content ID without copying the audio.', 'آڈیو کی نقل بنائے بغیر ریکارڈنگ کو Content ID سے منسلک کر دیا گیا۔'))),
         );
       }
     } catch (error) {
@@ -364,7 +364,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${_t('Could not send recording to Content ID')}: $error')),
+          SnackBar(content: Text('${appText(context, 'Could not send recording to Content ID', 'ریکارڈنگ Content ID کو نہیں بھیجی جا سکی')}: $error')),
         );
       }
     } finally {
@@ -417,7 +417,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       final action = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(_saving ? _t('Recording is being saved') : _t('Unsaved recording')),
+          title: Text(_saving ? appText(context, 'Recording is being saved', 'ریکارڈنگ محفوظ کی جا رہی ہے') : appText(context, 'Unsaved recording', 'غیر محفوظ ریکارڈنگ')),
           content: Text(_saving
               ? 'Please wait until the current save operation finishes.'
               : 'Leave this screen only after saving or discarding the current recording.'),
@@ -425,16 +425,16 @@ class _RecordingScreenState extends State<RecordingScreen> {
             if (!_saving)
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, 'discard'),
-                child: Text(_t('Discard & Leave')),
+                child: Text(appText(context, 'Discard & Leave', 'خارج کریں اور واپس جائیں')),
               ),
             if (!_saving)
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, 'save'),
-                child: Text(_t('Stop, Save & Leave')),
+                child: Text(appText(context, 'Stop, Save & Leave', 'روکیں، محفوظ کریں اور واپس جائیں')),
               ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, 'stay'),
-              child: Text(_t('Stay')),
+              child: Text(appText(context, 'Stay', 'یہیں رہیں')),
             ),
           ],
         ),
@@ -461,7 +461,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
         if (!didPop) _handleBlockedPop();
       },
       child: Scaffold(
-      appBar: widget.embedded ? null : SpaceAppBar(title: Text(_t('Recording Workspace'))),
+      appBar: widget.embedded ? null : SpaceAppBar(title: Text(appText(context, 'Recording Workspace', 'ریکارڈنگ ورک اسپیس'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 28),
         children: [
@@ -546,7 +546,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                       ),
                       onPressed: _saving ? null : _startRecording,
                       icon: const Icon(Icons.fiber_manual_record_rounded),
-                      label: Text(_t('Start Recording')),
+                      label: Text(appText(context, 'Start Recording', 'ریکارڈنگ شروع کریں')),
                     ),
                   )
                 else
@@ -558,21 +558,21 @@ class _RecordingScreenState extends State<RecordingScreen> {
                           style: OutlinedButton.styleFrom(foregroundColor: colors.onPrimaryContainer, side: BorderSide(color: colors.outline.withValues(alpha: .55)), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
                           onPressed: _saving ? null : _togglePause,
                           icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 18),
-                          label: Text(_paused ? _t('Resume') : _t('Pause'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          label: Text(_paused ? appText(context, 'Resume', 'دوبارہ شروع کریں') : appText(context, 'Pause', 'روکیں'), maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
                         const SizedBox(width: 6),
                         Expanded(child: FilledButton.icon(
                           style: FilledButton.styleFrom(backgroundColor: colors.primary, foregroundColor: colors.onPrimary, minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
                           onPressed: _saving ? null : _stopAndSave,
                           icon: const Icon(Icons.stop_rounded, size: 18),
-                          label: Text(_t('Stop & Save'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          label: Text(appText(context, 'Stop & Save', 'روکیں اور محفوظ کریں'), maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
                       ] else
                         Expanded(child: FilledButton.icon(
                           style: FilledButton.styleFrom(backgroundColor: colors.primary, foregroundColor: colors.onPrimary, minimumSize: const Size.fromHeight(44)),
                           onPressed: _saving ? null : _stopAndSave,
                           icon: const Icon(Icons.save_rounded),
-                          label: Text(_t('Retry Save')),
+                          label: Text(appText(context, 'Retry Save', 'دوبارہ محفوظ کریں')),
                         )),
                     ],
                   ),
@@ -667,7 +667,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                                 : Icons.cloud_done_rounded),
                       ),
                       IconButton(
-                        tooltip: _t('Delete recording'),
+                        tooltip: appText(context, 'Delete recording', 'ریکارڈنگ حذف کریں'),
                         onPressed: _saving || _sendingRecordingId != null
                             ? null
                             : () => _deleteRecording(recording),
@@ -685,7 +685,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                         ? () => _changeRecordingPage(_recordingPage - 1)
                         : null,
                     icon: const Icon(Icons.chevron_left_rounded),
-                    label: Text(_t('Previous')),
+                    label: Text(appText(context, 'Previous', 'پچھلا')),
                   ),
                   const Spacer(),
                   OutlinedButton(
@@ -695,7 +695,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(_t('Next')),
+                        Text(appText(context, 'Next', 'اگلا')),
                         SizedBox(width: 4),
                         Icon(Icons.chevron_right_rounded),
                       ],

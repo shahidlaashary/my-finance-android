@@ -428,7 +428,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                     Text(appText(context, "Recently Deleted", "حال ہی میں حذف شدہ"), style: Theme.of(sheetContext).textTheme.titleLarge),
                     const SizedBox(height: 8),
                     Text(appText(context, "Fonts stay on this device until you permanently delete them.", "فونٹس اس ڈیوائس پر رہیں گے جب تک آپ انہیں مستقل طور پر حذف نہیں کرتے۔")),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                     ..._deletedFonts.map((font) => Card(
                       child: ListTile(
                         title: Text(font.name),
@@ -992,7 +992,7 @@ class _EmptyFontLibrary extends StatelessWidget {
           children: [
             Icon(Icons.library_books_outlined,
                 size: 42, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             Text(appText(context, "Your Font Library is Empty", "آپ کی فونٹ لائبریری خالی ہے"),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,

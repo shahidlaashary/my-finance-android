@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -49,7 +49,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
     DateTime start = DateTime.now();
     DateTime due = DateTime.now();
 
-    final ok = await BottomSheet.show<bool>(
+    final ok = await AppBottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       isScrollControlled: true,
@@ -73,7 +73,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      BottomSheet.header(
+                      AppBottomSheet.header(
                         title: appText(context, "Create Committee", "کمیٹی بنائیں"),
                         onClose: () => Navigator.pop(sheetContext, false),
                       ),
@@ -461,7 +461,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final rows=entries.where((e)=>(e['member_id'] as num).toInt()==memberId).toList();
     final paid=rows.where((e)=>e['entry_type']=='Installment').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
     final received=rows.where((e)=>e['entry_type']=='Payout').fold<double>(0,(s,e)=>s+(e['amount'] as num).toDouble());
-    await BottomSheet.show<void>(context:context,isScrollControlled:true,showDragHandle:true,
+    await AppBottomSheet.show<void>(context:context,isScrollControlled:true,showDragHandle:true,
       builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,0,AppPagePadding.defaultHorizontal,20),child:SizedBox(
         height:MediaQuery.of(ctx).size.height*0.72,
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[

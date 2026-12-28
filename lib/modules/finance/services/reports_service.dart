@@ -1,6 +1,7 @@
 
 import 'package:my_finance/core/database/database_manager.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:my_finance/modules/finance/services/loans_service.dart';
 
 
 /// Ye service finance reports ke liye date aur currency ke mutabiq data jama karti hai.
@@ -614,6 +615,7 @@ class ReportsService {
   }) async {
     _validateDateRange(startDate, endDate);
     final db = await _database;
+    await LoansService.ensureTables(db);
     final conditions = <String>[
       "la.action_type = 'interest'",
       'la.action_date >= ?',

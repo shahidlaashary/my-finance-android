@@ -24,10 +24,9 @@ class BackupRestoreService {
 
   static final instance = BackupRestoreService._();
 
-  static const _backupVersion = 2;
+  static const _backupFormatVersion = 1;
   static const _databaseFileName = 'finance.db';
   static const _aiMusicDatabaseFileName = AiMusicDatabaseManager.databaseName;
-  static const _attachmentsFolderName = 'my_finance_attachments';
 
   Future<Uint8List> createBackupBytes() async {
     final temporary = await getTemporaryDirectory();
@@ -59,17 +58,13 @@ class BackupRestoreService {
       await aiMusicDatabase.copy(p.join(work.path, _aiMusicDatabaseFileName));
 
       final managedMedia = await StorageManager().rootDirectory;
-      if (await managedMedia.exists()) {
-        await _copyDirectory(managedMedia, Directory(p.join(work.path, 'managed_media')));
-      }
+      await _copyDirectory(
+        managedMedia,
+        Directory(p.join(work.path, 'managed_media')),
+      );
 
+      // The fresh backup format captures the complete app-owned Documents tree.
       final documents = await getApplicationDocumentsDirectory();
-      final attachments = Directory(p.join(documents.path, _attachmentsFolderName));
-      if (await attachments.exists()) {
-        await _copyDirectory(attachments, Directory(p.join(work.path, _attachmentsFolderName)));
-      }
-      // Snapshot the complete app-owned Documents tree, including files owned by
-      // modules that store media outside the legacy attachments folder.
       await _copyDirectory(documents, Directory(p.join(work.path, 'app_documents')));
 
       final support = await getApplicationSupportDirectory();
@@ -84,10 +79,10 @@ class BackupRestoreService {
 
       final manifest = {
         'format': 'my_finance_full_backup',
-        'version': _backupVersion,
+        'format_version': _backupFormatVersion,
         'created_at': DateTime.now().toIso8601String(),
         'contents': [
-          _databaseFileName, _aiMusicDatabaseFileName, _attachmentsFolderName,
+          _databaseFileName, _aiMusicDatabaseFileName,
           'workspace', 'managed_media', 'app_documents', 'app_support', 'preferences.json',
         ],
       };
@@ -172,27 +167,27 @@ class BackupRestoreService {
       final aiMusicDatabaseFile = File(p.join(staging.path, _aiMusicDatabaseFileName));
       final spaceDirectory = Directory(p.join(staging.path, 'workspace'));
       final workspaceDatabaseFile = File(p.join(spaceDirectory.path, 'workspace.db'));
+      final preferencesFile = File(p.join(staging.path, 'preferences.json'));
       if (!await manifestFile.exists() || !await financeFile.exists() ||
           !await aiMusicDatabaseFile.exists() || !await spaceDirectory.exists() ||
-          !await workspaceDatabaseFile.exists()) {
+          !await workspaceDatabaseFile.exists() || !await appDocumentsSource.exists() ||
+          !await appSupportSource.exists() || !await managedMediaSource.exists() ||
+          !await preferencesFile.exists()) {
         throw const FormatException('This is not a complete My Finance backup.');
       }
       final manifest = jsonDecode(await manifestFile.readAsString());
       if (manifest is! Map<String, dynamic> ||
           manifest['format'] != 'my_finance_full_backup' ||
-          manifest['version'] != _backupVersion) {
+          manifest['format_version'] != _backupFormatVersion) {
         throw const FormatException('This backup format is not supported.');
       }
       // Reject truncated/corrupt SQLite files before replacing any live app data.
       await _validateSqliteDatabase(financeFile);
       await _validateSqliteDatabase(aiMusicDatabaseFile);
       await _validateSqliteDatabase(workspaceDatabaseFile);
-      final preferencesFile = File(p.join(staging.path, 'preferences.json'));
-      if (await preferencesFile.exists()) {
-        final savedPreferences = jsonDecode(await preferencesFile.readAsString());
-        if (savedPreferences is! Map) {
-          throw const FormatException('Backup preferences are invalid.');
-        }
+      final savedPreferences = jsonDecode(await preferencesFile.readAsString());
+      if (savedPreferences is! Map) {
+        throw const FormatException('Backup preferences are invalid.');
       }
 
       final databaseDirectory = Directory(await getDatabasesPath());
@@ -207,9 +202,6 @@ class BackupRestoreService {
       final documents = await getApplicationDocumentsDirectory();
       final appDocumentsSource = Directory(p.join(staging.path, 'app_documents'));
       final previousDocuments = Directory('${documents.path}_restore_previous');
-      final attachmentsDestination = Directory(p.join(documents.path, _attachmentsFolderName));
-      final attachmentsSource = Directory(p.join(staging.path, _attachmentsFolderName));
-      final previousAttachments = Directory('${attachmentsDestination.path}_restore_previous');
       final support = await getApplicationSupportDirectory();
       final appSupportSource = Directory(p.join(staging.path, 'app_support'));
       final previousSupportData = Directory(p.join(staging.path, 'support_restore_previous'));
@@ -224,7 +216,6 @@ class BackupRestoreService {
 
       var hadDatabase = false;
       var hadAiMusicDatabase = false;
-      var hadAttachments = false;
       var hadManagedMedia = false;
       var hadDocuments = false;
       var supportUpdated = false;
@@ -244,46 +235,28 @@ class BackupRestoreService {
         }
         await stagedAiMusicDatabase.copy(destinationAiMusicDatabase.path);
 
-        if (await appDocumentsSource.exists()) {
-          if (await previousDocuments.exists()) await previousDocuments.delete(recursive: true);
-          if (await documents.exists()) {
-            await documents.rename(previousDocuments.path);
-            hadDocuments = true;
-          }
-          await _copyDirectory(appDocumentsSource, documents);
-        } else {
-          // Retain compatibility with existing archives that only contain attachments.
-          if (await previousAttachments.exists()) await previousAttachments.delete(recursive: true);
-          if (await attachmentsDestination.exists()) {
-            await attachmentsDestination.rename(previousAttachments.path);
-            hadAttachments = true;
-          }
-          if (await attachmentsSource.exists()) {
-            await _copyDirectory(attachmentsSource, attachmentsDestination);
-          } else {
-            await attachmentsDestination.create(recursive: true);
-          }
+        if (await previousDocuments.exists()) await previousDocuments.delete(recursive: true);
+        if (await documents.exists()) {
+          await documents.rename(previousDocuments.path);
+          hadDocuments = true;
         }
+        await _copyDirectory(appDocumentsSource, documents);
 
-        if (await appSupportSource.exists()) {
-          if (await previousSupportData.exists()) await previousSupportData.delete(recursive: true);
-          await _copyDirectoryExcludingTopLevel(
-            support, previousSupportData,
-            const {'databases', 'automatic_backups', 'studio'},
-          );
-          supportUpdated = true;
-          await _replaceDirectoryContentsExcept(
-            support, appSupportSource,
-            const {'databases', 'automatic_backups', 'studio'},
-          );
-        }
+        if (await previousSupportData.exists()) await previousSupportData.delete(recursive: true);
+        await _copyDirectoryExcludingTopLevel(
+          support, previousSupportData,
+          const {'databases', 'automatic_backups', 'studio'},
+        );
+        supportUpdated = true;
+        await _replaceDirectoryContentsExcept(
+          support, appSupportSource,
+          const {'databases', 'automatic_backups', 'studio'},
+        );
 
-        if (await preferencesFile.exists()) {
-          preferencesUpdated = true;
-          await _restorePreferences(
-            Map<String, Object?>.from(jsonDecode(await preferencesFile.readAsString()) as Map),
-          );
-        }
+        preferencesUpdated = true;
+        await _restorePreferences(
+          Map<String, Object?>.from(savedPreferences as Map),
+        );
 
         if (await previousManagedMedia.exists()) {
           await previousManagedMedia.delete(recursive: true);
@@ -292,11 +265,7 @@ class BackupRestoreService {
           await managedMediaDestination.rename(previousManagedMedia.path);
           hadManagedMedia = true;
         }
-        if (await managedMediaSource.exists()) {
-          await _copyDirectory(managedMediaSource, managedMediaDestination);
-        } else {
-          await managedMediaDestination.create(recursive: true);
-        }
+        await _copyDirectory(managedMediaSource, managedMediaDestination);
 
         await MySpaceService.instance.restoreFromFullBackup(staging);
         // Cleanup is best-effort only: a cleanup failure must never roll back
@@ -311,7 +280,6 @@ class BackupRestoreService {
           } catch (_) {}
         }
         for (final oldPath in [
-          previousAttachments.path,
           previousDocuments.path,
           previousSupportData.path,
           previousManagedMedia.path,
@@ -333,11 +301,6 @@ class BackupRestoreService {
         if (hadDocuments) {
           if (await documents.exists()) await documents.delete(recursive: true);
           if (await previousDocuments.exists()) await previousDocuments.rename(documents.path);
-        } else {
-          if (await attachmentsDestination.exists()) await attachmentsDestination.delete(recursive: true);
-          if (hadAttachments && await previousAttachments.exists()) {
-            await previousAttachments.rename(attachmentsDestination.path);
-          }
         }
         if (supportUpdated) {
           await _replaceDirectoryContentsExcept(

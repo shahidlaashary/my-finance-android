@@ -212,13 +212,8 @@ class _RightsFormsState extends State<RightsForms> {
         labelText: hasError ? (controller.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-        border: outline, enabledBorder: outline,
-        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         errorStyle: const TextStyle(height: 0, fontSize: 0),
         hintText: _t('DD/MM/YYYY'),
-        constraints: const BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         suffixIcon: IconButton(
           tooltip: _t('Choose date'),
           onPressed: () => _pickDate(controller),
@@ -239,10 +234,6 @@ class _RightsFormsState extends State<RightsForms> {
       child: InputDecorator(
         decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
           labelText: _t('Territory'),
-          border: OutlineInputBorder(),
-          constraints: BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           suffixIcon: Icon(Icons.arrow_drop_down),
         )),
         child: Text(
@@ -314,8 +305,6 @@ class _RightsFormsState extends State<RightsForms> {
                           setDialogState(() {});
                         },
                       ),
-                      border: const OutlineInputBorder(),
-                      isDense: true,
                     )),
                     onChanged: (_) => setDialogState(() {}),
                   ),
@@ -410,9 +399,7 @@ class _RightsFormsState extends State<RightsForms> {
     child: DropdownButtonFormField<String>(
       initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
       isExpanded: true,
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: _t('Asset type'), border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),)),
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: _t('Asset type'),)),
       items: types.map((type) => DropdownMenuItem(
         value: type,
         child: Text(_assetTypeLabel(type)),
@@ -441,12 +428,7 @@ class _RightsFormsState extends State<RightsForms> {
         labelText: hasError ? (c.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-        border: outline, enabledBorder: outline,
-        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         errorStyle: const TextStyle(height: 0, fontSize: 0),
-        constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ), multiline: true),
       onChanged: (_) { if (_showValidationErrors) setState(() {}); },
       validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? _t('Required') : null,
@@ -466,14 +448,7 @@ class _RightsFormsState extends State<RightsForms> {
         labelText: hasError ? _t('Required') : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
-        border: outline, enabledBorder: outline,
-        focusedBorder: OutlineInputBorder(borderSide: BorderSide(
-          color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
-        )),
         errorStyle: const TextStyle(height: 0, fontSize: 0),
-        constraints: const BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       )),
       items: items,
       onChanged: (next) { change(next); if (_showValidationErrors) setState(() {}); },

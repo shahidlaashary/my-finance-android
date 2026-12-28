@@ -160,23 +160,29 @@ Future<void> showArtist(Map<String,Object?> artist) async {
     final photoPath = artist['photo_path']?.toString();
     AppBottomSheet.show<void>(
       context: context,
-      useRootNavigator: true, isScrollControlled: true, builder: (sheet) => SafeArea(child: SizedBox(
-        height: MediaQuery.sizeOf(sheet).height * .82,
-        child: Column(children: [
-          ListTile(
+      useRootNavigator: true, isScrollControlled: true, builder: (sheet) => SafeArea(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppBottomSheet.header(
+            title: artist['display_name'].toString(),
             leading: CircleAvatar(
-              radius: 26,
+              radius: 14,
               backgroundImage: photoPath == null || photoPath.isEmpty ? null : FileImage(File(photoPath)),
-              child: photoPath == null || photoPath.isEmpty ? const Icon(Icons.person_outline) : null,
+              child: photoPath == null || photoPath.isEmpty ? const Icon(Icons.person_outline, size: 16) : null,
             ),
-            title: Text(artist['display_name'].toString(), style: Theme.of(sheet).textTheme.titleLarge),
-            trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {
-              Navigator.pop(sheet);
-              editNamedRecord('Artist', artist);
-            }),
+            actions: [
+              IconButton(
+                tooltip: appText(sheet, 'Edit Artist', 'Edit Artist'),
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () {
+                  Navigator.pop(sheet);
+                  editNamedRecord('Artist', artist);
+                },
+              ),
+            ],
+            onClose: () => Navigator.pop(sheet),
           ),
-          const Divider(height: 1),
-          Expanded(child: ListView(children: [
+          Flexible(child: ListView(shrinkWrap: true, children: [
             if (details.isEmpty)
               Padding(padding: const EdgeInsets.all(18), child: Text(appText(sheet, 'No additional creator details', 'No additional creator details')))
             else ...[

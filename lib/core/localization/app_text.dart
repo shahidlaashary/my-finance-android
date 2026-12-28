@@ -2065,7 +2065,6 @@ const Map<String, Map<String, String>> _staffRecycleTranslations = {
     'Vehicle': 'گاڑی',
     'Vehicle Reminder': 'گاڑی دی یاددہانی',
     'Vehicle Expense': 'گاڑی دا خرچہ',
-    'Status': 'حالت',
   },
   'sd': {
     'Staff Manager':'اسٽاف مئنيجر','Staff':'اسٽاف','Salary':'پگهار','Attendance':'حاضري',

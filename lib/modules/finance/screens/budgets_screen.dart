@@ -193,7 +193,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  AppFormSheetHeader(title: budget == null ? appText(context, 'Create Budget', 'Create Budget') : appText(context, 'Edit Budget', 'Edit Budget'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
+                  AppFormSheetHeader(title: budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Edit Budget', 'بجٹ میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
                   const SizedBox(height: 10),
                   TextFormField(controller: nameController, decoration: decoration('Budget Name', Icons.pie_chart_outline),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter budget name', 'بجٹ کا نام درج کریں') : null),
@@ -239,7 +239,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         if (v != null) setSheetState(() { startDate = v; if (endDate.isBefore(startDate)) endDate = startDate; });
                       },
                       child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18), SizedBox(width: 6), Text(appText(context, "Start Date", "Start Date"), style: TextStyle(fontWeight: FontWeight.w600))]),
+                        Row(children: [Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18), SizedBox(width: 6), Text(appText(context, "Start Date", "آغاز کی تاریخ"), style: TextStyle(fontWeight: FontWeight.w600))]),
                         SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(startDate), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
                       ])),
                     )),
@@ -251,7 +251,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         if (v != null) setSheetState(() => endDate = v);
                       },
                       child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18), SizedBox(width: 6), Text(appText(context, "End Date", "End Date"), style: TextStyle(fontWeight: FontWeight.w600))]),
+                        Row(children: [Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18), SizedBox(width: 6), Text(appText(context, "End Date", "اختتامی تاریخ"), style: TextStyle(fontWeight: FontWeight.w600))]),
                         SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(endDate), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
                       ])),
                     )),
@@ -262,13 +262,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     maxLines: 2,
                     decoration: decoration('Notes (Optional)', Icons.notes_outlined).copyWith(
                       suffixIcon: PopupMenuButton<String>(
-                        tooltip: appText(context, 'Add attachment', 'Add attachment'),
+                        tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
                         icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
                         onSelected: (value) => pickBudgetAttachment(value, setSheetState),
                         itemBuilder: (context) => [
-                          PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'Camera'))),
-                          PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'Gallery'))),
-                          PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'Add PDFs'))),
+                          PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'کیمرہ'))),
+                          PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
+                          PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
                         ],
                       ),
                     ),
@@ -283,7 +283,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     ),
                   SizedBox(height: 12),
                   Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: 10),
-                    Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(budget == null ? appText(context, 'Create Budget', 'Create Budget') : appText(context, 'Update Budget', 'Update Budget')),
+                    Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Update Budget', 'بجٹ اپ ڈیٹ کریں')),
                       style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, padding: const EdgeInsets.symmetric(vertical: 13)),
                       onPressed: () async {
                         if (!formKey.currentState!.validate()) return;
@@ -349,7 +349,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.error,
               ),
-              child: Text(appText(context, "Delete", "Delete")),
+              child: Text(appText(context, "Delete", "حذف کریں")),
             ),
           ],
         );
@@ -613,7 +613,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                       Icon(Icons.pie_chart_outline, size: 48, color: Theme.of(context).colorScheme.primary),
                                       SizedBox(height: 10),
                                       Text(
-                                        appText(context, "No budgets found.", "No budgets found."),
+                                        appText(context, "No budgets found.", "کوئی بجٹ نہیں ملا۔"),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(fontWeight: FontWeight.w700),
                                       ),

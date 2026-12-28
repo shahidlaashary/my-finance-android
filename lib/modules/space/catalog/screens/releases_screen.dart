@@ -128,7 +128,6 @@ Future<void> showRelease(Map<String, Object?> release) async {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * .78,
@@ -407,7 +406,6 @@ extension ReleaseTakedown on CatalogSectionState {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheetState) => SizedBox(
           height: MediaQuery.of(sheetContext).size.height * .72,

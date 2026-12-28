@@ -214,6 +214,7 @@ class _LicenseScreenEntryState extends State<_LicenseScreenEntry> {
     return Column(children: [
       AppBottomSheet.header(title: '${editing ? 'Edit' : 'Add'} License',
         onClose: () => Navigator.of(context).pop(),
+        ),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'License', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),
     ]);

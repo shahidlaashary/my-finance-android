@@ -8,16 +8,7 @@ InputDecoration eStampVendorInputDecoration(BuildContext context, String label) 
   final outline = AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.outline);
   return AppBottomSheet.fieldDecoration(context, InputDecoration(
     labelText: label,
-    border: outline,
-    enabledBorder: outline,
-    focusedBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.primary),
-    disabledBorder: outline,
-    errorBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.error),
-    focusedErrorBorder: AppBottomSheet.fieldBorder(Theme.of(context).colorScheme.error),
     errorStyle: const TextStyle(height: 0, fontSize: 0),
-    constraints: AppBottomSheet.fieldConstraints,
-    isDense: true,
-    contentPadding: AppBottomSheet.fieldContentPadding,
   ));
 }
 

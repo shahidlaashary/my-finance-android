@@ -235,7 +235,7 @@ class LoansScreenState extends State<LoansScreen> {
   }
 
   Future<void> _showRepaymentAttachments(int repaymentId) async {
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

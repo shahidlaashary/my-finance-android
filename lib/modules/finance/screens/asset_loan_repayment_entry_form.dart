@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
@@ -208,14 +209,14 @@ class _AssetLoanRepaymentEntryFormState extends State<AssetLoanRepaymentEntryFor
       title: Text(widget.existingRepayment == null ? (isGiven ? appText(context, 'Receive Repayment', 'قرض کی واپسی وصول کریں') : appText(context, 'Pay Back Loan', 'قرض واپس ادا کریں')) : appText(context, 'Edit Repayment', 'واپسی میں ترمیم کریں')),
       content: SizedBox(width: 420, child: Form(key: _key, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Outstanding', 'باقی واجب الادا') + ': ' + _loan.currency + ' ' + _loan.remainingAmount.toStringAsFixed(2))),
-        const SizedBox(height: 12),
-        TextFormField(controller: _amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, 'Repayment Amount *', 'واپسی کی رقم *')), onChanged: (_) => setState(() {}), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'درست رقم درج کریں۔') : null; }),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: InputDecoration(labelText: isGiven ? appText(context, 'Receiving Wallet *', 'رقم وصول کرنے والا والٹ *') : appText(context, 'Paying Wallet *', 'ادائیگی کرنے والا والٹ *')), items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) async { setState(() { _walletId = v; if (_loan.currency.toUpperCase() == _walletCurrency) { _useManualRate = false; _manualRate.clear(); } }); await _loadRates(); setState(() {}); }),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        TextFormField(controller: _amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Repayment Amount *', 'واپسی کی رقم *'))), onChanged: (_) => setState(() {}), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'درست رقم درج کریں۔') : null; }),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: isGiven ? appText(context, 'Receiving Wallet *', 'رقم وصول کرنے والا والٹ *') : appText(context, 'Paying Wallet *', 'ادائیگی کرنے والا والٹ *'))), items: _wallets.map((w) => DropdownMenuItem<int>(value: (w['id'] as num).toInt(), child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) async { setState(() { _walletId = v; if (_loan.currency.toUpperCase() == _walletCurrency) { _useManualRate = false; _manualRate.clear(); } }); await _loadRates(); setState(() {}); }),
         if (_loan.currency.toUpperCase() != _walletCurrency)
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Manual Wallet Amount', 'والٹ کی دستی رقم')), subtitle: Text(appText(context, 'Enter the exact amount to deduct from the selected wallet', 'منتخب والٹ سے منہا کی جانے والی بالکل درست رقم درج کریں')), value: _useManualRate, onChanged: (v) => setState(() => _useManualRate = v)),
         if (_useManualRate && _loan.currency.toUpperCase() != _walletCurrency)
-          TextFormField(controller: _manualRate, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${appText(context, 'Wallet Amount to Deduct', 'والٹ سے منہا کی جانے والی رقم')} ($_walletCurrency)', hintText: appText(context, 'Enter wallet amount', 'والٹ کی رقم درج کریں'), suffixText: _walletCurrency), onChanged: (_) => setState(() {}), validator: (v) { if (!_useManualRate) return null; final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid wallet amount.', 'والٹ کی درست رقم درج کریں۔') : null; }),
+          TextFormField(controller: _manualRate, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Wallet Amount to Deduct', 'والٹ سے منہا کی جانے والی رقم')} ($_walletCurrency)', hintText: appText(context, 'Enter wallet amount', 'والٹ کی رقم درج کریں'), suffixText: _walletCurrency)), onChanged: (_) => setState(() {}), validator: (v) { if (!_useManualRate) return null; final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid wallet amount.', 'والٹ کی درست رقم درج کریں۔') : null; }),
         if (!_useManualRate && (_loanRate == null || _walletRate == null))
           Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.', 'شرح تبادلہ دستیاب نہیں۔ مطلوبہ کرنسی کی شرح مقرر کریں یا والٹ کی رقم دستی درج کریں۔'), style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
         
@@ -225,8 +226,8 @@ class _AssetLoanRepaymentEntryFormState extends State<AssetLoanRepaymentEntryFor
           Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('${appText(context, 'Wallet', 'والٹ')} ${isGiven ? appText(context, 'credit', 'جمع') : appText(context, 'deduction', 'کٹوتی')}: $_walletCurrency ${_convertedAmount!.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)))),
 
         ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Repayment Date', 'واپسی کی تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), trailing: const Icon(Icons.calendar_month), onTap: _pickDate),
-        TextFormField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: appText(context, 'Notes', 'نوٹس'))),
-        const SizedBox(height: 12),
+        TextFormField(controller: _notes, maxLines: 2, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true)),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Align(alignment: Alignment.centerLeft, child: Text(appText(context, 'Attachments', 'منسلک فائلیں'), style: Theme.of(context).textTheme.titleSmall)),
         Wrap(spacing: 8, children: [
           OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.camera), icon: const Icon(Icons.camera_alt_outlined), label: Text(appText(context, 'Camera', 'کیمرہ'))),

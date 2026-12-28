@@ -125,8 +125,6 @@ extension RoyaltyFormActions on CatalogSectionState {
                   AppBottomSheet.header(
                     title: editing ? 'Edit Royalty' : 'Add Royalty',
                     onClose: () => Navigator.pop(sheet),
-
-                    titleStyle: Theme.of(sheet).textTheme.titleLarge,
                   ),
                   Expanded(child: RoyaltyForms(
                     artists: artists, labels: labels, companies: companies, publishers: publishers,

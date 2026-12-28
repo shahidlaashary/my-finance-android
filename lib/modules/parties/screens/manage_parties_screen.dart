@@ -202,14 +202,6 @@ class _ManagePartiesState extends State<ManageParties> {
       controller: c, keyboardType: type, maxLines: lines, validator: validator,
       decoration: inputDecoration(label, icon),
     );
-    Widget section(String label, IconData icon) => Padding(
-      padding: const EdgeInsets.only(top: 11, bottom: 6),
-      child: Row(children: [
-        Icon(icon, color: Theme.of(context).colorScheme.primary, size: 17),
-        const SizedBox(width: 7),
-        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
-      ]),
-    );
     Widget pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(child: a), const SizedBox(width: 7), Expanded(child: b),
     ]);
@@ -283,10 +275,7 @@ class _ManagePartiesState extends State<ManageParties> {
                               ),
                             ),
                           ]),
-                          const SizedBox(height: 3),
-                          Text(appText(context, 'Party Profile Photo', 'پارٹی کی پروفائل تصویر'), style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
                         ])),
-                        section('Basic Information', Icons.person_outline_rounded),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -313,11 +302,9 @@ class _ManagePartiesState extends State<ManageParties> {
                         const SizedBox(height: 7),
                         pair(field(phone, 'Phone Number', Icons.phone_outlined, type: TextInputType.phone), field(email, 'Email Address', Icons.email_outlined, type: TextInputType.emailAddress)),
                         const SizedBox(height: 10),
-                        section('Address Information', Icons.location_on_outlined),
                         pair(field(country, 'Country', Icons.public_outlined), field(city, 'City', Icons.location_city_outlined)),
                         const SizedBox(height: 10),
                         field(postalCode, 'Postal Code', Icons.markunread_mailbox_outlined),
-                        section('Financial Settings', Icons.account_balance_wallet_outlined),
                         DropdownButtonFormField<String>(
                           value: CurrencyCatalog.supported.contains(currency) ? currency : 'PKR',
                           isExpanded: true,
@@ -327,7 +314,6 @@ class _ManagePartiesState extends State<ManageParties> {
                         ),
                         const SizedBox(height: 10),
                         field(openingBalance, 'Opening Balance', Icons.account_balance_outlined, type: const TextInputType.numberWithOptions(decimal: true)),
-                        section('Additional Information', Icons.notes_rounded),
                         TextFormField(
                           controller: notes,
                           maxLines: 2,

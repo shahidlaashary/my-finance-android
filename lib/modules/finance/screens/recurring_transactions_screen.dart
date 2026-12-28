@@ -922,7 +922,7 @@ class _RecurringTransactionDialogState
   }
 
   InputDecoration _decoration(String label, {IconData? icon}) {
-    return AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13)));
+    return AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),));
   }
 
   @override

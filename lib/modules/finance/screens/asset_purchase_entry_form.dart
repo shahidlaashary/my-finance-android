@@ -231,7 +231,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         const SizedBox(height: 8),
       ],
       TextFormField(controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(
         value: _category,
         isExpanded: true,
@@ -239,7 +239,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         items: ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis))).toList(),
         onChanged: (v) { if (v != null) setState(() => _category = v); },
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(
         value: _payment,
         isExpanded: true,
@@ -254,7 +254,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           setState(() => _payment = v);
         },
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       if (_payment == 'Loan') ...[
         DropdownButtonFormField<String>(
           value: _partyId?.toString(),
@@ -293,19 +293,19 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           ),
         DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined), items: _wallets.map((w) => DropdownMenuItem<int>(value: w['id'] as int, child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setState(() => _walletId = v), validator: (v) => v == null ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔') : null),
       ],
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       Row(children:[
         Expanded(child:TextFormField(controller: _purchase, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Purchase price *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid purchase price.' : null; })),
         const SizedBox(width:12),
         Expanded(child:TextFormField(controller: _current, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Current value *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n < 0 ? 'Enter a valid current value.' : null; })),
       ]),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       TextFormField(
         controller: _description,
         maxLines: 1,
         decoration: _dec('Description (Optional)', icon: Icons.description_outlined),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       Row(children: [
         Expanded(
           child: InkWell(
@@ -348,7 +348,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           ),
         ),
       ]),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)').copyWith(suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
@@ -364,7 +364,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       Row(children: [
         if (widget.asset != null) ...[
           Expanded(child: OutlinedButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
         ],
         Expanded(child: FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.asset == null ? appText(context, 'Save Asset', 'اثاثہ محفوظ کریں') : appText(context, 'Update Asset', 'اثاثہ اپ ڈیٹ کریں')))),
       ]),

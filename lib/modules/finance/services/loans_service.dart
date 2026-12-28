@@ -572,6 +572,10 @@ class LoansService {
       throw Exception('Please select or create a party.');
     }
 
+    if (loan.walletId < 0) {
+      throw Exception('The selected wallet is invalid.');
+    }
+
     final loanId = await db.transaction((txn) async {
       final party = await PartyService.getPartyById(
         txn,
@@ -633,6 +637,7 @@ class LoansService {
     if (!amount.isFinite || amount <= 0) {
       throw Exception('Enter a valid amount greater than zero.');
     }
+    if (walletId < 0) throw Exception('The selected wallet is invalid.');
     if (normalizedType == 'interest' && walletId != 0) {
       throw Exception('Interest must not be linked to a wallet.');
     }
@@ -709,6 +714,10 @@ class LoansService {
       if (action['action_type'] == 'increase') {
         final walletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
         if (walletId > 0 && difference != 0) {
+          final walletCurrency = await _getWalletCurrency(txn, walletId);
+          if (walletCurrency != loan.currency.toUpperCase()) {
+            throw Exception('The Increase wallet currency has changed.');
+          }
           await _applyWalletDeltasSafely(txn, {
             walletId: loan.loanType == 'given' ? -difference : difference,
           }, insufficientBalanceMessage: 'Insufficient wallet balance to update this Increase.');
@@ -747,6 +756,10 @@ class LoansService {
       if (action['action_type'] == 'increase') {
         final walletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
         if (walletId > 0) {
+          final walletCurrency = await _getWalletCurrency(txn, walletId);
+          if (walletCurrency != loan.currency.toUpperCase()) {
+            throw Exception('The Increase wallet currency has changed.');
+          }
           await _applyWalletDeltasSafely(txn, {
             walletId: loan.loanType == 'given' ? amount : -amount,
           }, insufficientBalanceMessage: 'Insufficient wallet balance to reverse this Increase.');
@@ -1317,6 +1330,10 @@ class LoansService {
         final actionWalletId = (action['wallet_id'] as num?)?.toInt() ?? 0;
         final actionAmount = (action['amount'] as num?)?.toDouble() ?? 0;
         if (actionType == 'increase' && actionWalletId > 0) {
+          final actionCurrency = await _getWalletCurrency(txn, actionWalletId);
+          if (actionCurrency != loan.currency.toUpperCase()) {
+            throw Exception('An Increase wallet currency has changed.');
+          }
           addWalletDelta(actionWalletId,
             loan.loanType == 'given' ? actionAmount : -actionAmount);
         }

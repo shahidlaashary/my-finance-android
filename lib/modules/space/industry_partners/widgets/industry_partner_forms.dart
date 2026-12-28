@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -93,7 +94,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
             keyboardType:spec.$3,
             textCapitalization:spec.$3==TextInputType.emailAddress||spec.$3==TextInputType.url?TextCapitalization.none:TextCapitalization.sentences,
             maxLines:spec.$1=='notes'||spec.$1=='address'?2:1,
-            decoration:InputDecoration(labelText:spec.$2,border:const OutlineInputBorder()),
+            decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:spec.$2,border:const OutlineInputBorder()), multiline: true),
             validator:spec.$1=='name'?(v)=>v==null||v.trim().isEmpty?'Required':null:null,
           ),
           const SizedBox(height:12),
@@ -101,7 +102,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
             DropdownButtonFormField<String?>(
               initialValue:_companyId,
               isExpanded:true,
-              decoration:InputDecoration(labelText:appText(context, 'Company', 'Company'),border:OutlineInputBorder()),
+              decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:appText(context, 'Company', 'Company'),border:OutlineInputBorder())),
               items:[
                 DropdownMenuItem<String?>(value:null,child:Text(appText(context, 'Select Company', 'Select Company'))),
                 ..._availableCompanies.map((c)=>DropdownMenuItem<String?>(value:c['id'].toString(),child:Text(c['name'].toString()))),

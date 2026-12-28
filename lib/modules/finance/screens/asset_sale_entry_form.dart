@@ -213,7 +213,7 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
     title: Text(appText(context, 'Sell Asset', 'اثاثہ فروخت کریں')),
     content: SizedBox(width: 440, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
       TextField(controller: _price, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Sale Price', 'فروخت کی قیمت')} ($_assetCurrency)'))),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(
         value: _paymentType, isExpanded: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Payment Type', 'ادائیگی کی قسم'))),
         items: ['Wallet', 'Loan'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),

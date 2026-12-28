@@ -620,35 +620,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) => SizedBox(
-        height: MediaQuery.sizeOf(sheetContext).height * 0.92,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _agreementUiText(appText(context, "Agreement Preview", "Agreement Preview"), 'معاہدے کا پیش منظر'),
-                      style: Theme.of(sheetContext).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: _agreementUiText(appText(context, "Close", "Close"), 'بند کریں'),
-                    onPressed: () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: PdfPreview(
+      builder: (sheetContext) => Column(
+        children: [
+          AppBottomSheet.header(
+            title: _agreementUiText(appText(context, "Agreement Preview", "Agreement Preview"), 'معاہدے کا پیش منظر'),
+            onClose: () => Navigator.pop(sheetContext),
+          ),
+          Expanded(
+            child: PdfPreview(
                 build: (pageFormat) => AgreementPdfService.instance.build(
                   row,
                   pageFormat: pageFormat,
@@ -1797,10 +1776,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     try {
       final selected = await AppBottomSheet.show<Map<String, Object?>>(
         context: context, isScrollControlled: true, useSafeArea: true,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
         builder: (sheetContext) => StatefulBuilder(
           builder: (context, setSheetState) {
             final query = searchController.text.trim().toLowerCase();
@@ -1808,19 +1783,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               (release['title']?.toString() ?? '').toLowerCase().contains(query) ||
               (release['artist_name']?.toString() ?? '').toLowerCase().contains(query)
             ).toList();
-            return Padding(
-              padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal,
-                MediaQuery.viewInsetsOf(context).bottom + 16),
-              child: SizedBox(
-                height: MediaQuery.sizeOf(context).height * .65,
-                child: Column(children: [
-                  Row(children: [
-                    Expanded(child: Text('Select Release',
-                      style: Theme.of(context).textTheme.titleMedium)),
-                    IconButton(tooltip: appText(context, 'Close', 'Close'),
-                      onPressed: () => Navigator.pop(sheetContext),
-                      icon: const Icon(Icons.close)),
-                  ]),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppBottomSheet.header(
+                  title: appText(context, 'Select Release', 'Select Release'),
+                  onClose: () => Navigator.pop(sheetContext),
+                ),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
+                    child: Column(children: [
                   TextField(
                     controller: searchController,
                     onChanged: (_) => setSheetState(() {}),
@@ -2207,17 +2180,25 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       context: context,
       useRootNavigator: true,
       builder: (sheetContext) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              title: Text(appText(context, "Font Library", "Font Library"), style: TextStyle(fontWeight: FontWeight.bold)),
+            AppBottomSheet.header(
+              title: appText(context, "Font Library", "Font Library"),
+              onClose: () => Navigator.pop(sheetContext),
             ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
             ...fonts.map((font) => ListTile(
               title: Text(font.name, style: TextStyle(fontFamily: font.family)),
               subtitle: Text(font.path.startsWith('assets/') ? 'Built-in font' : 'Imported font'),
               onTap: () => Navigator.pop(sheetContext, font),
             )),
+                ],
+              ),
+            ),
           ],
         ),
       ),

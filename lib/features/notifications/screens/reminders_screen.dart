@@ -98,7 +98,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         ? appText(context, 'Title is required', 'عنوان درج کرنا ضروری ہے')
                         : null,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: note,
                     maxLines: 2,
@@ -106,7 +106,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       labelText: appText(context, 'Notes (optional)', 'نوٹس (اختیاری)'),
                     ), multiline: true),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   DropdownButtonFormField<String>(
                     value: category,
                     decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
@@ -156,7 +156,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       });
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
@@ -228,7 +228,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   ? ListView(children: [
                       const SizedBox(height: 100),
                       Icon(Icons.notifications_none, size: 58, color: Theme.of(context).hintColor),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                       Center(child: Text(appText(context, 'No reminders scheduled yet.', 'ابھی کوئی یاددہانی شیڈول نہیں کی گئی۔'))),
                       const SizedBox(height: 8),
                       Center(child: Text(appText(context, 'Add a reminder for bills, loans or savings goals.', 'بلوں، قرضوں یا بچت کے اہداف کے لیے یاددہانی شامل کریں۔'))),

@@ -1686,7 +1686,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                       )),
                       onChanged: (_) => setDialogState(() {}),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                     Expanded(
                       child: ListView(
                         children: visibleRegions.map((region) {

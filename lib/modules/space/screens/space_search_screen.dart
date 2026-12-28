@@ -161,7 +161,6 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       await AppBottomSheet.show<void>(
         context: context,
         useRootNavigator: true,
-        showDragHandle: true,
         isScrollControlled: true,
         builder: (sheetContext) {
           final fields = <String, String>{
@@ -211,7 +210,6 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
     await AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
-      showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
           child: Padding(
@@ -304,7 +302,6 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             context: context,
             useRootNavigator: true,
             isScrollControlled: true,
-            showDragHandle: true,
             builder: (ctx) => SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

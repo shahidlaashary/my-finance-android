@@ -108,7 +108,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
           const SizedBox(height: 18),
           Text(appText(context, 'Totals by currency', 'Totals by currency'), style: Theme.of(context).textTheme.titleMedium),
           if (totals.isEmpty)
-            const Card(child: Padding(padding: EdgeInsets.all(14), child: Text(appText(context, 'No royalty records match these filters.', 'No royalty records match these filters.'))))
+            Card(child: Padding(padding: const EdgeInsets.all(14), child: Text(appText(context, 'No royalty records match these filters.', 'No royalty records match these filters.'))))
           else
             ...totals.entries.map((entry) => Card(
               child: Padding(

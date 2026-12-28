@@ -404,35 +404,9 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
   Widget build(BuildContext context) {
     return Column(
               children: [
-                SizedBox(
-                  height: 44,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: BottomSheet.header(
-                          title: _sheetTitle(context),
-                          onClose: () => Navigator.pop(context),
-                        ),
-                      ),
-                      Positioned(
-                        top: 6,
-                        left: 0,
-                        right: 0,
-                        child: IgnorePointer(
-                          child: Center(
-                            child: Container(
-                              width: 36,
-                              height: 2,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).dividerColor,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                BottomSheet.header(
+                  title: _sheetTitle(context),
+                  onClose: () => Navigator.pop(context),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 0),

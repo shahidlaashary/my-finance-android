@@ -82,10 +82,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void openPlusSheet() {
-    AppBottomSheet.show<void>(
-      context: context,
-      useSharedSurface: true,
-      builder: (context) => AppBottomSheet.tabbed(
+    AppBottomSheet.tabbed<void>(
         context: context,
         title: appText(context, 'Add', 'Add'),
         tabs: [
@@ -125,7 +122,6 @@ class _MainScreenState extends State<MainScreen> {
             builder: (_) => const AssetPurchaseEntryForm(key: ValueKey('Asset')),
           ),
         ],
-      ),
     );
   }
 

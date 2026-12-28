@@ -119,7 +119,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.gavel_rounded, size: 42, color: Theme.of(context).colorScheme.primary),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                             Text(appText(context, 'No claim records yet', 'ابھی کوئی دعویٰ موجود نہیں'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 18),
                             FilledButton.icon(onPressed: () => _openForm(), icon: const Icon(Icons.add), label: Text(appText(context, 'Add Claim', 'دعویٰ شامل کریں'))),

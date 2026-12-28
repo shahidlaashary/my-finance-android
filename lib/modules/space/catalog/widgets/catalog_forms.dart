@@ -1569,7 +1569,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           labelText: appText(context, 'Territories', 'علاقے'),
           helperText: appText(context, 'Select regions or individual countries.', 'علاقے یا انفرادی ممالک منتخب کریں۔'),
           suffixIcon: const Icon(Icons.arrow_drop_down),
-        )),
+        ), multiline: true),
         child: _availableTerritories.isEmpty
             ? Text(appText(context, 'No territories added yet.', 'ابھی کوئی علاقہ شامل نہیں کیا گیا۔'))
             : Text(

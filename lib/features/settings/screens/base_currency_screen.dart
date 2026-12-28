@@ -224,7 +224,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                     TextField(
                       autofocus: true,
                       onChanged: (value) => setSheetState(() => query = value),
-                      decoration: InputDecoration(
+                      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                         hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
                         prefixIcon: const Icon(Icons.search_rounded),
                         filled: true,
@@ -234,7 +234,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
-                      ),
+                      )),
                     ),
                     const SizedBox(height: 12),
                     Expanded(child: ListView.separated(

@@ -229,11 +229,6 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                         prefixIcon: const Icon(Icons.search_rounded),
                         filled: true,
                         fillColor: theme.colorScheme.surfaceContainerHighest,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 9),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
                       )),
                     ),
                     const SizedBox(height: 12),

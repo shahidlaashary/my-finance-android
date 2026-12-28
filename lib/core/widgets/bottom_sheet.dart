@@ -1,30 +1,18 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
-/// The single app-wide bottom-sheet entry point, layout and header system.
-class BottomSheet extends StatelessWidget {
-  const BottomSheet._({
-    required this.child,
-    required this.useSharedSurface,
-    required this.manageKeyboardInsets,
-    this.backgroundColor,
-    this.cornerRadius = 20,
-  });
-
-  final Widget child;
-  final bool useSharedSurface;
-  final bool manageKeyboardInsets;
-  final Color? backgroundColor;
-  final double cornerRadius;
-
-  /// Opens any app bottom sheet (forms, selectors, pickers, menus and details).
-  /// All sheets share the same height, keyboard and safe-area behavior.
+/// Shared configuration for Flutter's native modal bottom sheets.
+///
+/// The native showModalBottomSheet route owns presentation, dragging,
+/// dismissal, animation and keyboard-inset animation. This helper only applies
+/// the app-wide sizing and optional shared surface/header styling.
+abstract final class AppBottomSheet {
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,
     double maxHeightFactor = .70,
     double keyboardHeightFactor = .80,
-    double cornerRadius = 24,
+    double cornerRadius = 20,
     Color? backgroundColor,
     Color? barrierColor,
     double? elevation,
@@ -46,7 +34,9 @@ class BottomSheet extends StatelessWidget {
       useRootNavigator: useRootNavigator,
       isScrollControlled: true,
       useSafeArea: useSafeArea,
-      backgroundColor: useSharedSurface ? Colors.transparent : backgroundColor,
+      backgroundColor: useSharedSurface
+          ? Colors.transparent
+          : backgroundColor,
       barrierColor: barrierColor,
       elevation: elevation,
       shape: shape,
@@ -56,18 +46,50 @@ class BottomSheet extends StatelessWidget {
       isDismissible: isDismissible,
       enableDrag: enableDrag,
       showDragHandle: useSharedSurface ? false : showDragHandle,
-      builder: (sheetContext) => BottomSheet._(
-        child: builder(sheetContext),
-        useSharedSurface: useSharedSurface,
-        manageKeyboardInsets: manageKeyboardInsets,
-        backgroundColor: backgroundColor == Colors.transparent ? null : backgroundColor,
-        cornerRadius: 20,
-      ),
+      builder: (sheetContext) {
+        final media = MediaQuery.of(sheetContext);
+        final screenHeight = media.size.height;
+        final keyboardHeight = media.viewInsets.bottom;
+        final availableHeight =
+            (screenHeight - keyboardHeight).clamp(0.0, screenHeight);
+        final maxHeight = keyboardHeight > 0
+            ? availableHeight * .80
+            : screenHeight * .70;
+
+        Widget content = builder(sheetContext);
+        if (!manageKeyboardInsets) {
+          content = MediaQuery(
+            data: media.copyWith(viewInsets: EdgeInsets.zero),
+            child: content,
+          );
+        }
+        content = ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: content,
+        );
+
+        if (useSharedSurface) {
+          content = Container(
+            decoration: BoxDecoration(
+              color: backgroundColor == null ||
+                      backgroundColor == Colors.transparent
+                  ? Theme.of(sheetContext).colorScheme.surface
+                  : backgroundColor,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: content,
+          );
+        }
+
+        return SafeArea(top: false, child: content);
+      },
     );
   }
 
-  /// Builds the standard sheet title row from the shared BottomSheet system.
-  /// Legacy sizing/style arguments are accepted but the app-wide values win.
+  /// Standard app-wide sheet header.
   static Widget header({
     Key? key,
     required String title,
@@ -87,90 +109,48 @@ class BottomSheet extends StatelessWidget {
           key: key,
           height: 44,
           padding: const EdgeInsets.fromLTRB(
-            AppPagePadding.defaultHorizontal, 0,
-            8, 0,
+            AppPagePadding.defaultHorizontal,
+            0,
+            8,
+            0,
           ),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(color: theme.dividerColor, width: 1),
             ),
           ),
-          child: Stack(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (leading != null) ...[leading, const SizedBox(width: 4)],
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+              if (leading != null) ...[leading, const SizedBox(width: 4)],
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (actions != null) ...actions,
-                  IconButton(
-                    tooltip: closeTooltip,
-                    onPressed: onClose,
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints.tightFor(width: 30, height: 30),
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.close_rounded, size: 24),
-                  ),
-                ],
+                ),
+              ),
+              if (actions != null) ...actions,
+              IconButton(
+                tooltip: closeTooltip,
+                onPressed: onClose,
+                visualDensity: VisualDensity.compact,
+                constraints:
+                    const BoxConstraints.tightFor(width: 30, height: 30),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.close_rounded, size: 24),
               ),
             ],
           ),
         );
       },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    final availableHeight =
-        (screenHeight - keyboardHeight).clamp(0.0, screenHeight).toDouble();
-    final maxHeight = keyboardHeight > 0
-        ? availableHeight * .80
-        : screenHeight * .70;
-
-    final sheetChild = manageKeyboardInsets
-        ? child
-        : MediaQuery(
-            data: MediaQuery.of(context).copyWith(viewInsets: EdgeInsets.zero),
-            child: child,
-          );
-
-    Widget content = ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      child: useSharedSurface
-          ? Container(
-              decoration: BoxDecoration(
-                color: backgroundColor ?? Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(cornerRadius),
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: sheetChild,
-            )
-          : sheetChild,
-    );
-
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboardHeight),
-      child: SafeArea(top: false, child: content),
     );
   }
 }

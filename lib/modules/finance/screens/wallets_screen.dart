@@ -1079,7 +1079,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                   offset: const Offset(0, 1),
                                   child: InputDecorator(
                                     decoration: _fieldDecoration('Wallet Type').copyWith(
-                                      contentPadding: const EdgeInsets.fromLTRB(11, 13, 11, 15),
+                                      
                                     ),
                                     child: Row(children: [
                                     Icon(_walletTypeIcons[selectedType] ?? Icons.wallet_outlined,
@@ -1099,7 +1099,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       ),
 
                       if (selectedType == 'Custom') ...[
-                        SizedBox(height: 9),
+                        SizedBox(height: AppBottomSheet.fieldVerticalGap),
                         TextFormField(
                           controller: customTypeController,
                           decoration: _fieldDecoration('Custom Wallet Type'),

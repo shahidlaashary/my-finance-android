@@ -102,31 +102,31 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextFormField(controller: _name, decoration: _dec('Budget Name', Icons.pie_chart_outline),
           validator: (v) => v == null || v.trim().isEmpty ? 'Enter budget name' : null),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: TextFormField(controller: _amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: _dec('Budget Limit', Icons.currency_exchange),
             validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid budget amount' : null; })),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
           Expanded(child: DropdownButtonFormField<String>(value: _currency, isExpanded: true,
             decoration: _dec('Currency', Icons.payments_outlined),
             items: _currencies.map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
             onChanged: (v) { if (v != null) setState(() => _currency = v); })),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: DropdownButtonFormField<String?>(value: _category, isExpanded: true,
             decoration: _dec('Category', Icons.category_outlined),
             items: [DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'All Categories', 'تمام زمرے'))),
               ..._categories.map((c) => DropdownMenuItem<String?>(value: c, child: Text(c, overflow: TextOverflow.ellipsis)))],
             onChanged: (v) => setState(() => _category = v))),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
           Expanded(child: DropdownButtonFormField<String>(value: _period, isExpanded: true,
             decoration: _dec('Budget Period', Icons.calendar_view_month),
             items: ['Daily','Weekly','Monthly','Yearly','Custom'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
             onChanged: (v) { if (v != null) setState(() => _period = v); })),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: InkWell(onTap: () => _pickDate(true), borderRadius: BorderRadius.circular(12),
             child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -141,9 +141,9 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             ])))),
         ]),
         if (_savedBudgetId != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           AttachmentSection(ownerType: 'budget', ownerId: _savedBudgetId!),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           FilledButton(onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: Text(appText(context, 'Done', 'مکمل'))),
         ] else ...[

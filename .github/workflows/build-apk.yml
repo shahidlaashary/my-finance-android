@@ -144,6 +144,9 @@ jobs:
               corepack enable
               corepack prepare pnpm@11.28.2 --activate
               pnpm install --filter @qvac/sdk... --frozen-lockfile --ignore-scripts
+              pnpm --filter @qvac/inference run build
+              pnpm --filter @qvac/sdk exec tsc --project tsconfig.json
+              pnpm --filter @qvac/sdk exec tsc-alias -p tsconfig.alias.json
             )
             (
               cd "$qvac_source/packages/sdk-kotlin"

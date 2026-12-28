@@ -114,7 +114,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final selected = await AppBottomSheet.show<ManagedFontOption>(
       context: context,
       useRootNavigator: true,
-      showDragHandle: true,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -138,7 +137,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final field = await AppBottomSheet.show<MapEntry<String, String>>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -291,7 +289,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
           child: ListView(
@@ -681,7 +678,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final selected = await AppBottomSheet.show<String>(
       context: context,
       useRootNavigator: true,
-      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(title: Text(appText(context, "Repeating Section", "Repeating Section"),
@@ -838,7 +834,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final selected = await AppBottomSheet.show<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -1467,7 +1462,6 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
             final action = await AppBottomSheet.show<String>(
               context: context,
       useRootNavigator: true,
-              showDragHandle: true,
               builder: (sheetContext) => SafeArea(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   ListTile(

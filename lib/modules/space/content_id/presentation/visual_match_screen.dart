@@ -74,46 +74,46 @@ class _VisualMatchScreenState extends State<VisualMatchScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: Text(appText(context, 'Visual Match', 'Visual Match')), actions: [IconButton(onPressed: _load, tooltip: appText(context, 'Refresh', 'Refresh'), icon: const Icon(Icons.refresh_rounded))]),
+    appBar: SpaceAppBar(title: Text(appText(context, 'Visual Match', 'بصری مماثلت')), actions: [IconButton(onPressed: _load, tooltip: appText(context, 'Refresh', 'تازہ کریں'), icon: const Icon(Icons.refresh_rounded))]),
     body: _loading ? const Center(child: CircularProgressIndicator()) : _error != null
-      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.error_outline_rounded, size: 40), const SizedBox(height: 12), Text(_error!, textAlign: TextAlign.center), const SizedBox(height: 12), FilledButton.tonalIcon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Retry', 'Retry')))])))
+      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.error_outline_rounded, size: 40), const SizedBox(height: 12), Text(_error!, textAlign: TextAlign.center), const SizedBox(height: 12), FilledButton.tonalIcon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Retry', 'دوبارہ کوشش کریں')))])))
       : RefreshIndicator(onRefresh: _load, child: _body()),
   );
 
   Widget _body() => ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
-    Text(appText(context, 'Video fingerprint library', 'Video fingerprint library'), style: Theme.of(context).textTheme.titleMedium),
+    Text(appText(context, 'Video fingerprint library', 'ویڈیو فنگر پرنٹ لائبریری'), style: Theme.of(context).textTheme.titleMedium),
     const SizedBox(height: 4),
-    Text(appText(context, 'Generate persistent video fingerprints with the fingerprint icon, then scan an imported video against the library.', 'Generate persistent video fingerprints with the fingerprint icon, then scan an imported video against the library.'), style: Theme.of(context).textTheme.bodySmall),
+    Text(appText(context, 'Generate persistent video fingerprints with the fingerprint icon, then scan an imported video against the library.', 'فنگر پرنٹ آئیکن کے ذریعے مستقل ویڈیو فنگر پرنٹس بنائیں، پھر درآمد شدہ ویڈیو کو لائبریری سے اسکین کریں۔'), style: Theme.of(context).textTheme.bodySmall),
     const SizedBox(height: 12),
-    if (_videos.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'Import video files in Media Library first.', 'Import video files in Media Library first.')))),
+    if (_videos.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'Import video files in Media Library first.', 'پہلے میڈیا لائبریری میں ویڈیو فائلیں درآمد کریں۔')))),
     ..._videos.map((video) => Card(child: ListTile(
       leading: const Icon(Icons.video_file_outlined),
       title: Text(video.originalName, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(video.durationMs == null ? appText(context, 'Video file', 'Video file') : '${(video.durationMs! / 1000).toStringAsFixed(1)} sec'),
-      trailing: IconButton.filledTonal(onPressed: _busy ? null : () => _fingerprint(video), tooltip: appText(context, 'Generate video fingerprint', 'Generate video fingerprint'), icon: const Icon(Icons.fingerprint_rounded)),
+      subtitle: Text(video.durationMs == null ? appText(context, 'Video file', 'ویڈیو فائل') : '${(video.durationMs! / 1000).toStringAsFixed(1)} sec'),
+      trailing: IconButton.filledTonal(onPressed: _busy ? null : () => _fingerprint(video), tooltip: appText(context, 'Generate video fingerprint', 'ویڈیو فنگر پرنٹ بنائیں'), icon: const Icon(Icons.fingerprint_rounded)),
     ))),
     const Divider(height: 28),
-    Text(appText(context, 'Scan video library', 'Scan video library'), style: Theme.of(context).textTheme.titleMedium),
+    Text(appText(context, 'Scan video library', 'ویڈیو لائبریری اسکین کریں'), style: Theme.of(context).textTheme.titleMedium),
     DropdownButtonFormField<String>(
       value: _videos.any((v) => v.id == _selected) ? _selected : null,
       items: _videos.map((v) => DropdownMenuItem(value: v.id, child: Text(v.originalName, overflow: TextOverflow.ellipsis))).toList(),
-      decoration: InputDecoration(labelText: appText(context, 'Select video to scan', 'Select video to scan'), border: const OutlineInputBorder()),
+      decoration: InputDecoration(labelText: appText(context, 'Select video to scan', 'اسکین کرنے کے لیے ویڈیو منتخب کریں'), border: const OutlineInputBorder()),
       onChanged: _busy ? null : (value) => setState(() => _selected = value),
     ),
     const SizedBox(height: 12),
-    FilledButton.icon(onPressed: _busy || _videos.length < 2 ? null : _scanLibrary, icon: const Icon(Icons.search_rounded), label: Text(_busy ? appText(context, 'Processing…', 'Processing…') : appText(context, 'Scan selected video', 'Scan selected video'))),
+    FilledButton.icon(onPressed: _busy || _videos.length < 2 ? null : _scanLibrary, icon: const Icon(Icons.search_rounded), label: Text(_busy ? appText(context, 'Processing…', 'عمل جاری ہے…') : appText(context, 'Scan selected video', 'منتخب ویڈیو اسکین کریں'))),
     if (_busy) ...[
       const SizedBox(height: 10),
-      Text(_scanProgress ?? appText(context, 'Processing…', 'Processing…')),
-      Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => setState(() => _cancel = true), icon: const Icon(Icons.stop_circle_outlined), label: Text(appText(context, 'Stop', 'Stop')))),
+      Text(_scanProgress ?? appText(context, 'Processing…', 'عمل جاری ہے…')),
+      Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => setState(() => _cancel = true), icon: const Icon(Icons.stop_circle_outlined), label: Text(appText(context, 'Stop', 'روکیں')))),
     ],
     if (_scanSummary != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_scanSummary!)),
-    if (_scanSummary != null && _scanCandidates.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(appText(context, 'No strong visual matches were found.', 'No strong visual matches were found.'))),
-    if (_scanCandidates.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text('${appText(context, 'Library matches', 'Library matches')} (${_scanCandidates.length})', style: Theme.of(context).textTheme.titleMedium)),
+    if (_scanSummary != null && _scanCandidates.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(appText(context, 'No strong visual matches were found.', 'بصری مماثلت کا کوئی مضبوط نتیجہ نہیں ملا۔'))),
+    if (_scanCandidates.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text('${appText(context, 'Library matches', 'لائبریری میں مماثلتیں')} (${_scanCandidates.length})', style: Theme.of(context).textTheme.titleMedium)),
     ..._scanCandidates.map((candidate) => Card(child: ListTile(
       leading: const Icon(Icons.movie_filter_outlined),
       title: Text(candidate.media.originalName),
-      subtitle: Text('${_pct(candidate.match.confidence)} confidence • ${candidate.match.matches} matching frames • offset ${candidate.match.offsetMs} ms'),
+      subtitle: Text('${_pct(candidate.match.confidence)} ${appText(context, 'confidence', 'اعتماد')} • ${candidate.match.matches} ${appText(context, 'matching frames', 'مماثل فریم')} • ${appText(context, 'offset', 'فرق')} ${candidate.match.offsetMs} ms'),
     ))),
   ]);
 }

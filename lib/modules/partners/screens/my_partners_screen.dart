@@ -61,7 +61,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setS) => Column(
         children: [
-          const SizedBox(height: 10),
+          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           Container(
             width: 38,
             height: 4,
@@ -92,7 +92,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
                     child: Text(appText(context, "Cancel", "منسوخ کریں")),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                 Expanded(
                   child: FilledButton(onPressed: onSave, child: Text(saveLabel)),
                 ),
@@ -206,7 +206,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
             Text(appText(context, "Partner Overview", "پارٹنر کا جائزہ"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Text(_partners.length.toString() + ' Partners', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 25, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             Row(children: [
               Expanded(child: _overview('Business', businesses, Icons.business_center_outlined)),
               Expanded(child: _overview('Personal', personals, Icons.people_alt_outlined)),
@@ -217,7 +217,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
           const SizedBox(height: 8),
           if (visible.isEmpty) Padding(padding: EdgeInsets.only(top: 55), child: Column(children: [
             Icon(Icons.handshake_outlined, size: 56, color: Theme.of(context).colorScheme.primary),
-            SizedBox(height: 12),
+            SizedBox(height: AppBottomSheet.fieldVerticalGap),
             Text(appText(context, "No partners added yet", "ابھی کوئی پارٹنر شامل نہیں کیا گیا"), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             SizedBox(height: 5),
             Text(appText(context, "Add a business or personal partner to get started.", "شروع کرنے کے لیے کاروباری یا ذاتی پارٹنر شامل کریں۔"), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
@@ -306,7 +306,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setS) => Column(
         children: [
-          const SizedBox(height: 10),
+          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           Container(
             width: 38,
             height: 4,
@@ -349,7 +349,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
                     child: Text(appText(context, "Cancel", "منسوخ کریں")),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                 Expanded(
                   child: FilledButton(onPressed: onSave, child: Text(save)),
                 ),
@@ -506,7 +506,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
           if ((p['phone'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(p['phone'].toString())),
           if (p['type'] == 'Business') Padding(padding: const EdgeInsets.only(top: 6), child: Text(appText(context, "Profit share: ", "منافع میں حصہ: ") + p['profit_share'].toString() + '%')),
         ])),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Card(color: Theme.of(context).colorScheme.surface, child: ListTile(leading: Icon(Icons.account_balance_wallet_outlined, color: Theme.of(context).colorScheme.primary), title: Text(appText(context, "Linked Wallets", "منسلک والٹس"), style: TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(_linked.isEmpty ? 'No wallets linked' : _linked.length.toString() + ' wallet(s) linked'), trailing: Icon(Icons.chevron_right_rounded), onTap: _manageWallets)),
         Card(color: Theme.of(context).colorScheme.surface, child: ListTile(
           leading: Icon(Icons.swap_horiz_rounded, color: Theme.of(context).colorScheme.primary),

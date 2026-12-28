@@ -511,12 +511,12 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 TextFormField(
                   controller: dateController,
                   readOnly: true,
-                  decoration: InputDecoration(
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: _agreementUiText(appText(context, "Termination Date", "Termination Date"), 'خاتمے کی تاریخ'),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                     isDense: true,
                     suffixIcon: Icon(Icons.calendar_month_outlined),
-                  ),
+                  )),
                   onTap: () async {
                     final initial = DateTime.tryParse(dateController.text) ?? DateTime.now();
                     final picked = await showDatePicker(
@@ -534,10 +534,10 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 const SizedBox(height: 12),
                 CompactDropdownButtonFormField<String>(
                   value: selectedReason,
-                  decoration: InputDecoration(
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: _agreementUiText(appText(context, "Termination Reason", "Termination Reason"), 'خاتمے کی وجہ'),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-                  ),
+                  )),
                   items: const [
                     'Mutual Agreement',
                     'Contract Breach',
@@ -1182,7 +1182,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     padding: const EdgeInsets.only(bottom: 12),
     child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
       value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
-      decoration: InputDecoration(labelText: appText(context, "Reason", "Reason"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Reason", "Reason"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
       items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
         value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
       )).toList(),
@@ -1361,19 +1361,19 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     icon: const Icon(Icons.delete_outline),
                   ),
               ]),
-              TextFormField(controller: row['track_title'], decoration: InputDecoration(labelText: appText(context, "Track Title", "Track Title"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
+              TextFormField(controller: row['track_title'], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Track Title", "Track Title"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true))),
               const SizedBox(height: 8),
               Row(children: [
-                Expanded(child: TextFormField(controller: row['artist'], decoration: InputDecoration(labelText: appText(context, "Artist", "Artist"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true))),
+                Expanded(child: TextFormField(controller: row['artist'], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Artist", "Artist"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)))),
                 const SizedBox(width: 8),
-                Expanded(child: TextFormField(controller: row['lyricist'], decoration: InputDecoration(labelText: appText(context, "Lyricist", "Lyricist"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true))),
+                Expanded(child: TextFormField(controller: row['lyricist'], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Lyricist", "Lyricist"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)))),
               ]),
               const SizedBox(height: 8),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: TextFormField(
                     controller: row['composer'],
-                    decoration: InputDecoration(labelText: appText(context, "Composer", "Composer"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Composer", "Composer"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1738,10 +1738,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: InputDecoration(
+            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, "Description", "Description"),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
-            ),
+            )),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
@@ -1831,12 +1831,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   TextField(
                     controller: searchController,
                     onChanged: (_) => setSheetState(() {}),
-                    decoration: InputDecoration(
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       hintText: appText(context, 'Search release or artist...', 'Search release or artist...'),
                       prefixIcon: const Icon(Icons.search),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                       isDense: true,
-                    ),
+                    )),
                   ),
                   const SizedBox(height: 10),
                   Expanded(child: filtered.isEmpty
@@ -1897,7 +1897,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (releaseSearch && !_applyingReleaseSelection) _selectedReleaseId = null;
         if (mounted) setState(() {});
       },
-      decoration: InputDecoration(
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
         labelText: label, border: const OutlineInputBorder(), isDense: true,
         suffixIcon: releaseSearch
             ? IconButton(
@@ -1919,7 +1919,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ],
               )
             : null,
-      ),
+      ), multiline: true),
       validator: required ? (v) => v == null || v.trim().isEmpty ? 'Required' : null : null,
     ));
 
@@ -1962,7 +1962,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               child: Column(children: [
                 TextField(
                   controller: searchController,
-                  decoration: InputDecoration(
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     hintText: appText(context, "Search continents or countries", "Search continents or countries"),
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: IconButton(
@@ -1971,7 +1971,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     ),
                     border: const OutlineInputBorder(),
                     isDense: true,
-                  ),
+                  )),
                   onChanged: (_) => setDialogState(() {}),
                 ),
                 const SizedBox(height: 8),
@@ -2640,7 +2640,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         controller: controller,
         readOnly: true,
         onTap: () => _pickDate(controller),
-        decoration: InputDecoration(
+        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
           labelText: label,
           hintText: optional ? 'Optional' : 'Select date',
           border: const OutlineInputBorder(),
@@ -2651,7 +2651,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             const Icon(Icons.calendar_month_outlined),
             const SizedBox(width: 10),
           ]),
-        ),
+        )),
         validator: required ? (value) => value == null || value.trim().isEmpty ? 'Required' : null : null,
       ),
     );
@@ -2887,7 +2887,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                         openBelow: true,
                         value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
-                        decoration: InputDecoration(labelText: appText(context, "Page Size", "Page Size"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Page Size", "Page Size"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                         items: _pageSizes.map((size) => DropdownMenuItem<String>(
                           value: size, child: Text(size),
                         )).toList(),
@@ -2901,7 +2901,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                         openBelow: true,
                         value: _agreementLanguages.contains(_language) ? _language : 'English',
-                        decoration: InputDecoration(labelText: appText(context, "Language", "Language"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Language", "Language"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                         items: _agreementLanguages.map((language) => DropdownMenuItem<String>(
                           value: language, child: Text(language, overflow: TextOverflow.ellipsis),
                         )).toList(),
@@ -2943,7 +2943,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   value: ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
                       ? _stampType.text
                       : 'Low Denomination',
-                  decoration: InputDecoration(labelText: appText(context, "Type", "Type"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Type", "Type"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                   items: const ['Low Denomination', 'Medium Denomination', 'High Denomination']
                       .map((value) => DropdownMenuItem<String>(
                         value: value,
@@ -2968,7 +2968,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               Expanded(child: TextFormField(
                 controller: _stampAmount,
                 onChanged: (_) { if (mounted) setState(() {}); },
-                decoration: InputDecoration(labelText: appText(context, "Amount", "Amount"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Amount", "Amount"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
               )),
             ]),
           ),
@@ -2981,7 +2981,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   value: _agreementDescriptions.contains(_stampDescription.text)
                       ? _stampDescription.text
                       : (_agreementDescriptions.isNotEmpty ? _agreementDescriptions.first : null),
-                  decoration: InputDecoration(labelText: appText(context, "Description", "Description"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Description", "Description"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                   items: [
                     ..._agreementDescriptions.map((value) =>
                       DropdownMenuItem<String>(value: value, child: Text(value))),
@@ -3003,14 +3003,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ],
               Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                 value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
-                decoration: InputDecoration(labelText: appText(context, "Agent", "Agent"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Agent", "Agent"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                 items: _stampAgentOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
                 onChanged: _saving ? null : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
               ))),
             ]),
           ),
           _field(_stampApplicant, 'Applicant', required: true, releaseSearch: true),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: InputDecoration(labelText: appText(context, "CNIC / ID Number", "CNIC / ID Number"), hintText: appText(context, "12345-1234567-1", "12345-1234567-1"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true))),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "CNIC / ID Number", "CNIC / ID Number"), hintText: appText(context, "12345-1234567-1", "12345-1234567-1"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)))),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(
@@ -3019,16 +3019,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               Expanded(child: TextFormField(
                 controller: _stampIssueDate, readOnly: true,
                 onTap: _saving ? null : _pickStampIssueDate,
-                decoration: InputDecoration(
+                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                   labelText: appText(context, "Issue Date", "Issue Date"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true,
                   suffixIcon: Icon(Icons.calendar_today_outlined),
-                ),
+                )),
               )),
               const SizedBox(width: 10),
               Expanded(child: TextFormField(
                 controller: _stampValidity,
                 onChanged: (_) { if (mounted) setState(() {}); },
-                decoration: InputDecoration(labelText: appText(context, "Delisted On/Validity", "Delisted On/Validity"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Delisted On/Validity", "Delisted On/Validity"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
               )),
             ]),
           ),
@@ -3041,7 +3041,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 final selectedExists = vendors.any((row) => row['id'] == _stampVendorCityId);
                 return LayoutBuilder(builder: (context, constraints) => CompactDropdownButtonFormField<int>(
                   value: selectedExists ? _stampVendorCityId : null,
-                  decoration: InputDecoration(labelText: appText(context, "Vendor Information", "Vendor Information"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Vendor Information", "Vendor Information"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                   hint: Text(snapshot.connectionState == ConnectionState.waiting ? 'Loading vendors...' : 'Select vendor'),
                   items: vendors.map((row) => DropdownMenuItem<int>(
                     value: row['id'] as int,
@@ -3083,12 +3083,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
                           ? _selectedVendorStampId : null,
                       isExpanded: true,
-                      decoration: InputDecoration(
+                      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                         labelText: appText(context, "Select Vendor Stamp", "Select Vendor Stamp"),
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                         isDense: true,
-                      ),
+                      )),
                       hint: Text(appText(context, "Choose from Vendor Stamps", "Choose from Vendor Stamps")),
                       items: _vendorStampOptions.map((item) => DropdownMenuItem<int>(
                         value: item['id'] as int,
@@ -3126,12 +3126,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     value: _stampAgentOptions.contains(_stampAgent.text)
                         ? _stampAgent.text
                         : 'Self',
-                    decoration: InputDecoration(
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, "Agent", "Agent"),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                       isDense: true,
                       contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-                    ),
+                    )),
                     items: _stampAgentOptions.map((value) =>
                       DropdownMenuItem<String>(
                         value: value,
@@ -3158,7 +3158,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 CompactDropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
                   isExpanded: true,
-                  decoration: InputDecoration(labelText: appText(context, "First Party Role", "First Party Role"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "First Party Role", "First Party Role"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                   items: _firstPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: _saving ? null : (v) => setState(() => _firstPartyRole.text = v ?? _firstPartyRoleOptions.first),
                 ),
@@ -3184,7 +3184,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 CompactDropdownButtonFormField<String>(
                   value: _secondPartyRoleOptions.contains(_secondPartyRole.text) ? _secondPartyRole.text : _secondPartyRoleOptions.first,
                   isExpanded: true,
-                  decoration: InputDecoration(labelText: appText(context, "Second Party Role", "Second Party Role"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Second Party Role", "Second Party Role"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
                   items: _secondPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: _saving ? null : (v) => setState(() => _secondPartyRole.text = v ?? _secondPartyRoleOptions.first),
                 ),
@@ -3215,12 +3215,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 onTap: _selectTerritories,
                 borderRadius: BorderRadius.circular(4),
                 child: InputDecorator(
-                  decoration: InputDecoration(
+                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: appText(context, "Territory", "Territory"),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                     isDense: true,
                     suffixIcon: Icon(Icons.arrow_drop_down),
-                  ),
+                  )),
                   child: Text(
                     _territory.text.trim().isEmpty ? 'Worldwide' : _territory.text,
                     maxLines: 2,
@@ -3233,7 +3233,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             Expanded(
               child: CompactDropdownButtonFormField<String>(
                 value: selectedTerm,
-                decoration: InputDecoration(labelText: appText(context, "Agreement Term", "Agreement Term"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Agreement Term", "Agreement Term"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true), multiline: true),
                 items: terms.map((v) => DropdownMenuItem(value: v, child: Text('$v Years'))).toList(),
                 onChanged: (v) => setState(() => _termYears.text = v ?? '10'),
               ),
@@ -3263,11 +3263,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: InputDecorator(
-              decoration: InputDecoration(
+              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                 labelText: appText(context, "Agreement Clauses", "Agreement Clauses"),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                 alignLabelWithHint: true,
-              ),
+              )),
               child: SizedBox(
                 height: 250,
                 width: double.infinity,
@@ -3511,7 +3511,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     TextField(
       controller: _typeController,
       onChanged: (_) => setState(() {}),
-      decoration: InputDecoration(labelText: appText(context, "Signature name", "Signature name"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true),
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Signature name", "Signature name"), border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), isDense: true)),
     ),
     const SizedBox(height: 10),
     RepaintBoundary(
@@ -4020,7 +4020,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.value,
-    this.decoration = const InputDecoration(),
+    this.decoration = const AppBottomSheet.fieldDecoration(context, InputDecoration()),
     this.hint,
     this.openBelow = false,
     this.isExpanded = false,

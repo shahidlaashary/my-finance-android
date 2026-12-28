@@ -55,7 +55,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            title: Text(record == null ? 'Add Territory' : 'Edit Territory'),
+            title: Text(record == null ? appText(context, 'Add Territory', 'علاقہ شامل کریں') : appText(context, 'Edit Territory', 'علاقے میں ترمیم کریں')),
             content: SizedBox(
               width: 360,
               child: Form(
@@ -66,7 +66,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                     autofocus: true,
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(labelText: appText(context, 'Name', 'Name')),
-                    validator: (value) => value == null || value.trim().isEmpty ? 'Name is required' : null,
+                    validator: (value) => value == null || value.trim().isEmpty ? appText(context, 'Name is required', 'نام درج کرنا ضروری ہے') : null,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
@@ -89,7 +89,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                       decoration: InputDecoration(labelText: appText(context, 'Region', 'Region')),
                       items: regions.map((region) => DropdownMenuItem(value: region, child: Text(region))).toList(),
                       onChanged: (value) => setDialogState(() => parent = value),
-                      validator: (value) => value == null ? 'Select a region' : null,
+                      validator: (value) => value == null ? appText(context, 'Select a region', 'علاقہ منتخب کریں') : null,
                     ),
                   ],
                 ]),
@@ -166,7 +166,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
             : Text(appText(context, 'Territories', 'Territories')),
         actions: [
           IconButton(
-            tooltip: _searchOpen ? 'Close search' : 'Search Territories',
+            tooltip: _searchOpen ? appText(context, 'Close search', 'تلاش بند کریں') : appText(context, 'Search Territories', 'علاقے تلاش کریں'),
             icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded),
             onPressed: () => setState(() {
               _searchOpen = !_searchOpen;
@@ -196,7 +196,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
           final query = _searchQuery.trim().toLowerCase();
           final visible = rows.where((row) => query.isEmpty ||
               '${row['name']} ${row['territory_type']} ${row['parent_region']}'.toLowerCase().contains(query)).toList();
-          if (visible.isEmpty) return Center(child: Text(rows.isEmpty ? 'No territories yet.' : 'No matching territories.'));
+          if (visible.isEmpty) return Center(child: Text(rows.isEmpty ? appText(context, 'No territories yet.', 'ابھی کوئی علاقہ موجود نہیں۔') : appText(context, 'No matching territories.', 'کوئی مماثل علاقہ نہیں ملا۔')));
           return RefreshIndicator(
             onRefresh: _refresh,
             child: ListView.separated(
@@ -212,7 +212,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
                   child: ListTile(
                     leading: CircleAvatar(child: Icon(isRegion ? Icons.public_outlined : Icons.flag_outlined)),
                     title: Text(row['name']?.toString() ?? ''),
-                    subtitle: Text(isRegion ? 'Region' : 'Country • ${row['parent_region'] ?? '—'}'),
+                    subtitle: Text(isRegion ? appText(context, 'Region', 'علاقہ') : '${appText(context, 'Country', 'ملک')} • ${row['parent_region'] ?? '—'}'),
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) { if (action == 'edit') _edit(record: row); if (action == 'delete') _delete(row); },
                       itemBuilder: (_) => [

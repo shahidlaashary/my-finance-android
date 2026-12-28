@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -207,7 +208,7 @@ class _RightsFormsState extends State<RightsForms> {
       controller: controller,
       readOnly: true,
       onTap: () => _pickDate(controller),
-      decoration: InputDecoration(
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
         labelText: hasError ? (controller.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -223,7 +224,7 @@ class _RightsFormsState extends State<RightsForms> {
           onPressed: () => _pickDate(controller),
           icon: const Icon(Icons.calendar_today_outlined),
         ),
-      ),
+      )),
       validator: validator ?? (value) =>
           required && (value == null || value.trim().isEmpty) ? _t('Required') : null,
     ),
@@ -236,14 +237,14 @@ class _RightsFormsState extends State<RightsForms> {
       onTap: _selectTerritories,
       borderRadius: BorderRadius.circular(4),
       child: InputDecorator(
-        decoration: InputDecoration(
+        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
           labelText: _t('Territory'),
           border: OutlineInputBorder(),
           constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           suffixIcon: Icon(Icons.arrow_drop_down),
-        ),
+        )),
         child: Text(
           _territory.text.trim().isEmpty ? _t('Worldwide') : _territory.text,
           maxLines: 2,
@@ -303,7 +304,7 @@ class _RightsFormsState extends State<RightsForms> {
                 child: Column(children: [
                   TextField(
                     controller: searchController,
-                    decoration: InputDecoration(
+                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
                       hintText: _t('Search continents or countries'),
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: IconButton(
@@ -315,7 +316,7 @@ class _RightsFormsState extends State<RightsForms> {
                       ),
                       border: const OutlineInputBorder(),
                       isDense: true,
-                    ),
+                    )),
                     onChanged: (_) => setDialogState(() {}),
                   ),
                   const SizedBox(height: 8),
@@ -409,9 +410,9 @@ class _RightsFormsState extends State<RightsForms> {
     child: DropdownButtonFormField<String>(
       initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
       isExpanded: true,
-      decoration: InputDecoration(labelText: _t('Asset type'), border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: _t('Asset type'), border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),)),
       items: types.map((type) => DropdownMenuItem(
         value: type,
         child: Text(_assetTypeLabel(type)),
@@ -436,7 +437,7 @@ class _RightsFormsState extends State<RightsForms> {
     ));
     return Padding(padding: EdgeInsets.zero, child: TextFormField(
       controller: c, maxLines: lines, keyboardType: keyboard,
-      decoration: InputDecoration(
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
         labelText: hasError ? (c.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -446,7 +447,7 @@ class _RightsFormsState extends State<RightsForms> {
         constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      ),
+      ), multiline: true),
       onChanged: (_) { if (_showValidationErrors) setState(() {}); },
       validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? _t('Required') : null,
     ));
@@ -461,7 +462,7 @@ class _RightsFormsState extends State<RightsForms> {
     ));
     return Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
-      decoration: InputDecoration(
+      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
         labelText: hasError ? _t('Required') : _t(label),
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -473,7 +474,7 @@ class _RightsFormsState extends State<RightsForms> {
         constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      ),
+      )),
       items: items,
       onChanged: (next) { change(next); if (_showValidationErrors) setState(() {}); },
       validator: (v) => required && v == null ? _t('Required') : null,

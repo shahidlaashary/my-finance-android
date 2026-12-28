@@ -107,11 +107,11 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                 TextFormField(
                                   controller: item,
                                   decoration: InputDecoration(labelText: appText(context, "Item / Product name *", "Item / Product name *")),
-                                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                                  validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
                                 TextFormField(
                                   controller: party,
-                                  decoration: InputDecoration(labelText: direction == 'sell' ? 'Customer name *' : 'Seller name *'),
+                                  decoration: InputDecoration(labelText: direction == 'sell' ? appText(context, 'Customer name *', 'گاہک کا نام *') : appText(context, 'Seller name *', 'فروخت کنندہ کا نام *')),
                                   validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                                 ),
                                 TextField(
@@ -221,7 +221,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     DateTime date = DateTime.now();
     final result = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(
       builder: (ctx, setD) => AlertDialog(
-        title: Text(c['direction'] == 'sell' ? 'Receive Installment' : 'Pay Installment'),
+        title: Text(c['direction'] == 'sell' ? appText(context, 'Receive Installment', 'قسط وصول کریں') : appText(context, 'Pay Installment', 'قسط ادا کریں')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('${c['item_name']} • Balance: ${_currency(c['wallet_id'] as int)} ${_cash((c['total_amount'] as num).toDouble() - (c['paid_amount'] as num).toDouble())}'),
           TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: appText(context, "Payment amount", "Payment amount"))),
@@ -253,10 +253,10 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
       builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
         child: SizedBox(height: MediaQuery.of(ctx).size.height * .72, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(c['item_name'].toString(), style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-          Text('${c['direction'] == 'sell' ? 'Customer' : 'Seller'}: ${c['party_name']} • ${c['phone'] ?? ''}'),
+          Text('${c['direction'] == 'sell' ? appText(context, 'Customer', 'گاہک') : appText(context, 'Seller', 'فروخت کنندہ')}: ${c['party_name']} • ${c['phone'] ?? ''}'),
           const SizedBox(height: 14),
-          Row(children: [Expanded(child: _metric('Total', '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
-            Expanded(child: _metric('Paid', _cash(paid))), Expanded(child: _metric('Remaining', _cash(remaining)))]),
+          Row(children: [Expanded(child: _metric(appText(context, 'Total', 'کل'), '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
+            Expanded(child: _metric(appText(context, 'Paid', 'ادا شدہ'), _cash(paid))), Expanded(child: _metric(appText(context, 'Remaining', 'باقی'), _cash(remaining)))]),
           const SizedBox(height: 14),
           LinearProgressIndicator(value: total == 0 ? 0 : (paid / total).clamp(0.0, 1.0)),
           const SizedBox(height: 18),
@@ -271,7 +271,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
             })),
           if (remaining > 0) SizedBox(width: double.infinity, child: FilledButton.icon(
             onPressed: () { Navigator.pop(ctx); _recordPayment(c); },
-            icon: const Icon(Icons.payments_outlined), label: Text(c['direction'] == 'sell' ? 'Receive Payment' : 'Pay Installment'))),
+            icon: const Icon(Icons.payments_outlined), label: Text(c['direction'] == 'sell' ? appText(context, 'Receive Payment', 'ادائیگی وصول کریں') : appText(context, 'Pay Installment', 'قسط ادا کریں')))),
         ])))));
   }
 
@@ -283,7 +283,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
   Future<void> _deleteContract(Map<String,dynamic> contract) async {
     final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text(appText(context, "Move to Recycle Bin?", "Move to Recycle Bin?")),
-      content: Text('“${contract['item_name']}” and its payment history will be moved to Recycle Bin. Wallet balance will be reversed.'),
+      content: Text('“${contract['item_name']}” ${appText(context, 'and its payment history will be moved to Recycle Bin. Wallet balance will be reversed.', 'اور اس کی ادائیگیوں کی تاریخ ری سائیکل بن میں منتقل ہو جائے گی۔ والٹ کا بیلنس واپس ایڈجسٹ کیا جائے گا۔')}'),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, "Cancel", "Cancel"))),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, "Delete", "Delete"))),
@@ -317,7 +317,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
               const SizedBox(height: 14),
               Row(children: [Expanded(child: _whiteMetric('To Receive', receivable)), Expanded(child: _whiteMetric('To Pay', payable))]),
               const SizedBox(height: 14),
-              Text('${active.length} active plans • ${_contracts.length} total records', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 12)),
+              Text('${active.length} ${appText(context, 'active plans', 'فعال منصوبے')} • ${_contracts.length} ${appText(context, 'total records', 'کل ریکارڈ')}'), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 12)),
             ])),
           const SizedBox(height: 18),
           SegmentedButton<String>(segments: [
@@ -357,19 +357,19 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
               Text(c['item_name'].toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
               Text('${c['party_name']} • ${sell ? 'Giving' : 'Taking'}', style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
             ])),
-            Text(c['status'] == 'completed' ? 'PAID' : 'ACTIVE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: c['status'] == 'completed' ? Theme.of(context).colorScheme.secondary : color)),
+            Text(c['status'] == 'completed' ? appText(context, 'PAID', 'ادا شدہ') : appText(context, 'ACTIVE', 'فعال'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: c['status'] == 'completed' ? Theme.of(context).colorScheme.secondary : color)),
             IconButton(tooltip: appText(context, "Move to Recycle Bin", "Move to Recycle Bin"), visualDensity: VisualDensity.compact, onPressed: () => _deleteContract(c), icon: const Icon(Icons.delete_outline_rounded)),
           ]),
           const SizedBox(height: 13),
-          Row(children: [Expanded(child: _metric('Total', '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
-            Expanded(child: _metric('Paid', _cash(paid))), Expanded(child: _metric('Remaining', _cash(remaining)))]),
+          Row(children: [Expanded(child: _metric(appText(context, 'Total', 'کل'), '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
+            Expanded(child: _metric(appText(context, 'Paid', 'ادا شدہ'), _cash(paid))), Expanded(child: _metric(appText(context, 'Remaining', 'باقی'), _cash(remaining)))]),
           const SizedBox(height: 10), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress, minHeight: 7, color: color)),
           const SizedBox(height: 7),
-          Row(children: [Text('${(progress * 100).toStringAsFixed(0)}% complete', style: const TextStyle(fontSize: 11)),
+          Row(children: [Text('${(progress * 100).toStringAsFixed(0)}% ${appText(context, 'complete', 'مکمل')}'), style: const TextStyle(fontSize: 11)),
             const Spacer(), Text('${_cash((c['installment_amount'] as num).toDouble())} / ${c['frequency']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))]),
           if (remaining > 0) Align(alignment: Alignment.centerRight, child: TextButton.icon(
             onPressed: () => _recordPayment(c), icon: const Icon(Icons.add_card_rounded, size: 18),
-            label: Text(sell ? 'Receive installment' : 'Pay installment'))),
+            label: Text(sell ? appText(context, 'Receive installment', 'قسط وصول کریں') : appText(context, 'Pay installment', 'قسط ادا کریں')))),
         ]))));
   }
 

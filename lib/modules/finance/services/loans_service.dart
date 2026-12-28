@@ -201,6 +201,21 @@ class LoansService {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_loans_source ON loans(source_type, source_id)');
 
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS loan_adjustments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        loan_id INTEGER NOT NULL,
+        action_type TEXT NOT NULL,
+        amount REAL NOT NULL,
+        wallet_id INTEGER NOT NULL DEFAULT 0,
+        action_date TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (loan_id) REFERENCES loans(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_loan_adjustments_loan ON loan_adjustments(loan_id)');
+
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS loan_repayments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         loan_id INTEGER NOT NULL,
@@ -557,10 +572,6 @@ class LoansService {
       throw Exception('Please select or create a party.');
     }
 
-    if (loan.walletId <= 0) {
-      throw Exception('Please select a valid wallet.');
-    }
-
     final loanId = await db.transaction((txn) async {
       final party = await PartyService.getPartyById(
         txn,
@@ -571,18 +582,15 @@ class LoansService {
         throw Exception('Selected party was not found.');
       }
       final partyCurrency = (party['currency']?.toString() ?? 'PKR').trim().toUpperCase();
-      final walletCurrency = await _getWalletCurrency(txn, loan.walletId);
-      if (partyCurrency != walletCurrency) {
-        throw Exception('Selected wallet currency ($walletCurrency) does not match this party currency ($partyCurrency).');
-      }
-
-      final balance = await _getWalletBalance(
-        txn,
-        loan.walletId,
-      );
-
-      if (loan.loanType == 'given' && balance < loan.amount) {
-        throw Exception('Insufficient wallet balance.');
+      if (loan.walletId > 0) {
+        final walletCurrency = await _getWalletCurrency(txn, loan.walletId);
+        if (partyCurrency != walletCurrency) {
+          throw Exception('Selected wallet currency ($walletCurrency) does not match this party currency ($partyCurrency).');
+        }
+        final balance = await _getWalletBalance(txn, loan.walletId);
+        if (loan.loanType == 'given' && balance < loan.amount) {
+          throw Exception('Insufficient wallet balance.');
+        }
       }
 
       final loanId = await txn.insert(
@@ -594,11 +602,13 @@ class LoansService {
         ).toMap()..remove('id'),
       );
 
-      await _changeWalletBalance(
-        txn,
-        walletId: loan.walletId,
-        amount: loan.loanType == 'given' ? -loan.amount : loan.amount,
-      );
+      if (loan.walletId > 0) {
+        await _changeWalletBalance(
+          txn,
+          walletId: loan.walletId,
+          amount: loan.loanType == 'given' ? -loan.amount : loan.amount,
+        );
+      }
 
       return loanId;
     });
@@ -963,11 +973,13 @@ class LoansService {
       if (loan.isAssetLinked) {
         throw Exception('Asset-linked loans must be edited from Asset Section.');
       }
-      final currentWalletCurrency = await _getWalletCurrency(txn, loan.walletId);
-      if (currentWalletCurrency != loan.currency.trim().toUpperCase()) {
-        throw Exception(
-          'The loan wallet currency has changed. Correct the wallet currency before editing this loan.',
-        );
+      if (loan.walletId > 0) {
+        final currentWalletCurrency = await _getWalletCurrency(txn, loan.walletId);
+        if (currentWalletCurrency != loan.currency.trim().toUpperCase()) {
+          throw Exception(
+            'The loan wallet currency has changed. Correct the wallet currency before editing this loan.',
+          );
+        }
       }
       final repayments = await txn.query(
         'loan_repayments',
@@ -983,7 +995,7 @@ class LoansService {
         throw Exception('Loan amount cannot be less than the amount already repaid.');
       }
       final difference = amount - loan.amount;
-      if (difference != 0) {
+      if (difference != 0 && loan.walletId > 0) {
         final walletDelta = loan.loanType == 'given' ? -difference : difference;
         await _applyWalletDeltasSafely(
           txn,

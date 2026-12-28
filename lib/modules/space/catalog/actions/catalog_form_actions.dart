@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:my_finance/modules/space/catalog/widgets/catalog_plus_sheet.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
 import 'package:my_finance/modules/space/catalog/widgets/royalty_forms.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';

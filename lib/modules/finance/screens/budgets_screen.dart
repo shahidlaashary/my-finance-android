@@ -133,7 +133,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     String? pendingImageName;
     DateTime startDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month, 1) : budget.startDate;
     DateTime endDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month + 1, 0) : budget.endDate;
-    InputDecoration decoration(String label, IconData icon) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),));
+    InputDecoration decoration(String label, IconData icon, {bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),), multiline: multiline);
 
     Future<void> pickBudgetAttachment(String type, StateSetter setSheetState) async {
       if (type == 'camera' || type == 'gallery') {
@@ -257,7 +257,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   TextFormField(
                     controller: notesController,
                     maxLines: 2,
-                    decoration: decoration('Notes (Optional)', Icons.notes_outlined).copyWith(
+                    decoration: decoration('Notes (Optional)', Icons.notes_outlined, multiline: true).copyWith(
                       suffixIcon: PopupMenuButton<String>(
                         tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
                         icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),

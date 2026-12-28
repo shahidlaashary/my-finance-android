@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -48,13 +49,13 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  InputDecoration _dec(String label, IconData icon) => InputDecoration(
+  InputDecoration _dec(String label, IconData icon) => AppBottomSheet.fieldDecoration(context, InputDecoration(
     labelText: label, prefixIcon: Icon(icon, size: 19), isDense: true,
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
     focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5)),
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-  );
+  ));
 
   Future<void> _pickDate(bool start) async {
     final picked = await showDatePicker(context: context,

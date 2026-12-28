@@ -21,7 +21,7 @@ extension TracksRead on CatalogSectionState {
       final saved = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(appText(context, 'Edit Track', 'Edit Track')),
+          title: Text(appText(context, 'Edit Track', 'ٹریک میں ترمیم کریں')),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -32,7 +32,7 @@ extension TracksRead on CatalogSectionState {
                     controller: title,
                     autofocus: true,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(labelText: appText(context, 'Track Title', 'Track Title')),
+                    decoration: InputDecoration(labelText: appText(context, 'Track Title', 'ٹریک کا عنوان')),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Track title is required.'
                         : null,
@@ -57,7 +57,7 @@ extension TracksRead on CatalogSectionState {
                     controller: notes,
                     minLines: 2,
                     maxLines: 4,
-                    decoration: InputDecoration(labelText: appText(context, 'Notes', 'Notes')),
+                    decoration: InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')),
                   ),
                 ],
               ),
@@ -66,7 +66,7 @@ extension TracksRead on CatalogSectionState {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(appText(context, 'Cancel', 'Cancel')),
+              child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
             ),
             FilledButton(
               onPressed: () {
@@ -74,7 +74,7 @@ extension TracksRead on CatalogSectionState {
                   Navigator.pop(dialogContext, true);
                 }
               },
-              child: Text(appText(context, 'Save', 'Save')),
+              child: Text(appText(context, 'Save', 'محفوظ کریں')),
             ),
           ],
         ),
@@ -108,12 +108,12 @@ extension TracksRead on CatalogSectionState {
         leading: const CircleAvatar(
           child: Icon(Icons.audiotrack_outlined),
         ),
-        title: Text(track['title']?.toString() ?? appText(context, 'Untitled track', 'Untitled track')),
+        title: Text(track['title']?.toString() ?? appText(context, 'Untitled track', 'بلا عنوان ٹریک')),
         subtitle: Text(
           '${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}',
         ),
         trailing: PopupMenuButton<String>(
-          tooltip: appText(context, 'Track actions', 'Track actions'),
+          tooltip: appText(context, 'Track actions', 'ٹریک کے اختیارات'),
           onSelected: (action) {
             if (action == 'edit') {
               editReleaseTrack(track);
@@ -122,8 +122,8 @@ extension TracksRead on CatalogSectionState {
             }
           },
           itemBuilder: (_) => [
-            PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
-            PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
+            PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'ترمیم کریں'))),
+            PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'حذف کریں'))),
           ],
         ),
       ),

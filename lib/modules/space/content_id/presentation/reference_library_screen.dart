@@ -192,16 +192,22 @@ class _ReferenceLibraryScreenState
       useRootNavigator: true,
         isScrollControlled: true,
         builder: (context) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(appText(context, 'Reference details', 'ریفرنس کی تفصیلات'),
-                      style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBottomSheet.header(
+                title: appText(context, 'Reference details', 'ریفرنس کی تفصیلات'),
+                onClose: () => Navigator.pop(context),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(mediaName),
+                      const SizedBox(height: 14),
                   Text(mediaName),
                   const SizedBox(height: 14),
                   _detailRow('Type', fingerprint.mediaType.name),
@@ -222,9 +228,11 @@ class _ReferenceLibraryScreenState
                     _detailRow('Channels', fingerprint.channels.toString()),
                   _detailRow('SHA-256', fingerprint.checksumSha256 ?? 'Unavailable'),
                   _detailRow('Created', DateFormat('dd MMM yyyy').format(fingerprint.createdAt.toLocal())),
-                ],
+                    ],
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
       );

@@ -620,7 +620,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   Future<void> _showDetails(BuildContext context, Map<String, Object?> row) async {
     final pageFormat = await AgreementPdfService.instance.resolvePageFormat(row);
     if (!context.mounted) return;
-    showModalBottomSheet<void>(
+    AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -1801,7 +1801,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!mounted) return;
     final searchController = TextEditingController();
     try {
-      final selected = await showModalBottomSheet<Map<String, Object?>>(
+      final selected = await AppBottomSheet.show<Map<String, Object?>>(
         context: context, isScrollControlled: true, useSafeArea: true,
         backgroundColor: Theme.of(context).colorScheme.surface,
         shape: const RoundedRectangleBorder(
@@ -2213,7 +2213,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       );
       return;
     }
-    final selected = await showModalBottomSheet<ManagedFontOption>(
+    final selected = await AppBottomSheet.show<ManagedFontOption>(
       context: context,
       useRootNavigator: true,
       showDragHandle: true,

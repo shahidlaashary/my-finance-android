@@ -1409,6 +1409,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
               Text('${appText(context, 'Wallets could not be loaded:', 'والٹس لوڈ نہیں ہو سکے:')} $_loadError',textAlign:TextAlign.center),
               const SizedBox(height:12),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
             ])))
-        : TabBarView(physics: const NeverScrollableScrollPhysics(), controller:_tabs,children:[_activeList(),_hiddenList()]),
+        : TabBarView(controller:_tabs,children:[_activeList(),_hiddenList()]),
   );
 }

@@ -535,7 +535,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
   Future<void> _createRecurringSchedule({
     required double amount,
-    required double transferFee,
   }) async {
     if (selectedRecurring == 'None') return;
     final type = 'expense';
@@ -608,7 +607,6 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
         try {
           await _createRecurringSchedule(
             amount: amount,
-            transferFee: 0,
           );
         } catch (e) {
           scheduleWarning = e.toString().replaceFirst('Exception: ', '');

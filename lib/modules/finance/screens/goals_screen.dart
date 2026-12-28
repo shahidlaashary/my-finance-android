@@ -164,10 +164,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AppBottomSheet.header(title: goal == null ? appText(context, 'New Goal', 'نیا ہدف') : appText(context, 'Edit Goal', 'ہدف میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext), padding: EdgeInsets.zero, showDragHandle: true),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   TextFormField(controller: nameController, decoration: decoration('Goal Name', Icons.flag_outlined),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter goal name', 'ہدف کا نام درج کریں') : null),
-                  SizedBox(height: 12),
+                  SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Row(children: [
                     Expanded(child: TextFormField(
                       controller: targetController,
@@ -175,14 +175,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       decoration: decoration('Target Amount', Icons.savings_outlined),
                       validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid target amount', 'درست ہدف کی رقم درج کریں۔') : null; },
                     )),
-                    SizedBox(width: 10),
+                    SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(child: DropdownButtonFormField<int?>(
                       value: walletId, isExpanded: true,
                       decoration: decoration('Linked Wallet', Icons.account_balance_wallet_outlined),
                       items: _walletItems(), onChanged: (v) => setSheetState(() => walletId = v),
                     )),
                   ]),
-                  SizedBox(height: 12),
+                  SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Row(children: [
                     Expanded(child: InkWell(
                       borderRadius: BorderRadius.circular(12),
@@ -201,7 +201,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                       ),
                     )),
-                    SizedBox(width: 10),
+                    SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(child: InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: () async {
@@ -220,7 +220,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       ),
                     )),
                   ]),
-                  SizedBox(height: 12),
+                  SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: notesController,
                     maxLines: 2,
@@ -250,7 +250,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     AttachmentSection(ownerType: 'goal', ownerId: attachmentGoalId!),
                   ],
                   SizedBox(height: 16),
-                  Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: 10),
+                  Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(goal == null ? appText(context, 'Create Goal', 'ہدف بنائیں') : appText(context, 'Update Goal', 'ہدف اپ ڈیٹ کریں')),
                       style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary, padding: const EdgeInsets.symmetric(vertical: 13)),
                       onPressed: () async {
@@ -618,7 +618,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(Icons.savings_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
-                                      SizedBox(height: 10),
+                                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                       Text(
                                         appText(context, "No savings goals yet.", "ابھی بچت کا کوئی ہدف موجود نہیں۔"),
                                         textAlign: TextAlign.center,

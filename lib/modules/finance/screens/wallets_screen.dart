@@ -435,8 +435,8 @@ class _WalletsPageState extends State<WalletsPage> {
                           Text(
                             appText(context, 'Manage', 'انتظام کریں'),
                             style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ]),

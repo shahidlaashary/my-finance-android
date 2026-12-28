@@ -118,7 +118,7 @@ extension RoyaltyFormActions on CatalogSectionState {
       context: context,
       useSharedSurface: true,
         useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
-        showDragHandle: true, backgroundColor: Colors.transparent,
+        backgroundColor: Colors.transparent,
         maxHeightFactor: .98, manageKeyboardInsets: false,
         builder: (sheet) {
           return Column(children: [

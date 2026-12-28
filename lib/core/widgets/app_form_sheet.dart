@@ -43,7 +43,7 @@ class AppFormSheet extends StatelessWidget {
     return showModalBottomSheet<T>(
       context: context,
       useRootNavigator: useRootNavigator,
-      isScrollControlled: isScrollControlled,
+      isScrollControlled: true,
       useSafeArea: useSafeArea,
       showDragHandle: false,
       isDismissible: isDismissible,
@@ -137,16 +137,50 @@ class AppBottomSheet {
       useRootNavigator: useRootNavigator,
       isScrollControlled: true,
       useSafeArea: useSafeArea,
-      backgroundColor: Colors.transparent,
+      backgroundColor: backgroundColor,
       barrierColor: barrierColor,
       elevation: elevation,
+      shape: shape,
+      clipBehavior: clipBehavior,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
-      showDragHandle: false,
+      showDragHandle: showDragHandle,
       barrierLabel: barrierLabel,
-      builder: (sheetContext) => AppFormSheet(
-        backgroundColor: backgroundColor,
+      builder: (sheetContext) => _AppBottomSheetLayout(
         child: builder(sheetContext),
+      ),
+    );
+  }
+}
+
+
+/// Applies the shared height and keyboard limits without changing the
+/// individual sheet's existing surface, shape, or content layout.
+class _AppBottomSheetLayout extends StatelessWidget {
+  const _AppBottomSheetLayout({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    final availableHeight =
+        (screenHeight - keyboardHeight).clamp(0.0, screenHeight).toDouble();
+    final maxHeight = keyboardHeight > 0
+        ? availableHeight * .80
+        : screenHeight * .70;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: keyboardHeight),
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: child,
+        ),
       ),
     );
   }

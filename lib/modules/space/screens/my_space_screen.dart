@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/ai_music/presentation/screens/ai_music_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
@@ -56,8 +55,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       index: _SpaceTabNavigatorObserver(_onTabNavigationChanged),
   };
   int _selectedTabIndex = 5;
-  bool _suppressNextPageHaptic = false;
-  late final PageController _pageController;
   static const List<int> _swipeOrder = [1, 2, 3, 4, 5, 6];
   int? _catalogReturnTabIndex;
 
@@ -91,39 +88,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: _swipeOrder.indexOf(_selectedTabIndex));
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
   }
 
   void _selectTab(int index) {
-    final page = _swipeOrder.indexOf(index);
-    if (page < 0 || index == _selectedTabIndex) return;
-    if (_pageController.hasClients && _pageController.page?.round() != page) {
-      _suppressNextPageHaptic = true;
-      _pageController.jumpToPage(page);
-    }
-    _onPageChanged(page, fromSwipe: false);
-  }
-
-  void _onPageChanged(int page, {bool fromSwipe = true}) {
-    if (!mounted) return;
-    if (page < 0 || page >= _swipeOrder.length) return;
-    final index = _swipeOrder[page];
-    if (mounted && _selectedTabIndex != index) {
-      if (fromSwipe && !_suppressNextPageHaptic) {
-        HapticFeedback.selectionClick();
-      }
-      _suppressNextPageHaptic = false;
-      setState(() {
-        _selectedTabIndex = index;
-        if (index != 2) _catalogReturnTabIndex = null;
-      });
-    }
+    if (index == _selectedTabIndex || !_tabLabels.containsKey(index)) return;
+    setState(() {
+      _selectedTabIndex = index;
+      if (index != 2) _catalogReturnTabIndex = null;
+    });
   }
 
   // Nested tab routes do not change the selected bottom tab. Rebuild after the
@@ -376,10 +348,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      body: PageView(
-        controller: _pageController,
-        physics: const PageScrollPhysics(),
-        onPageChanged: _onPageChanged,
+      body: IndexedStack(
+        index: _selectedTabIndex - 1,
         children: _swipeOrder.map(_buildTabNavigator).toList(),
       ),
       ),

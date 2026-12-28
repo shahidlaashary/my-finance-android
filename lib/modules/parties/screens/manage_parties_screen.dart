@@ -543,29 +543,22 @@ class _ManagePartiesState extends State<ManageParties> {
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
         top: false,
-        child: SizedBox(
-          height: MediaQuery.sizeOf(sheetContext).height * 0.72,
-          child: Column(
-            children: [
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBottomSheet.header(
+              title: '${party['name']} • Ledger',
+              onClose: () => Navigator.pop(sheetContext),
+            ),
+            if (loans.isEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 8),
-                child: Row(children: [
-                  Expanded(
-                    child: Text(
-                      '${party['name']} • Ledger',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(sheetContext),
-                    icon: Icon(Icons.close),
-                  ),
-                ]),
-              ),
-              Expanded(
-                child: loans.isEmpty
-                    ? Center(child: Text(appText(context, 'No loan history for this party.', 'اس پارٹی کے قرض کی کوئی تاریخ موجود نہیں۔')))
-                    : ListView.separated(
+                padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),
+                child: Text(appText(context, 'No loan history for this party.', 'اس پارٹی کے قرض کی کوئی تاریخ موجود نہیں۔')),
+              )
+            else
+              Flexible(
+                child: ListView.separated(
+                        shrinkWrap: true,
                         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                         itemCount: loans.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 2),
@@ -655,8 +648,7 @@ class _ManagePartiesState extends State<ManageParties> {
                         },
                       ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

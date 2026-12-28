@@ -133,11 +133,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     String? pendingImageName;
     DateTime startDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month, 1) : budget.startDate;
     DateTime endDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month + 1, 0) : budget.endDate;
-    InputDecoration decoration(String label, IconData icon) => InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),
+    InputDecoration decoration(String label, IconData icon) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13), isDense: true);
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13), isDense: true));
 
     Future<void> pickBudgetAttachment(String type, StateSetter setSheetState) async {
       if (type == 'camera' || type == 'gallery') {

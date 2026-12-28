@@ -146,11 +146,11 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
     return null;
   }
 
-  InputDecoration decoration(String label, {IconData? icon}) {
+  InputDecoration decoration(String label, {IconData? icon, bool multiline = false}) {
     return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon),
-    ));
+    ), multiline: multiline);
   }
 
   Future<void> _pickDate() async {
@@ -494,7 +494,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
     return TextFormField(
       controller: noteController,
       maxLines: 2,
-      decoration: decoration('Notes (Optional)', icon: Icons.notes_rounded).copyWith(
+      decoration: decoration('Notes (Optional)', icon: Icons.notes_rounded, multiline: true).copyWith(
         suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
@@ -771,7 +771,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildDateTimeRecurringBox(),
-            SizedBox(height: 14),
+            SizedBox(height: AppBottomSheet.fieldVerticalGap),
             if (isTransfer) ...[
               _walletField(),
               SizedBox(height: AppBottomSheet.fieldVerticalGap),
@@ -782,7 +782,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 56,
+                      height: AppBottomSheet.fieldHeight,
                       child: _amountField(),
                     ),
                   ),
@@ -791,7 +791,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                     child: Transform.translate(
                       offset: const Offset(0, -2),
                       child: Container(
-                      height: 51,
+                      height: AppBottomSheet.fieldHeight,
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
                       decoration: BoxDecoration(

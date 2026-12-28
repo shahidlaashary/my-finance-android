@@ -120,7 +120,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         Row(children: [
           Expanded(child: DropdownButtonFormField<String?>(value: _category, isExpanded: true,
             decoration: _dec('Category', Icons.category_outlined),
-            items: [DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'All Categories', 'All Categories'))),
+            items: [DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'All Categories', 'تمام زمرے'))),
               ..._categories.map((c) => DropdownMenuItem<String?>(value: c, child: Text(c, overflow: TextOverflow.ellipsis)))],
             onChanged: (v) => setState(() => _category = v))),
           const SizedBox(width: 10),
@@ -133,13 +133,13 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         Row(children: [
           Expanded(child: InkWell(onTap: () => _pickDate(true), borderRadius: BorderRadius.circular(12),
             child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'Start Date', 'Start Date'), style: const TextStyle(fontWeight: FontWeight.w600))]),
+              Row(children: [Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'Start Date', 'آغاز کی تاریخ'), style: const TextStyle(fontWeight: FontWeight.w600))]),
               const SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(_start), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
             ])))),
           const SizedBox(width: 12),
           Expanded(child: InkWell(onTap: () => _pickDate(false), borderRadius: BorderRadius.circular(12),
             child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'End Date', 'End Date'), style: const TextStyle(fontWeight: FontWeight.w600))]),
+              Row(children: [Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'End Date', 'اختتامی تاریخ'), style: const TextStyle(fontWeight: FontWeight.w600))]),
               const SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(_end), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
             ])))),
         ]),
@@ -148,12 +148,12 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
           AttachmentSection(ownerType: 'budget', ownerId: _savedBudgetId!),
           const SizedBox(height: 12),
           FilledButton(onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: Text(appText(context, 'Done', 'Done'))),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: Text(appText(context, 'Done', 'مکمل'))),
         ] else ...[
           const SizedBox(height: 16),
           FilledButton(onPressed: _saving ? null : _save,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Create Budget', 'Create Budget'))),
+            child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Create Budget', 'بجٹ بنائیں'))),
         ],
       ]),
     ));

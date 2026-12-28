@@ -158,7 +158,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
       if (value.isNotEmpty) details.add((entry.value, entry.key));
     }
     final photoPath = artist['photo_path']?.toString();
-    showModalBottomSheet<void>(
+    AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true, isScrollControlled: true, showDragHandle: true,
       builder: (sheet) => SafeArea(child: SizedBox(

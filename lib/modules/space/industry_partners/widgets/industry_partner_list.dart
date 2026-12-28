@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -13,7 +13,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
     required List<(String, String)> fields,
   }) async {
     if (!mounted) return;
-    await BottomSheet.show<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

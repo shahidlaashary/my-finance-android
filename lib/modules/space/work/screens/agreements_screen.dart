@@ -1823,7 +1823,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   Row(children: [
                     Expanded(child: Text('Select Release',
                       style: Theme.of(context).textTheme.titleMedium)),
-                    IconButton(tooltip: 'Close',
+                    IconButton(tooltip: appText(context, 'Close', 'Close'),
                       onPressed: () => Navigator.pop(sheetContext),
                       icon: const Icon(Icons.close)),
                   ]),
@@ -1831,7 +1831,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     controller: searchController,
                     onChanged: (_) => setSheetState(() {}),
                     decoration: InputDecoration(
-                      hintText: 'Search release or artist...',
+                      hintText: appText(context, 'Search release or artist...', 'Search release or artist...'),
                       prefixIcon: const Icon(Icons.search),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                       isDense: true,
@@ -1900,7 +1900,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         labelText: label, border: const OutlineInputBorder(), isDense: true,
         suffixIcon: releaseSearch
             ? IconButton(
-                tooltip: 'Select Release',
+                tooltip: appText(context, 'Select Release', 'Select Release'),
                 onPressed: _saving ? null : () => _selectAgreementRelease(controller),
                 icon: const Icon(Icons.search),
               )

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 const double _vendorFieldHeight = 48;
@@ -69,7 +70,7 @@ Future<bool?> showEStampVendorEditor({
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
           contentPadding: const EdgeInsets.all(12),
-          title: Text(existing == null ? 'Add Vendor' : 'Edit Vendor'),
+          title: Text(existing == null ? appText(context, 'Add Vendor', 'Add Vendor') : appText(context, 'Edit Vendor', 'Edit Vendor')),
           content: SizedBox(
             width: 420,
             child: Form(
@@ -163,7 +164,7 @@ Future<bool?> showEStampVendorEditor({
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(appText(context, 'Cancel', 'Cancel')),
             ),
             FilledButton(
               onPressed: () async {
@@ -211,19 +212,19 @@ Future<bool?> showEStampVendorEditor({
                   await showDialog<void>(
                     context: dialogContext,
                     builder: (errorContext) => AlertDialog(
-                      title: const Text('Unable to save vendor'),
+                      title: Text(appText(context, 'Unable to save vendor', 'Unable to save vendor')),
                       content: Text(message),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(errorContext),
-                          child: const Text('OK'),
+                          child: Text(appText(context, 'OK', 'OK')),
                         ),
                       ],
                     ),
                   );
                 }
               },
-              child: const Text('Save'),
+              child: Text(appText(context, 'Save', 'Save')),
             ),
           ],
         ),

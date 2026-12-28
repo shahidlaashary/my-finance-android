@@ -743,7 +743,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             Expanded(child: Text(row['display_name']?.toString() ?? _t('Audio track'),
               maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w800))),
-            IconButton(tooltip: 'Preview track', onPressed: () async {
+            IconButton(tooltip: appText(context, 'Preview track', 'Preview track'), onPressed: () async {
               await _player.stop();
               await _player.play(DeviceFileSource(row['file_path'].toString()));
             }, icon: const Icon(Icons.play_arrow_rounded)),
@@ -791,9 +791,9 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
           Row(children: [
             Expanded(child: Text('Volume ${(gain * 100).round()}%',
               style: const TextStyle(fontSize: 12))),
-            IconButton(tooltip: 'Mute', onPressed: () => _toggle(index, 'muted'),
+            IconButton(tooltip: appText(context, 'Mute', 'Mute'), onPressed: () => _toggle(index, 'muted'),
               icon: Icon(Icons.volume_off, color: row['muted'] == 1 ? Theme.of(context).colorScheme.tertiary : null)),
-            IconButton(tooltip: 'Solo', onPressed: () => _toggle(index, 'solo'),
+            IconButton(tooltip: appText(context, 'Solo', 'Solo'), onPressed: () => _toggle(index, 'solo'),
               icon: Icon(Icons.headphones, color: row['solo'] == 1 ? Theme.of(context).colorScheme.primary : null)),
           ]),
           Slider(value: gain.clamp(0, 2).toDouble(), min: 0, max: 2,

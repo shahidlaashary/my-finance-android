@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import '../services/catalog_reports_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
@@ -63,7 +64,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         margin: EdgeInsets.zero,
         child: Padding(
           padding: EdgeInsets.all(14),
-          child: Text('No royalty records available yet.'),
+          child: Text(appText(context, 'No royalty records available yet.', 'No royalty records available yet.')),
         ),
       );
     }
@@ -92,10 +93,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Catalog Reports'),
+      title: Text(appText(context, 'Catalog Reports', 'Catalog Reports')),
       actions: [
         IconButton(
-          tooltip: 'Refresh reports',
+          tooltip: appText(context, 'Refresh reports', 'Refresh reports'),
           onPressed: _refresh,
           icon: const Icon(Icons.refresh_rounded),
         ),
@@ -112,7 +113,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             child: TextButton.icon(
               onPressed: _refresh,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Unable to load reports. Retry'),
+              label: Text(appText(context, 'Unable to load reports. Retry', 'Unable to load reports. Retry')),
             ),
           );
         }
@@ -160,7 +161,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: EdgeInsets.all(14),
-                    child: Text('No catalog releases have been added yet.'),
+                    child: Text(appText(context, 'No catalog releases have been added yet.', 'No catalog releases have been added yet.')),
                   ),
                 )
               else
@@ -169,13 +170,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   child: ListTile(
                     dense: true,
                     leading: const Icon(Icons.album_outlined),
-                    title: Text(row['title']?.toString() ?? 'Untitled release',
+                    title: Text(row['title']?.toString() ?? appText(context, 'Untitled release', 'Untitled release'),
                       maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text(
                       '${row['release_type'] ?? 'Release'} • ${row['artist_name'] ?? 'No main artist'} • ${row['track_count'] ?? 0} tracks',
                       maxLines: 2, overflow: TextOverflow.ellipsis,
                     ),
-                    trailing: Text(row['upc']?.toString().isNotEmpty == true ? 'UPC' : 'No UPC'),
+                    trailing: Text(row['upc']?.toString().isNotEmpty == true ? 'UPC' : appText(context, 'No UPC', 'No UPC')),
                   ),
                 )),
               const SizedBox(height: 8),

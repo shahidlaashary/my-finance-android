@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/rights/services/rights_reports_service.dart';
@@ -45,7 +46,7 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(title: Text(widget.title), actions: [
-      IconButton(tooltip: 'Refresh reports', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
+      IconButton(tooltip: appText(context, 'Refresh reports', 'Refresh reports'), onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
     ]),
     body: FutureBuilder<RightsReportSummary>(
       future: _future,
@@ -55,13 +56,13 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
         }
         if (snapshot.hasError) {
           return Center(child: TextButton.icon(onPressed: _refresh,
-            icon: const Icon(Icons.refresh_rounded), label: const Text('Unable to load reports. Retry')));
+            icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Unable to load reports. Retry', 'Unable to load reports. Retry'))));
         }
         final data = snapshot.data!;
         return RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24), children: [
-            Text('Rights overview', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(appText(context, 'Rights overview', 'Rights overview'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 9),
             _metric(context, 'Rights holders', data.holders, Icons.people_outline_rounded),
             const SizedBox(height: 7),
@@ -77,10 +78,10 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
             const SizedBox(height: 7),
             _metric(context, 'Evidence records', data.evidenceItems, Icons.attach_file_rounded),
             const SizedBox(height: 18),
-            Text('Recent claim evidence', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(appText(context, 'Recent claim evidence', 'Recent claim evidence'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             if (data.recentEvidence.isEmpty)
-              const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('No claim evidence has been attached yet.')))
+              const Card(child: Padding(padding: EdgeInsets.all(14), child: Text(appText(context, 'No claim evidence has been attached yet.', 'No claim evidence has been attached yet.'))))
             else
               ...data.recentEvidence.map((item) => Card(
                 margin: const EdgeInsets.only(bottom: 7),

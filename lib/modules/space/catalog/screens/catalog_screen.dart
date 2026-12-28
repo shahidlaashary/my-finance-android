@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -200,7 +201,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
             title: const Text('Royalty Records'),
             actions: [
               IconButton(
-                tooltip: searchOpen ? 'Close search' : 'Search Royalty Records',
+                tooltip: searchOpen ? appText(context, 'Close search', 'Close search') : appText(context, 'Search Royalty Records', 'Search Royalty Records'),
                 icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
                 onPressed: toggleSearch,
               ),
@@ -372,7 +373,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
       appBar: host.showAppBar ? SpaceAppBar(
         leading: showBackButton
             ? IconButton(
-                tooltip: 'Back',
+                tooltip: appText(context, 'Back', 'Back'),
                 icon: const Icon(Icons.arrow_back),
                 onPressed: canGoBack
                     ? goBack
@@ -380,18 +381,18 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
               )
             : null,
         automaticallyImplyLeading: false,
-        title: Text(activeTabName == 'Artists' ? 'Creators' : activeTabName),
+        title: Text(appText(context, activeTabName == 'Artists' ? 'Creators' : activeTabName, activeTabName == 'Artists' ? 'Creators' : activeTabName)),
         actions: [
           if (activeTabName != 'Royalties' || activeTabName == 'Royalty Records')
             IconButton(
-              tooltip: searchOpen ? 'Close search' : 'Search $activeTabName',
+              tooltip: searchOpen ? appText(context, 'Close search', 'Close search') : '${appText(context, 'Search', 'Search')} $activeTabName',
               icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
               onPressed: toggleSearch,
             ),
           ...(activeTabName == 'Artists'
                 ? [
                     IconButton(
-                      tooltip: 'Add Creator',
+                      tooltip: appText(context, 'Add Creator', 'Add Creator'),
                       icon: const Icon(Icons.add),
                       onPressed: () => openEmptyEntry('Artist'),
                     ),
@@ -399,7 +400,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                 : activeTabName == 'Compositions'
                 ? [
                     IconButton(
-                      tooltip: 'Add Composition',
+                      tooltip: appText(context, 'Add Composition', 'Add Composition'),
                       icon: const Icon(Icons.add),
                       onPressed: () => openEmptyEntry('Composition'),
                     ),
@@ -407,7 +408,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                 : activeTabName == 'Releases'
                 ? [
                     IconButton(
-                      tooltip: 'Add Release',
+                      tooltip: appText(context, 'Add Release', 'Add Release'),
                       icon: const Icon(Icons.add),
                       onPressed: () => openEmptyEntry('Release'),
                     ),
@@ -415,12 +416,12 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                 : activeTabName == 'Royalties'
                 ? [
                     IconButton(
-                      tooltip: 'Royalty records',
+                      tooltip: appText(context, 'Royalty records', 'Royalty records'),
                       icon: const Icon(Icons.receipt_long_outlined),
                       onPressed: openRoyaltyRecordsRoot,
                     ),
                     IconButton(
-                      tooltip: 'Category Link',
+                      tooltip: appText(context, 'Category Link', 'Category Link'),
                       icon: const Icon(Icons.link_rounded),
                       onPressed: () => showDialog<void>(
                         context: context,
@@ -433,12 +434,12 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                         ),
                       ),
                     ),
-                    IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
+                    IconButton(tooltip: appText(context, 'Add Royalty', 'Add Royalty'), icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
                   ]
                 : activeTabName == 'Royalty Records'
                 ? [
                     IconButton(
-                      tooltip: searchOpen ? 'Close search' : 'Search Royalty Records',
+                      tooltip: searchOpen ? appText(context, 'Close search', 'Close search') : appText(context, 'Search Royalty Records', 'Search Royalty Records'),
                       icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
                       onPressed: toggleSearch,
                     ),
@@ -446,7 +447,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                 : activeTabName == 'Stores / Platforms'
                 ? [
                     IconButton(
-                      tooltip: 'Distribution Integrations',
+                      tooltip: appText(context, 'Distribution Integrations', 'Distribution Integrations'),
                       icon: const Icon(Icons.tune),
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                         builder: (_) => DistributionManagementScreen(
@@ -456,7 +457,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                       )),
                     ),
                     IconButton(
-                      tooltip: 'Add Platform',
+                      tooltip: appText(context, 'Add Platform', 'Add Platform'),
                       icon: const Icon(Icons.add),
                       onPressed: () => openEmptyEntry('Platform'),
                     ),
@@ -546,11 +547,11 @@ Future<void> openPlusSheet({int initialIndex = 2}) async {
     };
     await showCatalogPlusSheet(
       context: context,
-      title: 'Add to Catalog',
+      title: appText(context, 'Add to Catalog', 'Add to Catalog'),
       initialIndex: initialIndex,
       actions: actions.entries.map((entry) => CatalogPlusAction(
-        label: entry.key == 'Artist' ? 'Creator' : entry.key,
-        title: 'Add ${entry.key == 'Artist' ? 'Creator' : entry.key}',
+        label: appText(context, entry.key == 'Artist' ? 'Creator' : entry.key, entry.key == 'Artist' ? 'Creator' : entry.key),
+        title: '${appText(context, 'Add', 'Add')} ${appText(context, entry.key == 'Artist' ? 'Creator' : entry.key, entry.key == 'Artist' ? 'Creator' : entry.key)}',
         icon: entry.value,
         formBuilder: (formContext) {
           final save = (Map<String, Object?> values) async {
@@ -710,7 +711,7 @@ class CatalogScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: SpaceAppBar(title: const Text('Catalog')),
+      appBar: SpaceAppBar(title: Text(appText(context, 'Catalog', 'Catalog'))),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
         itemCount: _entries.length + 1,
@@ -740,9 +741,9 @@ class CatalogScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Catalog Reports', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                            Text(appText(context, 'Catalog Reports', 'Catalog Reports'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 2),
-                            Text('Detailed reports for your catalog', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                            Text(appText(context, 'Detailed reports for your catalog', 'Detailed reports for your catalog'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                           ],
                         ),
                       ),
@@ -777,9 +778,9 @@ class CatalogScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(entry.title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(appText(context, entry.title, entry.title), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                           const SizedBox(height: 2),
-                          Text(entry.subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                          Text(appText(context, entry.subtitle, entry.subtitle), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                         ],
                       ),
                     ),

@@ -645,12 +645,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   @override
   Widget build(BuildContext context) {
-    final appTheme = Theme.of(context);
-    final royaltyInputTheme = AppBottomSheet.fieldDecorationTheme(context);
-    return Theme(
-      data: appTheme.copyWith(inputDecorationTheme: royaltyInputTheme),
-      child: Form(
-    key: _formKey,
+    return Form(
+      key: _formKey,
     child: Column(children: [
       Expanded(child: ListView(
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 10),
@@ -721,7 +717,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         )),
       ),
     ]),
-      ),
     );
   }
 }

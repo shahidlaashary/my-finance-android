@@ -298,9 +298,6 @@ class AssetsScreenState extends State<AssetsScreen> {
     final saved = await AppBottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
-      maxHeightFactor: .80,
-      keyboardHeightFactor: .95,
-      cornerRadius: 24,
       builder: (_) => AssetPurchaseEntryForm(asset: asset),
     );
 

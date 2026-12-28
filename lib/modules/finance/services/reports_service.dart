@@ -602,6 +602,55 @@ class ReportsService {
   }
 
   // --------------------------------------------------
+  // ACCRUED LOAN INTEREST (NON-CASH INCOME / EXPENSE)
+  // --------------------------------------------------
+
+  /// Period ke accrued loan interest ko cash transactions se alag report karta hai.
+  /// Loan Given interest income hota hai; Loan Taken interest expense hota hai.
+  Future<List<Map<String, dynamic>>> getLoanInterestReport({
+    required DateTime startDate,
+    required DateTime endDate,
+    String? currency,
+  }) async {
+    _validateDateRange(startDate, endDate);
+    final db = await _database;
+    final conditions = <String>[
+      "la.action_type = 'interest'",
+      'la.action_date >= ?',
+      'la.action_date < ?',
+    ];
+    final arguments = <Object?>[_date(startDate), _nextDate(endDate)];
+    if (currency != null && currency.isNotEmpty) {
+      conditions.add('UPPER(l.currency) = ?');
+      arguments.add(currency.toUpperCase());
+    }
+    final rows = await db.rawQuery('''
+      SELECT
+        UPPER(COALESCE(l.currency, 'PKR')) AS currency,
+        l.loan_type AS loan_type,
+        SUM(la.amount) AS total,
+        COUNT(la.id) AS entry_count
+      FROM loan_adjustments la
+      INNER JOIN loans l ON l.id = la.loan_id
+      WHERE ${conditions.join(' AND ')}
+      GROUP BY UPPER(COALESCE(l.currency, 'PKR')), l.loan_type
+      ORDER BY currency ASC, l.loan_type ASC
+    ''', arguments);
+    return rows.map((row) {
+      final isGiven = row['loan_type']?.toString() == 'given';
+      return {
+        'currency': row['currency'],
+        'loan_type': row['loan_type'],
+        'report_type': isGiven ? 'interest_income' : 'interest_expense',
+        'label': isGiven ? 'Accrued Interest Income' : 'Accrued Interest Expense',
+        'total': _number(row['total']),
+        'entry_count': (row['entry_count'] as num?)?.toInt() ?? 0,
+        'cash_effect': 0.0,
+      };
+    }).toList();
+  }
+
+  // --------------------------------------------------
   // HELPER
   // --------------------------------------------------
 

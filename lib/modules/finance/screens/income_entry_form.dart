@@ -180,11 +180,11 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     return null;
   }
 
-  InputDecoration decoration(String label, {IconData? icon}) {
+  InputDecoration decoration(String label, {IconData? icon, bool multiline = false}) {
     return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon),
-    ));
+    ), multiline: multiline);
   }
 
   Future<void> _pickDate() async {
@@ -750,7 +750,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     return TextFormField(
       controller: noteController,
       maxLines: 2,
-      decoration: decoration('Notes (Optional)', icon: Icons.notes_rounded).copyWith(
+      decoration: decoration('Notes (Optional)', icon: Icons.notes_rounded, multiline: true).copyWith(
         suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
@@ -1039,7 +1039,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildDateTimeRecurringBox(),
-            SizedBox(height: 14),
+            SizedBox(height: AppBottomSheet.fieldVerticalGap),
             if (isTransfer) ...[
               Row(
                 children: [
@@ -1054,14 +1054,14 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 56,
+                      height: AppBottomSheet.fieldHeight,
                       child: _amountField(),
                     ),
                   ),
                   SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: SizedBox(
-                      height: 56,
+                      height: AppBottomSheet.fieldHeight,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(

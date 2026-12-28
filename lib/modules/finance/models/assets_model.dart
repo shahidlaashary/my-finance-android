@@ -11,6 +11,7 @@ class AssetsModel {
   final int? partyId;
   final String currency;
   final int? linkedLoanId;
+  final String description;
   final String notes;
   final bool isSold;
   final bool includeInConsolidatedBalance;
@@ -40,7 +41,7 @@ class AssetsModel {
     required this.purchasePrice, required this.currentValue,
     required this.purchaseDate, required this.walletId,
     this.paymentType = 'Wallet', this.partyId, this.currency = 'PKR',
-    this.linkedLoanId, this.notes = '', this.isSold = false,
+    this.linkedLoanId, this.description = '', this.notes = '', this.isSold = false,
     this.saleDate, this.salePrice, this.saleWalletId,
     this.saleWalletAmount, this.saleWalletCurrency = 'PKR', this.saleExchangeRate = 1.0, this.saleIsManualRate = false,
     this.saleRateSource = 'Unknown', this.saleBaseCurrencyAtTime, this.saleBaseExchangeRate,
@@ -67,6 +68,7 @@ class AssetsModel {
     partyId: (map['party_id'] as num?)?.toInt(),
     currency: (map['currency'] ?? 'PKR').toString().toUpperCase(),
     linkedLoanId: (map['linked_loan_id'] as num?)?.toInt(),
+    description: (map['description'] ?? '').toString(),
     notes: (map['notes'] ?? '').toString(),
     isSold: (map['is_sold'] as num?)?.toInt() == 1,
     includeInConsolidatedBalance: (map['include_in_consolidated_balance'] as num?)?.toInt() == 1,
@@ -97,7 +99,7 @@ class AssetsModel {
     'purchase_price': purchasePrice, 'current_value': currentValue,
     'purchase_date': purchaseDate.toIso8601String(), 'wallet_id': walletId,
     'payment_type': paymentType, 'party_id': partyId, 'currency': currency.toUpperCase(),
-    'linked_loan_id': linkedLoanId, 'notes': notes,
+    'linked_loan_id': linkedLoanId, 'description': description, 'notes': notes,
     'is_sold': isSold ? 1 : 0, 'include_in_consolidated_balance': includeInConsolidatedBalance ? 1 : 0, 'sale_date': saleDate?.toIso8601String(),
     'sale_price': salePrice, 'sale_wallet_id': saleWalletId,
     'sale_wallet_amount': saleWalletAmount, 'sale_wallet_currency': saleWalletCurrency.toUpperCase(),
@@ -117,7 +119,7 @@ class AssetsModel {
     int? id, String? name, String? category, double? purchasePrice,
     double? currentValue, DateTime? purchaseDate, int? walletId,
     String? paymentType, int? partyId, String? currency, int? linkedLoanId,
-    String? notes, bool? isSold, bool? includeInConsolidatedBalance, Object? saleDate = _unset,
+    String? description, String? notes, bool? isSold, bool? includeInConsolidatedBalance, Object? saleDate = _unset,
     Object? salePrice = _unset, Object? saleWalletId = _unset,
     Object? saleWalletAmount = _unset, String? saleWalletCurrency, double? saleExchangeRate, bool? saleIsManualRate,
     String? salePaymentType, String? saleRateSource, Object? saleBaseCurrencyAtTime = _unset,
@@ -133,7 +135,8 @@ class AssetsModel {
     purchaseDate: purchaseDate ?? this.purchaseDate, walletId: walletId ?? this.walletId,
     paymentType: paymentType ?? this.paymentType,
     partyId: partyId ?? this.partyId, currency: currency ?? this.currency,
-    linkedLoanId: linkedLoanId ?? this.linkedLoanId, notes: notes ?? this.notes,
+    linkedLoanId: linkedLoanId ?? this.linkedLoanId,
+    description: description ?? this.description, notes: notes ?? this.notes,
     isSold: isSold ?? this.isSold,
     includeInConsolidatedBalance: includeInConsolidatedBalance ?? this.includeInConsolidatedBalance,
     saleDate: identical(saleDate, _unset) ? this.saleDate : saleDate as DateTime?,

@@ -72,7 +72,7 @@ class _StatsScreenState extends State<StatsScreen> {
     switch (_period) {
       case 'This Week':
         final today = DateTime(now.year, now.month, now.day);
-        return today.subtract(Duration(days: today.weekday - DateTime.monday));
+        return today.subtract(const Duration(days: 6));
       case 'Last Month':
         return DateTime(now.year, now.month - 1, 1);
       case 'This Year':

@@ -506,8 +506,36 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   Widget _dateField(TextEditingController controller, String label,
       {bool required = false}) {
-    final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
+    final hasError =
+        _showValidationErrors && required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
+    return Padding(
+      padding: EdgeInsets.zero,
+      child: TextFormField(
+        controller: controller,
+        readOnly: true,
+        onTap: () => _pickDate(controller),
+        decoration: AppBottomSheet.fieldDecoration(
+          context,
+          InputDecoration(
+            labelText: hasError
+                ? appText(context, 'Required', 'ضروری ہے')
+                : appText(context, label, label),
+            labelStyle: hasError ? TextStyle(color: errorColor) : null,
+            floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+            errorStyle: const TextStyle(height: 0, fontSize: 0),
+            hintText: appText(context, 'MM/DD/YYYY', 'MM/DD/YYYY'),
+            suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
+          ),
+        ),
+        validator: (value) =>
+            required && (value == null || value.trim().isEmpty)
+                ? 'Required'
+                : null,
+      ),
+    );
+  }
+
   Widget _artistField(
     TextEditingController controller,
     String label, {

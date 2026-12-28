@@ -97,6 +97,12 @@ abstract final class AppBottomSheet {
             : screenHeight * .70;
 
         Widget content = builder(sheetContext);
+        content = Theme(
+          data: Theme.of(sheetContext).copyWith(
+            inputDecorationTheme: fieldDecorationTheme(sheetContext),
+          ),
+          child: content,
+        );
         if (!manageKeyboardInsets) {
           content = MediaQuery(
             data: media.copyWith(viewInsets: EdgeInsets.zero),

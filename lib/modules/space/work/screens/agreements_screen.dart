@@ -425,7 +425,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               value: 'edit',
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.edit_outlined, size: 18),
-                                SizedBox(width: 10),
+                                SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                                 Text(_agreementUiText(appText(context, "Edit", "Edit"), 'ترمیم کریں')),
                               ]),
                             ),
@@ -433,7 +433,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               value: 'share',
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.share_outlined, size: 18),
-                                SizedBox(width: 10),
+                                SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                                 Text(_agreementUiText(appText(context, "Share PDF", "Share PDF"), 'PDF شیئر کریں')),
                               ]),
                             ),
@@ -442,7 +442,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 value: 'reinstate',
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(Icons.restore_rounded, size: 18),
-                                  SizedBox(width: 10),
+                                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                                   Text(_agreementUiText(appText(context, "Reinstate", "Reinstate"), 'بحال کریں')),
                                 ]),
                               )
@@ -451,7 +451,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 value: 'terminate',
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(Icons.block_outlined, size: 18),
-                                  SizedBox(width: 10),
+                                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                                   Text(_agreementUiText(appText(context, "Terminate", "Terminate"), 'ختم کریں')),
                                 ]),
                               ),
@@ -459,7 +459,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               value: 'delete',
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.delete_outline_rounded, size: 18),
-                                SizedBox(width: 10),
+                                SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                                 Text(_agreementUiText(appText(context, "Delete", "Delete"), 'حذف کریں')),
                               ]),
                             ),
@@ -529,7 +529,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                     }
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 CompactDropdownButtonFormField<String>(
                   value: selectedReason,
                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
@@ -1832,7 +1832,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       prefixIcon: const Icon(Icons.search),
                     )),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                   Expanded(child: filtered.isEmpty
                     ? const Center(child: Text('No releases found'))
                     : ListView.separated(
@@ -2639,7 +2639,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             if (optional && controller.text.isNotEmpty)
               IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(controller.clear)),
             const Icon(Icons.calendar_month_outlined),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
           ]),
         )),
         validator: required ? (value) => value == null || value.trim().isEmpty ? 'Required' : null : null,
@@ -2859,7 +2859,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         description: 'E-stamp agreement',
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(
                       child: _agreementModeCard(
                         format: 'General',
@@ -2870,7 +2870,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   ],
                 ),
                 if (_agreementMode.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                 Row(
                   children: [
                     Expanded(
@@ -2886,7 +2886,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         },
                       )),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
                     Expanded(
                       child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                         openBelow: true,
@@ -2919,7 +2919,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (_agreementMode.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
             Text(appText(context, "Select a Format to open its form.", "Select a Format to open its form."), textAlign: TextAlign.center),
           ]))
         else ...[
@@ -2954,7 +2954,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   },
                 )),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
               Expanded(child: TextFormField(
                 controller: _stampAmount,
                 onChanged: (_) { if (mounted) setState(() {}); },
@@ -2989,7 +2989,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     }
                   },
                 ))),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
               ],
               Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                 value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
@@ -3014,7 +3014,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   suffixIcon: Icon(Icons.calendar_today_outlined),
                 )),
               )),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
               Expanded(child: TextFormField(
                 controller: _stampValidity,
                 onChanged: (_) { if (mounted) setState(() {}); },
@@ -3162,7 +3162,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 _dateField(_firstPartySignedController, 'First Party Signed', optional: true),
               ],
             ])),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _field(_partyTwo, 'Second Party'),
               if (_stageTwo) ...[
@@ -3212,7 +3212,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(
               child: CompactDropdownButtonFormField<String>(
                 value: selectedTerm,
@@ -3228,7 +3228,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _dateField(_agreementDate, 'Agreement Date', required: true)),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
             Expanded(child: _dateField(_end, 'End / Expiry Date', optional: true)),
           ]),
         ),
@@ -3286,7 +3286,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         )),
         ],
         ..._customFieldsForStage(_stageTwo ? 'Stage 2' : 'Stage 1'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: OutlinedButton.icon(
             onPressed: _previewing ? null : _previewAgreement,
@@ -3495,7 +3495,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       onChanged: (_) => setState(() {}),
       decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Signature name", "Signature name"),)),
     ),
-    const SizedBox(height: 10),
+    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
     RepaintBoundary(
       key: _typeKey,
       child: Container(
@@ -3696,7 +3696,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
   Widget _drawPanel() => Column(mainAxisSize: MainAxisSize.min, children: [
     Text(appText(context, "Sign inside the box using your finger or stylus.", "Sign inside the box using your finger or stylus.")),
-    const SizedBox(height: 10),
+    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
     Container(
       height: 170, width: double.infinity,
       decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
@@ -3762,7 +3762,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
   Widget _capturePanel() => Column(mainAxisSize: MainAxisSize.min, children: [
     Text(appText(context, "Capture a signature on paper. Use dark ink and plain paper for best results.", "Capture a signature on paper. Use dark ink and plain paper for best results.")),
-    const SizedBox(height: 10),
+    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
     Container(
       height: 170, width: double.infinity, alignment: Alignment.center,
       decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
@@ -3911,7 +3911,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
           _signatureModeChip(2, 'Capture', Icons.camera_alt_outlined),
         ],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       if (_mode == 0) _drawPanel(),
       if (_mode == 1) _typePanel(),
       if (_mode == 2) _capturePanel(),

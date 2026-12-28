@@ -23,6 +23,7 @@ class LoanEntryForm extends StatefulWidget {
 class _LoanEntryFormState extends State<LoanEntryForm> {
   final _key = GlobalKey<FormState>();
   final _amount = TextEditingController();
+  final _description = TextEditingController();
   final _notes = TextEditingController();
   final _picker = ImagePicker();
   final List<PlatformFile> _pdfs = [];
@@ -37,7 +38,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
   @override
   void _onAppDataChanged() { if (mounted) _load(preserveSelections: true); }
-  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _amount.dispose(); _notes.dispose(); super.dispose(); }
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _amount.dispose(); _description.dispose(); _notes.dispose(); super.dispose(); }
 
   Future<void> _load({bool preserveSelections = false}) async {
     final previousWalletId = _walletId;
@@ -119,7 +120,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     if ((_wallet?['currency']?.toString() ?? 'PKR').toUpperCase() != currency) { _msg('Select a $currency wallet.'); return; }
     setState(() => _saving = true);
     try {
-      final id = await LoansService.addLoan(LoansModel(partyId: _partyId, loanType: _type, amount: amount, remainingAmount: amount, walletId: _walletId!, currency: currency, lendingDate: DateFormat('yyyy-MM-dd').format(_date), dueDate: DateFormat('yyyy-MM-dd').format(_due), notes: _notes.text.trim(), createdAt: DateTime.now().toIso8601String()));
+      final id = await LoansService.addLoan(LoansModel(partyId: _partyId, loanType: _type, amount: amount, remainingAmount: amount, walletId: _walletId!, currency: currency, lendingDate: DateFormat('yyyy-MM-dd').format(_date), dueDate: DateFormat('yyyy-MM-dd').format(_due), description: _description.text.trim(), notes: _notes.text.trim(), createdAt: DateTime.now().toIso8601String()));
       if (_image != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: _image!.path, originalFileName: _image!.name);
       for (final f in _pdfs) { if (f.path != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: f.path!, originalFileName: f.name); }
       if (!mounted) return;
@@ -212,6 +213,12 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
           final n = double.tryParse(v?.trim() ?? '');
           return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'درست رقم درج کریں۔') : null;
         },
+      ),
+      const SizedBox(height: 12),
+      TextFormField(
+        controller: _description,
+        maxLines: 1,
+        decoration: _dec(appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'), icon: Icons.description_outlined),
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<int>(

@@ -16,7 +16,6 @@ extension LabelDetails on IndustryPartnersSectionState {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheet) => SafeArea(
         child: SizedBox(
           height: MediaQuery.sizeOf(sheet).height * .72,
@@ -74,7 +73,6 @@ extension LabelsRead on IndustryPartnersSectionState {
     AppBottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
-      showDragHandle: true,
       builder: (sheet) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

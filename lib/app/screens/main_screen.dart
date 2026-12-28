@@ -85,7 +85,47 @@ class _MainScreenState extends State<MainScreen> {
     AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
-      builder: (context) => const PlusActionSheet(),
+      builder: (context) => AppBottomSheet.tabbed(
+        context: context,
+        title: appText(context, 'Add', 'Add'),
+        tabs: [
+          AppBottomSheetTab(
+            label: appText(context, 'Income', 'آمدنی'),
+            title: appText(context, 'Add Income', 'آمدنی شامل کریں'),
+            icon: Icons.south_west_rounded,
+            color: Theme.of(context).colorScheme.secondary,
+            builder: (_) => const IncomeEntryForm(key: ValueKey('Income')),
+          ),
+          AppBottomSheetTab(
+            label: appText(context, 'Expense', 'اخراجات'),
+            title: appText(context, 'Add Expense', 'اخراجات شامل کریں'),
+            icon: Icons.north_east_rounded,
+            color: Theme.of(context).colorScheme.error,
+            builder: (_) => const ExpenseEntryForm(key: ValueKey('Expense')),
+          ),
+          AppBottomSheetTab(
+            label: appText(context, 'Transfer', 'منتقلی'),
+            title: appText(context, 'Add Transfer', 'رقم منتقل کریں'),
+            icon: Icons.swap_horiz_rounded,
+            color: Theme.of(context).colorScheme.primary,
+            builder: (_) => const TransferEntryForm(key: ValueKey('Transfer')),
+          ),
+          AppBottomSheetTab(
+            label: appText(context, 'Loan', 'قرض'),
+            title: appText(context, 'Add Loan', 'قرض شامل کریں'),
+            icon: Icons.handshake_outlined,
+            color: Theme.of(context).colorScheme.tertiary,
+            builder: (_) => const LoanEntryForm(key: ValueKey('Loan')),
+          ),
+          AppBottomSheetTab(
+            label: appText(context, 'Asset', 'اثاثہ'),
+            title: appText(context, 'Add Asset', 'اثاثہ شامل کریں'),
+            icon: Icons.real_estate_agent_outlined,
+            color: Theme.of(context).colorScheme.primary,
+            builder: (_) => const AssetPurchaseEntryForm(key: ValueKey('Asset')),
+          ),
+        ],
+      ),
     );
   }
 
@@ -341,129 +381,6 @@ class _MainScreenState extends State<MainScreen> {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================================
-// Plus button ke options ka panel
-// ============================================================
-
-/// Plus action sheet mein app ke quick actions display karta hai.
-class PlusActionSheet extends StatefulWidget {
-  const PlusActionSheet({super.key});
-
-  @override
-  State<PlusActionSheet> createState() => _PlusActionSheetState();
-}
-
-class _PlusActionSheetState extends State<PlusActionSheet> {
-  String selectedType = 'Expense';
-  void _selectType(String type) {
-    setState(() => selectedType = type);
-  }
-
-  String _sheetTitle(BuildContext context) {
-    switch (selectedType) {
-      case 'Income':
-        return appText(context, 'Add Income', 'آمدنی شامل کریں');
-      case 'Expense':
-        return appText(context, 'Add Expense', 'اخراجات شامل کریں');
-      case 'Transfer':
-        return appText(context, 'Add Transfer', 'رقم منتقل کریں');
-      case 'Loan':
-        return appText(context, 'Add Loan', 'قرض شامل کریں');
-      case 'Asset':
-        return appText(context, 'Add Asset', 'اثاثہ شامل کریں');
-      default:
-        return appText(context, 'Add Income', 'آمدنی شامل کریں');
-    }
-  }
-
-  Widget _buildQuickEntryForm() {
-    switch (selectedType) {
-      case 'Income':
-        return const IncomeEntryForm(key: ValueKey('Income'));
-      case 'Expense':
-        return const ExpenseEntryForm(key: ValueKey('Expense'));
-      case 'Transfer':
-        return const TransferEntryForm(key: ValueKey('Transfer'));
-      case 'Loan':
-        return const LoanEntryForm(key: ValueKey('Loan'));
-      case 'Asset':
-        return const AssetPurchaseEntryForm(key: ValueKey('Asset'));
-      default:
-        return const IncomeEntryForm(key: ValueKey('Income'));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-              children: [
-                AppBottomSheet.header(
-                  title: _sheetTitle(context),
-                  onClose: () => Navigator.pop(context),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 0),
-                  child: Row(children: [
-                    _transactionTab(title: appText(context, 'Income', 'آمدنی'), value: 'Income', icon: Icons.south_west_rounded, color: Theme.of(context).colorScheme.secondary),
-                    const SizedBox(width: 4),
-                    _transactionTab(title: appText(context, 'Expense', 'اخراجات'), value: 'Expense', icon: Icons.north_east_rounded, color: Theme.of(context).colorScheme.error),
-                    const SizedBox(width: 4),
-                    _transactionTab(title: appText(context, 'Transfer', 'منتقلی'), value: 'Transfer', icon: Icons.swap_horiz_rounded, color: Theme.of(context).colorScheme.primary),
-                    const SizedBox(width: 4),
-                    _transactionTab(title: appText(context, 'Loan', 'قرض'), value: 'Loan', icon: Icons.handshake_outlined, color: Theme.of(context).colorScheme.tertiary),
-                    const SizedBox(width: 4),
-                    _transactionTab(title: appText(context, 'Asset', 'اثاثہ'), value: 'Asset', icon: Icons.real_estate_agent_outlined, color: Theme.of(context).colorScheme.primary),
-                  ]),
-                ),
-                const SizedBox(height: 8),
-                Expanded(child: _buildQuickEntryForm()),
-              ],
-            );;
-  }
-
-  Widget _transactionTab({
-    required String title,
-    required IconData icon,
-    required Color color,
-    required String value,
-  }) {
-    final selected = selectedType == value;
-    return Expanded(
-      child: InkWell(
-        onTap: () => _selectType(value),
-        borderRadius: BorderRadius.circular(12),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          height: 38,
-          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 1),
-          decoration: BoxDecoration(
-            color: selected ? color.withValues(alpha: 0.11) : Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? color : Theme.of(context).colorScheme.outlineVariant,
-              width: selected ? 1.4 : 1,
-            ),
-          ),
-          child: Transform.translate(
-            offset: const Offset(0, -1.5),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 21, color: selected ? color : Theme.of(context).hintColor),
-                const SizedBox(height: 0.5),
-                Text(title, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800,
-                    color: selected ? color : Theme.of(context).hintColor)),
-              ],
-            ),
           ),
         ),
       ),

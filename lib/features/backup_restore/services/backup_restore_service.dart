@@ -58,10 +58,12 @@ class BackupRestoreService {
       await aiMusicDatabase.copy(p.join(work.path, _aiMusicDatabaseFileName));
 
       final managedMedia = await StorageManager().rootDirectory;
-      await _copyDirectory(
-        managedMedia,
-        Directory(p.join(work.path, 'managed_media')),
-      );
+      final managedMediaBackup = Directory(p.join(work.path, 'managed_media'));
+      if (await managedMedia.exists()) {
+        await _copyDirectory(managedMedia, managedMediaBackup);
+      } else {
+        await managedMediaBackup.create(recursive: true);
+      }
 
       // The fresh backup format captures the complete app-owned Documents tree.
       final documents = await getApplicationDocumentsDirectory();
@@ -167,6 +169,9 @@ class BackupRestoreService {
       final aiMusicDatabaseFile = File(p.join(staging.path, _aiMusicDatabaseFileName));
       final spaceDirectory = Directory(p.join(staging.path, 'workspace'));
       final workspaceDatabaseFile = File(p.join(spaceDirectory.path, 'workspace.db'));
+      final appDocumentsSource = Directory(p.join(staging.path, 'app_documents'));
+      final appSupportSource = Directory(p.join(staging.path, 'app_support'));
+      final managedMediaSource = Directory(p.join(staging.path, 'managed_media'));
       final preferencesFile = File(p.join(staging.path, 'preferences.json'));
       if (!await manifestFile.exists() || !await financeFile.exists() ||
           !await aiMusicDatabaseFile.exists() || !await spaceDirectory.exists() ||
@@ -200,14 +205,11 @@ class BackupRestoreService {
       final stagedDatabase = File('${staging.path}/${_databaseFileName}');
 
       final documents = await getApplicationDocumentsDirectory();
-      final appDocumentsSource = Directory(p.join(staging.path, 'app_documents'));
       final previousDocuments = Directory('${documents.path}_restore_previous');
       final support = await getApplicationSupportDirectory();
-      final appSupportSource = Directory(p.join(staging.path, 'app_support'));
       final previousSupportData = Directory(p.join(staging.path, 'support_restore_previous'));
       final previousPreferences = await _readPreferences();
       final managedMediaDestination = await StorageManager().rootDirectory;
-      final managedMediaSource = Directory(p.join(staging.path, 'managed_media'));
       final previousManagedMedia = Directory('${managedMediaDestination.path}_restore_previous');
 
       await FinanceDB.instance.close();

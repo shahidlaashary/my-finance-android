@@ -2143,12 +2143,8 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   @override
   Widget build(BuildContext context) {
-    final appTheme = Theme.of(context);
-    final catalogInputTheme = AppBottomSheet.fieldDecorationTheme(context);
-    return Theme(
-      data: appTheme.copyWith(inputDecorationTheme: catalogInputTheme),
-      child: Form(
-    key: _formKey,
+    return Form(
+      key: _formKey,
     child: Column(children: [
       Expanded(child: widget.kind == 'Artist'
           ? ListView(
@@ -2174,7 +2170,6 @@ class _CatalogFormsState extends State<CatalogForms> {
           label: Text(_saving ? appText(context, 'Saving…', 'محفوظ کیا جا رہا ہے…') : widget.isEditing ? appText(context, 'Save changes', 'تبدیلیاں محفوظ کریں') : '${appText(context, 'Save', 'محفوظ کریں')} ${widget.kind}'),
         ))),
     ]),
-      ),
     );
   }
 }

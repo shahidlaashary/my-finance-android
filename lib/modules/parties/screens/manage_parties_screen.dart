@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:image_picker/image_picker.dart';
@@ -206,8 +206,9 @@ class _ManagePartiesState extends State<ManageParties> {
       Expanded(child: a), const SizedBox(width: 7), Expanded(child: b),
     ]);
 
-    final saved = await AppFormSheet.show<bool>(
-      context: context, isScrollControlled: true, useSafeArea: true,
+    final saved = await BottomSheet.show<bool>(
+      context: context,
+      useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -243,7 +244,7 @@ class _ManagePartiesState extends State<ManageParties> {
           return Form(
                 key: formKey,
                 child: Column(children: [
-                  AppFormSheetHeader(
+                  BottomSheet.header(
                     title: party == null ? appText(context, 'Add New Party', 'نئی پارٹی شامل کریں') : appText(context, 'Edit Party', 'پارٹی میں ترمیم کریں'),
                     onClose: () => Navigator.pop(sheetContext, false),
 
@@ -264,7 +265,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 visualDensity: VisualDensity.compact,
                                 constraints: const BoxConstraints.tightFor(width: 28, height: 28),
                                 icon: Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
-                                onPressed: () => AppBottomSheet.show<void>(
+                                onPressed: () => BottomSheet.show<void>(
                                   context: context, showDragHandle: true,
                                   builder: (photoContext) => SafeArea(child: Wrap(children: [
                                     ListTile(leading: Icon(Icons.photo_library_outlined), title: Text(appText(context, 'Choose from Gallery', 'گیلری سے منتخب کریں')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.gallery); }),
@@ -540,7 +541,7 @@ class _ManagePartiesState extends State<ManageParties> {
     final id = (party['id'] as num).toInt();
     final loans = await PartyService.getLoansForParty(id);
     if (!mounted) return;
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,

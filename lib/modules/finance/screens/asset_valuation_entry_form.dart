@@ -28,7 +28,7 @@ class _AssetValuationEntryFormState extends State<AssetValuationEntryForm> {
   Future<void> _save() async {
     final value = double.tryParse(_value.text.trim());
     if (value == null || !value.isFinite || value < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid current value.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Enter a valid current value.', 'Enter a valid current value.'))));
       return;
     }
     if (widget.asset.id == null) return;

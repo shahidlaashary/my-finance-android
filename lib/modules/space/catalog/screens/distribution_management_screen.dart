@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import '../services/distribution_management_service.dart';
@@ -77,7 +78,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, MediaQuery.viewInsetsOf(context).bottom + 20),
         child: Form(key: form, child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(row == null ? (method == 'direct' ? 'Store Integration' : 'Distributor Integration') : 'Edit Integration',
+            Text(row == null ? (method == 'direct' ? appText(context, 'Store Integration', 'Store Integration') : appText(context, 'Distributor Integration', 'Distributor Integration')) : appText(context, 'Edit Integration', 'Edit Integration'),
               style: Theme.of(context).textTheme.titleLarge),
             if (providers.isNotEmpty)
               Builder(builder: (context) {
@@ -92,21 +93,21 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(capability.label, style: Theme.of(context).textTheme.titleSmall),
+                    Text(appText(context, capability.label, capability.label), style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 4),
-                    Text(capability.description, style: Theme.of(context).textTheme.bodySmall),
+                    Text(appText(context, capability.description, capability.description), style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 4),
-                    Text('API status: ${capability.directApiStatus}',
+                    Text('${appText(context, 'API status', 'API status')}: ${capability.directApiStatus}',
                         style: Theme.of(context).textTheme.bodySmall),
                   ]),
                 );
               }),
             DropdownButtonFormField<String>(
               value: provider.isEmpty ? null : provider,
-              decoration: InputDecoration(labelText: method == 'direct' ? 'Store / Platform' : 'Distributor'),
+              decoration: InputDecoration(labelText: method == 'direct' ? appText(context, 'Store / Platform', 'Store / Platform') : appText(context, 'Distributor', 'Distributor')),
               items: providers.map((p) => DropdownMenuItem(value: p['id'].toString(), child: Text(p['name'].toString()))).toList(),
               onChanged: (v) => refresh(() => provider = v ?? ''),
-              validator: (v) => v == null ? 'Select a provider' : null,
+              validator: (v) => v == null ? appText(context, 'Select a provider', 'Select a provider') : null,
             ),
             if (method == 'distributor') ...[
               const SizedBox(height: 12),
@@ -136,7 +137,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               ),
             ],
             TextFormField(controller: name, decoration: InputDecoration(labelText: appText(context, 'Integration Name', 'Integration Name')),
-              validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null),
+              validator: (v) => (v ?? '').trim().isEmpty ? appText(context, 'Required', 'Required') : null),
             TextFormField(controller: account, decoration: InputDecoration(labelText: appText(context, 'Account / Partner Name', 'Account / Partner Name'))),
             TextFormField(controller: url, decoration: InputDecoration(labelText: appText(context, 'API Base URL', 'API Base URL')), keyboardType: TextInputType.url),
             DropdownButtonFormField<String>(
@@ -149,31 +150,31 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               ],
               onChanged: (v) => refresh(() => auth = v ?? 'api_key'),
             ),
-            TextFormField(controller: client, decoration: const InputDecoration(labelText: 'Client ID / Public Key')),
-            TextFormField(controller: scopes, decoration: const InputDecoration(labelText: 'OAuth Scopes', hintText: 'Separate multiple scopes with spaces')),
+            TextFormField(controller: client, decoration: InputDecoration(labelText: appText(context, 'Client ID / Public Key', 'Client ID / Public Key'))),
+            TextFormField(controller: scopes, decoration: InputDecoration(labelText: appText(context, 'OAuth Scopes', 'OAuth Scopes'), hintText: appText(context, 'Separate multiple scopes with spaces', 'Separate multiple scopes with spaces'))),
             const Divider(height: 24),
             Text(appText(context, 'Authorization & API Credentials', 'Authorization & API Credentials'), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 6),
             if (auth == 'oauth2') ...[
-              TextFormField(controller: authorizationUrl, decoration: const InputDecoration(labelText: 'Authorization URL'), keyboardType: TextInputType.url),
-              TextFormField(controller: tokenUrl, decoration: const InputDecoration(labelText: 'Token URL'), keyboardType: TextInputType.url),
-              TextFormField(controller: redirectUri, decoration: const InputDecoration(labelText: 'Redirect / Callback URI'), keyboardType: TextInputType.url),
-              TextFormField(controller: clientSecret, obscureText: true, decoration: const InputDecoration(labelText: 'Client Secret', helperText: 'Leave blank to keep the previously saved secret.')),
+              TextFormField(controller: authorizationUrl, decoration: InputDecoration(labelText: appText(context, 'Authorization URL', 'Authorization URL')), keyboardType: TextInputType.url),
+              TextFormField(controller: tokenUrl, decoration: InputDecoration(labelText: appText(context, 'Token URL', 'Token URL')), keyboardType: TextInputType.url),
+              TextFormField(controller: redirectUri, decoration: InputDecoration(labelText: appText(context, 'Redirect / Callback URI', 'Redirect / Callback URI')), keyboardType: TextInputType.url),
+              TextFormField(controller: clientSecret, obscureText: true, decoration: InputDecoration(labelText: appText(context, 'Client Secret', 'Client Secret'), helperText: appText(context, 'Leave blank to keep the previously saved secret.', 'Leave blank to keep the previously saved secret.'))),
             ],
             if (auth == 'api_key')
-              TextFormField(controller: apiKey, obscureText: true, decoration: const InputDecoration(labelText: 'API Key / Access Token', helperText: 'Stored in encrypted device secure storage; leave blank to keep the saved value.')),
+              TextFormField(controller: apiKey, obscureText: true, decoration: InputDecoration(labelText: appText(context, 'API Key / Access Token', 'API Key / Access Token'), helperText: appText(context, 'Stored in encrypted device secure storage; leave blank to keep the saved value.', 'Stored in encrypted device secure storage; leave blank to keep the saved value.'))),
             if (auth == 'basic') ...[
-              TextFormField(controller: username, decoration: const InputDecoration(labelText: 'Username', helperText: 'Leave blank to keep the saved value.')),
-              TextFormField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Password', helperText: 'Leave blank to keep the saved password.')),
+              TextFormField(controller: username, decoration: InputDecoration(labelText: appText(context, 'Username', 'Username'), helperText: appText(context, 'Leave blank to keep the saved value.', 'Leave blank to keep the saved value.'))),
+              TextFormField(controller: password, obscureText: true, decoration: InputDecoration(labelText: appText(context, 'Password', 'Password'), helperText: appText(context, 'Leave blank to keep the saved password.', 'Leave blank to keep the saved password.'))),
             ],
             if (auth == 'custom') ...[
-              TextFormField(controller: apiKey, obscureText: true, decoration: const InputDecoration(labelText: 'Provider Secret / Token', helperText: 'Stored in encrypted device secure storage.')),
-              TextFormField(controller: authorizationUrl, decoration: const InputDecoration(labelText: 'Authorization Endpoint (if required)'), keyboardType: TextInputType.url),
-              TextFormField(controller: tokenUrl, decoration: const InputDecoration(labelText: 'Token Endpoint (if required)'), keyboardType: TextInputType.url),
-              TextFormField(controller: redirectUri, decoration: const InputDecoration(labelText: 'Callback URI (if required)'), keyboardType: TextInputType.url),
+              TextFormField(controller: apiKey, obscureText: true, decoration: InputDecoration(labelText: appText(context, 'Provider Secret / Token', 'Provider Secret / Token'), helperText: appText(context, 'Stored in encrypted device secure storage.', 'Stored in encrypted device secure storage.'))),
+              TextFormField(controller: authorizationUrl, decoration: InputDecoration(labelText: appText(context, 'Authorization Endpoint (if required)', 'Authorization Endpoint (if required)')), keyboardType: TextInputType.url),
+              TextFormField(controller: tokenUrl, decoration: InputDecoration(labelText: appText(context, 'Token Endpoint (if required)', 'Token Endpoint (if required)')), keyboardType: TextInputType.url),
+              TextFormField(controller: redirectUri, decoration: InputDecoration(labelText: appText(context, 'Callback URI (if required)', 'Callback URI (if required)')), keyboardType: TextInputType.url),
             ],
             SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Enable connection', 'Enable connection')), value: enabled, onChanged: (v) => refresh(() => enabled = v)),
-            const Text('API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.', style: TextStyle(fontSize: 12)),
+            Text(appText(context, 'API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.', 'API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.'), style: TextStyle(fontSize: 12)),
             const SizedBox(height: 12),
             FilledButton(onPressed: providers.isEmpty ? null : () async {
               if (!form.currentState!.validate()) return;
@@ -200,19 +201,19 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     final rows = _rows.where((r) => r['method'] == method).toList();
     return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Icon(icon), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium), Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+        Text(appText(context, title, title), style: Theme.of(context).textTheme.titleMedium), Text(appText(context, subtitle, subtitle), style: Theme.of(context).textTheme.bodySmall),
       ])), IconButton(tooltip: appText(context, 'Add Integration', 'Add Integration'), onPressed: () => _edit(method), icon: const Icon(Icons.add))]),
       if (rows.isEmpty) Text(appText(context, 'No integrations added yet.', 'No integrations added yet.')),
       ...rows.map((r) => ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.hub_outlined),
         title: Text(r['name'].toString()),
-        subtitle: Text('Integration Pending • ${r['is_enabled'] == 1 ? 'Enabled' : 'Disabled'}'),
+        subtitle: Text('${appText(context, 'Integration Pending', 'Integration Pending')} • ${r['is_enabled'] == 1 ? appText(context, 'Enabled', 'Enabled') : appText(context, 'Disabled', 'Disabled')}'),
         onTap: () => _edit(method, r),
         trailing: PopupMenuButton<String>(onSelected: (v) async {
           if (v == 'edit') await _edit(method, r);
           if (v == 'delete') { await _service.delete(r['id'].toString()); await _load(); }
-        }, itemBuilder: (_) => const [
-          PopupMenuItem(value: 'edit', child: Text('Edit')),
-          PopupMenuItem(value: 'delete', child: Text('Delete')),
+        }, itemBuilder: (_) => [
+          PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
+          PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
         ]),
       )),
     ])));
@@ -256,7 +257,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               children: [
                 Text(appText(context, 'Distribution Routes', 'Distribution Routes'),
                     style: Theme.of(context).textTheme.titleLarge),
-                Text(release['title']?.toString() ?? 'Release',
+                Text(release['title']?.toString() ?? appText(context, 'Release', 'Release'),
                     style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 12),
                 Expanded(
@@ -278,7 +279,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                                 child: ListTile(
                                   leading: const Icon(Icons.info_outline),
                                   title: Text(platform['name'].toString()),
-                                  subtitle: Text(capability.label + ' • Not eligible for release delivery routing'),
+                                  subtitle: Text('${appText(context, capability.label, capability.label)} • ${appText(context, 'Not eligible for release delivery routing', 'Not eligible for release delivery routing')}'),
                                 ),
                               );
                             }
@@ -316,8 +317,8 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                                     const SizedBox(height: 8),
                                     DropdownButtonFormField<String>(
                                       value: selectedExists ? selected : null,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Integration Profile (optional)'),
+                                      decoration: InputDecoration(
+                                        labelText: appText(context, 'Integration Profile (optional)', 'Integration Profile (optional)')),
                                       items: available.map((row) =>
                                         DropdownMenuItem(
                                           value: row['id'].toString(),
@@ -327,11 +328,11 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                                         connections[platformId] = value;
                                       }),
                                       hint: Text(available.isEmpty
-                                        ? 'No enabled matching integration'
-                                        : 'Select integration'),
+                                        ? appText(context, 'No enabled matching integration', 'No enabled matching integration')
+                                         : appText(context, 'Select integration', 'Select integration')),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text('Status: Awaiting Backend',
+                                    Text('${appText(context, 'Status', 'Status')}: ${appText(context, 'Awaiting Backend', 'Awaiting Backend')}',
                                       style: Theme.of(context).textTheme.bodySmall),
                                   ],
                                 ),
@@ -361,11 +362,11 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                     if (sheet.mounted) Navigator.pop(sheet);
                     if (mounted) {
                       ScaffoldMessenger.of(this.context).showSnackBar(
-                        const SnackBar(content: Text('Distribution routes saved. Backend delivery is not connected yet.')),
+                        SnackBar(content: Text(appText(context, 'Distribution routes saved. Backend delivery is not connected yet.', 'Distribution routes saved. Backend delivery is not connected yet.'))),
                       );
                     }
                   },
-                  child: const Text('Save Distribution Routes'),
+                  child: Text(appText(context, 'Save Distribution Routes', 'Save Distribution Routes')),
                 ),
               ],
             ),
@@ -382,20 +383,20 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Release Distribution Routes',
+            Text(appText(context, 'Release Distribution Routes', 'Release Distribution Routes'),
               style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
-            Text('Choose Direct Store Integration or Distributor / Aggregator separately for each selected store. This is outside the Release Form.',
+            Text(appText(context, 'Choose Direct Store Integration or Distributor / Aggregator separately for each selected store. This is outside the Release Form.', 'Choose Direct Store Integration or Distributor / Aggregator separately for each selected store. This is outside the Release Form.'),
               style: Theme.of(context).textTheme.bodySmall),
             const Divider(height: 16),
             if (_releases.isEmpty)
-              const Text('No releases available yet.')
+              Text(appText(context, 'No releases available yet.', 'No releases available yet.'))
             else
               ..._releases.map((release) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.album_outlined),
-                title: Text(release['title']?.toString() ?? 'Untitled Release'),
-                subtitle: Text('Release #${release['release_number'] ?? ''}'),
+                title: Text(release['title']?.toString() ?? appText(context, 'Untitled Release', 'Untitled Release')),
+                subtitle: Text('${appText(context, 'Release', 'Release')} #${release['release_number'] ?? ''}'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _configureReleaseRoutes(release),
               )),
@@ -427,7 +428,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'Track the saved delivery route for each release and store. Status changes require the secure backend.',
+              appText(context, 'Track the saved delivery route for each release and store. Status changes require the secure backend.', 'Track the saved delivery route for each release and store. Status changes require the secure backend.'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
@@ -435,7 +436,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               spacing: 8,
               runSpacing: 8,
               children: statuses.entries.map((entry) => Chip(
-                label: Text('${entry.value}: ${counts[entry.key]}'),
+                label: Text('${appText(context, entry.value, entry.value)}: ${counts[entry.key]}'),
                 visualDensity: VisualDensity.compact,
               )).toList(),
             ),
@@ -444,18 +445,18 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               Text(appText(context, 'No delivery routes have been configured yet.', 'No delivery routes have been configured yet.'))
             else
               ..._deliveryRows.map((row) {
-                final status = statuses[row['delivery_status']] ?? 'Unknown';
+                final status = statuses[row['delivery_status']] ?? appText(context, 'Unknown', 'Unknown');
                 final method = row['delivery_method'] == 'distributor'
-                    ? 'Distributor'
-                    : 'Direct';
+                    ? appText(context, 'Distributor', 'Distributor')
+                    : appText(context, 'Direct', 'Direct');
                 final integration = row['integration_name']?.toString();
                 return ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.outbox_outlined),
-                  title: Text(row['platform_name']?.toString() ?? 'Store'),
+                  title: Text(row['platform_name']?.toString() ?? appText(context, 'Store', 'Store')),
                   subtitle: Text(
-                    '${row['release_title'] ?? 'Release'} • $method'
+                    '${row['release_title'] ?? appText(context, 'Release', 'Release')} • $method'
                     '${integration == null ? '' : ' • $integration'}'
                     ' • $status',
                   ),
@@ -474,15 +475,15 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Delivery History & Attempt Logs',
+            Text(appText(context, 'Delivery History & Attempt Logs', 'Delivery History & Attempt Logs'),
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'Each backend submission attempt will be recorded here with its status and response. No attempt is created until a real submission is made.',
+              appText(context, 'Each backend submission attempt will be recorded here with its status and response. No attempt is created until a real submission is made.', 'Each backend submission attempt will be recorded here with its status and response. No attempt is created until a real submission is made.'),
               style: Theme.of(context).textTheme.bodySmall),
             const Divider(height: 20),
             if (_attemptRows.isEmpty)
-              const Text('No delivery attempts recorded yet.')
+              Text(appText(context, 'No delivery attempts recorded yet.', 'No delivery attempts recorded yet.'))
             else
               ..._attemptRows.map((row) {
                 final failed = row['status'] == 'failed';
@@ -494,7 +495,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                   leading: Icon(failed ? Icons.error_outline : Icons.history),
                   title: Text('${row['platform_name']} • ${row['release_title']}'),
                   subtitle: Text(
-                    'Attempt #${row['attempt_number']} • ${row['status']}'
+                    '${appText(context, 'Attempt', 'Attempt')} #${row['attempt_number']} • ${appText(context, row['status'].toString(), row['status'].toString())}'
                     '${detail != null && detail.isNotEmpty ? ' • $detail' : ''}'
                     '${response != null && response.isNotEmpty ? ' • $response' : ''}',
                   ),
@@ -522,11 +523,11 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         Text(appText(context, 'Provider Types & Capabilities', 'Provider Types & Capabilities'),
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
-        Text('$eligible release destinations are eligible for delivery routing. Direct API availability is not assumed; each provider must be verified.',
+        Text('$eligible ${appText(context, 'release destinations are eligible for delivery routing. Direct API availability is not assumed; each provider must be verified.', 'release destinations are eligible for delivery routing. Direct API availability is not assumed; each provider must be verified.')}',
             style: Theme.of(context).textTheme.bodySmall),
         if (special.isNotEmpty) ...[
           const Divider(height: 20),
-          Text('Special-purpose platforms',
+          Text(appText(context, 'Special-purpose platforms', 'Special-purpose platforms'),
               style: Theme.of(context).textTheme.titleSmall),
           ...special.map((p) {
             final capability = DistributionProviderCapability.store(
@@ -538,16 +539,16 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               leading: Icon(capability.role == DistributionProviderRole.discovery
                   ? Icons.manage_search_outlined : Icons.graphic_eq_outlined),
               title: Text(p['name'].toString()),
-              subtitle: Text('${capability.label} • Not a standard release-delivery destination'),
+              subtitle: Text('${appText(context, capability.label, capability.label)} • ${appText(context, 'Not a standard release-delivery destination', 'Not a standard release-delivery destination')}'),
             );
           }),
         ],
         const Divider(height: 20),
-        const ListTile(
+        ListTile(
           dense: true, contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.local_shipping_outlined),
-          title: Text('Distributor / Aggregator'),
-          subtitle: Text('One distributor integration can deliver to the stores supported by that distributor.'),
+          title: Text(appText(context, 'Distributor / Aggregator', 'Distributor / Aggregator')),
+          subtitle: Text(appText(context, 'One distributor integration can deliver to the stores supported by that distributor.', 'One distributor integration can deliver to the stores supported by that distributor.')),
         ),
       ],
     )));
@@ -558,15 +559,15 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     appBar: SpaceAppBar(title: Text(appText(context, 'Distribution Integrations', 'Distribution Integrations'))),
     body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
       onRefresh: _load, child: ListView(padding: const EdgeInsets.all(12), children: [
-        const Text('Set up how releases will be delivered. Both methods remain available for selection.'),
+        Text(appText(context, 'Set up how releases will be delivered. Both methods remain available for selection.', 'Set up how releases will be delivered. Both methods remain available for selection.')),
         const SizedBox(height: 12),
         _providerCapabilities(),
         _releaseRoutingSection(),
         _deliveryQueueSection(),
         _deliveryHistorySection(),
-        _methodCard('Store Integration', 'Connect a store/platform through its supported API or partner access.', 'direct', Icons.api_outlined),
-        _methodCard('Distributor Integration', 'Connect a distributor or aggregator account.', 'distributor', Icons.local_shipping_outlined),
-        const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.'))),
+        _methodCard(appText(context, 'Store Integration', 'Store Integration'), appText(context, 'Connect a store/platform through its supported API or partner access.', 'Connect a store/platform through its supported API or partner access.'), 'direct', Icons.api_outlined),
+        _methodCard(appText(context, 'Distributor Integration', 'Distributor Integration'), appText(context, 'Connect a distributor or aggregator account.', 'Connect a distributor or aggregator account.'), 'distributor', Icons.local_shipping_outlined),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Text(appText(context, 'Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.', 'Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.')))),
       ]),
     ),
   );

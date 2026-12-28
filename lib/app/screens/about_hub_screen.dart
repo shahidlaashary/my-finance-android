@@ -48,12 +48,12 @@ class AboutHubScreen extends StatelessWidget {
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 11)),
             const SizedBox(height: 4),
-            Text('© ${DateTime.now().year} My Finance. All rights reserved.',
+            Text('© ${DateTime.now().year} My Finance. ${appText(context, 'All rights reserved.', 'All rights reserved.')}',
               textAlign: TextAlign.center,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 10)),
             const SizedBox(height: 3),
-            Text('Made in Pakistan by Shahid Laashary',
+            Text(appText(context, 'Made in Pakistan by Shahid Laashary', 'Made in Pakistan by Shahid Laashary'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 10, fontWeight: FontWeight.w600)),
@@ -198,15 +198,15 @@ class _StoragePageState extends State<_StoragePage>{
   Future<void> _refresh()async{setState((){_loading=true;_dbBytes=0;_attachmentBytes=0;_attachmentFiles=0;_error=null;});await _load();}
   Future<void> _load()async{try{final dbDir=await getDatabasesPath();final dbPath=p.join(dbDir,'finance.db');final dbFile=File(dbPath);final docs=await getApplicationDocumentsDirectory();final attach=Directory(p.join(docs.path,'my_finance_attachments'));final bytes=await _folderSize(attach);if(mounted)setState(()=>_dbPath=dbPath);if(mounted)setState(()=>_attachmentPath=attach.path);if(await dbFile.exists())_dbBytes=await dbFile.length();_attachmentBytes=bytes;}catch(e){_error=e.toString();}finally{if(mounted)setState(()=>_loading=false);}}
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Storage Information", "Storage Information")),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),body:_loading?const Center(child:CircularProgressIndicator()):ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,18,AppPagePadding.defaultHorizontal,18),children:[
-    if(_error!=null)Text('Could not read storage information: $_error'),
+    if(_error!=null)Text('${appText(context, 'Could not read storage information', 'Could not read storage information')}: $_error'),
     _SectionTitle('Storage Summary'),_InfoLine('Database size',_size(_dbBytes)),_InfoLine('Attachments size',_size(_attachmentBytes)),_InfoLine('Attachment files','$_attachmentFiles'),_InfoLine('Total measured size',_size(_dbBytes+_attachmentBytes)),
     const SizedBox(height:16),_SectionTitle('Database Storage'),_BodyText('Financial records are stored in the app’s local SQLite database.'),_PathCard(path:_dbPath??'Not available'),
     const SizedBox(height:16),_SectionTitle('Attachments Storage'),_BodyText('Photos and documents attached to records are stored separately in the app documents folder.'),_PathCard(path:_attachmentPath??'Not available'),
     const SizedBox(height:16),const _BodyText('These figures cover the database file and the app attachment folder only. They do not include temporary files, cached files or backups exported to another location. Storage details are read-only here; no files are deleted from this screen.'),
   ]));
 }
-class _PathCard extends StatelessWidget{final String path;const _PathCard({required this.path});@override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(12),child:SelectableText(path,style:Theme.of(context).textTheme.bodySmall)));}
+class _PathCard extends StatelessWidget{final String path;const _PathCard({required this.path});@override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(12),child:SelectableText(path == 'Not available' ? appText(context, 'Not available', 'Not available') : path,style:Theme.of(context).textTheme.bodySmall)));}
 class _SectionTitle extends StatelessWidget{final String text;const _SectionTitle(this.text);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(top:14,bottom:7),child:Text(appText(context, text, text),style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w800)));}
-class _BodyText extends StatelessWidget{final String text;const _BodyText(this.text);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Text(text,style:Theme.of(context).textTheme.bodyMedium?.copyWith(height:1.5)));}
+class _BodyText extends StatelessWidget{final String text;const _BodyText(this.text);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Text(appText(context, text, text),style:Theme.of(context).textTheme.bodyMedium?.copyWith(height:1.5)));}
 class _InfoLine extends StatelessWidget{final String label,value;const _InfoLine(this.label,this.value);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:Text(appText(context, label, label),style:const TextStyle(fontWeight:FontWeight.w600))),const SizedBox(width:12),Expanded(child:Text(value,textAlign:TextAlign.end))]));}
 class _BulletList extends StatelessWidget{final List<String> items;const _BulletList(this.items);@override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:items.map((s)=>Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(appText(context, "•  ", "•  ")),Expanded(child:Text(appText(context, s, s)))]))).toList());}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
@@ -93,19 +94,19 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
   }
 
   Widget _body() => ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 20), children: [
-    _toolCard(title: 'Media Library', description: 'Import and manage media files for fingerprinting.', icon: Icons.perm_media_outlined, onTap: () => _open('Media Library')),
+    _toolCard(title: appText(context, 'Media Library', 'Media Library'), description: appText(context, 'Import and manage media files for fingerprinting.', 'Import and manage media files for fingerprinting.'), icon: Icons.perm_media_outlined, onTap: () => _open('Media Library')),
     const SizedBox(height: 9),
-    _toolCard(title: 'Audio Match', description: 'Generate audio fingerprints and search for matching audio in your library.', icon: Icons.graphic_eq_rounded, onTap: () => _open('Audio Match')),
+    _toolCard(title: appText(context, 'Audio Match', 'Audio Match'), description: appText(context, 'Generate audio fingerprints and search for matching audio in your library.', 'Generate audio fingerprints and search for matching audio in your library.'), icon: Icons.graphic_eq_rounded, onTap: () => _open('Audio Match')),
     const SizedBox(height: 9),
-    _toolCard(title: 'Composition Match', description: 'Find potential composition matches across recordings.', icon: Icons.music_note_rounded, onTap: () => _open('Composition Match')),
+    _toolCard(title: appText(context, 'Composition Match', 'Composition Match'), description: appText(context, 'Find potential composition matches across recordings.', 'Find potential composition matches across recordings.'), icon: Icons.music_note_rounded, onTap: () => _open('Composition Match')),
     const SizedBox(height: 9),
-    _toolCard(title: 'Visual Match', description: 'Generate persistent video fingerprints and scan your imported video library.', icon: Icons.video_camera_back_outlined, onTap: () => _open('Visual Match')),
+    _toolCard(title: appText(context, 'Visual Match', 'Visual Match'), description: appText(context, 'Generate persistent video fingerprints and scan your imported video library.', 'Generate persistent video fingerprints and scan your imported video library.'), icon: Icons.video_camera_back_outlined, onTap: () => _open('Visual Match')),
     const SizedBox(height: 9),
-    _toolCard(title: 'Media Comparison', description: 'Compare two Audio, Video or Image files. Only comparison history is saved.', icon: Icons.compare_arrows_rounded, onTap: () => _open('Media Comparison')),
+    _toolCard(title: appText(context, 'Media Comparison', 'Media Comparison'), description: appText(context, 'Compare two Audio, Video or Image files. Only comparison history is saved.', 'Compare two Audio, Video or Image files. Only comparison history is saved.'), icon: Icons.compare_arrows_rounded, onTap: () => _open('Media Comparison')),
     const SizedBox(height: 9),
-    _toolCard(title: 'Reference Library', description: 'Browse and manage generated audio and visual fingerprints.', icon: Icons.inventory_2_outlined, onTap: () => _push(const ReferenceLibraryScreen())),
+    _toolCard(title: appText(context, 'Reference Library', 'Reference Library'), description: appText(context, 'Browse and manage generated audio and visual fingerprints.', 'Browse and manage generated audio and visual fingerprints.'), icon: Icons.inventory_2_outlined, onTap: () => _push(const ReferenceLibraryScreen())),
     const SizedBox(height: 9),
-    _toolCard(title: 'Content ID Manager', description: 'Manage processing, comparisons and reports.', icon: Icons.manage_accounts_outlined, onTap: () => _push(const ManagementScreen())),
+    _toolCard(title: appText(context, 'Content ID Manager', 'Content ID Manager'), description: appText(context, 'Manage processing, comparisons and reports.', 'Manage processing, comparisons and reports.'), icon: Icons.manage_accounts_outlined, onTap: () => _push(const ManagementScreen())),
   ]);
 
   @override
@@ -118,10 +119,10 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     }
     return Scaffold(
       appBar: SpaceAppBar(
-        title: const Text('Content ID'),
+        title: Text(appText(context, 'Content ID', 'Content ID')),
         actions: [
           IconButton(
-            tooltip: 'Management',
+            tooltip: appText(context, 'Management', 'Management'),
             onPressed: () => _push(const ManagementScreen()),
             icon: const Icon(Icons.manage_accounts_outlined),
           ),

@@ -149,7 +149,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(appText(context, 'Catalog could not be loaded', 'کیٹلاگ لوڈ نہیں ہو سکا')), const SizedBox(height: 8),
         Text(_error!, textAlign: TextAlign.center),
-        TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+        TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(appText(context, 'Retry', 'Retry'))),
       ]))));
     final issues = _missingUpc + _missingArtwork + _missingIsrc + _missingTracks;
     Widget healthRow(String label, int count, int total, IconData icon) {
@@ -183,29 +183,29 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
                   const SizedBox(width: 6),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center,
                     children: [Text('${item.count}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                      Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      Text(appText(context, item.title, item.title), maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant))])),
                   Icon(Icons.chevron_right_rounded, size: 15, color: colors.primary),
                 ]))));
           }),
         const SizedBox(height: 12),
         Row(children: [Expanded(child: Text(
-          issues == 0 ? 'No metadata issues detected' : '$issues metadata checks need attention',
+          issues == 0 ? appText(context, 'No metadata issues detected', 'No metadata issues detected') : '$issues ${appText(context, 'metadata checks need attention', 'metadata checks need attention')}',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
           Icon(issues == 0 ? Icons.check_circle_outline : Icons.health_and_safety_outlined,
             color: issues == 0 ? colors.tertiary : colors.error)]),
         const SizedBox(height: 8),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 1),
           child: Column(children: [
-            healthRow('Releases missing UPC', _missingUpc, _releases, Icons.qr_code_2),
-            healthRow('Releases missing artwork', _missingArtwork, _releases, Icons.image_outlined),
-            healthRow('Tracks missing ISRC', _missingIsrc, _releaseCount, Icons.fingerprint),
-            healthRow('Releases without tracks', _missingTracks, _releases, Icons.queue_music_outlined),
+            healthRow(appText(context, 'Releases missing UPC', 'Releases missing UPC'), _missingUpc, _releases, Icons.qr_code_2),
+            healthRow(appText(context, 'Releases missing artwork', 'Releases missing artwork'), _missingArtwork, _releases, Icons.image_outlined),
+            healthRow(appText(context, 'Tracks missing ISRC', 'Tracks missing ISRC'), _missingIsrc, _releaseCount, Icons.fingerprint),
+            healthRow(appText(context, 'Releases without tracks', 'Releases without tracks'), _missingTracks, _releases, Icons.queue_music_outlined),
           ]))),
         const SizedBox(height: 12),
         Row(children: [Expanded(child: Text(appText(context, 'Recent Activity', 'حالیہ سرگرمیاں'),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
-          TextButton(onPressed: _load, child: Text('Refresh'))]),
+          TextButton(onPressed: _load, child: Text(appText(context, 'Refresh', 'Refresh')))]),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(14),
           child: _activity.isEmpty
             ? Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: Text(appText(context, 'Your latest catalog activity will appear here.', 'آپ کی تازہ کیٹلاگ سرگرمی یہاں نظر آئے گی۔'))))

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:pdf/pdf.dart';
@@ -108,7 +109,7 @@ class _ManagementScreenState extends State<ManagementScreen>
       await _refreshDiagnostics();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Library batch failed: $error')),
+        SnackBar(content: Text('${appText(context, 'Library batch failed', 'Library batch failed')}: $error')),
       );
     } finally {
       if (mounted) setState(() {
@@ -135,10 +136,10 @@ class _ManagementScreenState extends State<ManagementScreen>
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
         build: (_) => [
-          pw.Text('Content ID Activity Report',
+          pw.Text(appText(context, 'Content ID Activity Report', 'Content ID Activity Report'),
               style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 5),
-          pw.Text('Generated: $generated',
+          pw.Text('${appText(context, 'Generated', 'Generated')}: $generated',
               style: const pw.TextStyle(fontSize: 9)),
           pw.SizedBox(height: 18),
           pw.Table(
@@ -155,7 +156,7 @@ class _ManagementScreenState extends State<ManagementScreen>
           ),
           if (comparisons.isNotEmpty) ...[
             pw.SizedBox(height: 18),
-            pw.Text('CONTENT ID COMPARISONS — FULL HISTORY',
+            pw.Text(appText(context, 'CONTENT ID COMPARISONS — FULL HISTORY', 'CONTENT ID COMPARISONS — FULL HISTORY'),
                 style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             pw.Table(
@@ -188,7 +189,7 @@ class _ManagementScreenState extends State<ManagementScreen>
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('PDF export failed: $error')),
+          SnackBar(content: Text('${appText(context, 'PDF export failed', 'PDF export failed')}: $error')),
         );
       }
     } finally {
@@ -233,18 +234,18 @@ class _ManagementScreenState extends State<ManagementScreen>
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Cancel processing job?'),
+            title: Text(appText(context, 'Cancel processing job?', 'Cancel processing job?')),
             content: const Text(
               'Processing stops at the next safe checkpoint. A native decode already in progress may finish first; no new fingerprint should be committed after cancellation.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Keep job'),
+                child: Text(appText(context, 'Keep job', 'Keep job')),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Cancel job'),
+                child: Text(appText(context, 'Cancel job', 'Cancel job')),
               ),
             ],
           ),
@@ -265,7 +266,7 @@ class _ManagementScreenState extends State<ManagementScreen>
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Queue action failed: $error')),
+        SnackBar(content: Text('${appText(context, 'Queue action failed', 'Queue action failed')}: $error')),
       );
     }
   }
@@ -342,12 +343,12 @@ class _ManagementScreenState extends State<ManagementScreen>
                 autofocus: true,
                 onChanged: (value) => setState(() => _queueSearchQuery = value),
                 decoration: InputDecoration(
-                  hintText: 'Search processing queue',
+                  hintText: appText(context, 'Search processing queue', 'Search processing queue'),
                   border: InputBorder.none,
                   suffixIcon: _queueSearchQuery.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear search',
+                          tooltip: appText(context, 'Clear search', 'Clear search'),
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () {
                             _queueSearchController.clear();
@@ -356,10 +357,10 @@ class _ManagementScreenState extends State<ManagementScreen>
                         ),
                 ),
               )
-            : const Text('Content ID Manager'),
+            : Text(appText(context, 'Content ID Manager', 'Content ID Manager')),
         actions: [
           IconButton(
-            tooltip: _queueSearchOpen ? 'Close queue search' : 'Search processing queue',
+            tooltip: _queueSearchOpen ? appText(context, 'Close queue search', 'Close queue search') : appText(context, 'Search processing queue', 'Search processing queue'),
             icon: Icon(_queueSearchOpen ? Icons.close_rounded : Icons.search_rounded),
             onPressed: () {
               setState(() {
@@ -374,7 +375,7 @@ class _ManagementScreenState extends State<ManagementScreen>
             },
           ),
           IconButton(
-            tooltip: 'Fingerprint Library',
+            tooltip: appText(context, 'Fingerprint Library', 'Fingerprint Library'),
             onPressed: _batchRunning ? null : _runLibraryBatch,
             icon: _batchRunning
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
@@ -388,7 +389,7 @@ class _ManagementScreenState extends State<ManagementScreen>
             Tab(
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: const Text('System'),
+                child: Text(appText(context, 'System', 'System')),
               ),
             ),
             const Tab(text: 'Processing Queue'),
@@ -413,7 +414,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                         _batchProgress = 'Stopping after current item…';
                       }),
                       icon: const Icon(Icons.stop_circle_outlined),
-                      label: const Text('Stop'),
+                      label: Text(appText(context, 'Stop', 'Stop')),
                     ),
                 ]),
               ),
@@ -451,7 +452,7 @@ class _ManagementScreenState extends State<ManagementScreen>
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16),
             children: [
-              Text('System health',
+              Text(appText(context, 'System health', 'System health'),
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
               _metric(context, 'Media records',
@@ -526,7 +527,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                     health.orphanedFingerprintArtifactPaths),
               ],
               const SizedBox(height: 12),
-              Text('Content ID activity',
+              Text(appText(context, 'Content ID activity', 'Content ID activity'),
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
               _metric(context, 'Active processing jobs',
@@ -540,7 +541,7 @@ class _ManagementScreenState extends State<ManagementScreen>
               Row(
                 children: [
                   Expanded(
-                    child: Text('Media library',
+                    child: Text(appText(context, 'Media library', 'Media library'),
                         style: Theme.of(context).textTheme.titleMedium),
                   ),
                   FilledButton.tonalIcon(
@@ -556,7 +557,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                         ? const SizedBox(width: 14, height: 14,
                             child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.picture_as_pdf_outlined, size: 16),
-                    label: Text(_exportingReport ? 'Preparing' : 'Export PDF'),
+                    label: Text(_exportingReport ? appText(context, 'Preparing', 'Preparing') : appText(context, 'Export PDF', 'Export PDF')),
                   ),
                 ],
               ),
@@ -567,13 +568,13 @@ class _ManagementScreenState extends State<ManagementScreen>
               _metric(context, 'Video', report.video.toString(),
                   Icons.video_library_outlined),
               const SizedBox(height: 12),
-              Text('Identification',
+              Text(appText(context, 'Identification', 'Identification'),
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
               _metric(context, 'Comparisons', report.comparisons.toString(),
                   Icons.compare_arrows_rounded),
               const SizedBox(height: 12),
-              Text('Recent Content ID comparisons',
+              Text(appText(context, 'Recent Content ID comparisons', 'Recent Content ID comparisons'),
                   style: Theme.of(context).textTheme.titleMedium),
               if (report.recentComparisons.isNotEmpty) ...[
                 const SizedBox(height: 9),
@@ -678,7 +679,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                             Icon(Icons.task_alt_rounded, size: 48,
                                 color: Theme.of(context).colorScheme.primary),
                             const SizedBox(height: 12),
-                            Text('No processing jobs yet',
+                            Text(appText(context, 'No processing jobs yet', 'No processing jobs yet'),
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 6),
@@ -700,7 +701,7 @@ class _ManagementScreenState extends State<ManagementScreen>
           );
         }
         if (visibleJobs.isEmpty) {
-          return const Center(child: Text('No matching processing jobs.'));
+          return Center(child: Text(appText(context, 'No matching processing jobs.', 'No matching processing jobs.')));
         }
         return RefreshIndicator(
           onRefresh: _refreshJobs,
@@ -739,12 +740,12 @@ class _ManagementScreenState extends State<ManagementScreen>
                               if (canRetry)
                                 const PopupMenuItem(
                                   value: 'retry',
-                                  child: Text('Return to queue'),
+                                  child: Text(appText(context, 'Return to queue', 'Return to queue')),
                                 ),
                               if (canCancel)
                                 const PopupMenuItem(
                                   value: 'cancel',
-                                  child: Text('Mark cancelled'),
+                                  child: Text(appText(context, 'Mark cancelled', 'Mark cancelled')),
                                 ),
                             ],
                           ),
@@ -829,7 +830,7 @@ class _ManagementScreenState extends State<ManagementScreen>
             FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(appText(context, 'Retry', 'Retry')),
             ),
           ],
         ),

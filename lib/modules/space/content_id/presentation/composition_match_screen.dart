@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
@@ -85,8 +86,8 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(
-      title: const Text('Composition Match'),
-      actions: [IconButton(tooltip: 'Refresh', onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh_rounded))],
+      title: Text(appText(context, 'Composition Match', 'Composition Match')),
+      actions: [IconButton(tooltip: appText(context, 'Refresh', 'Refresh'), onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh_rounded))],
     ),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
@@ -102,11 +103,11 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       const SizedBox(height: 90),
       Icon(Icons.error_outline_rounded, size: 42, color: Theme.of(context).colorScheme.error),
       const SizedBox(height: 12),
-      Text('Composition Match could not load', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+      Text(appText(context, 'Composition Match could not load', 'Composition Match could not load'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 6),
-      Text(_error ?? 'An unexpected error occurred.', textAlign: TextAlign.center),
+      Text(_error ?? appText(context, 'An unexpected error occurred.', 'An unexpected error occurred.'), textAlign: TextAlign.center),
       const SizedBox(height: 16),
-      Center(child: OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: const Text('Try again'))),
+      Center(child: OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Try again', 'Try again')))),
     ],
   );
 
@@ -116,14 +117,14 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
     children: [
       _intro(),
       const SizedBox(height: 16),
-      Text('Audio sources', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Text(appText(context, 'Audio sources', 'Audio sources'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
       Text('${_files.length} imported audio/video sources', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 9),
       if (_files.isEmpty)
-        const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('Import audio files in Media Library before running Composition Match.'))),
+        Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'Import audio files in Media Library before running Composition Match.', 'Import audio files in Media Library before running Composition Match.')))),
       if (_files.isNotEmpty && _files.where(_supports).isEmpty)
-        const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('No supported audio sources are available. Supported formats include MP3, OGG, WAV, M4A, AAC and FLAC.'))),
+        Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'No supported audio sources are available. Supported formats include MP3, OGG, WAV, M4A, AAC and FLAC.', 'No supported audio sources are available. Supported formats include MP3, OGG, WAV, M4A, AAC and FLAC.')))),
       ..._files.map(_fileTile),
       if (_busy) ...[
         const SizedBox(height: 12),
@@ -132,27 +133,27 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
           child: Row(children: [
             const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2)),
             const SizedBox(width: 11),
-            Expanded(child: Text(_progress ?? 'Analyzing composition…')),
+            Expanded(child: Text(_progress ?? appText(context, 'Analyzing composition…', 'Analyzing composition…'))),
           ]),
         )),
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton.icon(onPressed: () => setState(() => _cancel = true), icon: const Icon(Icons.stop_circle_outlined), label: const Text('Stop scan')),
+          child: TextButton.icon(onPressed: () => setState(() => _cancel = true), icon: const Icon(Icons.stop_circle_outlined), label: Text(appText(context, 'Stop scan', 'Stop scan'))),
         ),
       ],
       if (_summary != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_summary!, style: Theme.of(context).textTheme.bodySmall)),
       if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       if (_matches.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text('Potential composition matches (${_matches.length})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text('${appText(context, 'Potential composition matches', 'Potential composition matches')} (${_matches.length})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         ..._matches.map(_candidateTile),
       ],
       if (_summary != null && _matches.isEmpty)
-        const Card(margin: EdgeInsets.only(top: 10), child: Padding(padding: EdgeInsets.all(14), child: Text('No candidates crossed the current similarity threshold. This does not prove that the composition is original.'))),
+        Card(margin: const EdgeInsets.only(top: 10), child: Padding(padding: const EdgeInsets.all(14), child: Text(appText(context, 'No candidates crossed the current similarity threshold. This does not prove that the composition is original.', 'No candidates crossed the current similarity threshold. This does not prove that the composition is original.')))),
       if (_history.isNotEmpty) ...[
         const SizedBox(height: 18),
-        Text('Recent scans', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(appText(context, 'Recent scans', 'Recent scans'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 7),
         ..._history.take(5).map(_historyTile),
       ],
@@ -178,7 +179,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
           ),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Musical composition analysis', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(appText(context, 'Musical composition analysis', 'Musical composition analysis'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
               'Transcribe overlapping notes, chords and melodies, then compare note sequences across imported tracks.',
@@ -204,7 +205,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
                 ? 'Video source • embedded audio analysis'
                 : (media.fileExtension ?? 'Audio').toUpperCase()),
         trailing: IconButton.filledTonal(
-          tooltip: supported ? 'Run Composition Match' : 'Unsupported source',
+          tooltip: supported ? appText(context, 'Run Composition Match', 'Run Composition Match') : appText(context, 'Unsupported source', 'Unsupported source'),
           onPressed: _busy || !supported ? null : () => _scan(media),
           icon: const Icon(Icons.graphic_eq_rounded),
         ),
@@ -235,7 +236,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       child: ListTile(
         dense: true,
         leading: const Icon(Icons.history_rounded),
-        title: Text(row['query_name']?.toString() ?? 'Composition scan', maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(row['query_name']?.toString() ?? appText(context, 'Composition scan', 'Composition scan'), maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('${row['matches_count'] ?? 0} candidates • ${row['compared_count'] ?? 0} compared • $dateLabel'),
       ),
     );

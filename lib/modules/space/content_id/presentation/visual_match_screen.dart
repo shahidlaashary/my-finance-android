@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
@@ -73,42 +74,42 @@ class _VisualMatchScreenState extends State<VisualMatchScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: const Text('Visual Match'), actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))]),
+    appBar: SpaceAppBar(title: Text(appText(context, 'Visual Match', 'Visual Match')), actions: [IconButton(onPressed: _load, tooltip: appText(context, 'Refresh', 'Refresh'), icon: const Icon(Icons.refresh_rounded))]),
     body: _loading ? const Center(child: CircularProgressIndicator()) : _error != null
-      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.error_outline_rounded, size: 40), const SizedBox(height: 12), Text(_error!, textAlign: TextAlign.center), const SizedBox(height: 12), FilledButton.tonalIcon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: const Text('Retry'))])))
+      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.error_outline_rounded, size: 40), const SizedBox(height: 12), Text(_error!, textAlign: TextAlign.center), const SizedBox(height: 12), FilledButton.tonalIcon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Retry', 'Retry')))])))
       : RefreshIndicator(onRefresh: _load, child: _body()),
   );
 
   Widget _body() => ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
-    Text('Video fingerprint library', style: Theme.of(context).textTheme.titleMedium),
+    Text(appText(context, 'Video fingerprint library', 'Video fingerprint library'), style: Theme.of(context).textTheme.titleMedium),
     const SizedBox(height: 4),
-    Text('Generate persistent video fingerprints with the fingerprint icon, then scan an imported video against the library.', style: Theme.of(context).textTheme.bodySmall),
+    Text(appText(context, 'Generate persistent video fingerprints with the fingerprint icon, then scan an imported video against the library.', 'Generate persistent video fingerprints with the fingerprint icon, then scan an imported video against the library.'), style: Theme.of(context).textTheme.bodySmall),
     const SizedBox(height: 12),
-    if (_videos.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('Import video files in Media Library first.'))),
+    if (_videos.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(appText(context, 'Import video files in Media Library first.', 'Import video files in Media Library first.')))),
     ..._videos.map((video) => Card(child: ListTile(
       leading: const Icon(Icons.video_file_outlined),
       title: Text(video.originalName, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(video.durationMs == null ? 'Video file' : '${(video.durationMs! / 1000).toStringAsFixed(1)} sec'),
-      trailing: IconButton.filledTonal(onPressed: _busy ? null : () => _fingerprint(video), tooltip: 'Generate video fingerprint', icon: const Icon(Icons.fingerprint_rounded)),
+      subtitle: Text(video.durationMs == null ? appText(context, 'Video file', 'Video file') : '${(video.durationMs! / 1000).toStringAsFixed(1)} sec'),
+      trailing: IconButton.filledTonal(onPressed: _busy ? null : () => _fingerprint(video), tooltip: appText(context, 'Generate video fingerprint', 'Generate video fingerprint'), icon: const Icon(Icons.fingerprint_rounded)),
     ))),
     const Divider(height: 28),
-    Text('Scan video library', style: Theme.of(context).textTheme.titleMedium),
+    Text(appText(context, 'Scan video library', 'Scan video library'), style: Theme.of(context).textTheme.titleMedium),
     DropdownButtonFormField<String>(
       value: _videos.any((v) => v.id == _selected) ? _selected : null,
       items: _videos.map((v) => DropdownMenuItem(value: v.id, child: Text(v.originalName, overflow: TextOverflow.ellipsis))).toList(),
-      decoration: const InputDecoration(labelText: 'Select video to scan', border: OutlineInputBorder()),
+      decoration: InputDecoration(labelText: appText(context, 'Select video to scan', 'Select video to scan'), border: const OutlineInputBorder()),
       onChanged: _busy ? null : (value) => setState(() => _selected = value),
     ),
     const SizedBox(height: 12),
-    FilledButton.icon(onPressed: _busy || _videos.length < 2 ? null : _scanLibrary, icon: const Icon(Icons.search_rounded), label: Text(_busy ? 'Processing…' : 'Scan selected video')),
+    FilledButton.icon(onPressed: _busy || _videos.length < 2 ? null : _scanLibrary, icon: const Icon(Icons.search_rounded), label: Text(_busy ? appText(context, 'Processing…', 'Processing…') : appText(context, 'Scan selected video', 'Scan selected video'))),
     if (_busy) ...[
       const SizedBox(height: 10),
-      Text(_scanProgress ?? 'Processing…'),
-      Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => setState(() => _cancel = true), icon: const Icon(Icons.stop_circle_outlined), label: const Text('Stop'))),
+      Text(_scanProgress ?? appText(context, 'Processing…', 'Processing…')),
+      Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => setState(() => _cancel = true), icon: const Icon(Icons.stop_circle_outlined), label: Text(appText(context, 'Stop', 'Stop')))),
     ],
     if (_scanSummary != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_scanSummary!)),
-    if (_scanSummary != null && _scanCandidates.isEmpty) const Padding(padding: EdgeInsets.only(top: 8), child: Text('No strong visual matches were found.')),
-    if (_scanCandidates.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text('Library matches (${_scanCandidates.length})', style: Theme.of(context).textTheme.titleMedium)),
+    if (_scanSummary != null && _scanCandidates.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(appText(context, 'No strong visual matches were found.', 'No strong visual matches were found.'))),
+    if (_scanCandidates.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text('${appText(context, 'Library matches', 'Library matches')} (${_scanCandidates.length})', style: Theme.of(context).textTheme.titleMedium)),
     ..._scanCandidates.map((candidate) => Card(child: ListTile(
       leading: const Icon(Icons.movie_filter_outlined),
       title: Text(candidate.media.originalName),

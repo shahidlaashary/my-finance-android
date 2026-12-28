@@ -374,7 +374,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                     ),
                                   ),
                                   IconButton(
-                                    tooltip: 'Edit',
+                                    tooltip: appText(context, 'Edit', 'Edit'),
                                     onPressed: () => showCategoryDialog(index: index),
                                     icon: Icon(
                                       Icons.edit_outlined,
@@ -383,7 +383,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                     ),
                                   ),
                                   IconButton(
-                                    tooltip: 'Delete',
+                                    tooltip: appText(context, 'Delete', 'Delete'),
                                     onPressed: () => deleteCategory(index),
                                     icon: Icon(
                                       Icons.delete_outline_rounded,

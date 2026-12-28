@@ -237,7 +237,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
-          Text(_error ?? 'An unexpected error occurred.',
+          Text(_error ?? appText(context, 'An unexpected error occurred.', 'An unexpected error occurred.'),
               textAlign: TextAlign.center),
           const SizedBox(height: 16),
           Center(
@@ -335,7 +335,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
           if (_supportedAudioFiles.isEmpty)
             _emptyCard(
               icon: Icons.library_music_outlined,
-              title: _files.isEmpty ? 'Your audio library is empty' : 'No supported audio files yet',
+              title: _files.isEmpty ? appText(context, 'Your audio library is empty', 'Your audio library is empty') : appText(context, 'No supported audio files yet', 'No supported audio files yet'),
               message: Platform.isAndroid ? "Audio Match supports MP3, OGG, WAV, M4A, AAC and FLAC, plus video files with an audio track. Files over 200 MB remain unavailable." : "Audio Match supports MP3, OGG, WAV, M4A, AAC and FLAC. Embedded video audio extraction is currently Android-only.",
             ),
           ..._files.map(_audioFileTile),
@@ -353,7 +353,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
                     ),
                     const SizedBox(width: 11),
                     Expanded(
-                      child: Text(_scanProgress ?? 'Processing audio…',
+                      child: Text(_scanProgress ?? appText(context, 'Processing audio…', 'Processing audio…'),
                           style: Theme.of(context).textTheme.bodyMedium),
                     ),
                   ],
@@ -497,7 +497,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
           child: FilledButton.icon(
             onPressed: _processing || _supportedAudioFiles.length < 2 ? null : _runComparison,
             icon: const Icon(Icons.compare_arrows_rounded),
-            label: Text(_processing ? 'Processing…' : 'Compare audio'),
+            label: Text(_processing ? appText(context, 'Processing…', 'Processing…') : appText(context, 'Compare audio', 'Compare audio')),
           ),
         ),
         if (_processing)
@@ -729,7 +729,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         leading: const Icon(Icons.history_rounded),
         title: Text('${item['left_name']} vs ${item['right_name']}',
             maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('Score: $score% • ${item['matched_landmarks']} landmarks'),
+        subtitle: Text('${appText(context, 'Score', 'Score')}: $score% • ${item['matched_landmarks']} ${appText(context, 'landmarks', 'landmarks')}'),
       ),
     );
   }

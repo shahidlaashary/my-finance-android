@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
@@ -198,7 +199,7 @@ class _ReferenceLibraryScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Reference details',
+                  Text(appText(context, 'Reference details', 'Reference details'),
                       style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 6),
                   Text(mediaName),
@@ -230,7 +231,7 @@ class _ReferenceLibraryScreenState
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load reference details: $error')),
+        SnackBar(content: Text('${appText(context, 'Could not load reference details', 'Could not load reference details')}: $error')),
       );
     }
   }
@@ -240,7 +241,7 @@ class _ReferenceLibraryScreenState
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(width: 112, child: Text(label,
+            SizedBox(width: 112, child: Text(appText(context, label, label),
                 style: Theme.of(context).textTheme.bodySmall)),
             Expanded(child: SelectableText(value,
                 style: Theme.of(context).textTheme.bodySmall)),
@@ -254,13 +255,13 @@ class _ReferenceLibraryScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove reference?'),
-        content: Text('Remove the fingerprint for "$name"? The imported media file will remain in the Content ID Media Library.'),
+        title: Text(appText(context, 'Remove reference?', 'Remove reference?')),
+        content: Text('${appText(context, 'Remove the fingerprint for', 'Remove the fingerprint for')} "$name"? ${appText(context, 'The imported media file will remain in the Content ID Media Library.', 'The imported media file will remain in the Content ID Media Library.')}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false),
-              child: const Text('Keep')),
+              child: Text(appText(context, 'Keep', 'Keep'))),
           FilledButton(onPressed: () => Navigator.pop(context, true),
-              child: const Text('Remove')),
+              child: Text(appText(context, 'Remove', 'Remove'))),
         ],
       ),
     );
@@ -275,12 +276,12 @@ class _ReferenceLibraryScreenState
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reference removed. Original media was kept.')),
+        SnackBar(content: Text(appText(context, 'Reference removed. Original media was kept.', 'Reference removed. Original media was kept.'))),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not remove reference: $error')),
+        SnackBar(content: Text('${appText(context, 'Could not remove reference', 'Could not remove reference')}: $error')),
       );
     }
   }
@@ -295,10 +296,10 @@ class _ReferenceLibraryScreenState
 
     return Scaffold(
       appBar: SpaceAppBar(
-        title: const Text('Reference Library'),
+        title: Text(appText(context, 'Reference Library', 'Reference Library')),
         actions: [
           IconButton(
-            tooltip: 'Refresh references',
+            tooltip: appText(context, 'Refresh references', 'Refresh references'),
             onPressed: _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -317,13 +318,13 @@ class _ReferenceLibraryScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Content ID references',
+                    Text(appText(context, 'Content ID references', 'Content ID references'),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                             )),
                     const SizedBox(height: 3),
                     Text(
-                      'Fingerprints generated from your managed Content ID media. Audio and visual references stay indexed independently.',
+                      appText(context, 'Fingerprints generated from your managed Content ID media. Audio and visual references stay indexed independently.', 'Fingerprints generated from your managed Content ID media. Audio and visual references stay indexed independently.'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
@@ -331,9 +332,9 @@ class _ReferenceLibraryScreenState
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        _metric(context, 'Loaded references', _fingerprints.length),
+                        _metric(context, appText(context, 'Loaded references', 'Loaded references'), _fingerprints.length),
                         const SizedBox(width: 18),
-                        _metric(context, 'Duplicates loaded', duplicateCount),
+                        _metric(context, appText(context, 'Duplicates loaded', 'Duplicates loaded'), duplicateCount),
                       ],
                     ),
                   ],
@@ -344,7 +345,7 @@ class _ReferenceLibraryScreenState
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search media or algorithm',
+                hintText: appText(context, 'Search media or algorithm', 'Search media or algorithm'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _search.isEmpty
                     ? null
@@ -406,7 +407,7 @@ class _ReferenceLibraryScreenState
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.error_outline_rounded),
-                  title: const Text('Reference library could not load'),
+                  title: Text(appText(context, 'Reference library could not load', 'Reference library could not load')),
                   subtitle: Text(_error!),
                   trailing: IconButton(
                     onPressed: _load,
@@ -452,7 +453,7 @@ class _ReferenceLibraryScreenState
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.expand_more_rounded),
-                    label: Text(_loadingMore ? 'Loading…' : 'Load more references'),
+                    label: Text(_loadingMore ? appText(context, 'Loading…', 'Loading…') : appText(context, 'Load more references', 'Load more references')),
                   ),
                 ),
             ]
@@ -511,7 +512,7 @@ class _ReferenceLibraryScreenState
                     ),
                     onTap: () => _showDetails(fingerprint),
                     trailing: PopupMenuButton<String>(
-                      tooltip: 'Reference actions',
+                      tooltip: appText(context, 'Reference actions', 'Reference actions'),
                       onSelected: (action) {
                         if (action == 'details') {
                           _showDetails(fingerprint);
@@ -521,9 +522,9 @@ class _ReferenceLibraryScreenState
                       },
                       itemBuilder: (context) => [
                         const PopupMenuItem(value: 'details',
-                            child: Text('View details')),
+                            child: Text(appText(context, 'View details', 'View details'))),
                         const PopupMenuItem(value: 'delete',
-                            child: Text('Remove reference')),
+                            child: Text(appText(context, 'Remove reference', 'Remove reference'))),
                       ],
                     ),
                   ),
@@ -541,7 +542,7 @@ class _ReferenceLibraryScreenState
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.expand_more_rounded),
-                    label: Text(_loadingMore ? 'Loading…' : 'Load more references'),
+                    label: Text(_loadingMore ? appText(context, 'Loading…', 'Loading…') : appText(context, 'Load more references', 'Load more references')),
                   ),
                 ),
             ],

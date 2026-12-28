@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
@@ -96,38 +97,38 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
   Widget build(BuildContext context) {
     final choices = _choices;
     return Scaffold(
-      appBar: SpaceAppBar(title: const Text('Media Comparison'), actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))]),
+      appBar: SpaceAppBar(title: Text(appText(context, 'Media Comparison', 'Media Comparison')), actions: [IconButton(onPressed: _load, tooltip: appText(context, 'Refresh', 'Refresh'), icon: const Icon(Icons.refresh_rounded))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
-          Text('Compare two imported files without generating permanent fingerprints or Reference Library entries.', style: Theme.of(context).textTheme.bodyMedium),
+          Text(appText(context, 'Compare two imported files without generating permanent fingerprints or Reference Library entries.', 'Compare two imported files without generating permanent fingerprints or Reference Library entries.'), style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 16),
           SegmentedButton<MediaType>(
             segments: const [
-              ButtonSegment(value: MediaType.audio, label: Text('Audio'), icon: Icon(Icons.graphic_eq_rounded)),
-              ButtonSegment(value: MediaType.video, label: Text('Video'), icon: Icon(Icons.videocam_outlined)),
-              ButtonSegment(value: MediaType.image, label: Text('Image'), icon: Icon(Icons.image_outlined)),
+              ButtonSegment(value: MediaType.audio, label: Text(appText(context, 'Audio', 'Audio')), icon: Icon(Icons.graphic_eq_rounded)),
+              ButtonSegment(value: MediaType.video, label: Text(appText(context, 'Video', 'Video')), icon: Icon(Icons.videocam_outlined)),
+              ButtonSegment(value: MediaType.image, label: Text(appText(context, 'Image', 'Image')), icon: Icon(Icons.image_outlined)),
             ],
             selected: {_type},
             onSelectionChanged: _busy ? null : (value) => _changeType(value.first),
           ),
           const SizedBox(height: 14),
-          if (choices.length < 2) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text('Import at least two ${_type.name} files in Media Library to compare them.'))),
+          if (choices.length < 2) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text('${appText(context, 'Import at least two', 'Import at least two')} ${appText(context, _type.name, _type.name)} ${appText(context, 'files in Media Library to compare them.', 'files in Media Library to compare them.')} '))),
           DropdownButtonFormField<String>(
             value: choices.any((f) => f.id == _first) ? _first : null,
             items: choices.map((f) => DropdownMenuItem(value: f.id, child: Text(f.originalName, overflow: TextOverflow.ellipsis))).toList(),
-            decoration: InputDecoration(labelText: 'First ${_type.name} file', border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: '${appText(context, 'First', 'First')} ${appText(context, _type.name, _type.name)} ${appText(context, 'file', 'file')}', border: const OutlineInputBorder()),
             onChanged: _busy ? null : (v) => setState(() => _first = v),
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             value: choices.any((f) => f.id == _second) ? _second : null,
             items: choices.map((f) => DropdownMenuItem(value: f.id, child: Text(f.originalName, overflow: TextOverflow.ellipsis))).toList(),
-            decoration: InputDecoration(labelText: 'Second ${_type.name} file', border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: '${appText(context, 'Second', 'Second')} ${appText(context, _type.name, _type.name)} ${appText(context, 'file', 'file')}', border: const OutlineInputBorder()),
             onChanged: _busy ? null : (v) => setState(() => _second = v),
           ),
           const SizedBox(height: 14),
-          SizedBox(height: 48, child: FilledButton.icon(onPressed: _busy || choices.length < 2 ? null : _run, icon: const Icon(Icons.compare_arrows_rounded), label: Text(_busy ? 'Comparing…' : 'Compare ${_type.name}'))),
+          SizedBox(height: 48, child: FilledButton.icon(onPressed: _busy || choices.length < 2 ? null : _run, icon: const Icon(Icons.compare_arrows_rounded), label: Text(_busy ? appText(context, 'Comparing…', 'Comparing…') : '${appText(context, 'Compare', 'Compare')} ${appText(context, _type.name, _type.name)}'))),
           if (_busy) ...[
             const SizedBox(height: 12),
             LinearProgressIndicator(value: _progress / 100),
@@ -136,19 +137,19 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
           ],
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
           if (_result != null) Card(margin: const EdgeInsets.only(top: 16), child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Comparison result', style: Theme.of(context).textTheme.titleMedium),
+            Text(appText(context, 'Comparison result', 'Comparison result'), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text('${(_result!.score * 100).toStringAsFixed(1)}% similarity', style: Theme.of(context).textTheme.headlineSmall),
-            Text('Matched signals: ${_result!.matches}'),
-            if (_type != MediaType.image) Text('Estimated offset: ${_result!.offsetMs} ms'),
-            if (_type == MediaType.image) Text('Hash distance: ${_result!.details['hammingDistance']} / 64'),
+            Text('${appText(context, 'Matched signals', 'Matched signals')}: ${_result!.matches}'),
+            if (_type != MediaType.image) Text('${appText(context, 'Estimated offset', 'Estimated offset')}: ${_result!.offsetMs} ms'),
+            if (_type == MediaType.image) Text('${appText(context, 'Hash distance', 'Hash distance')}: ${_result!.details['hammingDistance']} / 64'),
             const SizedBox(height: 4),
-            const Text('Similarity is a candidate signal, not proof of ownership or originality.'),
+            Text(appText(context, 'Similarity is a candidate signal, not proof of ownership or originality.', 'Similarity is a candidate signal, not proof of ownership or originality.')),
           ]))),
           const SizedBox(height: 24),
-          Text('Comparison History', style: Theme.of(context).textTheme.titleMedium),
+          Text(appText(context, 'Comparison History', 'Comparison History'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          if (_historyRows.isEmpty) const Text('No comparisons yet.'),
+          if (_historyRows.isEmpty) Text(appText(context, 'No comparisons yet.', 'No comparisons yet.')),
           ..._historyRows.map((row) {
             final key = row['algorithm_key']?.toString() ?? '';
             final score = ((row['match_score'] as num?)?.toDouble() ?? 0) * 100;

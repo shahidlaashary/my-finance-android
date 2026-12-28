@@ -363,10 +363,10 @@ extension RoyaltiesRead on CatalogSectionState {
                 }
               }),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           ],
           if (!recordsOnly) const _RoyaltyCommissionControls(),
-          if (!recordsOnly) const SizedBox(height: 10),
+          if (!recordsOnly) const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           if (!recordsOnly) LayoutBuilder(
             builder: (context, constraints) {
               final receivedEntries = receivedTotals.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
@@ -491,7 +491,7 @@ extension RoyaltiesRead on CatalogSectionState {
             },
           ),
           if (!recordsOnly) const SizedBox(height: 18),
-          if (!recordsOnly) const SizedBox(height: 10),
+          if (!recordsOnly) const SizedBox(height: AppBottomSheet.fieldVerticalGap),
           if (!recordsOnly) Builder(builder: (context) {
             final currencies = [...royalties, ...royaltyPayments]
                 .map((r) => r['currency_code']?.toString().toUpperCase() ?? '')

@@ -1300,9 +1300,17 @@ class LoansService {
               : repaymentWalletAmount,
         );
       }
-      if (loan.walletId > 0) {
+      final adjustmentTotal = adjustments.fold<double>(
+        0,
+        (total, action) => total + ((action['amount'] as num?)?.toDouble() ?? 0),
+      );
+      final originalPrincipal = loan.amount - adjustmentTotal;
+      if (!originalPrincipal.isFinite || originalPrincipal < -0.000001) {
+        throw Exception('Loan adjustment history does not reconcile with the loan amount.');
+      }
+      if (loan.walletId > 0 && originalPrincipal > 0) {
         addWalletDelta(loan.walletId,
-          loan.loanType == 'given' ? loan.amount : -loan.amount);
+          loan.loanType == 'given' ? originalPrincipal : -originalPrincipal);
       }
       for (final action in adjustments) {
         final actionType = action['action_type']?.toString();
@@ -1483,8 +1491,17 @@ class LoansService {
           }
           walletDeltas[walletId] = next;
         }
-        if (!isAssetLinked && loanWallet > 0) {
-          addWalletDelta(loanWallet, loanType == 'given' ? -loanAmount : loanAmount);
+        final adjustmentTotal = adjustments.fold<double>(
+          0,
+          (total, action) => total + ((action['amount'] as num?)?.toDouble() ?? 0),
+        );
+        final originalPrincipal = loanAmount - adjustmentTotal;
+        if (!originalPrincipal.isFinite || originalPrincipal < -0.000001) {
+          throw Exception('The archived loan adjustment history does not reconcile.');
+        }
+        if (!isAssetLinked && loanWallet > 0 && originalPrincipal > 0) {
+          addWalletDelta(loanWallet,
+            loanType == 'given' ? -originalPrincipal : originalPrincipal);
         }
 
         // Har repayment ko uski saved wallet-side converted amount ke saath dobara apply karein.

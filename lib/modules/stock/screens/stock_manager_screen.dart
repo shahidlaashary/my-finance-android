@@ -161,12 +161,12 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
     super.dispose();
   }
 
-  InputDecoration _decoration(String label, IconData icon, {String? helper}) {
+  InputDecoration _decoration(String label, IconData icon, {String? helper, bool multiline = false}) {
     return AppBottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: Icon(icon),
       helperText: helper,
-    ));
+    ), multiline: multiline);
   }
 
   String? _requiredName(String? value) {
@@ -347,7 +347,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                 textCapitalization: TextCapitalization.sentences,
                 minLines: 2,
                 maxLines: 4,
-                decoration: _decoration(tr('Notes (Optional)'), Icons.notes_rounded),
+                decoration: _decoration(tr('Notes (Optional)'), Icons.notes_rounded, multiline: true),
               ),
               const SizedBox(height: 20),
               FilledButton(

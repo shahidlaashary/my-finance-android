@@ -418,7 +418,6 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
       const SizedBox(height: AppBottomSheet.fieldVerticalGap),DropdownButtonFormField<String>(value:kind,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Contract Type'),)),items:['Rental','Lease','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>kind=v);}),
       ListTile(title:Text(tr('Start Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(start)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:start,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>start=d);}),
        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       ListTile(title:Text(tr('End Date')),subtitle:Text(end==null?tr('No end date'):MaterialLocalizations.of(ctx).formatMediumDate(end!)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:end??start,firstDate:start,lastDate:DateTime(2100));if(d!=null)refresh(()=>end=d);}),
       field(rent,'Rent Amount',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(value:frequency,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Payment Frequency'),)),items:['Monthly','Weekly','Quarterly','Yearly','One-time'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>frequency=v);}),

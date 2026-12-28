@@ -264,12 +264,6 @@ class _WalletsPageState extends State<WalletsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => openWalletForm(),
-        tooltip: appText(context, 'Add Wallet', 'والٹ شامل کریں'),
-        mini: true,
-        child: const Icon(Icons.add_rounded),
-      ),
             body: loading
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -278,32 +272,7 @@ class _WalletsPageState extends State<WalletsPage> {
                   padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 0),
                   child: Row(
                     children: [
-                      Text(
-                        appText(context, 'My Wallets', 'میرے والٹس'),
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
-                      ),
-                      const SizedBox(width: 7),
-                      const Expanded(child: SizedBox()),
-
-                      const SizedBox(width: 2),
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                          minimumSize: const Size(0, 32),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                          foregroundColor: Theme.of(context).colorScheme.primary,
-                        ),
-                        onPressed: () => openWalletForm(),
-                        icon: const Icon(Icons.add_rounded, size: 17),
-                        label: Text(
-                          appText(context, 'Add Wallet', 'والٹ شامل کریں'),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
+                      
                       const SizedBox(width: 6),
                       TextButton(
                         style: TextButton.styleFrom(

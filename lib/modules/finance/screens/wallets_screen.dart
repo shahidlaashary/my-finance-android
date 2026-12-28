@@ -1040,7 +1040,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         title: isEditing ? 'Edit Wallet' : 'Add Wallet',
                         onClose: saving ? null : () => Navigator.pop(context, false),
                         padding: EdgeInsets.zero,
-                        showDragHandle: true,
                       ),
                       SizedBox(height: AppBottomSheet.fieldVerticalGap),
 

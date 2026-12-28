@@ -128,16 +128,18 @@ Future<void> showComposition(Map<String, Object?> composition) async {
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (sheetContext) => SizedBox(
-        height: MediaQuery.of(sheetContext).size.height * .78,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
-          children: [
-            Text(
-              composition['title']?.toString() ?? 'Composition',
-              style: Theme.of(sheetContext).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 16),
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppBottomSheet.header(
+            title: composition['title']?.toString() ?? 'Composition',
+            onClose: () => Navigator.pop(sheetContext),
+          ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
+              children: [
             ...details.where((field) => field.$2.trim().isNotEmpty).map((field) =>
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),

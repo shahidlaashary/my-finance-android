@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../widgets/catalog_plus_sheet.dart';
@@ -123,7 +123,7 @@ Future<void> showComposition(Map<String, Object?> composition) async {
       ('Notes', composition['notes']?.toString() ?? ''),
     ];
 
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

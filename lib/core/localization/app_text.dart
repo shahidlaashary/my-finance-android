@@ -14335,7 +14335,7 @@ const Map<String, Map<String, String>> _additionalTranslations = {
     'Set up how releases will be delivered. Both methods remain available for selection.': 'ریلیزز دی ڈیلیوری دا طریقہ سیٹ کرو۔ ٻئے طریقے چݨݨ کیتے دستیاب رہسن۔',
     'Connect a store/platform through its supported API or partner access.': 'معاون API یا پارٹنر رسائی دے ذریعے سٹور / پلیٹ فارم جوڑو۔',
     'Connect a distributor or aggregator account.': 'ڈسٹری بیوٹر یا ایگریگیٹر اکاؤنٹ جوڑو۔',
-    'Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.': 'پروفائل ہݨ محفوظ تھی سڳدے ہن۔ لائیو کنکشن ٹیسٹ، OAuth اجازت، اسناد لنک، ریلیز سبمشن تے ڈیلیوری حالت اپڈیٹ محفوظ بیک اینڈ جڑݨ توں بعد فعال تھیسن۔',,
+    'Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.': 'پروفائل ہݨ محفوظ تھی سڳدے ہن۔ لائیو کنکشن ٹیسٹ، OAuth اجازت، اسناد لنک، ریلیز سبمشن تے ڈیلیوری حالت اپڈیٹ محفوظ بیک اینڈ جڑݨ توں بعد فعال تھیسن۔',
     'Credit Purchase Progress': 'ادھار خرید دی پیش رفت',
     'Credit Sale Recovery': 'ادھار وِکری دی وصولی',
     'Parties': 'پارٹیاں',
@@ -14355,7 +14355,7 @@ const Map<String, Map<String, String>> _additionalTranslations = {
     'No active goals.': 'کوئی چالو مقصد کائنی۔',
     'No transactions yet.': 'اڄݨ کوئی لین دین کائنی۔',
     'will be removed from Agreement Templates and the Reason list.': 'ایہہ Agreement Templates تے Reason دی فہرست وچوں ہٹا ݙتا ویسی۔',
-    'Optional details about this request': 'ایں درخواست بارے اختیاری تفصیلاں',,
+    'Optional details about this request': 'ایں درخواست بارے اختیاری تفصیلاں',
     'Dashboard totals and consolidated wallet values will be shown in this currency. Existing wallet currencies and records will not be changed.': 'ڈیش بورڈ دے کُل حساب تے والٹ دیاں مجموعی قدراں ایں کرنسی وچ وکھائیاں ویسن۔ موجودہ والٹ کرنسیاں تے ریکارڈ تبدیل کائنی تھیسن۔',
   },
   'sd': {

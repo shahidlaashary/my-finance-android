@@ -17,6 +17,7 @@ import 'package:my_finance/core/localization/app_text.dart';
 
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
+import 'package:my_finance/features/dashboard/services/dashboard_data_service.dart';
 import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
 import 'package:my_finance/modules/finance/screens/transactions_screen.dart';
 
@@ -96,6 +97,8 @@ class WalletsPage extends StatefulWidget {
 
 class _WalletsPageState extends State<WalletsPage> {
   List<Map<String, dynamic>> wallets = [];
+  Map<String, double> _walletTotalsByCurrency = {};
+  String _baseCurrency = 'PKR';
   bool loading = true;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
@@ -154,6 +157,8 @@ class _WalletsPageState extends State<WalletsPage> {
       final result = List<Map<String, dynamic>>.from(
         await WalletService.getWallets(),
       );
+      final totals = await DashboardDataService.getWalletTotalsByCurrency();
+      final baseCurrency = await CurrencyService.getBaseCurrency();
       final values = await WalletService.getWalletDisplaySettings();
       Set<int> hidden = {};
       List<int> order = [];
@@ -177,6 +182,8 @@ class _WalletsPageState extends State<WalletsPage> {
       if (!mounted) return;
       setState(() {
         wallets = result;
+        _walletTotalsByCurrency = totals;
+        _baseCurrency = baseCurrency;
         _hiddenWalletIds = hidden;
         _walletOrder = order;
         hideBalances = hide;
@@ -310,6 +317,119 @@ class _WalletsPageState extends State<WalletsPage> {
                         ]),
                       ),
                     ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppPagePadding.defaultHorizontal, 8,
+                    AppPagePadding.defaultHorizontal, 0,
+                  ),
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    elevation: 0,
+                    color: Theme.of(context).colorScheme.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: Theme.of(context).dividerColor.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            appText(context, 'Wallets Overview', 'والٹس کا خلاصہ'),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      appText(context, 'Base Currency Total', 'بنیادی کرنسی کا کل'),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context).hintColor,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      formatMoney(
+                                        _walletTotalsByCurrency[_baseCurrency] ?? 0,
+                                        _baseCurrency,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.w900,
+                                        color: Theme.of(context).colorScheme.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (_walletTotalsByCurrency.keys.any((code) => code != _baseCurrency))
+                                const SizedBox(width: 12),
+                              if (_walletTotalsByCurrency.keys.any((code) => code != _baseCurrency))
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        appText(context, 'Other Currencies', 'دیگر کرنسیاں'),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: Theme.of(context).hintColor,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      ...(_walletTotalsByCurrency.entries
+                                        .where((entry) => entry.key != _baseCurrency)
+                                        .toList()
+                                        ..sort((a, b) => a.key.compareTo(b.key)))
+                                        .take(3)
+                                        .map((entry) => Padding(
+                                          padding: const EdgeInsets.only(bottom: 2),
+                                          child: Text(
+                                            formatMoney(entry.value, entry.key),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800,
+                                              color: Theme.of(context).colorScheme.onSurface,
+                                            ),
+                                          ),
+                                        )),
+                                      if (_walletTotalsByCurrency.keys.where((code) => code != _baseCurrency).length > 3)
+                                        Text(
+                                          '+${_walletTotalsByCurrency.keys.where((code) => code != _baseCurrency).length - 3} more',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: Theme.of(context).colorScheme.primary,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 Expanded(

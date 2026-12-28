@@ -201,7 +201,6 @@ class _RightsFormsState extends State<RightsForms> {
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
     return Padding(
     padding: EdgeInsets.zero,
     child: TextFormField(

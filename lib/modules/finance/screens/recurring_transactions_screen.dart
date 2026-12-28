@@ -989,7 +989,7 @@ class _RecurringTransactionDialogState
             SizedBox(height: AppBottomSheet.fieldVerticalGap),
             DropdownButtonFormField<String>(value: categories.any((item) => item['name'] == _category) ? _category : null, isExpanded: true, decoration: _decoration('Category', icon: Icons.category_outlined), hint: Text(appText(context, 'Optional', 'اختیاری')), items: categories.map((item) => DropdownMenuItem<String>(value: item['name'].toString(), child: Text(item['name'].toString(), overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _category = value)),
           ],
-          SizedBox(height: 16),
+          SizedBox(height: AppBottomSheet.fieldVerticalGap),
           DropdownButtonFormField<String>(value: _frequency, isExpanded: true, decoration: _decoration('Repeat Schedule', icon: Icons.repeat_rounded), items: [DropdownMenuItem(value: 'daily', child: Text(appText(context, 'Daily', 'روزانہ'))), DropdownMenuItem(value: 'weekly', child: Text(appText(context, 'Weekly', 'ہفتہ وار'))), DropdownMenuItem(value: 'monthly', child: Text(appText(context, 'Monthly', 'ماہانہ'))), DropdownMenuItem(value: 'yearly', child: Text(appText(context, 'Yearly', 'سالانہ')))], onChanged: (value) { if (value != null) setState(() => _frequency = value); }),
           SizedBox(height: AppBottomSheet.fieldVerticalGap),
           Row(children: [
@@ -1024,7 +1024,7 @@ class _RecurringTransactionDialogState
             ),
           ),
           if (_pendingAttachments.isNotEmpty) ...[
-            SizedBox(height: 8),
+            SizedBox(height: AppBottomSheet.fieldVerticalGap),
             ..._pendingAttachments.asMap().entries.map((entry) => ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,

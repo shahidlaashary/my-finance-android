@@ -100,6 +100,11 @@ class RecycleBinService {
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;
       }
+      if (table == 'loan_adjustments') {
+        await LoansService.restoreArchivedLoanAdjustment(txn, record);
+        await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
+        return;
+      }
       if (table == 'loans') {
         await LoansService.restoreArchivedLoan(
           txn,

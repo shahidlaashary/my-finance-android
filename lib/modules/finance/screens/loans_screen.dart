@@ -7,7 +7,7 @@ import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
-import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -235,7 +235,7 @@ class LoansScreenState extends State<LoansScreen> {
   }
 
   Future<void> _showRepaymentAttachments(int repaymentId) async {
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -488,8 +488,9 @@ class LoansScreenState extends State<LoansScreen> {
     DateTime? dueDate = loan.dueDate == null ? null : DateTime.tryParse(loan.dueDate!);
     bool saved = false;
     try {
-      saved = await AppFormSheet.show<bool>(
-        context: context,
+      saved = await BottomSheet.show<bool>(
+      context: context,
+      useSharedSurface: true,
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
@@ -500,7 +501,7 @@ class LoansScreenState extends State<LoansScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppFormSheetHeader(
+                    BottomSheet.header(
                       title: appText(context, 'Edit Loan', 'قرض میں ترمیم کریں'),
                       onClose: () => Navigator.pop(sheetContext, false),
                       padding: EdgeInsets.zero,

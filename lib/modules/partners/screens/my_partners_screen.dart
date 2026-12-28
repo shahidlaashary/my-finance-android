@@ -55,9 +55,6 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
   }) => AppBottomSheet.show<T>(
       context: context,
       useSharedSurface: true,
-    maxHeightFactor: .82,
-    keyboardHeightFactor: .96,
-    cornerRadius: 25,
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setS) => Column(
         children: [
@@ -301,9 +298,6 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
   }) => AppBottomSheet.show<T>(
       context: context,
       useSharedSurface: true,
-    maxHeightFactor: .82,
-    keyboardHeightFactor: .96,
-    cornerRadius: 25,
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setS) => Column(
         children: [

@@ -110,6 +110,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Item / Product name *', 'آئٹم / پروڈکٹ کا نام *'))),
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
+                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                 TextFormField(
                                   controller: party,
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: direction == 'sell' ? appText(context, 'Customer name *', 'گاہک کا نام *') : appText(context, 'Seller name *', 'فروخت کنندہ کا نام *'))),
@@ -120,16 +121,19 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                   keyboardType: TextInputType.phone,
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone number', 'فون نمبر'))),
                                 ),
+                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                 TextField(
                                   controller: total,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Total price *', 'کل قیمت *'))),
                                 ),
+                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                 TextField(
                                   controller: advance,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Advance payment', 'ایڈوانس ادائیگی'))),
                                 ),
+                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                 TextField(
                                   controller: installment,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -146,12 +150,14 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                   )).toList(),
                                   onChanged: (v) { if (v != null) setD(() => walletId = v); },
                                 ),
+                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                 DropdownButtonFormField<String>(
                                   value: frequency,
                                   decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Installment frequency', 'قسط کی مدت'))),
                                   items: ['Weekly', 'Bi-weekly', 'Monthly'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v == 'Weekly' ? 'ہفتہ وار' : v == 'Bi-weekly' ? 'ہر دو ہفتے' : 'ماہانہ')))).toList(), 
                                   onChanged: (v) { if (v != null) setD(() => frequency = v); },
                                 ),
+                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                                 ListTile(
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(appText(context, 'First installment date', 'پہلی قسط کی تاریخ')),

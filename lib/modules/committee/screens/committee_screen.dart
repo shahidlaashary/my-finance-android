@@ -119,7 +119,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   alignLabelWithHint: true,
                                 ), multiline: true),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(appText(context, "Start date", "آغاز کی تاریخ")),

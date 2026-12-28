@@ -138,6 +138,12 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
   }) {
     final searching = openTabSearches.contains(tabName);
     final query = tabSearchQueries[tabName] ?? '';
+    final addKind = switch (tabName) {
+      'Companies' => 'Company',
+      'Labels' => 'Label',
+      'Publishers' => 'Publisher',
+      _ => 'Distributor',
+    };
     final search = searching ? Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
       child: TextField(
@@ -179,17 +185,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
                 _ => 'Distributor',
               }),
               icon: const Icon(Icons.add),
-              label: Text('${appText(context, 'Add', 'Add')} ${appText(context, switch (tabName) {
-                'Companies' => 'Company',
-                'Labels' => 'Label',
-                'Publishers' => 'Publisher',
-                _ => 'Distributor',
-              }, switch (tabName) {
-                'Companies' => 'Company',
-                'Labels' => 'Label',
-                'Publishers' => 'Publisher',
-                _ => 'Distributor',
-              })}'),
+              label: Text('${appText(context, 'Add', 'Add')} ${appText(context, addKind, addKind)}'),
             ),
           ]),
         ))),

@@ -39,7 +39,7 @@ extension LabelDetails on IndustryPartnersSectionState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(field.$1,
+                    Text(appText(sheet, field.$1, field.$1),
                       style: Theme.of(sheet).textTheme.labelMedium?.copyWith(
                         color: Theme.of(sheet).colorScheme.onSurfaceVariant,
                       )),
@@ -103,7 +103,7 @@ extension LabelsRead on IndustryPartnersSectionState {
           onEdit: () => openIndustryPartnerForm('Label', existing: row),
           onDelete: () => deleteLabelsRecord(row),
         ),
-        'No labels yet', 'Add record labels for your releases.',
+        appText(context, 'No labels yet', 'No labels yet'), appText(context, 'Add record labels for your releases.', 'Add record labels for your releases.'),
         Icons.label_outline, tabName: 'Labels', listLayout: true,
       );
 }

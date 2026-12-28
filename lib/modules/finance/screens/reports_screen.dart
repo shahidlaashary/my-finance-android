@@ -46,6 +46,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   List<Map<String, dynamic>> _wallets = [];
   List<Map<String, dynamic>> _balances = [];
   List<Map<String, dynamic>> _history = [];
+  List<Map<String, dynamic>> _loanInterest = [];
 
   @override
   void initState() {
@@ -120,6 +121,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
           endDate: _endDate,
           currency: _selectedCurrency,
         ),
+        _service.getLoanInterestReport(
+          startDate: _startDate,
+          endDate: _endDate,
+          currency: _selectedCurrency,
+        ),
       ]);
 
       if (!mounted) return;
@@ -133,6 +139,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         _wallets = results[4] as List<Map<String, dynamic>>;
         _balances = results[5] as List<Map<String, dynamic>>;
         _history = results[6] as List<Map<String, dynamic>>;
+        _loanInterest = results[7] as List<Map<String, dynamic>>;
 
         _loading = false;
       });
@@ -302,6 +309,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       SizedBox(height: 20),
                       _buildSummaryCards(),
                       SizedBox(height: 24),
+                      _buildLoanInterestSection(),
+                      SizedBox(height: 24),
                       _buildBalanceSection(),
                       SizedBox(height: 24),
                       _buildMonthlyTrend(theme),
@@ -366,7 +375,23 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           pw.SizedBox(height: 18),
         ],
-        pw.Text(pdfTransactionDetails, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+        if (!statementOnly) ...[
+          pw.Text('Accrued Loan Interest (Non-Cash)', style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 7),
+          if (_loanInterest.isEmpty) pw.Text('No accrued loan interest for this period.'),
+          if (_loanInterest.isNotEmpty)
+            pw.TableHelper.fromTextArray(
+              headers: ['Currency', 'Type', 'Total', 'Entries'],
+              data: _loanInterest.map((item) => [
+                item['currency']?.toString() ?? '',
+                item['label']?.toString() ?? '',
+                NumberFormat('#,##0.00').format(_number(item['total'])),
+                item['entry_count']?.toString() ?? '0',
+              ]).toList(),
+            ),
+          pw.SizedBox(height: 18),
+        ],
+                pw.Text(pdfTransactionDetails, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 7),
         if (rows.isEmpty) pw.Text(pdfNoTransactions),
         if (rows.isNotEmpty) pw.TableHelper.fromTextArray(
@@ -402,6 +427,57 @@ class _ReportsScreenState extends State<ReportsScreen> {
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'PDF statement could not be shared', 'PDF اسٹیٹمنٹ شیئر نہیں ہو سکی')}: $error')));
     }
+  }
+
+  Widget _buildLoanInterestSection() {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Accrued Loan Interest',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text('Expected income and expense, not yet received or paid.',
+              style: TextStyle(fontSize: 11, color: theme.hintColor)),
+            const SizedBox(height: 12),
+            if (_loanInterest.isEmpty)
+              Text('No accrued loan interest in this period.',
+                style: TextStyle(fontSize: 12, color: theme.hintColor))
+            else
+              ..._loanInterest.map((item) {
+                final isIncome = item['report_type'] == 'interest_income';
+                final color = isIncome ? theme.colorScheme.tertiary : theme.colorScheme.error;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      Icon(isIncome ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+                        size: 19, color: color),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(item['label']?.toString() ?? '',
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                            Text('${item['currency']} • ${item['entry_count']} entries',
+                              style: TextStyle(fontSize: 10, color: theme.hintColor)),
+                          ],
+                        ),
+                      ),
+                      Text(_money(item['total'], item['currency']?.toString()),
+                        style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildError() {

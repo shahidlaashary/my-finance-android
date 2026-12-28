@@ -288,7 +288,7 @@ extension CatalogSharedLists on CatalogSectionState {
                     deleteCatalogRecord('Artist', artist);
                   }
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'Edit'))),
                   PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'Delete'))),
                 ],

@@ -1118,19 +1118,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ),
                       ],
 
-                      SizedBox(height: BottomSheet.fieldVerticalGap),
-                      Text(appText(context, "Wallet Icon", "والٹ کا آئیکن"),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      _buildIconPicker(),
-
-                      SizedBox(height: BottomSheet.fieldVerticalGap),
-
                       // Opening Balance + Wallet Type: same 6:3 width ratio.
                       IntrinsicHeight(
                         child: Row(

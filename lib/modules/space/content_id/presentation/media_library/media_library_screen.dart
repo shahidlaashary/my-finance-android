@@ -251,6 +251,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
 
   void _showDetails(MediaFile file) {
     BottomSheet.show<void>(
+      title: file.originalName,
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -260,10 +261,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BottomSheet.header(
-                title: file.originalName,
-                onClose: () => Navigator.pop(context),
-              ),
+              
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),

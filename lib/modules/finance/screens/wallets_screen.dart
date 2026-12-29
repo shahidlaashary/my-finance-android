@@ -1115,7 +1115,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             ),
                           ],
                         ),
-                      ),
 
                       if (selectedType == 'Bank') ...[
                         SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -1207,7 +1206,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             ),
                           ],
                         ),
-                      ),
 
                       SizedBox(height: BottomSheet.fieldVerticalGap),
                       // Currency picker apni separate full-width row mein rahega.

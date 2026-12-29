@@ -184,7 +184,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       context: context,
       useSharedSurface: true,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
-        return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false,
+        return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: AppBottomSheetScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AppBottomSheet.header(title: budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Edit Budget', 'بجٹ میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext)),

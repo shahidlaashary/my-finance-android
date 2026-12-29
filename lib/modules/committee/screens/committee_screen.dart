@@ -67,7 +67,6 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                       ),
               Expanded(
                 child: SingleChildScrollView(
-                  primary: false,
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                           child: Column(

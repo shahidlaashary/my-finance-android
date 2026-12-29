@@ -830,7 +830,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                               SizedBox(width: 8),
                               Expanded(
                                 flex: 60,
-                                child: TextFormField(
+                                child: BottomSheet.validatedTextFormField(context: context,
                                   controller: titleController,
                                   textCapitalization: TextCapitalization.sentences,
                                   decoration: decoration(category == 'Book' ? 'Book Name' : 'Document Name', Icons.description_outlined),

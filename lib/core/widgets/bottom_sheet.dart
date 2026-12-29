@@ -143,7 +143,8 @@ abstract final class BottomSheet {
   /// field's hint position and keeps the shared field height unchanged.
   static Widget validatedDropdownFormField<T>({
     required BuildContext context,
-    required T? value,
+    T? value,
+    T? initialValue,
     required List<DropdownMenuItem<T>> items,
     required InputDecoration decoration,
     required ValueChanged<T?>? onChanged,
@@ -156,7 +157,7 @@ abstract final class BottomSheet {
     BorderRadius? borderRadius,
   }) {
     return FormField<T>(
-      initialValue: value,
+      initialValue: value ?? initialValue,
       enabled: enabled,
       validator: validator,
       onSaved: onSaved,

@@ -274,6 +274,28 @@ abstract final class BottomSheet {
             : screenHeight * AppBottomSheet.maxHeightFactor;
 
         Widget content = builder(sheetContext);
+        // Shared custom drag handle: kept inside the sheet surface and above
+        // the optional title header. Native Material drag handle stays off.
+        content = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 16,
+              child: Center(
+                child: Container(
+                  width: 32,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Theme.of(sheetContext).colorScheme.onSurfaceVariant
+                        .withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+            ),
+            Flexible(fit: FlexFit.loose, child: content),
+          ],
+        );
         if (title != null) {
           content = Column(
             mainAxisSize: MainAxisSize.min,

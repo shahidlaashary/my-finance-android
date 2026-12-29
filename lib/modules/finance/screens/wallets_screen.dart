@@ -1054,7 +1054,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12),
+      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 12),
       child: Form(
                 key: formKey,
                 // Sheet ko scroll karne ke bajaye keyboard khulne par upar le jana.
@@ -1216,39 +1216,35 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       SizedBox(
                         key: _currencyPickerKey,
                         width: double.infinity,
-                        child: Material(
-                          color: Theme.of(context).colorScheme.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(14),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: saving ? null : _showWalletCurrencyPicker,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              child: Row(children: [
-                                Text(_walletCurrencyFlags[selectedCurrency] ?? '🌐',
-                                  style: const TextStyle(fontSize: 23)),
-                                const SizedBox(width: 8),
-                                Expanded(child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(selectedCurrency, maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                                    Text(_walletCurrencyNames[selectedCurrency] ?? selectedCurrency,
-                                      maxLines: 1, overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 10,
-                                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                                  ],
-                                )),
-                                const Icon(Icons.unfold_more_rounded, size: 18),
-                              ]),
-                            ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                          onTap: saving ? null : _showWalletCurrencyPicker,
+                          child: InputDecorator(
+                            decoration: _fieldDecoration('Currency'),
+                            child: Row(children: [
+                              Text(_walletCurrencyFlags[selectedCurrency] ?? '🌐',
+                                style: const TextStyle(fontSize: 21)),
+                              const SizedBox(width: 8),
+                              Expanded(child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(selectedCurrency, maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                                  Text(_walletCurrencyNames[selectedCurrency] ?? selectedCurrency,
+                                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: 9,
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                                ],
+                              )),
+                              const Icon(Icons.unfold_more_rounded, size: 18),
+                            ]),
                           ),
                         ),
                       ),
 
-                      SizedBox(height: 3),
+                      SizedBox(height: BottomSheet.fieldVerticalGap),
                       // Label aur standard toggle aik hi seedhi line mein.
                       Row(
                         children: [

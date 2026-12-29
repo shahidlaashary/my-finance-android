@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -67,7 +67,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     DateTime selectedDate = DateTime.now().add(const Duration(hours: 1));
     TimeOfDay selectedTime = TimeOfDay.fromDateTime(selectedDate);
     String category = 'Personal';
-    final result = await AppBottomSheet.show<bool>(
+    final result = await BottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       isScrollControlled: true,
@@ -82,33 +82,33 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppBottomSheet.header(
+                  BottomSheet.header(
                     title: appText(context, 'New Reminder', 'نئی یاددہانی'),
                     onClose: () => Navigator.pop(sheetContext, false),
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: title,
                     autofocus: true,
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Reminder title', 'یاددہانی کا عنوان'),
                     )),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? appText(context, 'Title is required', 'عنوان درج کرنا ضروری ہے')
                         : null,
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: note,
                     maxLines: 2,
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Notes (optional)', 'نوٹس (اختیاری)'),
                     ), multiline: true),
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   DropdownButtonFormField<String>(
                     value: category,
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Reminder type', 'یاددہانی کی قسم'),
                     )),
                     items: const ['Personal', 'Bill payment', 'Loan payment',
@@ -139,7 +139,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       ));
                     },
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.access_time),
@@ -156,7 +156,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       });
                     },
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
@@ -228,7 +228,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   ? ListView(children: [
                       const SizedBox(height: 100),
                       Icon(Icons.notifications_none, size: 58, color: Theme.of(context).hintColor),
-                      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                      const SizedBox(height: BottomSheet.fieldVerticalGap),
                       Center(child: Text(appText(context, 'No reminders scheduled yet.', 'ابھی کوئی یاددہانی شیڈول نہیں کی گئی۔'))),
                       const SizedBox(height: 8),
                       Center(child: Text(appText(context, 'Add a reminder for bills, loans or savings goals.', 'بلوں، قرضوں یا بچت کے اہداف کے لیے یاددہانی شامل کریں۔'))),

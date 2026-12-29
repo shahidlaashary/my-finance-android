@@ -189,11 +189,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: AppBottomSheetScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  TextFormField(controller: nameController, decoration: decoration('Budget Name', Icons.pie_chart_outline),
+                  BottomSheet.validatedTextFormField(context: context,controller: nameController, decoration: decoration('Budget Name', Icons.pie_chart_outline),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter budget name', 'بجٹ کا نام درج کریں') : null),
                   SizedBox(height: BottomSheet.fieldVerticalGap),
                   Row(children: [
-                    Expanded(child: TextFormField(
+                    Expanded(child: BottomSheet.validatedTextFormField(context: context,
                       controller: amountController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: decoration('Budget Limit', Icons.currency_exchange),

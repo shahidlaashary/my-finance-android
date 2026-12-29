@@ -587,6 +587,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showGoalDialog(),
         tooltip: appText(context, 'New Goal', 'نیا ہدف'),

@@ -1070,9 +1070,8 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       SizedBox(height: BottomSheet.fieldVerticalGap),
 
                       // Wallet Name + Wallet Type: select type before showing type-specific fields.
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                      Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Expanded(
                               flex: 6,
@@ -1093,12 +1092,12 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             SizedBox(width: BottomSheet.fieldHorizontalGap),
                             Expanded(
                               flex: 3,
-                              child: InkWell(
-                                key: _walletTypePickerKey,
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: saving ? null : _showWalletTypePicker,
-                                child: Transform.translate(
-                                  offset: const Offset(0, 1),
+                              child: SizedBox(
+                                height: BottomSheet.fieldHeight,
+                                child: InkWell(
+                                  key: _walletTypePickerKey,
+                                  borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                                  onTap: saving ? null : _showWalletTypePicker,
                                   child: InputDecorator(
                                     decoration: _fieldDecoration('Wallet Type'),
                                     child: Row(children: [
@@ -1156,10 +1155,9 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ),
                       ],
 
-                      // Opening Balance + Wallet Icon: same 6:3 width ratio.
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                      // Opening Balance + Wallet Icon: same shared 48px field height.
+                      Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Expanded(
                               flex: 6,
@@ -1189,12 +1187,12 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             SizedBox(width: BottomSheet.fieldHorizontalGap),
                             Expanded(
                               flex: 3,
-                              child: InkWell(
-                                key: _walletIconPickerKey,
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: saving ? null : _showWalletIconPicker,
-                                child: Transform.translate(
-                                  offset: const Offset(0, 1),
+                              child: SizedBox(
+                                height: BottomSheet.fieldHeight,
+                                child: InkWell(
+                                  key: _walletIconPickerKey,
+                                  borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                                  onTap: saving ? null : _showWalletIconPicker,
                                   child: InputDecorator(
                                     decoration: _fieldDecoration('Wallet Icon'),
                                     child: Row(children: [

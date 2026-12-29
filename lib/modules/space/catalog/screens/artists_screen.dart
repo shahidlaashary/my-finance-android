@@ -158,29 +158,12 @@ Future<void> showArtist(Map<String,Object?> artist) async {
     }
     final photoPath = artist['photo_path']?.toString();
     BottomSheet.show<void>(
+      title: artist['display_name'].toString(),
       context: context,
       useRootNavigator: true, isScrollControlled: true, builder: (sheet) => SafeArea(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BottomSheet.header(
-            title: artist['display_name'].toString(),
-            leading: CircleAvatar(
-              radius: 14,
-              backgroundImage: photoPath == null || photoPath.isEmpty ? null : FileImage(File(photoPath)),
-              child: photoPath == null || photoPath.isEmpty ? const Icon(Icons.person_outline, size: 16) : null,
-            ),
-            actions: [
-              IconButton(
-                tooltip: appText(sheet, 'Edit Artist', 'Edit Artist'),
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () {
-                  Navigator.pop(sheet);
-                  editNamedRecord('Artist', artist);
-                },
-              ),
-            ],
-            onClose: () => Navigator.pop(sheet),
-          ),
+          
           Flexible(child: ListView(shrinkWrap: true, children: [
             if (details.isEmpty)
               Padding(padding: const EdgeInsets.all(18), child: Text(appText(sheet, 'No additional creator details', 'No additional creator details')))

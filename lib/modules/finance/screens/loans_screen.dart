@@ -493,7 +493,6 @@ class LoansScreenState extends State<LoansScreen> {
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
-        manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
           builder: (context, setSheetState) => Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 20), child: SingleChildScrollView(
                 child: Column(

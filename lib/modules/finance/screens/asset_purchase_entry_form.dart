@@ -225,7 +225,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Form(key: _key, child: AppBottomSheetScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (widget.asset != null) ...[
         AppBottomSheet.header(title: appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'), onClose: () => Navigator.pop(context, false), ),
         const SizedBox(height: 8),

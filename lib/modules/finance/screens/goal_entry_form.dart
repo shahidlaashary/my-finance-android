@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -49,7 +49,7 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  InputDecoration _dec(String label, IconData icon, {bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(
+  InputDecoration _dec(String label, IconData icon, {bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(
     labelText: label, prefixIcon: Icon(icon, size: 19),
   ), multiline: multiline);
 
@@ -111,34 +111,34 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextFormField(controller: _name, decoration: _dec('Goal Name', Icons.flag_outlined),
           validator: (v) => v == null || v.trim().isEmpty ? 'Enter goal name' : null),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: TextFormField(controller: _target, keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: _dec('Target Amount', Icons.savings_outlined),
             validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid target amount' : null; })),
-          const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+          const SizedBox(width: BottomSheet.fieldHorizontalGap),
           Expanded(child: DropdownButtonFormField<int?>(value: _walletId, isExpanded: true,
             decoration: _dec('Linked Wallet', Icons.account_balance_wallet_outlined),
             items: [DropdownMenuItem<int?>(value: null, child: Text(appText(context, 'No linked wallet', 'کوئی والٹ منسلک نہیں'))),
               ..._wallets.map((w) => DropdownMenuItem<int?>(value: (w['id'] as num).toInt(), child: Text('${w['name']} (${w['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis)))],
             onChanged: (v) => setState(() => _walletId = v))),
         ]),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: InkWell(onTap: () => _pickDate(true), child: InputDecorator(
             decoration: _dec('Start Date', Icons.calendar_today_outlined),
             child: Text(DateFormat('dd MMM yyyy').format(_start), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))))),
-          const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+          const SizedBox(width: BottomSheet.fieldHorizontalGap),
           Expanded(child: InkWell(onTap: () => _pickDate(false), child: InputDecorator(
             decoration: _dec('Target Date', Icons.event_outlined),
             child: Text(DateFormat('dd MMM yyyy').format(_targetDate), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))))),
         ]),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (optional)', Icons.notes_outlined, multiline: true)),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Icon(Icons.attach_file, size: 19), const SizedBox(width: 8), Expanded(child: Text(appText(context, 'Attachments', 'منسلک فائلیں'), style: const TextStyle(fontWeight: FontWeight.w700))), Text('${_attachments.length}')]),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
           Wrap(spacing: 8, runSpacing: 8, children: [
             OutlinedButton.icon(onPressed: () => _pickAttachments('camera'), icon: const Icon(Icons.camera_alt_outlined), label: Text(appText(context, 'Camera', 'کیمرہ'))),
             OutlinedButton.icon(onPressed: () => _pickAttachments('gallery'), icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'گیلری'))),

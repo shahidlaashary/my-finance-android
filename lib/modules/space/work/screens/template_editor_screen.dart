@@ -285,6 +285,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     }
     final selected = await BottomSheet.show<String>(
       context: context,
+      title: appText(context, "Clause Library", "Clause Library"),
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -293,11 +294,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-                child: Text(appText(context, "Clause Library", "Clause Library"),
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              ),
               ...clauses.map((clause) {
                 final lines = clause.split('\n');
                 final heading = lines.first.trim();
@@ -831,17 +827,13 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     }
     final selected = await BottomSheet.show<Map<String, dynamic>>(
       context: context,
+      title: appText(context, "Version History", "Version History"),
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-              child: Text(appText(context, "Version History", "Version History"),
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            ),
             ...versions.map((version) {
               final savedAt = DateTime.tryParse(version['savedAt']?.toString() ?? '');
               final label = savedAt == null

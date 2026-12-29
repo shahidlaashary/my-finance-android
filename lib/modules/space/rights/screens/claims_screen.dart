@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -38,7 +38,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
   String _subtitle(Map<String, Object?> row) => '${row['claim_type'] ?? 'Claim'} • ${row['status'] ?? 'draft'} • ${row['evidence_count'] ?? 0} evidence';
 
   Future<void> _openForm({Map<String, Object?>? record}) async {
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
       useSafeArea: true, backgroundColor: Colors.transparent,
@@ -80,7 +80,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
         title: _searchOpen
           ? TextField(controller: _searchController, autofocus: true,
               onChanged: (value) => setState(() => _searchQuery = value),
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(hintText: appText(context, 'Search Claim', 'دعویٰ تلاش کریں'),)))
+              decoration: BottomSheet.fieldDecoration(context, InputDecoration(hintText: appText(context, 'Search Claim', 'دعویٰ تلاش کریں'),)))
           : Text(appText(context, 'Claims', 'دعویٰ جات')),
         actions: [
           IconButton(
@@ -118,7 +118,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.gavel_rounded, size: 42, color: Theme.of(context).colorScheme.primary),
-                            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                            const SizedBox(height: BottomSheet.fieldVerticalGap),
                             Text(appText(context, 'No claim records yet', 'ابھی کوئی دعویٰ موجود نہیں'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 18),
                             FilledButton.icon(onPressed: () => _openForm(), icon: const Icon(Icons.add), label: Text(appText(context, 'Add Claim', 'دعویٰ شامل کریں'))),
@@ -211,7 +211,7 @@ class _ClaimsScreenEntryState extends State<_ClaimsScreenEntry> {
   Widget build(BuildContext context) {
     final editing = widget.record != null;
     return Column(children: [
-      AppBottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Claim',
+      BottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Claim',
         onClose: () => Navigator.of(context).pop(),
         ),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,

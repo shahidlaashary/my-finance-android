@@ -195,7 +195,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextFormField(
+                  BottomSheet.validatedTextFormField(context: context,
                     controller: name,
                     autofocus: true,
                     decoration: InputDecoration(labelText: appText(context, 'Party Name *', 'پارٹی کا نام *')),

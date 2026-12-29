@@ -226,12 +226,6 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     return Form(key: _key, child: AppBottomSheetScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      BottomSheet.header(
-        title: widget.asset == null
-            ? appText(context, 'Add Asset', 'اثاثہ شامل کریں')
-            : appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'),
-        onClose: () => Navigator.pop(context, false),
-      ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       TextFormField(controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),
       const SizedBox(height: BottomSheet.fieldVerticalGap),

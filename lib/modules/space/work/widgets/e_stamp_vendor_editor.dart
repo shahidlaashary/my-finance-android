@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 
 InputDecoration eStampVendorInputDecoration(BuildContext context, String label) {
-  return AppBottomSheet.fieldDecoration(context, InputDecoration(
+  return BottomSheet.fieldDecoration(context, InputDecoration(
     labelText: label,
   ));
 }
@@ -72,7 +72,7 @@ Future<bool?> showEStampVendorEditor({
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                      const SizedBox(width: BottomSheet.fieldHorizontalGap),
                       Expanded(
                         child: TextFormField(
                           controller: serialController,
@@ -88,7 +88,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -106,7 +106,7 @@ Future<bool?> showEStampVendorEditor({
                                   : null,
                         ),
                       ),
-                      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                      const SizedBox(width: BottomSheet.fieldHorizontalGap),
                       Expanded(
                         child: TextFormField(
                           controller: cityCodeController,
@@ -120,7 +120,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: CourtOfficeShopController,
                     decoration: eStampVendorInputDecoration(dialogContext, 'Court / Office / Shop'),
@@ -128,9 +128,9 @@ Future<bool?> showEStampVendorEditor({
                         ? 'Court / Office text is required'
                         : null,
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   SizedBox(
-                    height: AppBottomSheet.fieldHeight,
+                    height: BottomSheet.fieldHeight,
                     child: buildProvinceField(
                       provinceCodes.containsKey(province) ? province : 'Punjab',
                       (value) => setDialogState(

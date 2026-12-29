@@ -19,16 +19,8 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
     final initialValues = industryPartnerFormInitialValues(kind, existing);
     await BottomSheet.show<void>(
       context: context,
-      useSharedSurface: true,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      title: '${existing == null ? 'Add' : 'Edit'} $kind',
       builder: (sheet) => Column(children: [
-        BottomSheet.header(
-          title: '${existing == null ? 'Add' : 'Edit'} $kind',
-          onClose: () => Navigator.pop(sheet),
-        ),
         Expanded(child: IndustryPartnerForms(
           kind: kind,
           companies: companies,

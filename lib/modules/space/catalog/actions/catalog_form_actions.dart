@@ -134,7 +134,6 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
       useSharedSurface: true,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent,
-      manageKeyboardInsets: !emptyEntry,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;

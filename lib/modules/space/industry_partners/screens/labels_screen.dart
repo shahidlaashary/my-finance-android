@@ -13,6 +13,7 @@ extension LabelDetails on IndustryPartnersSectionState {
     final linkedReleases = await industryPartnersService.releasesForLabel(row['id'].toString());
     if (!mounted) return;
     BottomSheet.show<void>(
+      title: row['name']?.toString() ?? appText(context, 'Label', 'لیبل'),
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -20,10 +21,7 @@ extension LabelDetails on IndustryPartnersSectionState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: row['name']?.toString() ?? appText(context, 'Label', 'لیبل'),
-              onClose: () => Navigator.pop(sheet),
-            ),
+            
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -77,6 +75,7 @@ extension LabelDetails on IndustryPartnersSectionState {
 extension LabelsRead on IndustryPartnersSectionState {
   void showLinkedRelease(Map<String, Object?> release) {
     BottomSheet.show<void>(
+      title: release['title']?.toString() ?? appText(context, 'Release', 'ریلیز'),
       context: context,
       useRootNavigator: true,
       builder: (sheet) => SafeArea(
@@ -84,10 +83,7 @@ extension LabelsRead on IndustryPartnersSectionState {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BottomSheet.header(
-              title: release['title']?.toString() ?? appText(context, 'Release', 'ریلیز'),
-              onClose: () => Navigator.pop(sheet),
-            ),
+            
             Padding(
               padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
               child: Column(

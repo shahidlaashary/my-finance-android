@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -176,7 +176,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
 
   Future<void> _showCurrencyPicker() async {
     final theme = Theme.of(context);
-    final picked = await AppBottomSheet.show<String>(
+    final picked = await BottomSheet.show<String>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -196,7 +196,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppBottomSheet.header(
+                BottomSheet.header(
                   title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
                   onClose: () => Navigator.pop(sheetContext),
                 ),
@@ -213,14 +213,14 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                     TextField(
                       autofocus: true,
                       onChanged: (value) => setSheetState(() => query = value),
-                      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                      decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                         hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
                         prefixIcon: const Icon(Icons.search_rounded),
                         filled: true,
                         fillColor: theme.colorScheme.surfaceContainerHighest,
                       )),
                     ),
-                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                    const SizedBox(height: BottomSheet.fieldVerticalGap),
                     Flexible(child: ListView.separated(
                       shrinkWrap: true,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -337,7 +337,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 Material(
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
                   shape: RoundedRectangleBorder(

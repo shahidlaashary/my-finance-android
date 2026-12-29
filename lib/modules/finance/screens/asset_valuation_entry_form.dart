@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
@@ -52,7 +52,7 @@ class _AssetValuationEntryFormState extends State<AssetValuationEntryForm> {
       controller: _value,
       autofocus: true,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'New Current Value', 'New Current Value'))),
+      decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'New Current Value', 'New Current Value'))),
     ),
     actions: [
       TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),

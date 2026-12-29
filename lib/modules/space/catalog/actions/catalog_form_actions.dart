@@ -131,14 +131,10 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
         : contributors;
     await BottomSheet.show<void>(
       context: context,
-      useSharedSurface: true,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
+      title: '${editing ? 'Edit' : 'Add'} $displayKind',
       builder: (sheet) {
         return Column(children: [
-                BottomSheet.header(
-                  title: '${editing ? 'Edit' : 'Add'} $displayKind',
-                  onClose: () => Navigator.pop(sheet),
-                ),
                 Expanded(child: CatalogForms(
                   kind: formKind, artists: artists, contributors: formContributors, labels: labels, companies: companies,
                   publishers: publishers, distributors: distributors, releases: releases,

@@ -199,51 +199,26 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
 
     final selected = await AppBottomSheet.show<String>(
       context: context,
-      isScrollControlled: false,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return Container(
-          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 18),
-          decoration: BoxDecoration(
-            color: Theme.of(sheetContext).colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(22),
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppBottomSheet.header(
+            title: appText(context, "Recurring", "بار بار ہونے والا"),
+            onClose: () => Navigator.pop(sheetContext),
+            showDragHandle: true,
+          ),
+          ...options.map(
+            (option) => ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: AppPagePadding.defaultHorizontal),
+              title: Text(option),
+              trailing: selectedRecurring == option
+                  ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
+                  : Icon(Icons.circle_outlined, color: Theme.of(context).hintColor),
+              onTap: () => Navigator.pop(sheetContext, option),
             ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).hintColor.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              SizedBox(height: 15),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(appText(context, "Recurring", "بار بار ہونے والا"),
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                ),
-              ),
-              SizedBox(height: 8),
-              ...options.map(
-                (option) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(option),
-                  trailing: selectedRecurring == option
-                      ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
-                      : Icon(Icons.circle_outlined, color: Theme.of(context).hintColor),
-                  onTap: () => Navigator.pop(sheetContext, option),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+        ],
+      ),
     );
 
     if (selected != null && mounted) {

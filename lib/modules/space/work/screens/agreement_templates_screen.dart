@@ -197,44 +197,74 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
         if (visibleRows.isEmpty) {
           return Center(child: Text(appText(context, "No matching templates.", "No matching templates.")));
         }
-        return ListView.separated(
+        final grouped = <String, List<Map<String, Object?>>>{};
+        for (final row in visibleRows) {
+          final title = row['title']?.toString() ?? '';
+          final category = AgreementTemplateService.musicCategoryForTitle(title) ??
+              appText(context, 'Other Templates', 'دیگر ٹیمپلیٹس');
+          grouped.putIfAbsent(category, () => <Map<String, Object?>>[]).add(row);
+        }
+        const categoryOrder = [
+          'Artist & Recording', 'Music Production', 'Copyright & Rights',
+          'Distribution & Label', 'Collaboration', 'Music Business',
+        ];
+        final orderedGroups = grouped.entries.toList()
+          ..sort((a, b) {
+            final ai = categoryOrder.indexOf(a.key);
+            final bi = categoryOrder.indexOf(b.key);
+            if (ai < 0 && bi < 0) return a.key.compareTo(b.key);
+            if (ai < 0) return 1;
+            if (bi < 0) return -1;
+            return ai.compareTo(bi);
+          });
+        return ListView(
           padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 20),
-          itemCount: visibleRows.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 1),
-          itemBuilder: (context, index) {
-            final row = visibleRows[index];
-            final configured = (row['body']?.toString() ?? '').trim().isNotEmpty;
-            return Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.only(left: 16, right: 2),
-                leading: CircleAvatar(
-                  child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined),
-                ),
-                title: Text(row['title']?.toString() ?? ''),
-                subtitle: Text(configured ? appText(context, 'Template content added', 'Template content added') : appText(context, 'No template content added', 'No template content added')),
-                onTap: () => _preview(row),
-                trailing: PopupMenuButton<String>(
-                  position: PopupMenuPosition.under,
-                  padding: EdgeInsets.zero,
-                  tooltip: appText(context, 'Template options', 'Template options'),
-                  onSelected: (value) {
-                    if (value == 'edit') _edit(row);
-                    if (value == 'delete') _delete(row);
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'edit', child: ListTile(
-                      dense: true, contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.edit_outlined), title: Text(appText(context, "Edit", "Edit")),
-                    )),
-                    PopupMenuItem(value: 'delete', child: ListTile(
-                      dense: true, contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.delete_outline), title: Text(appText(context, "Delete", "Delete")),
-                    )),
-                  ],
-                ),
+          children: [
+            for (final group in orderedGroups) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+                child: Text(group.key,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.primary,
+                  )),
               ),
-            );
-          },
+              for (final row in group.value)
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.only(left: 16, right: 2),
+                    leading: CircleAvatar(
+                      child: Icon((row['body']?.toString() ?? '').trim().isNotEmpty
+                          ? Icons.description_outlined : Icons.post_add_outlined),
+                    ),
+                    title: Text(row['title']?.toString() ?? ''),
+                    subtitle: Text((row['body']?.toString() ?? '').trim().isNotEmpty
+                        ? appText(context, 'Template content added', 'Template content added')
+                        : appText(context, 'No template content added', 'No template content added')),
+                    onTap: () => _preview(row),
+                    trailing: PopupMenuButton<String>(
+                      position: PopupMenuPosition.under,
+                      padding: EdgeInsets.zero,
+                      tooltip: appText(context, 'Template options', 'Template options'),
+                      onSelected: (value) {
+                        if (value == 'edit') _edit(row);
+                        if (value == 'delete') _delete(row);
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'edit', child: ListTile(
+                          dense: true, contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.edit_outlined), title: Text(appText(context, "Edit", "Edit")),
+                        )),
+                        PopupMenuItem(value: 'delete', child: ListTile(
+                          dense: true, contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.delete_outline), title: Text(appText(context, "Delete", "Delete")),
+                        )),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ],
         );
       },
     ),

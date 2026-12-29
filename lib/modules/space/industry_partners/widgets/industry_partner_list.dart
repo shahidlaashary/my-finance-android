@@ -14,6 +14,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
   }) async {
     if (!mounted) return;
     await BottomSheet.show<void>(
+      title: row['name']?.toString() ?? appText(sheet, fallbackTitle, fallbackTitle),
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -21,10 +22,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: row['name']?.toString() ?? appText(sheet, fallbackTitle, fallbackTitle),
-              onClose: () => Navigator.pop(sheet),
-            ),
+            
             Flexible(
               child: ListView(
                 shrinkWrap: true,

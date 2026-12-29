@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/ai_music/presentation/screens/ai_music_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';

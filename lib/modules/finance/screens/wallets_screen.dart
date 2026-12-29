@@ -1046,7 +1046,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           children: [
                             Expanded(
                               flex: 6,
-                              child: TextFormField(
+                              child: BottomSheet.validatedTextFormField(context: context,
                                 controller: nameController,
                                 decoration: _fieldDecoration(
                                   'Wallet Name',
@@ -1090,7 +1090,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
 
                       if (selectedType == 'Custom') ...[
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        TextFormField(
+                        BottomSheet.validatedTextFormField(context: context,
                           controller: customTypeController,
                           decoration: _fieldDecoration('Custom Wallet Type'),
                           validator: (value) {
@@ -1155,7 +1155,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           SizedBox(width: BottomSheet.fieldHorizontalGap),
                           Expanded(
                             flex: 1,
-                            child: TextFormField(
+                            child: BottomSheet.validatedTextFormField(context: context,
                               controller: isEditing
                                   ? currentController
                                   : openingController,

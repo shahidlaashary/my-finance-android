@@ -90,7 +90,7 @@ class AppTheme {
     );
   }
 
-  static ThemeData forPreset(AppThemePreset preset, {String? fontFamily}) {
+  static ThemeData forPreset(AppThemePreset preset, {String? fontFamily, Color? accentColor}) {
     final p = switch (preset) {
       AppThemePreset.deepTeal => const _AppThemePalette(
         primary: Color(0xFF174253), secondary: Color(0xFFB56B45), onSecondary: Colors.white,
@@ -124,11 +124,18 @@ class AppTheme {
       ),
     };
 
+    final activePrimary = accentColor ?? p.primary;
+    final activeOnPrimary = accentColor == null
+        ? p.onPrimary
+        : (accentColor.computeLuminance() > 0.42
+            ? const Color(0xFF172326)
+            : Colors.white);
+
     final baseScheme = ColorScheme.fromSeed(
-      seedColor: p.primary, brightness: p.brightness,
+      seedColor: activePrimary, brightness: p.brightness,
       surface: p.surface,
     ).copyWith(
-      primary: p.primary, onPrimary: p.onPrimary,
+      primary: activePrimary, onPrimary: activeOnPrimary,
       secondary: p.secondary, onSecondary: p.onSecondary,
       surface: p.surface, onSurface: p.text,
       surfaceContainer: p.surfaceContainer,
@@ -219,8 +226,10 @@ class AppTheme {
     // Shared 15% primary tint for icon containers and other primary-container surfaces.
     // Deriving it from the active preset keeps the color consistent across themes.
     final scheme = presetScheme.copyWith(
-      primaryContainer: Color.lerp(p.surface, p.primary, 0.15)!,
-      onPrimaryContainer: p.primary,
+      primary: activePrimary,
+      onPrimary: activeOnPrimary,
+      primaryContainer: Color.lerp(p.surface, activePrimary, 0.15)!,
+      onPrimaryContainer: activePrimary,
     );
 
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
@@ -250,7 +259,7 @@ class AppTheme {
         titleSpacing: AppPagePadding.defaultHorizontal,
         backgroundColor: p.surface, foregroundColor: p.text,
         surfaceTintColor: Colors.transparent, elevation: 0,
-        centerTitle: false, iconTheme: IconThemeData(color: p.primary),
+        centerTitle: false, iconTheme: IconThemeData(color: activePrimary),
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: p.brightness == Brightness.dark ? Brightness.light : Brightness.dark,
@@ -274,15 +283,15 @@ class AppTheme {
       textTheme: Typography.material2021().black.apply(
         bodyColor: p.text, displayColor: p.text, fontFamily: fontFamily,
       ),
-      iconTheme: IconThemeData(color: p.primary),
+      iconTheme: IconThemeData(color: activePrimary),
       listTileTheme: ListTileThemeData(
-        iconColor: p.primary, textColor: p.text,
+        iconColor: activePrimary, textColor: p.text,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
         shape: shape,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: p.surfaceContainer,
-        selectedColor: p.primary.withOpacity(.18),
+        selectedColor: activePrimary.withOpacity(.18),
         side: BorderSide(color: p.outline.withOpacity(.65)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: TextStyle(color: p.text, fontWeight: FontWeight.w600),
@@ -291,7 +300,7 @@ class AppTheme {
         filled: true, fillColor: p.input,
         border: border, enabledBorder: border,
         focusedBorder: border.copyWith(
-          borderSide: BorderSide(color: p.primary, width: 1.7),
+          borderSide: BorderSide(color: activePrimary, width: 1.7),
         ),
         labelStyle: TextStyle(color: p.muted),
         hintStyle: TextStyle(color: p.muted),
@@ -316,20 +325,20 @@ class AppTheme {
       drawerTheme: DrawerThemeData(backgroundColor: p.surface),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.surface,
-        indicatorColor: p.primary.withOpacity(.14),
+        indicatorColor: activePrimary.withOpacity(.14),
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStatePropertyAll(
           TextStyle(color: p.text, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: p.surface, selectedItemColor: p.primary,
+        backgroundColor: p.surface, selectedItemColor: activePrimary,
         unselectedItemColor: p.muted, type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: p.primary, unselectedLabelColor: p.muted,
-        indicatorColor: p.primary,
+        labelColor: activePrimary, unselectedLabelColor: p.muted,
+        indicatorColor: activePrimary,
       ),
       switchTheme: SwitchThemeData(
         thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) =>
@@ -337,22 +346,22 @@ class AppTheme {
               ? const Icon(Icons.check, size: 14)
               : null),
         thumbColor: WidgetStateProperty.resolveWith((s) =>
-          s.contains(WidgetState.selected) ? p.onPrimary : p.muted),
+          s.contains(WidgetState.selected) ? activeOnPrimary : p.muted),
         trackColor: WidgetStateProperty.resolveWith((s) =>
-          s.contains(WidgetState.selected) ? p.primary : p.surfaceContainer),
+          s.contains(WidgetState.selected) ? activePrimary : p.surfaceContainer),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((s) =>
-          s.contains(WidgetState.selected) ? p.primary : Colors.transparent),
-        checkColor: WidgetStatePropertyAll(p.onPrimary),
+          s.contains(WidgetState.selected) ? activePrimary : Colors.transparent),
+        checkColor: WidgetStatePropertyAll(activeOnPrimary),
         side: BorderSide(color: p.outline),
       ),
       radioTheme: RadioThemeData(
-        fillColor: WidgetStatePropertyAll(p.primary),
+        fillColor: WidgetStatePropertyAll(activePrimary),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: p.primary, foregroundColor: p.onPrimary,
+          backgroundColor: activePrimary, foregroundColor: activeOnPrimary,
           disabledBackgroundColor: p.surfaceContainer,
           disabledForegroundColor: p.muted,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
@@ -361,23 +370,23 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: p.primary, foregroundColor: p.onPrimary,
+          backgroundColor: activePrimary, foregroundColor: activeOnPrimary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
           minimumSize: const Size(0, 46),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: p.primary, minimumSize: const Size(0, 46),
-          side: BorderSide(color: p.primary.withOpacity(.45)),
+          foregroundColor: activePrimary, minimumSize: const Size(0, 46),
+          side: BorderSide(color: activePrimary.withOpacity(.45)),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: p.primary),
+        style: TextButton.styleFrom(foregroundColor: activePrimary),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: p.primary, foregroundColor: p.onPrimary,
+        backgroundColor: activePrimary, foregroundColor: activeOnPrimary,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.surfaceContainer, contentTextStyle: TextStyle(color: p.text),
@@ -385,7 +394,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: p.primary, linearTrackColor: p.surfaceContainer,
+        color: activePrimary, linearTrackColor: p.surfaceContainer,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(color: p.text, borderRadius: BorderRadius.circular(8)),

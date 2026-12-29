@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -311,7 +311,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           controller: controller,
           readOnly: true,
           onTap: () => _pickDate(controller),
-          decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+          decoration: BottomSheet.fieldDecoration(context, InputDecoration(
             labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
             labelStyle: hasError ? TextStyle(color: errorColor) : null,
             floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -345,7 +345,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         readOnly: readOnly,
         keyboardType: keyboard,
         maxLines: lines,
-        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+        decoration: BottomSheet.fieldDecoration(context, InputDecoration(
           labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'Required') : appText(context, 'Invalid', 'Invalid')) : appText(context, label, label),
           labelStyle: hasError ? TextStyle(color: errorColor) : null,
           floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -371,7 +371,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
     final errorColor = Theme.of(context).colorScheme.error;
-    return AppBottomSheet.fieldDecoration(context, InputDecoration(
+    return BottomSheet.fieldDecoration(context, InputDecoration(
       labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
       labelStyle: hasError ? TextStyle(color: errorColor) : null,
       floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
@@ -382,7 +382,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Expanded(child: first),
-      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+      const SizedBox(width: BottomSheet.fieldHorizontalGap),
       Expanded(child: second),
     ],
   );
@@ -572,7 +572,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0;
           final commission = double.tryParse(_CommissionFee.text.trim()) ?? 0;
           return InputDecorator(
-            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+            decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, 'Net Paid', 'Net Paid'),
             )),
             child: Text(
@@ -698,7 +698,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             ),
           ...(_type == 'received' ? _receivedFields() : _paidFields()),
           ].asMap().entries.map((entry) => Padding(
-                padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+                padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
                 child: entry.value,
               )),
         ],

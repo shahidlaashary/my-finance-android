@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -211,7 +211,7 @@ class _WalletsPageState extends State<WalletsPage> {
     Map<String, dynamic>? wallet,
   ]) async {
     // Wallet ka form aik behtar bottom sheet mein kholta hai.
-    final saved = await AppBottomSheet.show<bool>(
+    final saved = await BottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       builder: (_) => WalletFormDialog(wallet: wallet),
@@ -308,7 +308,7 @@ class _WalletsPageState extends State<WalletsPage> {
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
-                          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                          const SizedBox(height: BottomSheet.fieldVerticalGap),
                           Row(
                             children: [
                               Expanded(
@@ -452,7 +452,7 @@ class _WalletsPageState extends State<WalletsPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.account_balance_wallet_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
-                              SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                              SizedBox(height: BottomSheet.fieldVerticalGap),
                               Text(
                                 appText(context, 'No wallets added yet',
                                     'ابھی کوئی والٹ شامل نہیں کیا گیا'),
@@ -906,11 +906,11 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                   const SizedBox(height: 4),
                   Text(appText(context, 'Search by name or code', 'نام یا کوڈ سے تلاش کریں'), maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   TextField(
                     autofocus: true,
                     onChanged: (v) => setDialogState(() => query = v),
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                       hintText: appText(context, 'Search...', 'تلاش کریں...'),
                       prefixIcon: const Icon(Icons.search_rounded, size: 19),
                       prefixIconConstraints: const BoxConstraints(minWidth: 36),
@@ -918,7 +918,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       fillColor: theme.colorScheme.surfaceContainerHighest,
                     )),
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   Expanded(child: ListView.separated(
                     itemCount: filtered.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 4),
@@ -970,7 +970,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   }
 
   InputDecoration _fieldDecoration(String label, {IconData? icon}) {
-    return AppBottomSheet.fieldDecoration(context, InputDecoration(
+    return BottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon, size: 19),
     ));
@@ -1037,11 +1037,11 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppBottomSheet.header(
+                      BottomSheet.header(
                         title: isEditing ? 'Edit Wallet' : 'Add Wallet',
                         onClose: saving ? null : () => Navigator.pop(context, false),
                       ),
-                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                      SizedBox(height: BottomSheet.fieldVerticalGap),
 
                       // Pehli row mein wallet ka naam aur qisam.
                       IntrinsicHeight(
@@ -1064,7 +1064,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                 },
                               ),
                             ),
-                            SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                            SizedBox(width: BottomSheet.fieldHorizontalGap),
                             Expanded(
                               flex: 3,
                               child: InkWell(
@@ -1093,7 +1093,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       ),
 
                       if (selectedType == 'Custom') ...[
-                        SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
                         TextFormField(
                           controller: customTypeController,
                           decoration: _fieldDecoration('Custom Wallet Type'),
@@ -1107,7 +1107,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ),
                       ],
 
-                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                      SizedBox(height: BottomSheet.fieldVerticalGap),
                       Text(appText(context, "Wallet Icon", "والٹ کا آئیکن"),
                         style: TextStyle(
                           fontSize: 13,
@@ -1118,7 +1118,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       SizedBox(height: 5),
                       _buildIconPicker(),
 
-                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                      SizedBox(height: BottomSheet.fieldVerticalGap),
 
                       // Currency aur amount aik hi row mein.
                       IntrinsicHeight(
@@ -1156,7 +1156,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             ),
                             ),
                           ),
-                          SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                          SizedBox(width: BottomSheet.fieldHorizontalGap),
                           Expanded(
                             flex: 1,
                             child: TextFormField(
@@ -1218,7 +1218,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ],
                       ),
 
-                      SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                      SizedBox(height: BottomSheet.fieldVerticalGap),
                       Row(
                         children: [
                           Expanded(
@@ -1239,7 +1239,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                               child: Text(appText(context, 'Cancel', 'منسوخ کریں')), 
                             ),
                           ),
-                          SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                          SizedBox(width: BottomSheet.fieldHorizontalGap),
                           Expanded(
                             flex: 2,
                             child: FilledButton(
@@ -1374,7 +1374,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   }
 
   Future<void> _edit(Map<String, dynamic> wallet) async {
-    final saved = await AppBottomSheet.show<bool>(
+    final saved = await BottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       builder: (_) => WalletFormDialog(wallet: wallet),
@@ -1489,7 +1489,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         ? Center(child:Padding(padding:const EdgeInsets.all(20),child:Column(
             mainAxisSize:MainAxisSize.min,children:[
               Text('${appText(context, 'Wallets could not be loaded:', 'والٹس لوڈ نہیں ہو سکے:')} $_loadError',textAlign:TextAlign.center),
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
+              const SizedBox(height: BottomSheet.fieldVerticalGap),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
             ])))
         : TabBarView(controller:_tabs,children:[_activeList(),_hiddenList()]),
   );

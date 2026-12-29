@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -111,14 +111,14 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       );
       return;
     }
-    final selected = await AppBottomSheet.show<ManagedFontOption>(
+    final selected = await BottomSheet.show<ManagedFontOption>(
       context: context,
       useRootNavigator: true,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: appText(context, "Font Library", "Font Library"),
               onClose: () => Navigator.pop(context),
             ),
@@ -137,7 +137,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   }
 
   Future<void> _chooseField() async {
-    final field = await AppBottomSheet.show<MapEntry<String, String>>(
+    final field = await BottomSheet.show<MapEntry<String, String>>(
       context: context,
       isScrollControlled: true,
       builder: (context) => SafeArea(
@@ -145,7 +145,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: appText(context, "Insert Field", "Insert Field"),
               onClose: () => Navigator.pop(context),
             ),
@@ -287,7 +287,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         }
       } catch (_) {}
     }
-    final selected = await AppBottomSheet.show<String>(
+    final selected = await BottomSheet.show<String>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -354,7 +354,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                               content: TextField(
                                 controller: controller,
                                 autofocus: true,
-                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                                decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                                   labelText: 'Clause name',
                                 )),
                               ),
@@ -487,7 +487,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         content: TextField(
           controller: nameController,
           autofocus: true,
-          decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Clause name',)),
+          decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Clause name',)),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Cancel", "Cancel"))),
@@ -565,11 +565,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           title: Text(appText(context, "Find & Replace", "Find & Replace")),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: findController, autofocus: true,
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Find text',))),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Find text',))),
+            const SizedBox(height: BottomSheet.fieldVerticalGap),
             TextField(controller: replaceController,
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Replace with',))),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Replace with',))),
+            const SizedBox(height: BottomSheet.fieldVerticalGap),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text(appText(context, "Replace all occurrences", "Replace all occurrences")),
@@ -677,7 +677,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       'Payment Schedule': ['Payment', 'Due Date', 'Amount', 'Status'],
       'Properties': ['Property', 'Location', 'Monthly Rent', 'Term'],
     };
-    final selected = await AppBottomSheet.show<String>(
+    final selected = await BottomSheet.show<String>(
       context: context,
       useRootNavigator: true,
       builder: (sheetContext) => SafeArea(
@@ -732,17 +732,17 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<String>(
               value: selectedLabel,
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Show section when',)),
+              decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Show section when',)),
               items: fields.keys.map((label) =>
                 DropdownMenuItem(value: label, child: Text(label))).toList(),
               onChanged: (value) => setDialogState(() => selectedLabel = value ?? selectedLabel),
             ),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            const SizedBox(height: BottomSheet.fieldVerticalGap),
             TextField(
               controller: contentController,
               minLines: 3,
               maxLines: 6,
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+              decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                 labelText: 'Conditional content',
                 hintText: 'This clause appears only when the selected field has a value.',
               ), multiline: true),
@@ -833,7 +833,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       );
       return;
     }
-    final selected = await AppBottomSheet.show<Map<String, dynamic>>(
+    final selected = await BottomSheet.show<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
@@ -1043,11 +1043,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             itemBuilder: (_) => [
               PopupMenuItem<bool>(value: false, child: Row(children: [
                 Icon(_rawCodeMode ? Icons.menu : Icons.check, size: 18),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap), Text(appText(context, "Readability", "Readability")),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap), Text(appText(context, "Readability", "Readability")),
               ])),
               PopupMenuItem<bool>(value: true, child: Row(children: [
                 Icon(_rawCodeMode ? Icons.check : Icons.menu, size: 18),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap), Text(appText(context, "Raw Code", "Raw Code")),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap), Text(appText(context, "Raw Code", "Raw Code")),
               ])),
             ],
           ),
@@ -1088,7 +1088,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 focusNode: _titleFocus,
                 readOnly: !widget.allowTitleEdit,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                   labelText: 'Template Name',
                   prefixIcon: Icon(Icons.description_outlined),
                 )),
@@ -1417,7 +1417,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
                   controller: controller,
                   minLines: 3,
                   maxLines: 7,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: 'Content',
                   ), multiline: true),
                 ),
@@ -1461,7 +1461,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onPressed: embedContext.readOnly ? null : () async {
-            final action = await AppBottomSheet.show<String>(
+            final action = await BottomSheet.show<String>(
               context: context,
       useRootNavigator: true,
               builder: (sheetContext) => SafeArea(
@@ -1607,7 +1607,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                           padding: const EdgeInsets.all(3),
                           child: TextField(
                             controller: cells[r][col],
-                            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                            decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                               labelText: r == 0 ? 'Header ${col + 1}' : 'Cell',
                               suffixIcon: PopupMenuButton<String>(
                                 tooltip: 'Insert field',
@@ -1634,7 +1634,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                         ),
                       ),
                   ]),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 _tableSlider('Overall table width', nextColumnWidth * cells.first.length,
                   cells.first.length * 76, cells.first.length * 240,
                   (value) => setDialogState(() => nextColumnWidth = value / cells.first.length)),
@@ -1646,10 +1646,10 @@ class _AgreementTableEmbed extends StatelessWidget {
                   (value) => setDialogState(() => nextCellPadding = value)),
                 _tableSlider('Border thickness', nextBorderWidth, 0.5, 3,
                   (value) => setDialogState(() => nextBorderWidth = value)),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 DropdownButtonFormField<String>(
                   value: nextAlignment,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Cell text alignment',)),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Cell text alignment',)),
                   items: [
                     DropdownMenuItem(value: 'left', child: Text(appText(context, "Left", "Left"))),
                     DropdownMenuItem(value: 'center', child: Text(appText(context, "Center", "Center"))),
@@ -1657,10 +1657,10 @@ class _AgreementTableEmbed extends StatelessWidget {
                   ],
                   onChanged: (value) => setDialogState(() => nextAlignment = value ?? 'left'),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 DropdownButtonFormField<String>(
                   value: nextBorderColor,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Border color',)),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Border color',)),
                   items: [
                     DropdownMenuItem(value: 'outline', child: Text(appText(context, "Theme outline", "Theme outline"))),
                     DropdownMenuItem(value: 'black', child: Text(appText(context, "Black", "Black"))),
@@ -1669,10 +1669,10 @@ class _AgreementTableEmbed extends StatelessWidget {
                   ],
                   onChanged: (value) => setDialogState(() => nextBorderColor = value ?? 'outline'),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 DropdownButtonFormField<String>(
                   value: nextHeaderColor,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Header background',)),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Header background',)),
                   items: [
                     DropdownMenuItem(value: 'surface', child: Text(appText(context, "Theme surface", "Theme surface"))),
                     DropdownMenuItem(value: 'grey', child: Text(appText(context, "Grey", "Grey"))),
@@ -1681,7 +1681,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                   ],
                   onChanged: (value) => setDialogState(() => nextHeaderColor = value ?? 'surface'),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 Wrap(spacing: 6, children: [
                   OutlinedButton.icon(
                     onPressed: cells.length >= 20 ? null : () => setDialogState(() =>

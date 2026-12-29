@@ -99,7 +99,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
           ),
           const SizedBox(height: BottomSheet.fieldVerticalGap),
           if(widget.kind=='Label' && spec.$1=='name') ...[
-            DropdownButtonFormField<String?>(
+            BottomSheet.validatedDropdownFormField<String?>(context: context,
               initialValue:_companyId,
               isExpanded:true,
               decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:appText(context, 'Company', 'Company'),)),

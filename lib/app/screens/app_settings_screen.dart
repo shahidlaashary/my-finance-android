@@ -152,13 +152,13 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
   final AppearanceSettingsService _settings =
       AppearanceSettingsService.instance;
 
-  Future<void> _changeThemePreset(AppThemePreset preset) async {
+  Future<void> _changeAccentColor(Color color) async {
     try {
-      await _settings.setThemePreset(preset);
+      await _settings.setAccentColor(color);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Unable to save theme', 'تھیم محفوظ نہیں ہو سکی')}: $e')),
+        SnackBar(content: Text('${appText(context, 'Unable to save color', 'رنگ محفوظ نہیں ہو سکا')}: $e')),
       );
     }
   }
@@ -281,29 +281,53 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
   }
 
   Widget _buildThemeOptions() {
-    return ValueListenableBuilder<AppThemePreset>(
-      valueListenable: _settings.themePreset,
-      builder: (context, selectedPreset, _) {
-        final options = [
-          (AppThemePreset.deepTeal, 'Deep Teal', Icons.water_drop_outlined),
-          (AppThemePreset.lightMode, 'Light Mode', Icons.light_mode_outlined),
-          (AppThemePreset.darkMode, 'Dark Mode', Icons.dark_mode_outlined),
-        ];
+    const labels = [
+      'Deep Teal',
+      'Blue',
+      'Purple',
+      'Green',
+      'Orange',
+      'Rose',
+      'Slate',
+    ];
 
-        return Column(
-          children: options.map((option) {
-            return RadioListTile<AppThemePreset>(
-              value: option.$1,
-              groupValue: selectedPreset,
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: Text(option.$2),
-              secondary: Icon(option.$3),
-              onChanged: (value) {
-                if (value != null) _changeThemePreset(value);
-              },
-            );
-          }).toList(),
+    return ValueListenableBuilder<Color>(
+      valueListenable: _settings.accentColor,
+      builder: (context, selectedColor, _) {
+        return Wrap(
+          spacing: 14,
+          runSpacing: 14,
+          children: List.generate(
+            AppearanceSettingsService.availableAccentColors.length,
+            (index) {
+              final color = AppearanceSettingsService.availableAccentColors[index];
+              final selected = selectedColor.toARGB32() == color.toARGB32();
+              return Tooltip(
+                message: labels[index],
+                child: InkWell(
+                  onTap: () => _changeAccentColor(color),
+                  customBorder: const CircleBorder(),
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: selected
+                            ? Theme.of(context).colorScheme.onSurface
+                            : Theme.of(context).colorScheme.outline.withOpacity(.45),
+                        width: selected ? 2.5 : 1,
+                      ),
+                    ),
+                    child: selected
+                        ? const Icon(Icons.check_rounded, color: Colors.white, size: 22)
+                        : null,
+                  ),
+                ),
+              );
+            },
+          ),
         );
       },
     );
@@ -326,8 +350,8 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           _buildActiveSection(
             context: context,
             icon: Icons.dark_mode_rounded,
-            title: appText(context, 'App Theme', 'ایپ تھیم'),
-            description: appText(context, 'Choose a color theme for the entire app', 'پوری ایپ کے لیے رنگوں کی تھیم منتخب کریں'),
+            title: appText(context, 'App Color', 'ایپ کا رنگ'),
+            description: appText(context, 'Choose the primary color used across the app', 'پوری ایپ کے لیے بنیادی رنگ منتخب کریں'),
             children: [_buildThemeOptions()],
           ),
           SizedBox(height: 8),

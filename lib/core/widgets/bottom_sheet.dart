@@ -131,6 +131,7 @@ abstract final class BottomSheet {
           decoration: effectiveDecoration,
           onChanged: (value) {
             fieldState.didChange(value);
+            if (fieldState.errorText != null) fieldState.validate();
             onChanged?.call(value);
           },
         );

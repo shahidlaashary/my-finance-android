@@ -252,7 +252,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       if (_payment == 'Loan') ...[
-        BottomSheet.validatedDropdownFormField(context: context,<String>(
+        BottomSheet.validatedDropdownFormField<String>(context: context,
           value: _partyId?.toString(),
           isExpanded: true,
           decoration: _dec('Loan party *', icon: Icons.person_outline),
@@ -287,7 +287,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(appText(context, 'No wallet available. Add a wallet or choose Loan payment type.', 'کوئی والٹ دستیاب نہیں۔ والٹ شامل کریں یا قرض کی ادائیگی کی قسم منتخب کریں۔')),
           ),
-        BottomSheet.validatedDropdownFormField(context: context,<int>(value: _walletId, isExpanded: true, decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined), items: _wallets.map((w) => DropdownMenuItem<int>(value: w['id'] as int, child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setState(() => _walletId = v), validator: (v) => v == null ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔') : null),
+        BottomSheet.validatedDropdownFormField<int>(context: context,value: _walletId, isExpanded: true, decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined), items: _wallets.map((w) => DropdownMenuItem<int>(value: w['id'] as int, child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setState(() => _walletId = v), validator: (v) => v == null ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔') : null),
       ],
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children:[

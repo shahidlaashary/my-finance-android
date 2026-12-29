@@ -82,7 +82,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: BottomSheet.fieldVerticalGap),
-                  TextFormField(
+                  BottomSheet.validatedTextFormField(context: context,
                     controller: title,
                     autofocus: true,
                     decoration: BottomSheet.fieldDecoration(context, InputDecoration(

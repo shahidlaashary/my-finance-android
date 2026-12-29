@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 /// Shared configuration for Flutter's native modal bottom sheets.
@@ -8,11 +7,6 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 /// dismissal, animation and keyboard-inset animation. This helper only applies
 /// the app-wide sizing and optional shared surface/header styling.
 abstract final class AppBottomSheet {
-  static final ValueNotifier<int> _activeSheetCount = ValueNotifier<int>(0);
-
-  /// Number of shared modal sheets currently presented by the root navigator.
-  static ValueListenable<int> get activeSheetCount => _activeSheetCount;
-
   /// Shared geometry and decoration for every bottom-sheet form field.
   static const double sheetRadius = 20;
   static const double maxHeightFactor = .70;
@@ -120,9 +114,7 @@ abstract final class AppBottomSheet {
     bool enableDrag = true,
     bool useRootNavigator = true,
   }) async {
-    _activeSheetCount.value++;
-    try {
-      return await showModalBottomSheet<T>(
+    return showModalBottomSheet<T>(
       context: context,
       useRootNavigator: useRootNavigator,
       isScrollControlled: isScrollControlled,
@@ -194,10 +186,7 @@ abstract final class AppBottomSheet {
           ),
         );
       },
-      );
-    } finally {
-      _activeSheetCount.value--;
-    }
+    );
   }
 
 

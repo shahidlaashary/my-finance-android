@@ -299,7 +299,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       TextFormField(
         controller: _description,
         maxLines: 1,
-        decoration: _dec('Description (Optional)', icon: Icons.description_outlined),
+        decoration: _dec('Description', icon: Icons.description_outlined),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children: [
@@ -345,7 +345,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         ),
       ]),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(
+      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: _attachments,

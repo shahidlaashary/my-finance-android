@@ -616,16 +616,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     final pageFormat = await AgreementPdfService.instance.resolvePageFormat(row);
     if (!context.mounted) return;
     BottomSheet.show<void>(
+      title: _agreementUiText(appText(context, "Agreement Preview", "Agreement Preview"), 'معاہدے کا پیش منظر'),
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (sheetContext) => Column(
         children: [
-          BottomSheet.header(
-            title: _agreementUiText(appText(context, "Agreement Preview", "Agreement Preview"), 'معاہدے کا پیش منظر'),
-            onClose: () => Navigator.pop(sheetContext),
-          ),
+          
           Expanded(
             child: PdfPreview(
                 build: (pageFormat) => AgreementPdfService.instance.build(
@@ -1774,6 +1772,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final searchController = TextEditingController();
     try {
       final selected = await BottomSheet.show<Map<String, Object?>>(
+      title: appText(context, 'Select Release', 'Select Release'),
         context: context, isScrollControlled: true, useSafeArea: true,
         builder: (sheetContext) => StatefulBuilder(
           builder: (context, setSheetState) {
@@ -1785,10 +1784,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BottomSheet.header(
-                  title: appText(context, 'Select Release', 'Select Release'),
-                  onClose: () => Navigator.pop(sheetContext),
-                ),
+                
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
@@ -2178,16 +2174,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       return;
     }
     final selected = await BottomSheet.show<ManagedFontOption>(
+      title: appText(context, "Font Library", "Font Library"),
       context: context,
       useRootNavigator: true,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: appText(context, "Font Library", "Font Library"),
-              onClose: () => Navigator.pop(sheetContext),
-            ),
+            
             Flexible(
               child: ListView(
                 shrinkWrap: true,

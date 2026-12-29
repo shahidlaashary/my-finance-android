@@ -75,6 +75,22 @@ class _AppThemePalette {
 class AppTheme {
   AppTheme._();
 
+  static double _contrastRatio(Color foreground, Color background) {
+    final values = [
+      foreground.computeLuminance(),
+      background.computeLuminance(),
+    ]..sort((a, b) => b.compareTo(a));
+    return (values.first + 0.05) / (values.last + 0.05);
+  }
+
+  static Color _onColor(Color background) {
+    const darkText = Color(0xFF172326);
+    return _contrastRatio(Colors.white, background) >=
+            _contrastRatio(darkText, background)
+        ? Colors.white
+        : darkText;
+  }
+
   static ThemeData get light => forPreset(AppThemePreset.deepTeal);
 
   /// Shared gradient for section overview cards; adapts to all four presets.
@@ -130,17 +146,13 @@ class AppTheme {
     final activePrimary = p.brightness == Brightness.dark
         ? Color.lerp(selectedAccent, Colors.white, 0.28)!
         : selectedAccent;
-    final activeOnPrimary = activePrimary.computeLuminance() > 0.42
-        ? const Color(0xFF172326)
-        : Colors.white;
+    final activeOnPrimary = _onColor(activePrimary);
     final activePrimaryContainer = Color.lerp(
       p.surface,
       selectedAccent,
       p.brightness == Brightness.dark ? 0.34 : 0.14,
     )!;
-    final activeOnPrimaryContainer = p.brightness == Brightness.dark
-        ? Color.lerp(selectedAccent, Colors.white, 0.62)!
-        : selectedAccent;
+    final activeOnPrimaryContainer = _onColor(activePrimaryContainer);
 
     final baseScheme = ColorScheme.fromSeed(
       seedColor: activePrimary, brightness: p.brightness,

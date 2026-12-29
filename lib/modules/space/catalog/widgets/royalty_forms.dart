@@ -432,7 +432,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     ];
     return [
       _fieldRow(
-        DropdownButtonFormField<String>(
+        BottomSheet.validatedDropdownFormField(context: context,<String>(
           value: _partnerSelection,
           isExpanded: true,
           decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),
@@ -466,7 +466,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       _fieldRow(
         _dateField(_receivedDate, 'Receiving date'),
-        DropdownButtonFormField<int>(
+        BottomSheet.validatedDropdownFormField(context: context,<int>(
           value: _walletId,
           isExpanded: true,
           decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
@@ -539,7 +539,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         ],
         onChanged: (v) => setState(() { _recipientType = v ?? 'rights_holder'; _recipientId = null; }),
       ),
-      DropdownButtonFormField<String>(
+      BottomSheet.validatedDropdownFormField(context: context,<String>(
         value: _recipientId,
         isExpanded: true,
         decoration: _validationDropdownDecoration(
@@ -553,7 +553,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       _fieldRow(
         _dateField(_paymentDate, 'Payment date'),
-        DropdownButtonFormField<int>(
+        BottomSheet.validatedDropdownFormField(context: context,<int>(
           value: _walletId,
           isExpanded: true,
           decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),

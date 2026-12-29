@@ -203,7 +203,7 @@ class _RightsFormsState extends State<RightsForms> {
     final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
     padding: EdgeInsets.zero,
-    child: TextFormField(
+    child: BottomSheet.validatedTextFormField(context: context,
       controller: controller,
       readOnly: true,
       onTap: () => _pickDate(controller),
@@ -417,7 +417,7 @@ class _RightsFormsState extends State<RightsForms> {
         : null;
     final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
-    return Padding(padding: EdgeInsets.zero, child: TextFormField(
+    return Padding(padding: EdgeInsets.zero, child: BottomSheet.validatedTextFormField(context: context,
       controller: c, maxLines: lines, keyboardType: keyboard,
       decoration: BottomSheet.fieldDecoration(context, InputDecoration(
         labelText: hasError ? (c.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),

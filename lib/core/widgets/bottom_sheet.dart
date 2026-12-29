@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 /// Shared configuration for Flutter's native modal bottom sheets.
@@ -183,18 +184,17 @@ abstract final class BottomSheet {
           value: hasError ? null : fieldState.value,
           items: items,
           isExpanded: isExpanded,
-          enabled: enabled,
+          onChanged: enabled ? (nextValue) {
+            fieldState.didChange(nextValue);
+            if (fieldState.errorText != null) fieldState.validate();
+            onChanged?.call(nextValue);
+          } : null,
           menuMaxHeight: menuMaxHeight,
           borderRadius: borderRadius,
           decoration: effectiveDecoration,
           hint: hasError
               ? Text(errorText, style: Theme.of(context).inputDecorationTheme.hintStyle)
               : hint,
-          onChanged: (nextValue) {
-            fieldState.didChange(nextValue);
-            if (fieldState.errorText != null) fieldState.validate();
-            onChanged?.call(nextValue);
-          },
         );
       },
     );

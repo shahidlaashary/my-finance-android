@@ -511,7 +511,6 @@ class _AppBottomSheetTabbedContentState
                   ],
                 ),
         ),
-        const SizedBox(height: 8),
         Expanded(
           child: KeyedSubtree(
             key: ValueKey(selected.label),

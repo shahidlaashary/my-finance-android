@@ -219,7 +219,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       TextFormField(
         controller: _description,
         maxLines: 1,
-        decoration: _dec(appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'), icon: Icons.description_outlined),
+        decoration: _dec(appText(context, 'Description', 'تفصیل'), icon: Icons.description_outlined),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       SwitchListTile(
@@ -247,7 +247,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Due date', 'واپسی کی آخری تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
       ]),
-      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(
+      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
           onSelected: _attachments,

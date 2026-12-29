@@ -143,7 +143,28 @@ class AppTheme {
     // In dark mode use a lighter tonal variant of the selected swatch so
     // primary controls remain visible against the deep neutral surfaces.
     final selectedAccent = accentColor ?? p.primary;
-    final activePrimary = p.brightness == Brightness.dark
+    // Dark surfaces carry a restrained tint from the selected accent instead
+    // of reusing one neutral palette for all six accent colors.
+    final accentTone = HSLColor.fromColor(selectedAccent);
+    final isDark = p.brightness == Brightness.dark;
+    final background = isDark
+        ? HSLColor.fromAHSL(1, accentTone.hue, 0.20, 0.075).toColor()
+        : p.background;
+    final surface = isDark
+        ? HSLColor.fromAHSL(1, accentTone.hue, 0.22, 0.105).toColor()
+        : p.surface;
+    final surfaceContainer = isDark
+        ? HSLColor.fromAHSL(1, accentTone.hue, 0.24, 0.145).toColor()
+        : p.surfaceContainer;
+    final inputSurface = isDark
+        ? HSLColor.fromAHSL(1, accentTone.hue, 0.22, 0.125).toColor()
+        : p.input;
+    final outline = isDark
+        ? HSLColor.fromAHSL(1, accentTone.hue, 0.18, 0.31).toColor()
+        : p.outline;
+    final text = isDark ? const Color(0xFFEAF1F2) : p.text;
+    final muted = isDark ? const Color(0xFFB0BEC1) : p.muted;
+    final activePrimary = isDark
         ? Color.lerp(selectedAccent, Colors.white, 0.28)!
         : selectedAccent;
     final activeOnPrimary = _onColor(activePrimary);
@@ -160,16 +181,16 @@ class AppTheme {
     final baseScheme = ColorScheme.fromSeed(
       seedColor: selectedAccent,
       brightness: p.brightness,
-      surface: p.surface,
+      surface: surface,
     ).copyWith(
       primary: activePrimary,
       onPrimary: activeOnPrimary,
-      surface: p.surface,
-      onSurface: p.text,
-      surfaceContainer: p.surfaceContainer,
-      surfaceContainerHighest: p.surfaceContainer,
-      outline: p.outline,
-      outlineVariant: p.outline.withOpacity(.55),
+      surface: surface,
+      onSurface: text,
+      surfaceContainer: surfaceContainer,
+      surfaceContainerHighest: surfaceContainer,
+      outline: outline,
+      outlineVariant: outline.withOpacity(.55),
       error: p.expense,
       onError: Colors.white,
     );
@@ -196,7 +217,7 @@ class AppTheme {
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(13),
-      borderSide: BorderSide(color: p.outline),
+      borderSide: BorderSide(color: outline),
     );
 
     return ThemeData(
@@ -204,21 +225,21 @@ class AppTheme {
       fontFamily: fontFamily,
       colorScheme: scheme,
       brightness: p.brightness,
-      scaffoldBackgroundColor: p.background,
-      canvasColor: p.surface,
-      cardColor: p.surface,
-      dividerColor: p.outline.withOpacity(.55),
-      hintColor: p.muted,
+      scaffoldBackgroundColor: background,
+      canvasColor: surface,
+      cardColor: surface,
+      dividerColor: outline.withOpacity(.55),
+      hintColor: muted,
       extensions: <ThemeExtension<dynamic>>[
         FinanceThemeColors(
           income: p.income, expense: p.expense, warning: p.warning,
           success: p.success, muted: p.muted,
-          subtleSurface: p.surfaceContainer, cardBorder: p.outline,
+          subtleSurface: surfaceContainer, cardBorder: outline,
         ),
       ],
       appBarTheme: AppBarTheme(
         titleSpacing: AppPagePadding.defaultHorizontal,
-        backgroundColor: p.surface, foregroundColor: p.text,
+        backgroundColor: surface, foregroundColor: text,
         surfaceTintColor: Colors.transparent, elevation: 0,
         centerTitle: false, iconTheme: IconThemeData(color: activePrimary),
         systemOverlayStyle: SystemUiOverlayStyle(
@@ -227,22 +248,22 @@ class AppTheme {
           systemNavigationBarColor: p.background,
           systemNavigationBarIconBrightness: p.brightness == Brightness.dark ? Brightness.light : Brightness.dark,
         ),
-        titleTextStyle: TextStyle(color: p.text, fontSize: 20,
+        titleTextStyle: TextStyle(color: text, fontSize: 20,
           fontWeight: FontWeight.w700, fontFamily: fontFamily),
       ),
       cardTheme: CardThemeData(
-        color: p.surface, surfaceTintColor: Colors.transparent,
+        color: surface, surfaceTintColor: Colors.transparent,
         shadowColor: Colors.black.withOpacity(p.brightness == Brightness.dark ? .16 : .045),
         elevation: p.brightness == Brightness.dark ? 0 : 1.2,
         margin: const EdgeInsets.symmetric(vertical: 5),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: p.outline.withOpacity(.45)),
+          side: BorderSide(color: outline.withOpacity(.45)),
         ),
       ),
       textTheme: Typography.material2021().black.apply(
-        bodyColor: p.text, displayColor: p.text, fontFamily: fontFamily,
+        bodyColor: text, displayColor: text, fontFamily: fontFamily,
       ),
       iconTheme: IconThemeData(color: activePrimary),
       listTileTheme: ListTileThemeData(
@@ -251,49 +272,49 @@ class AppTheme {
         shape: shape,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: p.surfaceContainer,
+        backgroundColor: surfaceContainer,
         selectedColor: activePrimary.withOpacity(.18),
-        side: BorderSide(color: p.outline.withOpacity(.65)),
+        side: BorderSide(color: outline.withOpacity(.65)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        labelStyle: TextStyle(color: p.text, fontWeight: FontWeight.w600),
+        labelStyle: TextStyle(color: text, fontWeight: FontWeight.w600),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: p.input,
+        filled: true, fillColor: inputSurface,
         border: border, enabledBorder: border,
         focusedBorder: border.copyWith(
           borderSide: BorderSide(color: activePrimary, width: 1.7),
         ),
-        labelStyle: TextStyle(color: p.muted),
-        hintStyle: TextStyle(color: p.muted),
+        labelStyle: TextStyle(color: muted),
+        hintStyle: TextStyle(color: muted),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: p.surface, modalBackgroundColor: p.surface,
+        backgroundColor: surface, modalBackgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(BottomSheet.sheetRadius)),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: p.surface, surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(color: p.text, fontSize: 20,
+        backgroundColor: surface, surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(color: text, fontSize: 20,
           fontWeight: FontWeight.w700, fontFamily: fontFamily),
-        contentTextStyle: TextStyle(color: p.text, fontFamily: fontFamily),
+        contentTextStyle: TextStyle(color: text, fontFamily: fontFamily),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: p.surface, surfaceTintColor: Colors.transparent,
-        textStyle: TextStyle(color: p.text, fontFamily: fontFamily),
+        color: surface, surfaceTintColor: Colors.transparent,
+        textStyle: TextStyle(color: text, fontFamily: fontFamily),
       ),
-      drawerTheme: DrawerThemeData(backgroundColor: p.surface),
+      drawerTheme: DrawerThemeData(backgroundColor: surface),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: p.surface,
+        backgroundColor: surface,
         indicatorColor: activePrimary.withOpacity(.14),
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStatePropertyAll(
-          TextStyle(color: p.text, fontSize: 11, fontWeight: FontWeight.w600),
+          TextStyle(color: text, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: p.surface, selectedItemColor: activePrimary,
+        backgroundColor: surface, selectedItemColor: activePrimary,
         unselectedItemColor: p.muted, type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
@@ -350,7 +371,7 @@ class AppTheme {
         backgroundColor: activePrimary, foregroundColor: activeOnPrimary,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: p.surfaceContainer, contentTextStyle: TextStyle(color: p.text),
+        backgroundColor: surfaceContainer, contentTextStyle: TextStyle(color: p.text),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       ),
@@ -359,9 +380,9 @@ class AppTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(color: p.text, borderRadius: BorderRadius.circular(8)),
-        textStyle: TextStyle(color: p.surface),
+        textStyle: TextStyle(color: surface),
       ),
-      dividerTheme: DividerThemeData(color: p.outline.withOpacity(.55), thickness: 1),
+      dividerTheme: DividerThemeData(color: outline.withOpacity(.55), thickness: 1),
 
     );
   }

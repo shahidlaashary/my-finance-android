@@ -489,7 +489,8 @@ class LoansScreenState extends State<LoansScreen> {
     try {
       saved = await BottomSheet.show<bool>(
       context: context,
-      useSharedSurface: true,
+      title: appText(context, 'Edit Loan', 'قرض میں ترمیم کریں'),
+
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
@@ -499,10 +500,6 @@ class LoansScreenState extends State<LoansScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    BottomSheet.header(
-                      title: appText(context, 'Edit Loan', 'قرض میں ترمیم کریں'),
-                      onClose: () => Navigator.pop(sheetContext, false),
-                    ),
                     const SizedBox(height: 8),
                     TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Loan Amount', 'قرض کی رقم')} (${loan.currency})'))),
                     const SizedBox(height: BottomSheet.fieldVerticalGap),

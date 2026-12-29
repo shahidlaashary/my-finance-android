@@ -433,7 +433,7 @@ class _RightsFormsState extends State<RightsForms> {
       ValueChanged<T?> change, {bool required = false}) {
     final hasError = _showValidationErrors && required && value == null;
     final errorColor = Theme.of(context).colorScheme.error;
-    return Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
+    return Padding(padding: EdgeInsets.zero, child: BottomSheet.validatedDropdownFormField(context: context,<T>(
       initialValue: value, isExpanded: true,
       decoration: BottomSheet.fieldDecoration(context, InputDecoration(
         labelText: hasError ? _t('Required') : _t(label),

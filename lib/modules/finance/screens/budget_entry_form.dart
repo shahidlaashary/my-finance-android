@@ -97,7 +97,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     return Form(key: _key, child: SingleChildScrollView(
-      primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextFormField(controller: _name, decoration: _dec('Budget Name', Icons.pie_chart_outline),

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -130,7 +130,7 @@ class _ManagePartiesState extends State<ManageParties> {
           Expanded(child: Text(appText(context, 'Parties Overview', 'پارٹیوں کا جائزہ'), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 15, fontWeight: FontWeight.w800))),
           Text('${activeParties.length} Active • $archivedCount Archived', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .9), fontSize: 11, fontWeight: FontWeight.w700)),
         ]),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: _overviewCount('Individuals', individuals, Icons.person_outline_rounded)),
           const SizedBox(width: 8),
@@ -138,7 +138,7 @@ class _ManagePartiesState extends State<ManageParties> {
           const SizedBox(width: 8),
           Expanded(child: _overviewCount('With Balance', _partiesWithBalance, Icons.account_balance_wallet_outlined)),
         ]),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
           _overviewAmount('RECEIVABLE', _receivableByCurrency, Theme.of(context).colorScheme.tertiary, Theme.of(context).colorScheme.tertiaryContainer),
           const SizedBox(width: 8),
@@ -187,7 +187,7 @@ class _ManagePartiesState extends State<ManageParties> {
     final picker = ImagePicker();
 
     InputDecoration inputDecoration(String label, IconData icon, {bool multiline = false}) =>
-        AppBottomSheet.fieldDecoration(
+        BottomSheet.fieldDecoration(
           context,
           InputDecoration(
             labelText: label,
@@ -202,10 +202,10 @@ class _ManagePartiesState extends State<ManageParties> {
       decoration: inputDecoration(label, icon, multiline: lines > 1),
     );
     Widget pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Expanded(child: a), const SizedBox(width: AppBottomSheet.fieldHorizontalGap), Expanded(child: b),
+      Expanded(child: a), const SizedBox(width: BottomSheet.fieldHorizontalGap), Expanded(child: b),
     ]);
 
-    final saved = await AppBottomSheet.show<bool>(
+    final saved = await BottomSheet.show<bool>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -242,7 +242,7 @@ class _ManagePartiesState extends State<ManageParties> {
           return Form(
                 key: formKey,
                 child: Column(children: [
-                  AppBottomSheet.header(
+                  BottomSheet.header(
                     title: party == null ? appText(context, 'Add New Party', 'نئی پارٹی شامل کریں') : appText(context, 'Edit Party', 'پارٹی میں ترمیم کریں'),
                     onClose: () => Navigator.pop(sheetContext, false),
 
@@ -263,7 +263,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 visualDensity: VisualDensity.compact,
                                 constraints: const BoxConstraints.tightFor(width: 28, height: 28),
                                 icon: Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
-                                onPressed: () => AppBottomSheet.show<void>(
+                                onPressed: () => BottomSheet.show<void>(
                                   context: context, builder: (photoContext) => SafeArea(child: Wrap(children: [
                                     ListTile(leading: Icon(Icons.photo_library_outlined), title: Text(appText(context, 'Choose from Gallery', 'گیلری سے منتخب کریں')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.gallery); }),
                                     ListTile(leading: Icon(Icons.camera_alt_outlined), title: Text(appText(context, 'Take Photo', 'تصویر لیں')), onTap: () { Navigator.pop(photoContext); choosePhoto(ImageSource.camera); }),
@@ -290,18 +290,18 @@ class _ManagePartiesState extends State<ManageParties> {
                                 onChanged: (value) { if (value != null) setSheetState(() => partyType = value); },
                               ),
                             ),
-                            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                            const SizedBox(width: BottomSheet.fieldHorizontalGap),
                             Expanded(
                               flex: 6,
                               child: field(name, 'Party Name *', Icons.badge_outlined, validator: (v) => v == null || v.trim().isEmpty ? 'Party name is required' : null),
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                        const SizedBox(height: BottomSheet.fieldVerticalGap),
                         pair(field(phone, 'Phone Number', Icons.phone_outlined, type: TextInputType.phone), field(email, 'Email Address', Icons.email_outlined, type: TextInputType.emailAddress)),
-                        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                        const SizedBox(height: BottomSheet.fieldVerticalGap),
                         pair(field(country, 'Country', Icons.public_outlined), field(city, 'City', Icons.location_city_outlined)),
-                        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                        const SizedBox(height: BottomSheet.fieldVerticalGap),
                         field(postalCode, 'Postal Code', Icons.markunread_mailbox_outlined),
                         DropdownButtonFormField<String>(
                           value: CurrencyCatalog.supported.contains(currency) ? currency : 'PKR',
@@ -310,7 +310,7 @@ class _ManagePartiesState extends State<ManageParties> {
                           items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                           onChanged: (v) { if (v != null) setSheetState(() => currency = v); },
                         ),
-                        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                        const SizedBox(height: BottomSheet.fieldVerticalGap),
                         field(openingBalance, 'Opening Balance', Icons.account_balance_outlined, type: const TextInputType.numberWithOptions(decimal: true)),
                         TextFormField(
                           controller: notes,
@@ -537,7 +537,7 @@ class _ManagePartiesState extends State<ManageParties> {
     final id = (party['id'] as num).toInt();
     final loans = await PartyService.getLoansForParty(id);
     if (!mounted) return;
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
@@ -545,7 +545,7 @@ class _ManagePartiesState extends State<ManageParties> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: '${party['name']} • Ledger',
               onClose: () => Navigator.pop(sheetContext),
             ),
@@ -742,7 +742,7 @@ class _ManagePartiesState extends State<ManageParties> {
                           children: [
                             Icon(_search.isEmpty ? Icons.people_outline_rounded : Icons.search_off_rounded,
                                 size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                            const SizedBox(height: BottomSheet.fieldVerticalGap),
                             Text(_search.isNotEmpty ? appText(context, 'No matching parties found.', 'کوئی مماثل پارٹی نہیں ملی۔') : (_showArchived ? appText(context, 'No archived parties.', 'کوئی آرکائیو شدہ پارٹی نہیں۔') : appText(context, 'No active parties added yet.', 'ابھی کوئی فعال پارٹی شامل نہیں کی گئی۔')),
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                           ],
@@ -751,7 +751,7 @@ class _ManagePartiesState extends State<ManageParties> {
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 100),
                         itemCount: filtered.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                        separatorBuilder: (_, __) => const SizedBox(height: BottomSheet.fieldVerticalGap),
                         itemBuilder: (context, index) {
                           final party = filtered[index];
                           return FutureBuilder<Map<String, dynamic>>(
@@ -890,7 +890,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                             const SizedBox(height: 9),
                                             _partyMeta('Opening balance', currency + ' ' + _money(opening)),
                                           ],
-                                          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                          const SizedBox(height: BottomSheet.fieldVerticalGap),
                                           Row(children: [
                                             Icon(Icons.menu_book_outlined, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                             const SizedBox(width: 5),

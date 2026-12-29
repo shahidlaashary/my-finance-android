@@ -187,7 +187,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
     bool enabled = true,
     String? helper,
   }) {
-    return TextFormField(
+    return BottomSheet.validatedTextFormField(context: context,
       controller: controller,
       enabled: enabled,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -246,7 +246,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              BottomSheet.validatedTextFormField(context: context,
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,

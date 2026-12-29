@@ -278,8 +278,12 @@ class _WalletsPageState extends State<WalletsPage> {
       ),
             body: loading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
+          : RefreshIndicator(
+              onRefresh: loadWallets,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppPagePadding.defaultHorizontal, 8,
@@ -434,8 +438,7 @@ class _WalletsPageState extends State<WalletsPage> {
                     ],
                   ),
                 ),
-                Expanded(
-                  child: wallets.isEmpty
+                wallets.isEmpty
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: Center(
@@ -454,9 +457,9 @@ class _WalletsPageState extends State<WalletsPage> {
                             ),
                           ),
                         )
-                      : RefreshIndicator(
-                          onRefresh: loadWallets,
-                          child: GridView.builder(
+                      : GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 7, AppPagePadding.defaultHorizontal, 16),
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
@@ -587,9 +590,9 @@ class _WalletsPageState extends State<WalletsPage> {
                       );
                             },
                           ),
-                        ),
+                  ],
                 ),
-              ],
+              ),
             ),
     );
   }

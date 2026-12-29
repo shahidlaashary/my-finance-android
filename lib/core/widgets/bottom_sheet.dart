@@ -78,12 +78,12 @@ abstract final class AppBottomSheet {
       prefixIconConstraints: fieldPrefixIconConstraints,
       suffixIconConstraints: fieldSuffixIconConstraints,
       labelStyle: theme.inputDecorationTheme.labelStyle ??
-          theme.textTheme.bodySmall,
+          theme.textTheme.bodyMedium,
       floatingLabelStyle:
           theme.inputDecorationTheme.floatingLabelStyle ??
-              theme.textTheme.bodySmall,
+              theme.textTheme.bodyMedium,
       hintStyle: theme.inputDecorationTheme.hintStyle ??
-          theme.textTheme.bodySmall,
+          theme.textTheme.bodyMedium,
       helperStyle: theme.inputDecorationTheme.helperStyle ??
           theme.textTheme.bodySmall,
       errorStyle: const TextStyle(height: 0, fontSize: 0),
@@ -252,7 +252,7 @@ abstract final class AppBottomSheet {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleLarge?.copyWith(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

@@ -982,7 +982,7 @@ class LoansScreenState extends State<LoansScreen> {
                         return Container(
                           margin: EdgeInsets.only(bottom: isLastRepayment ? 0 : 10),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.onPrimary,
+                            color: Theme.of(context).colorScheme.surfaceContainer,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                             boxShadow: [
@@ -1487,7 +1487,7 @@ class LoansScreenState extends State<LoansScreen> {
                         margin: EdgeInsets.only(
                           bottom: entry.key == _loans.length - 1 ? 4 : 12,
                         ),
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        color: Theme.of(context).colorScheme.surfaceContainer,
                         shadowColor: Colors.black.withValues(alpha: 0.10),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(22),

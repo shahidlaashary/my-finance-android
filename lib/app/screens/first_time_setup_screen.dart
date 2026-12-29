@@ -146,7 +146,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController.text = 'Shahzain Khan';
+    // Keep the username empty so its floating label acts as the in-field prompt.
     _currencyDetection = _loadInitialCurrency();
   }
 
@@ -380,8 +380,6 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  Text(appText(context, 'Username', 'صارف نام'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 9),
                   TextField(
                     controller: _nameController,
                     autofocus: true,
@@ -389,41 +387,45 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _finish(),
                     decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-                      hintText: appText(context, 'Enter username', 'صارف نام درج کریں'),
-                      prefixIcon: Icon(Icons.person_outline_rounded),
+                      labelText: appText(context, 'Username', 'صارف نام'),
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
                     )),
                   ),
-                  const SizedBox(height: 22),
-                  Text(appText(context, 'Base Currency', 'بنیادی کرنسی'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 16),
                   Material(
-                    color: theme.colorScheme.surfaceContainerLow,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(color: theme.colorScheme.outline),
-                    ),
+                    color: Colors.transparent,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(4),
                       onTap: _saving ? null : _showCurrencyPicker,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-                        child: Row(children: [
-                          Text(_currencyFlags[_currency] ?? '🌐',
-                            style: const TextStyle(fontSize: 31)),
-                          const SizedBox(width: 14),
-                          Expanded(child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(_currency, style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 15)),
-                              const SizedBox(height: 2),
-                              Text(_currencyNames[_currency] ?? _currency,
-                                style: TextStyle(color: theme.colorScheme.onSurfaceVariant,
-                                  fontSize: 12)),
-                            ],
-                          )),
-                          const Icon(Icons.unfold_more_rounded),
-                        ]),
+                      child: InputDecorator(
+                        isEmpty: false,
+                        decoration: BottomSheet.fieldDecoration(
+                          context,
+                          InputDecoration(
+                            labelText: appText(context, 'Base Currency', 'بنیادی کرنسی'),
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              _currencyFlags[_currency] ?? '🌐',
+                              style: const TextStyle(fontSize: 22),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                _currency + '  ·  ' + (_currencyNames[_currency] ?? _currency),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const Icon(Icons.unfold_more_rounded, size: 20),
+                          ],
+                        ),
                       ),
                     ),
                   ),

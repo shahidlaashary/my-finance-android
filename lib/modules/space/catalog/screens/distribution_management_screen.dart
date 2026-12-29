@@ -108,7 +108,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                   ]),
                 );
               }),
-            DropdownButtonFormField<String>(
+            BottomSheet.validatedDropdownFormField<String>(context: context,
               value: provider.isEmpty ? null : provider,
               decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: method == 'direct' ? appText(context, 'Store / Platform', 'Store / Platform') : appText(context, 'Distributor', 'Distributor'))),
               items: providers.map((p) => DropdownMenuItem(value: p['id'].toString(), child: Text(p['name'].toString()))).toList(),

@@ -27,7 +27,9 @@ class MyFinanceApp extends StatelessWidget {
       valueListenable: LanguageSettingsService.instance.locale,
       builder: (context, locale, _) => ValueListenableBuilder<AppThemePreset>(
         valueListenable: AppearanceSettingsService.instance.themePreset,
-        builder: (context, preset, _) {
+        builder: (context, preset, _) => ValueListenableBuilder<Color>(
+          valueListenable: AppearanceSettingsService.instance.accentColor,
+          builder: (context, accentColor, _) {
           return FutureBuilder<String?>(
             future: FontLibraryService.loadAppLanguageFont(locale.languageCode),
             builder: (context, fontSnapshot) {
@@ -65,6 +67,7 @@ class MyFinanceApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.forPreset(
               preset,
+              accentColor: accentColor,
               fontFamily: managedLanguageFont,
             ),
             themeMode: ThemeMode.light,
@@ -84,7 +87,8 @@ class MyFinanceApp extends StatelessWidget {
           );
             },
           );
-        },
+          },
+        ),
       ),
     );
   }

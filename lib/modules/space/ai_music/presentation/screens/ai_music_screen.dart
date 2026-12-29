@@ -642,24 +642,32 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   Future<void> _showDeviceModelsSheet() async {
     await AppBottomSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(appText(sheetContext, 'Device & AI models', 'ڈیوائس اور اے آئی ماڈلز'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 12),
-                _performanceProfileCard(sheetContext),
-                const SizedBox(height: 10),
-                _modelStorageCard(sheetContext),
-              ],
+      useSharedSurface: true,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppBottomSheet.header(
+            title: appText(sheetContext, 'Device & AI models', 'ڈیوائس اور اے آئی ماڈلز'),
+            onClose: () => Navigator.pop(sheetContext),
+            showDragHandle: true,
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppPagePadding.defaultHorizontal, 8,
+                AppPagePadding.defaultHorizontal, 16,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _performanceProfileCard(sheetContext),
+                  const SizedBox(height: 10),
+                  _modelStorageCard(sheetContext),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -82,7 +82,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void openPlusSheet() {
-    AppBottomSheet.tabbed<void>(
+    BottomSheet.tabbed<void>(
         context: context,
         title: appText(context, 'Add', 'Add'),
         initialIndex: 1, // Preserve the 27 Dec default: Expense is selected first.

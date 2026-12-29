@@ -90,7 +90,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
       Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,16,AppPagePadding.defaultHorizontal,20),children:[
         for(final spec in _specs) ...[
           BottomSheet.validatedTextFormField(context: context,
-            controller:_fields[spec.$1],
+            controller:_fields[spec.$1]!,
             keyboardType:spec.$3,
             textCapitalization:spec.$3==TextInputType.emailAddress||spec.$3==TextInputType.url?TextCapitalization.none:TextCapitalization.sentences,
             maxLines:spec.$1=='notes'||spec.$1=='address'?2:1,

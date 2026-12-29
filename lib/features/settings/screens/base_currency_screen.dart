@@ -177,6 +177,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
   Future<void> _showCurrencyPicker() async {
     final theme = Theme.of(context);
     final picked = await BottomSheet.show<String>(
+      title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -196,10 +197,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BottomSheet.header(
-                  title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
-                  onClose: () => Navigator.pop(sheetContext),
-                ),
+                
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                   child: Column(

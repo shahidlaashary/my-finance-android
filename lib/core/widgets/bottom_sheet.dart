@@ -106,7 +106,7 @@ abstract final class AppBottomSheet {
     Clip? clipBehavior,
     BoxConstraints? constraints,
     String? barrierLabel,
-    bool useSharedSurface = false,
+    bool useSharedSurface = true,
     bool isScrollControlled = true,
     bool useSafeArea = true,
     bool isDismissible = true,
@@ -118,9 +118,7 @@ abstract final class AppBottomSheet {
       useRootNavigator: useRootNavigator,
       isScrollControlled: isScrollControlled,
       useSafeArea: useSafeArea,
-      backgroundColor: useSharedSurface
-          ? Colors.transparent
-          : backgroundColor,
+      backgroundColor: Colors.transparent,
       barrierColor: barrierColor,
       elevation: elevation,
       shape: shape,
@@ -160,10 +158,7 @@ abstract final class AppBottomSheet {
         if (useSharedSurface) {
           content = Container(
             decoration: BoxDecoration(
-              color: backgroundColor == null ||
-                      backgroundColor == Colors.transparent
-                  ? Theme.of(sheetContext).colorScheme.surface
-                  : backgroundColor,
+              color: Theme.of(sheetContext).colorScheme.surface,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(sheetRadius),
               ),

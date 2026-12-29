@@ -372,33 +372,35 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
     return ValueListenableBuilder<Color>(
       valueListenable: _settings.accentColor,
       builder: (context, selectedColor, _) {
-        return Wrap(
-          spacing: 14,
-          runSpacing: 14,
+        return Row(
           children: List.generate(
             AppearanceSettingsService.availableAccentColors.length,
             (index) {
               final color = AppearanceSettingsService.availableAccentColors[index];
               final selected = selectedColor.toARGB32() == color.toARGB32();
-              return InkWell(
-                onTap: () => _changeAccentColor(color),
-                customBorder: const CircleBorder(),
-                child: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: selected
-                          ? Theme.of(context).colorScheme.onSurface
-                          : Theme.of(context).colorScheme.outline.withOpacity(.45),
-                      width: selected ? 2.5 : 1,
+              return Expanded(
+                child: Center(
+                  child: InkWell(
+                    onTap: () => _changeAccentColor(color),
+                    customBorder: const CircleBorder(),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selected
+                              ? Theme.of(context).colorScheme.onSurface
+                              : Theme.of(context).colorScheme.outline.withOpacity(.45),
+                          width: selected ? 2.5 : 1,
+                        ),
+                      ),
+                      child: selected
+                          ? const Icon(Icons.check_rounded, color: Colors.white, size: 22)
+                          : null,
                     ),
                   ),
-                  child: selected
-                      ? const Icon(Icons.check_rounded, color: Colors.white, size: 22)
-                      : null,
                 ),
               );
             },

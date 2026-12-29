@@ -1,7 +1,7 @@
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -205,7 +205,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
   }
 
   Future<void> _showDocumentForm({SpaceDocumentModel? document}) async {
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       useRootNavigator: true,
@@ -413,7 +413,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
               ),
               child: Icon(icon, color: color, size: 17),
             ),
-            SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+            SizedBox(width: BottomSheet.fieldHorizontalGap),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -675,7 +675,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
     super.dispose();
   }
 
-  InputDecoration decoration(String label, IconData icon, {bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(
+  InputDecoration decoration(String label, IconData icon, {bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(
     label: Padding(
       padding: const EdgeInsetsDirectional.only(start: 15),
       child: Text(label),
@@ -791,7 +791,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppBottomSheet.header(
+                BottomSheet.header(
                   title: document == null ? 'Add Document' : 'Edit Document',
                   onClose: () => Navigator.pop(context),
                 ),
@@ -805,7 +805,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                          SizedBox(height: BottomSheet.fieldVerticalGap),
                           Row(
                             children: [
                               Expanded(
@@ -844,7 +844,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                             ],
                           ),
                           if ((_documentCategoryFields[category] ?? []).isNotEmpty) ...[
-                            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                            SizedBox(height: BottomSheet.fieldVerticalGap),
                             ...List.generate(_documentCategoryFields[category]!.length, (index) {
                               final fields = _documentCategoryFields[category]!;
                               final field = fields[index];
@@ -870,11 +870,11 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   index + 1 < fields.length &&
                                   fields[index + 1].key == 'gender') {
                                 return Padding(
-                                  padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+                                  padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
                                   child: Row(
                                     children: [
                                       Expanded(child: buildCategoryField(field)),
-                                      SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                      SizedBox(width: BottomSheet.fieldHorizontalGap),
                                       Expanded(child: buildCategoryField(fields[index + 1])),
                                     ],
                                   ),
@@ -893,7 +893,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   child: Row(
                                     children: [
                                       Expanded(child: buildCategoryField(field)),
-                                      SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                      SizedBox(width: BottomSheet.fieldHorizontalGap),
                                       Expanded(child: buildCategoryField(fields[index + 1])),
                                     ],
                                   ),
@@ -914,15 +914,15 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                             controller: numberController,
                             decoration: decoration('Document Number (Optional)', Icons.numbers_rounded),
                           ),
-                          SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                          SizedBox(height: BottomSheet.fieldVerticalGap),
                           Row(
                             children: [
                               dateField('Issue Date', issueDate, false),
-                              SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                              SizedBox(width: BottomSheet.fieldHorizontalGap),
                               dateField('Expiry Date', expiryDate, true),
                             ],
                           ),
-                          SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                          SizedBox(height: BottomSheet.fieldVerticalGap),
                           DropdownButtonFormField<int>(
                             value: reminderDays,
                             isExpanded: true,
@@ -938,7 +938,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                               if (value != null) setState(() => reminderDays = value);
                             },
                           ),
-                          SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                          SizedBox(height: BottomSheet.fieldVerticalGap),
                           TextFormField(
                             controller: notesController,
                             minLines: 2,
@@ -983,7 +983,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                   child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
                                 ),
                               ),
-                              SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                              SizedBox(width: BottomSheet.fieldHorizontalGap),
                               Expanded(
                                 child: ElevatedButton.icon(
                                   icon: Icon(Icons.check_rounded),
@@ -1081,7 +1081,7 @@ class _DocumentDetailsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary),
-          SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+          SizedBox(width: BottomSheet.fieldHorizontalGap),
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -209,7 +209,6 @@ class _ManagePartiesState extends State<ManageParties> {
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
-      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           final photo = pickedPhoto?.path ?? profilePath;

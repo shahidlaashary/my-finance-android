@@ -51,6 +51,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
 
     final ok = await BottomSheet.show<bool>(
       context: context,
+      title: appText(context, "Create Committee", "کمیٹی بنائیں"),
       useSharedSurface: true,
       isScrollControlled: true,
       useSafeArea: true,
@@ -61,10 +62,6 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BottomSheet.header(
-                        title: appText(context, "Create Committee", "کمیٹی بنائیں"),
-                        onClose: () => Navigator.pop(sheetContext, false),
-                      ),
               Expanded(
                 child: SingleChildScrollView(
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -454,14 +451,11 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
         .fold<double>(0, (s, e) => s + (e['amount'] as num).toDouble());
     await BottomSheet.show<void>(
       context: context,
+      title: member['name'].toString(),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: member['name'].toString(),
-              onClose: () => Navigator.pop(ctx),
-            ),
             Flexible(
               child: ListView(
                 shrinkWrap: true,

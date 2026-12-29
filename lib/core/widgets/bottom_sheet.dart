@@ -430,9 +430,19 @@ class _BottomSheetKeyboardScrollScopeState
   }
 
   @override
-  Widget build(BuildContext context) => PrimaryScrollController(
-        controller: _controller,
-        child: widget.child,
+  Widget build(BuildContext context) => NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification is ScrollUpdateNotification &&
+              notification.dragDetails != null &&
+              MediaQuery.viewInsetsOf(context).bottom > 0) {
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
+          return false;
+        },
+        child: PrimaryScrollController(
+          controller: _controller,
+          child: widget.child,
+        ),
       );
 }
 

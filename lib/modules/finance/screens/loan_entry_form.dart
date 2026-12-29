@@ -165,7 +165,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         onSelectionChanged: (v) => setState(() => _type = v.first),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(
+      BottomSheet.validatedDropdownFormField(context: context,<String>(
         value: _partyId?.toString(),
         isExpanded: true,
         decoration: _dec(appText(context, 'Party *', 'پارٹی *'), icon: Icons.person_outline),
@@ -228,7 +228,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         onChanged: (value) => setState(() => _walletEnabled = value),
       ),
       if (_walletEnabled)
-        DropdownButtonFormField<int>(
+        BottomSheet.validatedDropdownFormField(context: context,<int>(
           value: _walletId,
           isExpanded: true,
           decoration: _dec(appText(context, 'Wallet *', 'والٹ *'), icon: Icons.account_balance_wallet_outlined),

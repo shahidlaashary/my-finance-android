@@ -511,7 +511,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
-      child: TextFormField(
+      child: BottomSheet.validatedTextFormField(context: context,
         controller: controller,
         readOnly: true,
         onTap: () => _pickDate(controller),
@@ -545,7 +545,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     final hasError = _showValidationErrors &&
         required && controller.text.trim().isEmpty;
     final errorColor = Theme.of(context).colorScheme.error;
-    return TextFormField(
+    return BottomSheet.validatedTextFormField(context: context,
       controller: controller,
       maxLines: lines,
       keyboardType: keyboard,
@@ -581,7 +581,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     final validationMessage = _showValidationErrors ? validator?.call(controller.text) : null;
     final hasError = validationMessage != null;
     final colors = Theme.of(context).colorScheme;
-    return TextFormField(
+    return BottomSheet.validatedTextFormField(context: context,
       controller: controller,
       maxLines: lines,
       keyboardType: keyboard,
@@ -1111,7 +1111,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       Padding(
         padding: EdgeInsets.zero,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 6, child: TextFormField(
+          Expanded(flex: 6, child: BottomSheet.validatedTextFormField(context: context,
             controller: _medleyCompositions[i]['title'],
             decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: _showValidationErrors && _compositionType == 'medley' &&

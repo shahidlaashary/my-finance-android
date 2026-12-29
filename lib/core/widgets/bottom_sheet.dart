@@ -229,6 +229,26 @@ abstract final class BottomSheet {
   }
 
   /// Standard app-wide sheet header.
+  /// Temporary compatibility facade; migrate call sites to the built-in title.
+  @Deprecated('Pass title to BottomSheet.show instead.')
+  static Widget header({
+    Key? key,
+    required String title,
+    required VoidCallback? onClose,
+    Widget? leading,
+    List<Widget>? actions,
+    String closeTooltip = 'Close',
+    bool showDragHandle = false,
+  }) => _buildHeader(
+    key: key,
+    title: title,
+    onClose: onClose,
+    leading: leading,
+    actions: actions,
+    closeTooltip: closeTooltip,
+    showDragHandle: showDragHandle,
+  );
+
   static Widget _buildHeader({
     Key? key,
     required String title,

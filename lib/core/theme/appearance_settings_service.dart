@@ -21,9 +21,8 @@ class AppearanceSettingsService {
       ValueNotifier<AppThemePreset>(AppThemePreset.deepTeal);
 
   static const List<Color> availableAccentColors = [
-    Color(0xFF174253), // Deep Teal
     Color(0xFF3568A8), // Blue
-    Color(0xFF7355A5), // Purple
+    Color(0xFF174253), // Teal (existing Deep Teal shade)
     Color(0xFF36856B), // Green
     Color(0xFFC16D3A), // Orange
     Color(0xFFB64F67), // Rose

@@ -124,6 +124,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
     final tracks = await service.releaseTracks(id);
     if (!mounted) return;
     BottomSheet.show<void>(
+      title: release['title'].toString(),
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -131,10 +132,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: release['title'].toString(),
-              onClose: () => Navigator.pop(sheetContext),
-            ),
+            
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -409,6 +407,7 @@ extension ReleaseTakedown on CatalogSectionState {
     if (!mounted) return;
 
     await BottomSheet.show<void>(
+      title: appText(context, 'Takedown History', 'ہٹانے کی درخواستوں کی تاریخ'),
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -416,10 +415,7 @@ extension ReleaseTakedown on CatalogSectionState {
         builder: (sheetContext, setSheetState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: appText(context, 'Takedown History', 'ہٹانے کی درخواستوں کی تاریخ'),
-              onClose: () => Navigator.pop(sheetContext),
-            ),
+            
             Flexible(
               child: ListView(
                 shrinkWrap: true,

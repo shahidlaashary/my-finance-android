@@ -165,6 +165,15 @@ Future<void> showArtist(Map<String,Object?> artist) async {
         children: [
           
           Flexible(child: ListView(shrinkWrap: true, children: [
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(appText(sheet, 'Edit Creator', 'Edit Creator')),
+              onTap: () {
+                Navigator.pop(sheet);
+                editNamedRecord('Artist', artist);
+              },
+            ),
             if (details.isEmpty)
               Padding(padding: const EdgeInsets.all(18), child: Text(appText(sheet, 'No additional creator details', 'No additional creator details')))
             else ...[

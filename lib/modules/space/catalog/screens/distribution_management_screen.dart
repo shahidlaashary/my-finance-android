@@ -74,20 +74,18 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     final password = TextEditingController();
     final form = GlobalKey<FormState>();
     await BottomSheet.show<void>(
+      title: row == null
+                  ? (method == 'direct'
+                      ? appText(context, 'Store Integration', 'Store Integration')
+                      : appText(context, 'Distributor Integration', 'Distributor Integration'))
+                  : appText(context, 'Edit Integration', 'Edit Integration'),
       context: context,
       useSharedSurface: true,
       builder: (sheet) => StatefulBuilder(builder: (context, refresh) => Padding(
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 20),
         child: Form(key: form, child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            BottomSheet.header(
-              title: row == null
-                  ? (method == 'direct'
-                      ? appText(context, 'Store Integration', 'Store Integration')
-                      : appText(context, 'Distributor Integration', 'Distributor Integration'))
-                  : appText(context, 'Edit Integration', 'Edit Integration'),
-              onClose: () => Navigator.pop(sheet),
-            ),
+            
             if (providers.isNotEmpty)
               Builder(builder: (context) {
                 final matches = providers.where((p) => p['id'].toString() == provider).toList();
@@ -250,6 +248,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         id: routeByPlatform[id]?['connection_id']?.toString(),
     };
     await BottomSheet.show<void>(
+      title: appText(context, 'Distribution Routes', 'Distribution Routes'),
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -257,10 +256,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         builder: (context, refresh) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: appText(context, 'Distribution Routes', 'Distribution Routes'),
-              onClose: () => Navigator.pop(sheet),
-            ),
+            
             Flexible(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),

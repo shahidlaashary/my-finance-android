@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
+import 'package:my_finance/core/theme/app_colors.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -91,14 +92,14 @@ class _MainScreenState extends State<MainScreen> {
             label: appText(context, 'Income', 'آمدنی'),
             title: appText(context, 'Add Income', 'آمدنی شامل کریں'),
             icon: Icons.south_west_rounded,
-            color: Theme.of(context).colorScheme.secondary,
+            color: AppColors.incomeOf(context),
             builder: (_) => const IncomeEntryForm(key: ValueKey('Income')),
           ),
           AppBottomSheetTab(
             label: appText(context, 'Expense', 'اخراجات'),
             title: appText(context, 'Add Expense', 'اخراجات شامل کریں'),
             icon: Icons.north_east_rounded,
-            color: Theme.of(context).colorScheme.error,
+            color: AppColors.expenseOf(context),
             builder: (_) => const ExpenseEntryForm(key: ValueKey('Expense')),
           ),
           AppBottomSheetTab(

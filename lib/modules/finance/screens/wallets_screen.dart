@@ -288,7 +288,7 @@ class _WalletsPageState extends State<WalletsPage> {
                   child: Card(
                     margin: EdgeInsets.zero,
                     elevation: 0,
-                    color: Theme.of(context).colorScheme.primaryContainer,
+                    color: Theme.of(context).colorScheme.primary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(
@@ -311,7 +311,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.72),
+                                        color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.72),
                                       ),
                                     ),
                                     const SizedBox(height: 3),
@@ -325,7 +325,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                       style: TextStyle(
                                         fontSize: 19,
                                         fontWeight: FontWeight.w900,
-                                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                        color: Theme.of(context).colorScheme.onPrimary,
                                       ),
                                     ),
                                   ],
@@ -343,7 +343,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
-                                          color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.72),
+                                          color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.72),
                                         ),
                                       ),
                                       const SizedBox(height: 3),
@@ -361,7 +361,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w800,
-                                              color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                              color: Theme.of(context).colorScheme.onPrimary,
                                             ),
                                           ),
                                         )),
@@ -371,7 +371,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                           style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
-                                            color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                            color: Theme.of(context).colorScheme.onPrimary,
                                           ),
                                         ),
                                     ],

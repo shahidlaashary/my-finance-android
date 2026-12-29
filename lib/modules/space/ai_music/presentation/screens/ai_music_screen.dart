@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -640,13 +640,13 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     );
 
   Future<void> _showDeviceModelsSheet() async {
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppBottomSheet.header(
+          BottomSheet.header(
             title: appText(sheetContext, 'Device & AI models', 'ڈیوائس اور اے آئی ماڈلز'),
             onClose: () => Navigator.pop(sheetContext),
             showDragHandle: true,

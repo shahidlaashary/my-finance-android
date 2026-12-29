@@ -333,7 +333,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
   }
 
   Widget _amountField() {
-    return TextFormField(
+    return BottomSheet.validatedTextFormField(
+      context: context,
       controller: amountController,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: decoration('Amount', icon: Icons.payments_outlined),

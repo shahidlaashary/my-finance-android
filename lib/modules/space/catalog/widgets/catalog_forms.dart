@@ -146,7 +146,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   String? _compositionComposerId;
   String? _compositionLyricistId;
   bool _saving = false;
-  bool _releaseTitleRequiredError = false;
   bool _showValidationErrors = false;
   late List<Map<String, Object?>> _availableContributors;
   late List<Map<String, Object?>> _availableArtists;
@@ -480,26 +479,22 @@ class _CatalogFormsState extends State<CatalogForms> {
   }
 
   Widget _releaseTitleField() {
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
-      child: TextFormField(
+      child: BottomSheet.validatedTextFormField(
+        context: context,
         controller: _name,
         textCapitalization: TextCapitalization.sentences,
-        decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-          labelText: _releaseTitleRequiredError ? appText(context, 'Required', 'ضروری ہے') : appText(context, 'Release title', 'ریلیز کا عنوان'),
-          labelStyle: _releaseTitleRequiredError
-              ? TextStyle(color: errorColor)
-              : null,
-          floatingLabelStyle: _releaseTitleRequiredError
-              ? TextStyle(color: errorColor)
-              : null,
-        )),
-        onChanged: (value) {
-          if (_releaseTitleRequiredError && value.trim().isNotEmpty) {
-            setState(() => _releaseTitleRequiredError = false);
-          }
-        },
+        decoration: BottomSheet.fieldDecoration(
+          context,
+          InputDecoration(
+            labelText: appText(context, 'Release title', 'ریلیز کا عنوان'),
+          ),
+        ),
+        validator: (value) =>
+            widget.kind == 'Release' && (value ?? '').trim().isEmpty
+                ? appText(context, 'Required', 'ضروری ہے')
+                : null,
       ),
     );
   }
@@ -2056,10 +2051,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   };
 
   Future<void> _submit() async {
-    if (widget.kind == 'Release' && _name.text.trim().isEmpty) {
-      setState(() => _releaseTitleRequiredError = true);
-      return;
-    }
     setState(() => _showValidationErrors = true);
     if (!_formKey.currentState!.validate()) return;
     if (widget.kind == 'Label' && (_labelCompanyId == null || _labelCompanyId!.trim().isEmpty)) {

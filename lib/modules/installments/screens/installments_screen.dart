@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -71,7 +71,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     String frequency = 'Monthly';
     DateTime start = DateTime.now();
     final formKey = GlobalKey<FormState>();
-    final result = await AppBottomSheet.show<bool>(
+    final result = await BottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       isScrollControlled: true,
@@ -82,7 +82,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppBottomSheet.header(
+              BottomSheet.header(
                         title: direction == 'sell' ? appText(context, 'Give / Sell on Installments', 'قسطوں پر دیں / فروخت کریں') : appText(context, 'Take / Buy on Installments', 'قسطوں پر لیں / خریدیں'),
                         onClose: () => Navigator.pop(sheetContext, false),
 
@@ -98,58 +98,58 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                               children: [
                                 TextFormField(
                                   controller: item,
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Item / Product name *', 'آئٹم / پروڈکٹ کا نام *'))),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Item / Product name *', 'آئٹم / پروڈکٹ کا نام *'))),
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
-                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 TextFormField(
                                   controller: party,
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: direction == 'sell' ? appText(context, 'Customer name *', 'گاہک کا نام *') : appText(context, 'Seller name *', 'فروخت کنندہ کا نام *'))),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: direction == 'sell' ? appText(context, 'Customer name *', 'گاہک کا نام *') : appText(context, 'Seller name *', 'فروخت کنندہ کا نام *'))),
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
-                                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 TextField(
                                   controller: phone,
                                   keyboardType: TextInputType.phone,
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone number', 'فون نمبر'))),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone number', 'فون نمبر'))),
                                 ),
-                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 TextField(
                                   controller: total,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Total price *', 'کل قیمت *'))),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Total price *', 'کل قیمت *'))),
                                 ),
-                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 TextField(
                                   controller: advance,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Advance payment', 'ایڈوانس ادائیگی'))),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Advance payment', 'ایڈوانس ادائیگی'))),
                                 ),
-                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 TextField(
                                   controller: installment,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Each installment *', 'ہر قسط کی رقم *'))),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Each installment *', 'ہر قسط کی رقم *'))),
                                 ),
-                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 DropdownButtonFormField<int>(
                                   value: walletId,
                                   isExpanded: true,
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Linked wallet', 'منسلک والٹ'))),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Linked wallet', 'منسلک والٹ'))),
                                   items: _wallets.map((w) => DropdownMenuItem(
                                     value: w['id'] as int,
                                     child: Text('${w['name']} (${w['currency'] ?? 'PKR'})'),
                                   )).toList(),
                                   onChanged: (v) { if (v != null) setD(() => walletId = v); },
                                 ),
-                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 DropdownButtonFormField<String>(
                                   value: frequency,
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Installment frequency', 'قسط کی مدت'))),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Installment frequency', 'قسط کی مدت'))),
                                   items: ['Weekly', 'Bi-weekly', 'Monthly'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v == 'Weekly' ? 'ہفتہ وار' : v == 'Bi-weekly' ? 'ہر دو ہفتے' : 'ماہانہ')))).toList(), 
                                   onChanged: (v) { if (v != null) setD(() => frequency = v); },
                                 ),
-                                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 ListTile(
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(appText(context, 'First installment date', 'پہلی قسط کی تاریخ')),
@@ -160,11 +160,11 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                     if (d != null) setD(() => start = d);
                                   },
                                 ),
-                                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                                 TextField(
                                   controller: notes,
                                   maxLines: 2,
-                                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true),
+                                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true),
                                 ),
                               ],
                             ),
@@ -181,7 +181,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                                 child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
                               ),
                             ),
-                            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                            const SizedBox(width: BottomSheet.fieldHorizontalGap),
                             Expanded(
                               child: FilledButton(
                                 onPressed: () {
@@ -224,10 +224,10 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
         title: Text(c['direction'] == 'sell' ? appText(context, 'Receive Installment', 'قسط وصول کریں') : appText(context, 'Pay Installment', 'قسط ادا کریں')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('${c['item_name']} • ${appText(context, 'Balance', 'بقیہ رقم')}: ${_currency(c['wallet_id'] as int)} ${_cash((c['total_amount'] as num).toDouble() - (c['paid_amount'] as num).toDouble())}'),
-          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Payment amount', 'ادائیگی کی رقم')))),
+          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Payment amount', 'ادائیگی کی رقم')))),
           ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Payment date', 'ادائیگی کی تاریخ')), subtitle: Text(_date(date)), trailing: const Icon(Icons.calendar_month),
             onTap: () async { final d = await showDatePicker(context: ctx, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) setD(() => date = d); }),
-          TextField(controller: note, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Note', 'نوٹ')))),
+          TextField(controller: note, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Note', 'نوٹ')))),
         ]),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, 'Save Payment', 'ادائیگی محفوظ کریں')))],
@@ -249,13 +249,13 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final total = (c['total_amount'] as num).toDouble();
     final paid = (c['paid_amount'] as num).toDouble();
     final remaining = (total - paid).clamp(0.0, total);
-    await AppBottomSheet.show(
+    await BottomSheet.show(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: c['item_name'].toString(),
               onClose: () => Navigator.pop(ctx),
             ),
@@ -362,7 +362,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           if (filtered.isEmpty) Container(padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18)),
             child: Column(children: [Icon(Icons.receipt_long_outlined, size: 42, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap), Text(appText(context, 'No installment plans yet', 'ابھی کوئی اقساطی منصوبہ موجود نہیں'), style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: BottomSheet.fieldVerticalGap), Text(appText(context, 'No installment plans yet', 'ابھی کوئی اقساطی منصوبہ موجود نہیں'), style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 4), Text(appText(context, 'Create a plan to track buying or selling on installments.', 'قسطوں پر خرید و فروخت کا ریکارڈ رکھنے کے لیے منصوبہ بنائیں۔'), textAlign: TextAlign.center)]))
           else ...filtered.map((c) => _contractCard(c)),
         ])),
@@ -396,7 +396,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           const SizedBox(height: 13),
           Row(children: [Expanded(child: _metric(appText(context, 'Total', 'کل'), '${_currency(c['wallet_id'] as int)} ${_cash(total)}')),
             Expanded(child: _metric(appText(context, 'Paid', 'ادا شدہ'), _cash(paid))), Expanded(child: _metric(appText(context, 'Remaining', 'باقی'), _cash(remaining)))]),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress, minHeight: 7, color: color)),
+          const SizedBox(height: BottomSheet.fieldVerticalGap), ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress, minHeight: 7, color: color)),
           const SizedBox(height: 7),
           Row(children: [Text('${(progress * 100).toStringAsFixed(0)}% ${appText(context, 'complete', 'مکمل')}', style: const TextStyle(fontSize: 11)), 
             const Spacer(), Text('${_cash((c['installment_amount'] as num).toDouble())} / ${appText(context, c['frequency'].toString(), c['frequency'] == 'Weekly' ? 'ہفتہ وار' : c['frequency'] == 'Bi-weekly' ? 'ہر دو ہفتے' : 'ماہانہ')}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))]),
@@ -407,10 +407,10 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
   }
 
   void _showAddMenu() {
-    AppBottomSheet.show(context: context, builder: (ctx) => SafeArea(child: Column(
+    BottomSheet.show(context: context, builder: (ctx) => SafeArea(child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppBottomSheet.header(
+        BottomSheet.header(
           title: appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'),
           onClose: () => Navigator.pop(ctx),
         ),

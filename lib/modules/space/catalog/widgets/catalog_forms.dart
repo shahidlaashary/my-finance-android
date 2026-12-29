@@ -605,7 +605,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
-      child: DropdownButtonFormField<T>(
+      child: BottomSheet.validatedDropdownFormField(context: context,<T>(
         initialValue: value,
         isExpanded: true,
         decoration: BottomSheet.fieldDecoration(

@@ -213,7 +213,7 @@ class _WalletsPageState extends State<WalletsPage> {
     // Wallet ka form aik behtar bottom sheet mein kholta hai.
     final saved = await BottomSheet.show<bool>(
       context: context,
-      useSharedSurface: true,
+      title: isEditing ? 'Edit Wallet' : 'Add Wallet',
       builder: (_) => WalletFormDialog(wallet: wallet),
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
@@ -1037,10 +1037,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BottomSheet.header(
-                        title: isEditing ? 'Edit Wallet' : 'Add Wallet',
-                        onClose: saving ? null : () => Navigator.pop(context, false),
-                      ),
                       SizedBox(height: BottomSheet.fieldVerticalGap),
 
                       // Pehli row mein wallet ka naam aur qisam.

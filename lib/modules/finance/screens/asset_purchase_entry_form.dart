@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -70,7 +70,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
+  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
   Map<String, dynamic>? get _wallet { for (final w in _wallets) { if (w['id'] == _walletId) return w; } return null; }
 
   Future<void> _createParty() async {
@@ -83,9 +83,9 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       builder: (dialogContext, setDialogState) => AlertDialog(
         title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: name, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
-          TextFormField(controller: phone, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
-          DropdownButtonFormField<String>(value: currency, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
+          TextFormField(controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
+          TextFormField(controller: phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
+          DropdownButtonFormField<String>(value: currency, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
             items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
         ])),
@@ -226,15 +226,15 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     return Form(key: _key, child: AppBottomSheetScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      AppBottomSheet.header(
+      BottomSheet.header(
         title: widget.asset == null
             ? appText(context, 'Add Asset', 'اثاثہ شامل کریں')
             : appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'),
         onClose: () => Navigator.pop(context, false),
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       TextFormField(controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(
         value: _category,
         isExpanded: true,
@@ -242,7 +242,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         items: ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis))).toList(),
         onChanged: (v) { if (v != null) setState(() => _category = v); },
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(
         value: _payment,
         isExpanded: true,
@@ -257,7 +257,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           setState(() => _payment = v);
         },
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       if (_payment == 'Loan') ...[
         DropdownButtonFormField<String>(
           value: _partyId?.toString(),
@@ -296,19 +296,19 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           ),
         DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined), items: _wallets.map((w) => DropdownMenuItem<int>(value: w['id'] as int, child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setState(() => _walletId = v), validator: (v) => v == null ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔') : null),
       ],
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children:[
         Expanded(child:TextFormField(controller: _purchase, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Purchase price *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid purchase price.' : null; })),
-        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+        const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(child:TextFormField(controller: _current, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Current value *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n < 0 ? 'Enter a valid current value.' : null; })),
       ]),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       TextFormField(
         controller: _description,
         maxLines: 1,
         decoration: _dec('Description (Optional)', icon: Icons.description_outlined),
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children: [
         Expanded(
           child: InkWell(
@@ -325,7 +325,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
             ),
           ),
         ),
-        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+        const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(
           child: SizedBox(
             height: 50,
@@ -351,7 +351,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           ),
         ),
       ]),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
@@ -367,7 +367,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       Row(children: [
         if (widget.asset != null) ...[
           Expanded(child: OutlinedButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))),
-          const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+          const SizedBox(width: BottomSheet.fieldHorizontalGap),
         ],
         Expanded(child: FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.asset == null ? appText(context, 'Save Asset', 'اثاثہ محفوظ کریں') : appText(context, 'Update Asset', 'اثاثہ اپ ڈیٹ کریں')))),
       ]),

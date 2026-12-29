@@ -281,7 +281,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent, elevation: 0,
-      manageKeyboardInsets: true,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -350,7 +349,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
-      manageKeyboardInsets: true,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -426,7 +424,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
-      manageKeyboardInsets: true,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -495,7 +492,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     await AppBottomSheet.show<void>(
       context: context,
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
-      manageKeyboardInsets: true,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -927,7 +923,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     try{
       await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,backgroundColor:Colors.transparent,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,backgroundColor:Colors.transparent,isScrollControlled:true,useSafeArea:true,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,setSheet){
         final cards=[('Vehicle',Icons.directions_car_outlined,_green),('Fuel',Icons.local_gas_station_outlined,Theme.of(ctx).colorScheme.tertiary),('Expense',Icons.build_outlined,Theme.of(ctx).colorScheme.error),('Reminder',Icons.notifications_active_outlined,Theme.of(ctx).colorScheme.secondary)];
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16), child: SingleChildScrollView(keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[

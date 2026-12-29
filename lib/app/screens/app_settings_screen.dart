@@ -163,6 +163,94 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
     }
   }
 
+  Future<void> _changeMode(AppThemePreset mode) async {
+    try {
+      await _settings.setThemePreset(mode);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${appText(context, 'Unable to save appearance mode', 'موڈ محفوظ نہیں ہو سکا')}: $e')),
+      );
+    }
+  }
+
+  Widget _buildModeOptions() {
+    return ValueListenableBuilder<AppThemePreset>(
+      valueListenable: _settings.themePreset,
+      builder: (context, selectedMode, _) {
+        final isDark = selectedMode == AppThemePreset.darkMode;
+        return Row(
+          children: [
+            Expanded(
+              child: _buildModeOption(
+                context: context,
+                title: appText(context, 'Light', 'لائٹ'),
+                icon: Icons.light_mode_rounded,
+                selected: !isDark,
+                onTap: () => _changeMode(AppThemePreset.lightMode),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildModeOption(
+                context: context,
+                title: appText(context, 'Dark', 'ڈارک'),
+                icon: Icons.dark_mode_rounded,
+                selected: isDark,
+                onTap: () => _changeMode(AppThemePreset.darkMode),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildModeOption({
+    required BuildContext context,
+    required String title,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? scheme.primaryContainer : scheme.surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? scheme.primary : scheme.outline.withOpacity(.5),
+              width: selected ? 1.8 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 19,
+                color: selected ? scheme.primary : scheme.onSurfaceVariant),
+              const SizedBox(width: 8),
+              Text(title, style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+              )),
+              if (selected) ...[
+                const SizedBox(width: 6),
+                Icon(Icons.check_circle_rounded, size: 17, color: scheme.primary),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildHeader(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
 
@@ -336,7 +424,14 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           SizedBox(height: 20),
           _buildActiveSection(
             context: context,
-            icon: Icons.dark_mode_rounded,
+            icon: Icons.contrast_rounded,
+            title: appText(context, 'Display Mode', 'ڈسپلے موڈ'),
+            description: appText(context, 'Choose light or dark appearance', 'لائٹ یا ڈارک موڈ منتخب کریں'),
+            children: [_buildModeOptions()],
+          ),
+          _buildActiveSection(
+            context: context,
+            icon: Icons.palette_rounded,
             title: appText(context, 'App Color', 'ایپ کا رنگ'),
             description: appText(context, 'Choose the primary color used across the app', 'پوری ایپ کے لیے بنیادی رنگ منتخب کریں'),
             children: [_buildThemeOptions()],

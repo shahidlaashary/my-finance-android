@@ -164,8 +164,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               // Loan/Asset Details repayment.amount ko loan currency mein hi use karte hain.
               'amount': repayment.walletAmount,
               'wallet_id': repayment.walletId,
-              'category': 'Loan Repayment',
-              'note': 'Loan Repayment',
+              'category': loan.loanType == 'given' ? 'Loan Collection' : 'Loan Repayment',
+              'note': loan.loanType == 'given' ? 'Loan Collection' : 'Loan Repayment',
               'date': repayment.repaymentDate,
               'wallet_currency': repayment.walletCurrency,
               'original_currency': loan.currency,

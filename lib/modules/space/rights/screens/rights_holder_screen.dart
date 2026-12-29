@@ -40,8 +40,7 @@ class _RightsHolderScreenState extends State<RightsHolderScreen> {
   Future<void> _openForm({Map<String, Object?>? record}) async {
     await BottomSheet.show<void>(
       context: context,
-      useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
-      useSafeArea: true, backgroundColor: Colors.transparent,
+      title: record == null ? 'Add Rights Holder' : 'Edit Rights Holder',
       builder: (_) => _RightsHolderScreenEntry(record: record),
     );
     if (mounted) await _refresh();
@@ -198,9 +197,6 @@ class _RightsHolderScreenEntryState extends State<_RightsHolderScreenEntry> {
   Widget build(BuildContext context) {
     final editing = widget.record != null;
     return Column(children: [
-      BottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Rights Holder',
-        onClose: () => Navigator.of(context).pop(),
-        ),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'Rights Holder', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),
     ]);

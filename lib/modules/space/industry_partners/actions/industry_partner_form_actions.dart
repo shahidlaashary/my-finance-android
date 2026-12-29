@@ -24,7 +24,6 @@ mixin IndustryPartnerFormActions<T extends StatefulWidget> on IndustryPartnersSe
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      manageKeyboardInsets: true,
       builder: (sheet) => Column(children: [
         AppBottomSheet.header(
           title: '${existing == null ? 'Add' : 'Edit'} $kind',

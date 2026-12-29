@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
@@ -430,13 +430,13 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       }
     }
     if (!mounted) return;
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: appText(context, 'Foreign Currencies Summary',
                   'غیر ملکی کرنسیوں کا خلاصہ'),
               leading: Icon(

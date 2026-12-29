@@ -284,7 +284,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         customType: wallet['custom_type'] as String?,
         currency: wallet['currency'] as String,
         requestedCurrentBalance: newBalance,
-        walletNumber: wallet['wallet_number'] as String?,
+        accountHolder: wallet['account_holder'] as String?,
+        accountNoIban: wallet['account_no_iban'] as String?,
+        swiftBicCode: wallet['swift_bic_code'] as String?,
+        localBankCode: wallet['local_bank_code'] as String?,
         iconCode: (wallet['icon_code'] as num).toInt(),
         excludeTotal: (wallet['exclude_total'] as num? ?? 0).toInt() == 1,
       );

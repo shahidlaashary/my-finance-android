@@ -5,7 +5,7 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 ///
 /// All modal bottom sheets use this single app-wide presentation, interaction,
 /// sizing, keyboard and surface policy. Forms provide only their own content.
-abstract final class AppBottomSheet {
+abstract final class BottomSheet {
   /// Shared geometry and decoration for every bottom-sheet form field.
   static const double sheetRadius = 20;
   static const double maxHeightFactor = .70;
@@ -98,6 +98,11 @@ abstract final class AppBottomSheet {
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,
+    String? title,
+    VoidCallback? onClose,
+    Widget? leading,
+    List<Widget>? headerActions,
+    bool showDragHandle = false,
     Color? backgroundColor,
     Color? barrierColor,
     double? elevation,
@@ -144,6 +149,21 @@ abstract final class AppBottomSheet {
             : screenHeight * AppBottomSheet.maxHeightFactor;
 
         Widget content = builder(sheetContext);
+        if (title != null) {
+          content = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildHeader(
+                title: title,
+                onClose: onClose ?? () => Navigator.of(sheetContext).pop(),
+                leading: leading,
+                actions: headerActions,
+                showDragHandle: showDragHandle,
+              ),
+              Flexible(fit: FlexFit.loose, child: content),
+            ],
+          );
+        }
         content = Theme(
           data: Theme.of(sheetContext).copyWith(
             inputDecorationTheme: fieldDecorationTheme(sheetContext),
@@ -195,6 +215,7 @@ abstract final class AppBottomSheet {
     }
     return show<T>(
       context: context,
+      title: null,
       useSharedSurface: true,
       useRootNavigator: useRootNavigator,
       builder: (_) => _AppBottomSheetTabbedContent(
@@ -208,7 +229,7 @@ abstract final class AppBottomSheet {
   }
 
   /// Standard app-wide sheet header.
-  static Widget header({
+  static Widget _buildHeader({
     Key? key,
     required String title,
     required VoidCallback? onClose,
@@ -293,6 +314,8 @@ abstract final class AppBottomSheet {
 }
 
 
+/// Backward-compatible alias while existing call sites are migrated.
+typedef AppBottomSheet = BottomSheet;
 
 /// Scrollable bottom-sheet form content that brings its final actions into view
 /// when the keyboard opens. The modal route remains responsible for moving the
@@ -362,7 +385,7 @@ class _AppBottomSheetScrollViewState extends State<AppBottomSheetScrollView> {
 }
 
 
-/// A tab and its form content for [AppBottomSheet.tabbed].
+/// A tab and its form content for [BottomSheet.tabbed].
 class AppBottomSheetTab {
   const AppBottomSheetTab({
     required this.label,
@@ -414,7 +437,7 @@ class _AppBottomSheetTabbedContentState
     final selected = widget.tabs[selectedIndex];
     return Column(
       children: [
-        AppBottomSheet.header(
+        BottomSheet._buildHeader(
           title: selected.title ?? widget.title,
           onClose: () => Navigator.pop(context),
           showDragHandle: true,

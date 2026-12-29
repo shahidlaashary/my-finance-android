@@ -22,11 +22,11 @@ class AppearanceSettingsService {
 
   static const List<Color> availableAccentColors = [
     Color(0xFF3568A8), // Blue
-    Color(0xFF174253), // Teal (existing Deep Teal shade)
     Color(0xFF36856B), // Green
     Color(0xFFC16D3A), // Orange
     Color(0xFFB64F67), // Rose
     Color(0xFF526579), // Slate
+    Color(0xFF174253), // Teal (existing Deep Teal shade)
   ];
 
   final ValueNotifier<Color> accentColor =

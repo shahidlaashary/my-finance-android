@@ -213,7 +213,6 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      manageKeyboardInsets: true,
       builder: (_) => _DocumentFormSheet(
         document: document,
         categories: _categories,

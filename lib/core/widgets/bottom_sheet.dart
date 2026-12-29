@@ -7,7 +7,7 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 /// sizing, keyboard and surface policy. Forms provide only their own content.
 abstract final class BottomSheet {
   /// Shared geometry and decoration for every bottom-sheet form field.
-  static const double sheetRadius = 20;
+  static const double sheetRadius = 24;
   static const double maxHeightFactor = .70;
   static const double keyboardMaxHeightFactor = .80;
   static const double fieldHeight = 48;

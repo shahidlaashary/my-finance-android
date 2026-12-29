@@ -188,6 +188,7 @@ class _ReferenceLibraryScreenState
       final mediaName = _mediaById[fingerprint.mediaFileId]?.originalName ??
           fingerprint.mediaFileId;
       await BottomSheet.show<void>(
+      title: appText(context, 'Reference details', 'ریفرنس کی تفصیلات'),
         context: context,
       useRootNavigator: true,
         isScrollControlled: true,
@@ -195,10 +196,7 @@ class _ReferenceLibraryScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BottomSheet.header(
-                title: appText(context, 'Reference details', 'ریفرنس کی تفصیلات'),
-                onClose: () => Navigator.pop(context),
-              ),
+              
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),

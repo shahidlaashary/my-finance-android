@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -544,7 +544,7 @@ Future<void> openPlusSheet({int initialIndex = 2}) async {
       'Release': Icons.album_outlined,
       'Royalty': Icons.payments_outlined,
     };
-    await AppBottomSheet.tabbed<void>(
+    await BottomSheet.tabbed<void>(
       context: context,
       title: appText(context, 'Add to Catalog', 'Add to Catalog'),
       initialIndex: initialIndex,

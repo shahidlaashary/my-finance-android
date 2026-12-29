@@ -1852,7 +1852,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     bool required = false,
     bool releaseSearch = false,
   }) =>
-    Padding(padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap), child: TextFormField(
+    Padding(padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap), child: BottomSheet.validatedTextFormField(context: context,
       controller: controller, maxLines: lines,
       onChanged: (_) {
         if (releaseSearch && !_applyingReleaseSelection) _selectedReleaseId = null;
@@ -2600,7 +2600,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Widget _dateField(TextEditingController controller, String label, {bool optional = false, bool required = false}) =>
     Padding(
       padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
-      child: TextFormField(
+      child: BottomSheet.validatedTextFormField(context: context,
         controller: controller,
         readOnly: true,
         onTap: () => _pickDate(controller),

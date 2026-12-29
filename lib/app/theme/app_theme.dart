@@ -154,109 +154,41 @@ class AppTheme {
     )!;
     final activeOnPrimaryContainer = _onColor(activePrimaryContainer);
 
+    // Generate the complete tonal palette from the selected swatch.
+    // This keeps secondary/tertiary/container shades in the same color family
+    // instead of mixing in fixed teal, rose, and gold preset colors.
     final baseScheme = ColorScheme.fromSeed(
-      seedColor: activePrimary, brightness: p.brightness,
+      seedColor: selectedAccent,
+      brightness: p.brightness,
       surface: p.surface,
     ).copyWith(
-      primary: activePrimary, onPrimary: activeOnPrimary,
-      secondary: p.secondary, onSecondary: p.onSecondary,
-      surface: p.surface, onSurface: p.text,
+      primary: activePrimary,
+      onPrimary: activeOnPrimary,
+      surface: p.surface,
+      onSurface: p.text,
       surfaceContainer: p.surfaceContainer,
       surfaceContainerHighest: p.surfaceContainer,
-      outline: p.outline, outlineVariant: p.outline.withOpacity(.55),
-      error: p.expense, onError: Colors.white,
+      outline: p.outline,
+      outlineVariant: p.outline.withOpacity(.55),
+      error: p.expense,
+      onError: Colors.white,
     );
 
-    // Explicit Material 3 tonal roles keep every dark component on one
-    // coherent neutral-blue surface scale instead of mixing generated tones.
-    final presetScheme = p.brightness == Brightness.dark
-        ? baseScheme.copyWith(
-            primary: const Color(0xFF174253),
-            onPrimary: const Color(0xFF402719),
-            primaryContainer: const Color(0xFF65412F),
-            onPrimaryContainer: const Color(0xFFFFDCC8),
-            secondary: const Color(0xFFD4B4CC),
-            onSecondary: const Color(0xFF382638),
-            secondaryContainer: const Color(0xFF523D50),
-            onSecondaryContainer: const Color(0xFFF3DDEC),
-            tertiary: const Color(0xFFE7C77E),
-            onTertiary: const Color(0xFF3B2E0D),
-            tertiaryContainer: const Color(0xFF55451F),
-            onTertiaryContainer: const Color(0xFFFFE8B5),
-            error: const Color(0xFFFF8A8A),
-            onError: const Color(0xFF601414),
-            errorContainer: const Color(0xFF5C2525),
-            onErrorContainer: const Color(0xFFFFDAD6),
-            surface: const Color(0xFF182326),
-            onSurface: const Color(0xFFE8F0F1),
-            surfaceDim: const Color(0xFF10191C),
-            surfaceBright: const Color(0xFF35464A),
-            surfaceContainerLowest: const Color(0xFF141F22),
-            surfaceContainerLow: const Color(0xFF1D2A2E),
-            surfaceContainer: const Color(0xFF243337),
-            surfaceContainerHigh: const Color(0xFF2B3B3F),
-            surfaceContainerHighest: const Color(0xFF33464B),
-            onSurfaceVariant: const Color(0xFFAAB9BC),
-            outline: const Color(0xFF53666B),
-            outlineVariant: const Color(0xFF3C5055),
-            inverseSurface: const Color(0xFFE8F0F1),
-            onInverseSurface: const Color(0xFF24363A),
-            inversePrimary: const Color(0xFF174253),
-            scrim: Colors.black,
-            shadow: Colors.black,
-            surfaceTint: const Color(0xFF174253),
-          )
-        : p.brightness == Brightness.light &&
-                preset == AppThemePreset.lightMode
-            ? baseScheme.copyWith(
-                primary: const Color(0xFF174253),
-                onPrimary: Colors.white,
-                primaryContainer: const Color(0xFFF0DED3),
-                onPrimaryContainer: const Color(0xFF442515),
-                secondary: const Color(0xFF76566F),
-                onSecondary: Colors.white,
-                secondaryContainer: const Color(0xFFEADDE7),
-                onSecondaryContainer: const Color(0xFF382638),
-                tertiary: const Color(0xFF805B18),
-                onTertiary: Colors.white,
-                tertiaryContainer: const Color(0xFFF4E3BD),
-                onTertiaryContainer: const Color(0xFF382707),
-                error: const Color(0xFFB3261E),
-                onError: Colors.white,
-                errorContainer: const Color(0xFFF9DEDC),
-                onErrorContainer: const Color(0xFF410E0B),
-                surface: const Color(0xFFFFFFFF),
-                onSurface: const Color(0xFF24363A),
-                surfaceDim: const Color(0xFFE4EBE8),
-                surfaceBright: const Color(0xFFFFFFFF),
-                surfaceContainerLowest: const Color(0xFFFFFFFF),
-                surfaceContainerLow: const Color(0xFFF2F3F1),
-                surfaceContainer: const Color(0xFFE4EBE8),
-                surfaceContainerHigh: const Color(0xFFD8E2DE),
-                surfaceContainerHighest: const Color(0xFFCFDAD5),
-                onSurfaceVariant: const Color(0xFF657773),
-                outline: const Color(0xFFA7B8B2),
-                outlineVariant: const Color(0xFFC5D1CC),
-                inverseSurface: const Color(0xFF243337),
-                onInverseSurface: const Color(0xFFE8F0F1),
-                inversePrimary: const Color(0xFF174253),
-                scrim: Colors.black,
-                shadow: Colors.black,
-                surfaceTint: const Color(0xFF174253),
-              )
-            : baseScheme;
-
-    // Shared 15% primary tint for icon containers and other primary-container surfaces.
-    // Deriving it from the active preset keeps the color consistent across themes.
-    final scheme = presetScheme.copyWith(
+    // Keep the selected hue across all Material tonal roles while using
+    // brightness-appropriate generated shades for secondary and tertiary UI.
+    final scheme = baseScheme.copyWith(
       primary: activePrimary,
       onPrimary: activeOnPrimary,
       primaryContainer: activePrimaryContainer,
       onPrimaryContainer: activeOnPrimaryContainer,
-      secondary: activePrimary,
-      onSecondary: activeOnPrimary,
-      secondaryContainer: activePrimaryContainer,
-      onSecondaryContainer: activeOnPrimaryContainer,
+      secondary: baseScheme.secondary,
+      onSecondary: baseScheme.onSecondary,
+      secondaryContainer: baseScheme.secondaryContainer,
+      onSecondaryContainer: baseScheme.onSecondaryContainer,
+      tertiary: baseScheme.tertiary,
+      onTertiary: baseScheme.onTertiary,
+      tertiaryContainer: baseScheme.tertiaryContainer,
+      onTertiaryContainer: baseScheme.onTertiaryContainer,
       surfaceTint: activePrimary,
       inversePrimary: selectedAccent,
     );

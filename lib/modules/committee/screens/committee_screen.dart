@@ -56,7 +56,6 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           return Column(

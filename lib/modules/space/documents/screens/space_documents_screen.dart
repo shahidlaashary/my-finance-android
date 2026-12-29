@@ -799,7 +799,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12),
                     child: SingleChildScrollView(
-                      primary: false,
+                      
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

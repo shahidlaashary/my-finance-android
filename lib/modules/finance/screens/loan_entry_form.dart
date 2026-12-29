@@ -138,6 +138,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         showSelectedIcon: false,
         style: ButtonStyle(
           visualDensity: VisualDensity.compact,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 4, vertical: 10),
           ),

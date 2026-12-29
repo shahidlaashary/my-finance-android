@@ -149,27 +149,27 @@ class AppTheme {
     final isDark = p.brightness == Brightness.dark;
     final background = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.20, 0.075).toColor()
-        : p.background;
+        : background;
     final surface = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.22, 0.105).toColor()
-        : p.surface;
+        : surface;
     final surfaceContainer = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.24, 0.145).toColor()
-        : p.surfaceContainer;
+        : surfaceContainer;
     final inputSurface = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.22, 0.125).toColor()
         : p.input;
     final outline = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.18, 0.31).toColor()
-        : p.outline;
-    final text = isDark ? const Color(0xFFEAF1F2) : p.text;
-    final muted = isDark ? const Color(0xFFB0BEC1) : p.muted;
+        : outline;
+    final text = isDark ? const Color(0xFFEAF1F2) : text;
+    final muted = isDark ? const Color(0xFFB0BEC1) : muted;
     final activePrimary = isDark
         ? Color.lerp(selectedAccent, Colors.white, 0.28)!
         : selectedAccent;
     final activeOnPrimary = _onColor(activePrimary);
     final activePrimaryContainer = Color.lerp(
-      p.surface,
+      surface,
       selectedAccent,
       p.brightness == Brightness.dark ? 0.34 : 0.14,
     )!;
@@ -233,7 +233,7 @@ class AppTheme {
       extensions: <ThemeExtension<dynamic>>[
         FinanceThemeColors(
           income: p.income, expense: p.expense, warning: p.warning,
-          success: p.success, muted: p.muted,
+          success: p.success, muted: muted,
           subtleSurface: surfaceContainer, cardBorder: outline,
         ),
       ],
@@ -245,7 +245,7 @@ class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: p.brightness == Brightness.dark ? Brightness.light : Brightness.dark,
-          systemNavigationBarColor: p.background,
+          systemNavigationBarColor: background,
           systemNavigationBarIconBrightness: p.brightness == Brightness.dark ? Brightness.light : Brightness.dark,
         ),
         titleTextStyle: TextStyle(color: text, fontSize: 20,
@@ -267,7 +267,7 @@ class AppTheme {
       ),
       iconTheme: IconThemeData(color: activePrimary),
       listTileTheme: ListTileThemeData(
-        iconColor: activePrimary, textColor: p.text,
+        iconColor: activePrimary, textColor: text,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
         shape: shape,
       ),
@@ -288,7 +288,7 @@ class AppTheme {
         hintStyle: TextStyle(color: muted),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: surface, modalBackgroundColor: p.surface,
+        backgroundColor: surface, modalBackgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(BottomSheet.sheetRadius)),
@@ -315,11 +315,11 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: surface, selectedItemColor: activePrimary,
-        unselectedItemColor: p.muted, type: BottomNavigationBarType.fixed,
+        unselectedItemColor: muted, type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: activePrimary, unselectedLabelColor: p.muted,
+        labelColor: activePrimary, unselectedLabelColor: muted,
         indicatorColor: activePrimary,
       ),
       switchTheme: SwitchThemeData(
@@ -328,15 +328,15 @@ class AppTheme {
               ? const Icon(Icons.check, size: 14)
               : null),
         thumbColor: WidgetStateProperty.resolveWith((s) =>
-          s.contains(WidgetState.selected) ? activeOnPrimary : p.muted),
+          s.contains(WidgetState.selected) ? activeOnPrimary : muted),
         trackColor: WidgetStateProperty.resolveWith((s) =>
-          s.contains(WidgetState.selected) ? activePrimary : p.surfaceContainer),
+          s.contains(WidgetState.selected) ? activePrimary : surfaceContainer),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((s) =>
           s.contains(WidgetState.selected) ? activePrimary : Colors.transparent),
         checkColor: WidgetStatePropertyAll(activeOnPrimary),
-        side: BorderSide(color: p.outline),
+        side: BorderSide(color: outline),
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStatePropertyAll(activePrimary),
@@ -344,8 +344,8 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: activePrimary, foregroundColor: activeOnPrimary,
-          disabledBackgroundColor: p.surfaceContainer,
-          disabledForegroundColor: p.muted,
+          disabledBackgroundColor: surfaceContainer,
+          disabledForegroundColor: muted,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
           minimumSize: const Size(0, 46),
         ),
@@ -371,15 +371,15 @@ class AppTheme {
         backgroundColor: activePrimary, foregroundColor: activeOnPrimary,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: surfaceContainer, contentTextStyle: TextStyle(color: p.text),
+        backgroundColor: surfaceContainer, contentTextStyle: TextStyle(color: text),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: activePrimary, linearTrackColor: p.surfaceContainer,
+        color: activePrimary, linearTrackColor: surfaceContainer,
       ),
       tooltipTheme: TooltipThemeData(
-        decoration: BoxDecoration(color: p.text, borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: text, borderRadius: BorderRadius.circular(8)),
         textStyle: TextStyle(color: surface),
       ),
       dividerTheme: DividerThemeData(color: outline.withOpacity(.55), thickness: 1),

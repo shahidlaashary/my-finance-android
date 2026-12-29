@@ -225,7 +225,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final key=GlobalKey<FormState>();
     await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18), child: Form(key:key,child:ListView(children:[
       AppBottomSheet.header(title:row==null?tr('Add Property'):tr('Edit Property'),onClose:()=>Navigator.pop(sheet)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       field(name,'Property Name',requiredField:true),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
@@ -255,7 +255,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final n=TextEditingController(text:row?['name']?.toString()??''),p1=TextEditingController(text:row?['phone']?.toString()??''),e=TextEditingController(text:row?['email']?.toString()??''),identity=TextEditingController(text:row?['identity_number']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
       AppBottomSheet.header(title:row==null?tr('Add Tenant'):tr('Edit Tenant'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       field(n,'Tenant Name',requiredField:true),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(p1,'Phone'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(e,'Email'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(identity,'ID / Passport Number'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
@@ -268,7 +268,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final n=TextEditingController(text:row?['name']?.toString()??''),phone=TextEditingController(text:row?['phone']?.toString()??''),email=TextEditingController(text:row?['email']?.toString()??''),identity=TextEditingController(text:row?['identity_number']?.toString()??''),address=TextEditingController(text:row?['address']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
       AppBottomSheet.header(title:tr(row==null?'Add Owner':'Edit Owner'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       field(n,'Owner Name',requiredField:true),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(phone,'Phone'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(email,'Email'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(identity,'ID / Passport Number'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(address,'Address',lines:2),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
@@ -291,7 +291,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final title=TextEditingController(text:row?['title']?.toString()??''),description=TextEditingController(text:row?['description']?.toString()??''),assigned=TextEditingController(text:row?['assigned_to']?.toString()??''),estimated=TextEditingController(text:(row?['estimated_cost']??0).toString()),actual=TextEditingController(text:(row?['actual_cost']??0).toString());
     await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(children:[
       AppBottomSheet.header(title:tr(row==null?'Add Maintenance':'Edit Maintenance'),onClose:()=>Navigator.pop(sheet)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       Expanded(child:ListView(children:[
@@ -325,7 +325,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
       AppBottomSheet.header(title:tr(row==null?'Create Rent Schedule':'Edit Rent Schedule'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       field(amount,'Rent Amount',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
@@ -351,7 +351,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     if(!mounted)return;
     await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(tr('Rent Records'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),
       Text('${contract['property_name']} • ${contract['tenant_name']}'),
@@ -392,7 +392,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
       AppBottomSheet.header(title:tr(row==null?'Record Rent Payment':'Edit Rent Payment'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       ListTile(title:Text(tr('Due Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(due)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:due,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>due=d);}),
@@ -411,7 +411,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final rent=TextEditingController(text:row?['rent']?.toString()??''),deposit=TextEditingController(text:row?['deposit']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppBottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
+      useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
       AppBottomSheet.header(title:tr(row==null?'Add Contract':'Edit Contract'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
       DropdownButtonFormField<int>(value:propertyId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Property'),)),items:properties.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>propertyId=v);}),

@@ -228,7 +228,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border.all(color: Theme.of(context).dividerColor),
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         children: [

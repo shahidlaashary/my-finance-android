@@ -303,8 +303,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   Widget _dateField(TextEditingController controller, String label, {bool required = true}) {
-    final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
       child: BottomSheet.validatedTextFormField(context: context,
@@ -312,9 +310,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           readOnly: true,
           onTap: () => _pickDate(controller),
           decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-            labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
-            labelStyle: hasError ? TextStyle(color: errorColor) : null,
-            floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+            labelText: appText(context, label, label),
             suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20))),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
@@ -332,12 +328,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     Widget? suffixIcon, String? helperText,
     String? Function(String?)? validator,
   }) {
-    final currentError = _showValidationErrors
-        ? (validator?.call(controller.text) ??
-            (required && controller.text.trim().isEmpty ? 'Required' : null))
-        : null;
-    final hasError = currentError != null;
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
       child: BottomSheet.validatedTextFormField(context: context,
@@ -346,9 +336,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         keyboardType: keyboard,
         maxLines: lines,
         decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-          labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'Required') : appText(context, 'Invalid', 'Invalid')) : appText(context, label, label),
-          labelStyle: hasError ? TextStyle(color: errorColor) : null,
-          floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+          labelText: appText(context, label, label),
           suffixIcon: suffixIcon,
           helperText: helperText,
         ), multiline: lines > 1 || helperText != null),
@@ -370,11 +358,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
-    final errorColor = Theme.of(context).colorScheme.error;
     return BottomSheet.fieldDecoration(context, InputDecoration(
-      labelText: hasError ? appText(context, 'Required', 'Required') : appText(context, label, label),
-      labelStyle: hasError ? TextStyle(color: errorColor) : null,
-      floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+      labelText: appText(context, label, label),
     ));
   }
 

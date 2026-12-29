@@ -80,8 +80,14 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 20),
         child: Form(key: form, child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(row == null ? (method == 'direct' ? appText(context, 'Store Integration', 'Store Integration') : appText(context, 'Distributor Integration', 'Distributor Integration')) : appText(context, 'Edit Integration', 'Edit Integration'),
-              style: Theme.of(context).textTheme.titleLarge),
+            AppBottomSheet.header(
+              title: row == null
+                  ? (method == 'direct'
+                      ? appText(context, 'Store Integration', 'Store Integration')
+                      : appText(context, 'Distributor Integration', 'Distributor Integration'))
+                  : appText(context, 'Edit Integration', 'Edit Integration'),
+              onClose: () => Navigator.pop(sheet),
+            ),
             if (providers.isNotEmpty)
               Builder(builder: (context) {
                 final matches = providers.where((p) => p['id'].toString() == provider).toList();

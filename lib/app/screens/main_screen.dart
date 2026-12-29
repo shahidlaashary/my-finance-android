@@ -155,6 +155,7 @@ class _MainScreenState extends State<MainScreen> {
         if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: _activeTabCanPop ? null : AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
@@ -184,7 +185,10 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
       ),
-      body: IndexedStack(
+      body: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        child: IndexedStack(
         index: selectedIndex,
         children: List.generate(
           _pages.length,
@@ -199,6 +203,7 @@ class _MainScreenState extends State<MainScreen> {
             ],
           ),
         ),
+      ),
       ),
 
       // Nau jagah: aath navigation tabs aur darmiyan mein Plus.

@@ -475,9 +475,8 @@ class _AppBottomSheetTabbedContentState
       borderRadius: BorderRadius.circular(12),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        height: 42,
-        constraints: const BoxConstraints(minWidth: 52),
-        padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 5),
+        height: 38,
+        padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 1),
         decoration: BoxDecoration(
           color: selected
               ? color.withValues(alpha: .11)
@@ -488,12 +487,14 @@ class _AppBottomSheetTabbedContentState
             width: selected ? 1.4 : 1,
           ),
         ),
-        child: Column(
+        child: Transform.translate(
+          offset: const Offset(0, -1.5),
+          child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(tab.icon, size: 19, color: selected ? color : Theme.of(context).hintColor),
-            const SizedBox(height: 1),
+            Icon(tab.icon, size: 21, color: selected ? color : Theme.of(context).hintColor),
+            const SizedBox(height: 0.5),
             Text(
               tab.label,
               maxLines: 1,
@@ -506,6 +507,7 @@ class _AppBottomSheetTabbedContentState
               ),
             ),
           ],
+          ),
         ),
       ),
     );

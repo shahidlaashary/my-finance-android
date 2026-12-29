@@ -85,6 +85,7 @@ class _MainScreenState extends State<MainScreen> {
     AppBottomSheet.tabbed<void>(
         context: context,
         title: appText(context, 'Add', 'Add'),
+        initialIndex: 1, // Preserve the 27 Dec default: Expense is selected first.
         tabs: [
           AppBottomSheetTab(
             label: appText(context, 'Income', 'آمدنی'),

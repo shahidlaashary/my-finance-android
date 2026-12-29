@@ -7,7 +7,10 @@ class WalletModel {
   final String currency;
   final double balance;
   final double openingBalance;
-  final String? walletNumber;
+  final String? accountNoIban;
+  final String? accountHolder;
+  final String? swiftBicCode;
+  final String? localBankCode;
   final int iconCode;
   final bool excludeTotal;
   final String createdAt;
@@ -20,7 +23,10 @@ class WalletModel {
     this.currency = 'PKR',
     this.balance = 0,
     this.openingBalance = 0,
-    this.walletNumber,
+    this.accountNoIban,
+    this.accountHolder,
+    this.swiftBicCode,
+    this.localBankCode,
     required this.iconCode,
     this.excludeTotal = false,
     required this.createdAt,
@@ -35,7 +41,10 @@ class WalletModel {
     currency: (map['currency'] ?? 'PKR').toString(),
     balance: (map['balance'] as num?)?.toDouble() ?? 0,
     openingBalance: (map['opening_balance'] as num?)?.toDouble() ?? 0,
-    walletNumber: map['wallet_number']?.toString(),
+    accountNoIban: map['account_no_iban']?.toString(),
+    accountHolder: map['account_holder']?.toString(),
+    swiftBicCode: map['swift_bic_code']?.toString(),
+    localBankCode: map['local_bank_code']?.toString(),
     iconCode: (map['icon_code'] as num?)?.toInt() ?? 0,
     excludeTotal: (map['exclude_total'] as num?)?.toInt() == 1,
     createdAt: (map['created_at'] ?? '').toString(),
@@ -50,7 +59,10 @@ class WalletModel {
     'currency': currency,
     'balance': balance,
     'opening_balance': openingBalance,
-    'wallet_number': walletNumber,
+    'account_no_iban': accountNoIban,
+    'account_holder': accountHolder,
+    'swift_bic_code': swiftBicCode,
+    'local_bank_code': localBankCode,
     'icon_code': iconCode,
     'exclude_total': excludeTotal ? 1 : 0,
     'created_at': createdAt,

@@ -192,7 +192,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   }
 
 
-  Widget field(TextEditingController c,String label,{bool requiredField=false,TextInputType? keyboard,int lines=1})=>TextFormField(controller:c,maxLines:lines,keyboardType:keyboard,validator:requiredField?(v)=>(v==null||v.trim().isEmpty)?tr('Required'):null:null,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr(label),), multiline: lines > 1));
+  Widget field(TextEditingController c,String label,{bool requiredField=false,TextInputType? keyboard,int lines=1})=>BottomSheet.validatedTextFormField(context: context,controller:c,maxLines:lines,keyboardType:keyboard,validator:requiredField?(v)=>(v==null||v.trim().isEmpty)?tr('Required'):null:null,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr(label),), multiline: lines > 1));
   Future<void> addDocs(int id) async {
     final result=await FilePicker.platform.pickFiles(allowMultiple:true);
     if(result==null)return;

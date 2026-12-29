@@ -632,6 +632,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   bool saving = false;
   final GlobalKey _currencyPickerKey = GlobalKey();
   final GlobalKey _walletTypePickerKey = GlobalKey();
+  final GlobalKey _walletIconPickerKey = GlobalKey();
 
   bool get isEditing => widget.wallet != null;
 
@@ -800,6 +801,67 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       (centerX / screen.width) * 2 - 1,
       (centerY / screen.height) * 2 - 1,
     );
+  }
+
+  Future<void> _showWalletIconPicker() async {
+    final theme = Theme.of(context);
+    final screen = MediaQuery.sizeOf(context);
+    final anchor = _pickerAnchorCenter(_walletIconPickerKey);
+    final popupWidth = (screen.width - 32).clamp(220.0, 280.0).toDouble();
+    const popupHeight = 174.0;
+    final picked = await showDialog<int>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => Dialog(
+        insetPadding: EdgeInsets.zero,
+        alignment: _dialogAlignmentCenteredOnAnchor(anchor, screen),
+        backgroundColor: theme.colorScheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        constraints: BoxConstraints.tightFor(width: popupWidth, height: popupHeight),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: walletIcons.map((icon) {
+              final selected = selectedIcon == icon.codePoint;
+              return InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => Navigator.pop(dialogContext, icon.codePoint),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 120),
+                  width: 48,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? theme.colorScheme.primary.withValues(alpha: 0.12)
+                        : theme.colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: selected
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.outlineVariant,
+                      width: selected ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 20,
+                    color: selected
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(() => selectedIcon = picked);
+    }
   }
 
   Future<void> _showWalletTypePicker() async {
@@ -976,50 +1038,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     ));
   }
 
-  Widget _buildIconPicker() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // 16 icons ko 8 columns mein rakh kar 2 rows banata hai.
-        const spacing = 6.0;
-        final itemWidth = (constraints.maxWidth - spacing * 7) / 8;
-
-        return Wrap(
-          spacing: spacing,
-          runSpacing: 6,
-          children: walletIcons.map((icon) {
-            final selected = selectedIcon == icon.codePoint;
-
-            return InkWell(
-              onTap: () => setState(() => selectedIcon = icon.codePoint),
-              borderRadius: BorderRadius.circular(10),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                width: itemWidth,
-                height: 37,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12)
-                      : Theme.of(context).colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: selected
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.outlineVariant,
-                    width: selected ? 1.5 : 1,
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            );
-          }).toList(),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1039,7 +1057,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     children: [
                       SizedBox(height: BottomSheet.fieldVerticalGap),
 
-                      // Pehli row mein wallet ka naam aur qisam.
+                      // Wallet Name + Wallet Icon: same 6:3 width ratio.
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1064,20 +1082,17 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             Expanded(
                               flex: 3,
                               child: InkWell(
-                                key: _walletTypePickerKey,
+                                key: _walletIconPickerKey,
                                 borderRadius: BorderRadius.circular(12),
-                                onTap: saving ? null : _showWalletTypePicker,
+                                onTap: saving ? null : _showWalletIconPicker,
                                 child: Transform.translate(
                                   offset: const Offset(0, 1),
                                   child: InputDecorator(
-                                    decoration: _fieldDecoration('Wallet Type'),
+                                    decoration: _fieldDecoration('Wallet Icon'),
                                     child: Row(children: [
-                                    Icon(_walletTypeIcons[selectedType] ?? Icons.wallet_outlined,
-                                      size: 19, color: Theme.of(context).colorScheme.primary),
-                                    const SizedBox(width: 7),
-                                    Expanded(child: Text(selectedType,
-                                      maxLines: 1, overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 13))),
+                                      Icon(selectedIcon, size: 19,
+                                        color: Theme.of(context).colorScheme.primary),
+                                      const Spacer(),
                                       const Icon(Icons.arrow_drop_down_rounded, size: 21),
                                     ]),
                                   ),
@@ -1116,90 +1131,116 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
 
                       SizedBox(height: BottomSheet.fieldVerticalGap),
 
-                      // Currency aur amount aik hi row mein.
+                      // Opening Balance + Wallet Type: same 6:3 width ratio.
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                          Expanded(
-                            flex: 1,
-                            child: SizedBox(
-                              key: _currencyPickerKey,
-                              child: Material(
-                              color: Theme.of(context).colorScheme.surfaceContainerLow,
-                              borderRadius: BorderRadius.circular(14),
+                            Expanded(
+                              flex: 6,
+                              child: BottomSheet.validatedTextFormField(context: context,
+                                controller: isEditing
+                                    ? currentController
+                                    : openingController,
+                                keyboardType: const TextInputType.numberWithOptions(
+                                  decimal: true,
+                                  signed: true,
+                                ),
+                                decoration: _fieldDecoration(
+                                  isEditing ? 'Current Balance' : 'Opening Balance',
+                                ),
+                                validator: (value) {
+                                  final amount = double.tryParse(value?.trim() ?? '');
+                                  if (amount == null || !amount.isFinite) {
+                                    return 'Enter valid amount';
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ),
+                            SizedBox(width: BottomSheet.fieldHorizontalGap),
+                            Expanded(
+                              flex: 3,
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(14),
-                                onTap: saving ? null : _showWalletCurrencyPicker,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  child: Row(children: [
-                                    Text(_walletCurrencyFlags[selectedCurrency] ?? '🌐',
-                                      style: const TextStyle(fontSize: 23)),
-                                    const SizedBox(width: 8),
-                                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.center, children: [
-                                      Text(selectedCurrency, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                                      Text(_walletCurrencyNames[selectedCurrency] ?? selectedCurrency,
+                                key: _walletTypePickerKey,
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: saving ? null : _showWalletTypePicker,
+                                child: Transform.translate(
+                                  offset: const Offset(0, 1),
+                                  child: InputDecorator(
+                                    decoration: _fieldDecoration('Wallet Type'),
+                                    child: Row(children: [
+                                      Icon(_walletTypeIcons[selectedType] ?? Icons.wallet_outlined,
+                                        size: 19, color: Theme.of(context).colorScheme.primary),
+                                      const SizedBox(width: 7),
+                                      Expanded(child: Text(selectedType,
                                         maxLines: 1, overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                                    ])),
-                                    const Icon(Icons.unfold_more_rounded, size: 18),
-                                  ]),
+                                        style: const TextStyle(fontSize: 13))),
+                                      const Icon(Icons.arrow_drop_down_rounded, size: 21),
+                                    ]),
+                                  ),
                                 ),
                               ),
                             ),
-                            ),
-                          ),
-                          SizedBox(width: BottomSheet.fieldHorizontalGap),
-                          Expanded(
-                            flex: 1,
-                            child: BottomSheet.validatedTextFormField(context: context,
-                              controller: isEditing
-                                  ? currentController
-                                  : openingController,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                decimal: true,
-                                signed: true,
-                              ),
-                              decoration: _fieldDecoration(
-                                isEditing
-                                    ? 'Current Balance'
-                                    : 'Opening Balance',
-                              ),
-                              validator: (value) {
-                                final amount = double.tryParse(value?.trim() ?? '');
-                                if (amount == null || !amount.isFinite) {
-                                  return 'Enter valid amount';
-                                }
-                                return null;
-                              },
-                            ),
-                          ),
                           ],
+                        ),
+                      ),
+
+                      SizedBox(height: BottomSheet.fieldVerticalGap),
+                      // Currency picker apni separate full-width row mein rahega.
+                      SizedBox(
+                        key: _currencyPickerKey,
+                        width: double.infinity,
+                        child: Material(
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(14),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: saving ? null : _showWalletCurrencyPicker,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              child: Row(children: [
+                                Text(_walletCurrencyFlags[selectedCurrency] ?? '🌐',
+                                  style: const TextStyle(fontSize: 23)),
+                                const SizedBox(width: 8),
+                                Expanded(child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(selectedCurrency, maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                                    Text(_walletCurrencyNames[selectedCurrency] ?? selectedCurrency,
+                                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 10,
+                                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                                  ],
+                                )),
+                                const Icon(Icons.unfold_more_rounded, size: 18),
+                              ]),
+                            ),
+                          ),
                         ),
                       ),
 
                       if (selectedType == 'Bank') ...[
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        TextFormField(
+                        BottomSheet.validatedTextFormField(context: context,
                           controller: accountHolderController,
                           decoration: _fieldDecoration('Account Holder'),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        TextFormField(
+                        BottomSheet.validatedTextFormField(context: context,
                           controller: accountNoIbanController,
                           decoration: _fieldDecoration('Account No / IBAN'),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        TextFormField(
+                        BottomSheet.validatedTextFormField(context: context,
                           controller: swiftBicCodeController,
                           decoration: _fieldDecoration('SWIFT / BIC Code'),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        TextFormField(
+                        BottomSheet.validatedTextFormField(context: context,
                           controller: localBankCodeController,
                           decoration: _fieldDecoration('Local Bank Code'),
                         ),

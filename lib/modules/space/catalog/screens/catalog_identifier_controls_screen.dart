@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
@@ -182,7 +182,7 @@ class _CatalogIdentifierControlsScreenState
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: AppBottomSheet.fieldHeight,
+                      height: BottomSheet.fieldHeight,
                       child: TextFormField(
                         key: ValueKey('${profiles[i]['id']}_prefix'),
                         initialValue: profiles[i]['prefix']?.toString() ?? '',
@@ -193,7 +193,7 @@ class _CatalogIdentifierControlsScreenState
                         maxLength: isUpc ? 10 : 5,
                         onChanged: (value) =>
                             _updateProfile(kind, i, 'prefix', value),
-                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                        decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                           labelText: isUpc
                               ? 'GS1 Company Prefix'
                               : 'ISRC Registrant Prefix',
@@ -202,17 +202,17 @@ class _CatalogIdentifierControlsScreenState
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                  const SizedBox(width: BottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: SizedBox(
-                      height: AppBottomSheet.fieldHeight,
+                      height: BottomSheet.fieldHeight,
                       child: TextFormField(
                         key: ValueKey('${profiles[i]['id']}_sequence'),
                         initialValue: profiles[i]['nextSerial']?.toString() ?? '1',
                         keyboardType: TextInputType.number,
                         onChanged: (value) =>
                             _updateProfile(kind, i, 'nextSerial', value),
-                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                        decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                           labelText: isUpc ? appText(context, 'Next UPC Sequence', 'Next UPC Sequence') : appText(context, 'Next ISRC Sequence', 'Next ISRC Sequence'),
                         )),
                       ),
@@ -262,7 +262,7 @@ class _CatalogIdentifierControlsScreenState
                 padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 24),
                 children: [
                   _profileList('upc'),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   _profileList('isrc'),
                 ],
               ),

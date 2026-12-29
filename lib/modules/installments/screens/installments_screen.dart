@@ -246,15 +246,13 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final paid = (c['paid_amount'] as num).toDouble();
     final remaining = (total - paid).clamp(0.0, total);
     await BottomSheet.show(
+      title: c['item_name'].toString(),
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: c['item_name'].toString(),
-              onClose: () => Navigator.pop(ctx),
-            ),
+            
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -404,12 +402,10 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
 
   void _showAddMenu() {
     BottomSheet.show(context: context, builder: (ctx) => SafeArea(child: Column(
+      title: appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        BottomSheet.header(
-          title: appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'),
-          onClose: () => Navigator.pop(ctx),
-        ),
+        
         Padding(
           padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),
           child: Column(mainAxisSize: MainAxisSize.min, children: [

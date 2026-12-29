@@ -570,7 +570,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 margin: const EdgeInsets.only(bottom: 8),
                                 padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.onPrimary,
+                                  color: Theme.of(context).colorScheme.surfaceContainer,
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   boxShadow: [
@@ -711,7 +711,7 @@ class _ManagePartiesState extends State<ManageParties> {
               padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 4),
               child: Container(
                 padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary, borderRadius: BorderRadius.circular(14),
+                decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainer, borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
                 child: Row(children: [
                   Expanded(child: _partyTabButton('Active', _parties.where((p) => (p['is_archived'] as num?)?.toInt() != 1).length, !_showArchived,
@@ -761,7 +761,7 @@ class _ManagePartiesState extends State<ManageParties> {
                               final opening = (party['opening_balance'] as num?)?.toDouble() ?? 0;
                               return Container(
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.onPrimary,
+                                  color: Theme.of(context).colorScheme.surfaceContainer,
                                   borderRadius: BorderRadius.circular(19),
                                   border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   boxShadow: [

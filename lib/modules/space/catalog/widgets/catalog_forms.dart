@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -486,7 +486,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       child: TextFormField(
         controller: _name,
         textCapitalization: TextCapitalization.sentences,
-        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+        decoration: BottomSheet.fieldDecoration(context, InputDecoration(
           labelText: _releaseTitleRequiredError ? appText(context, 'Required', 'ضروری ہے') : appText(context, 'Release title', 'ریلیز کا عنوان'),
           labelStyle: _releaseTitleRequiredError
               ? TextStyle(color: errorColor)
@@ -515,7 +515,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         controller: controller,
         readOnly: true,
         onTap: () => _pickDate(controller),
-        decoration: AppBottomSheet.fieldDecoration(
+        decoration: BottomSheet.fieldDecoration(
           context,
           InputDecoration(
             labelText: hasError
@@ -549,7 +549,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       controller: controller,
       maxLines: lines,
       keyboardType: keyboard,
-      decoration: AppBottomSheet.fieldDecoration(
+      decoration: BottomSheet.fieldDecoration(
         context,
         InputDecoration(
           labelText: hasError
@@ -586,7 +586,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       maxLines: lines,
       keyboardType: keyboard,
       textCapitalization: capitalization,
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+      decoration: BottomSheet.fieldDecoration(context, InputDecoration(
         labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : appText(context, 'Invalid', 'غلط')) : appText(context, label, label),
         labelStyle: hasError ? TextStyle(color: colors.error) : null,
         floatingLabelStyle: hasError ? TextStyle(color: colors.error) : null,
@@ -608,7 +608,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       child: DropdownButtonFormField<T>(
         initialValue: value,
         isExpanded: true,
-        decoration: AppBottomSheet.fieldDecoration(
+        decoration: BottomSheet.fieldDecoration(
           context,
           InputDecoration(
             labelText: hasError
@@ -728,7 +728,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         GestureDetector(
           onTap: _pickArtistPhoto,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
+            borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
             child: SizedBox(
               width: 100,
               height: 100,
@@ -752,7 +752,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             ),
           ),
         ),
-        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+        const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(
           child: Column(
             children: [
@@ -762,7 +762,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 validator: (value) =>
                     value == null || value.trim().isEmpty ? 'Required' : null,
               ),
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              const SizedBox(height: BottomSheet.fieldVerticalGap),
               _artistField(_legal, 'Legal / Stage Name'),
             ],
           ),
@@ -810,7 +810,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget _iswcField() => TextFormField(
     controller: _iswc,
     textCapitalization: TextCapitalization.characters,
-    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
       labelText: appText(context, 'ISWC', 'ISWC'),
     )),
   );
@@ -821,7 +821,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       initialValue: _availablePublishers.any((publisher) => publisher['id']?.toString() == _publisherId)
           ? _publisherId : null,
       isExpanded: true,
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+      decoration: BottomSheet.fieldDecoration(context, InputDecoration(
         labelText: appText(context, 'Publisher / Publishing Company', 'پبلشر / اشاعتی کمپنی'),
       )),
       items: [
@@ -901,7 +901,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 child: TextFormField(
                   controller: _releaseTrackTitles[i],
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -959,22 +959,22 @@ class _CatalogFormsState extends State<CatalogForms> {
                   )),
                 ),
               ),
-              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+              const SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(
                 flex: 2,
                 child: TextFormField(
                   controller: _releaseTrackIsrcs[i],
                   textCapitalization: TextCapitalization.characters,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: appText(context, 'ISRC', 'ISRC'),
                   )),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
           InputDecorator(
-            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+            decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, 'AI Content', 'AI مواد'),
             )),
             child: Align(
@@ -988,7 +988,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               ),
             ),
           ),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
           if (_releaseType == 'compilation') ...[
             _dropdown<String>('Track Artist', _releaseTrackArtistModes[i], [
               DropdownMenuItem(value: 'release', child: Text(appText(context, 'Release Artist', 'ریلیز کا فنکار'))),
@@ -1002,7 +1002,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 (value) => setState(() => _releaseTrackArtistIds[i] = value)),
           ] else
             InputDecorator(
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+              decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                 labelText: appText(context, 'Track Artist', 'ٹریک کا فنکار'),
               )),
               child: Text(_artistName(_releaseMainArtistId)),
@@ -1010,11 +1010,11 @@ class _CatalogFormsState extends State<CatalogForms> {
           Row(children: [
             Expanded(child: _releaseContributorDropdown('composer', _releaseTrackComposerIds[i],
               (value) => setState(() => _releaseTrackComposerIds[i] = value))),
-            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+            const SizedBox(width: BottomSheet.fieldHorizontalGap),
             Expanded(child: _releaseContributorDropdown('lyricist', _releaseTrackLyricistIds[i],
               (value) => setState(() => _releaseTrackLyricistIds[i] = value))),
           ]),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
           _releaseArtistDropdown('Feature Artist', _releaseTrackFeatureArtistIds[i],
             (value) => setState(() => _releaseTrackFeatureArtistIds[i] = value)),
           if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
@@ -1113,7 +1113,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(flex: 6, child: TextFormField(
             controller: _medleyCompositions[i]['title'],
-            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+            decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: _showValidationErrors && _compositionType == 'medley' &&
                   _medleyCompositions[i]['title']!.text.trim().isEmpty
                   ? 'Required' : 'Composition ${i + 1} title',
@@ -1128,10 +1128,10 @@ class _CatalogFormsState extends State<CatalogForms> {
             validator: (value) => _compositionType == 'medley' && (value == null || value.trim().isEmpty)
                 ? 'Required' : null,
           )),
-          const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+          const SizedBox(width: BottomSheet.fieldHorizontalGap),
           Expanded(flex: 4, child: TextFormField(
             controller: _medleyCompositions[i]['composer'],
-            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+            decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, 'Composer', 'کمپوزر'),
             )),
           )),
@@ -1232,7 +1232,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               Expanded(
                 child: _artistField(_phone, 'Phone Number', keyboard: TextInputType.phone),
               ),
-              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+              const SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(
                 child: _artistField(_email, 'Email', keyboard: TextInputType.emailAddress),
               ),
@@ -1376,9 +1376,9 @@ class _CatalogFormsState extends State<CatalogForms> {
           LayoutBuilder(
             builder: (context, constraints) {
               const artworkSize =
-                  AppBottomSheet.fieldHeight * 3 +
-                  AppBottomSheet.fieldVerticalGap * 2;
-              final inputPadding = AppBottomSheet.fieldContentPadding;
+                  BottomSheet.fieldHeight * 3 +
+                  BottomSheet.fieldVerticalGap * 2;
+              final inputPadding = BottomSheet.fieldContentPadding;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1389,7 +1389,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                           DropdownButtonFormField<String?>(
                               initialValue: _releaseMainArtistId,
                               isExpanded: true,
-                              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                              decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                                 labelText: appText(context, 'Main Artist', 'مرکزی فنکار'),
                               )),
                               items: [
@@ -1411,11 +1411,11 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 () => _releaseMainArtistId = value,
                               ),
                             ),
-                          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                          const SizedBox(height: BottomSheet.fieldVerticalGap),
                           DropdownButtonFormField<String?>(
                               initialValue: _distributorId,
                               isExpanded: true,
-                              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                              decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                                 labelText: appText(context, 'Distributor', 'ڈسٹری بیوٹر'),
                               )),
                               items: [
@@ -1437,18 +1437,18 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 () => _distributorId = value,
                               ),
                             ),
-                          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                          const SizedBox(height: BottomSheet.fieldVerticalGap),
                           TextFormField(
                               controller: _upc,
                               keyboardType: TextInputType.number,
-                              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                              decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                                 labelText: appText(context, 'UPC', 'UPC'),
                               )),
                             ),
                         ],
                     ),
                   ),
-                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                  const SizedBox(width: BottomSheet.fieldHorizontalGap),
                   Expanded(
                     flex: 2,
                     child: SizedBox(
@@ -1572,7 +1572,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: _iswcField()),
-        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+        const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(child: _publisherField()),
       ],
     ));
@@ -1593,10 +1593,10 @@ class _CatalogFormsState extends State<CatalogForms> {
         .toList(growable: false);
 
     return InkWell(
-      borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
+      borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
       onTap: _availableTerritories.isEmpty ? null : _selectPlatformTerritories,
       child: InputDecorator(
-        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+        decoration: BottomSheet.fieldDecoration(context, InputDecoration(
           labelText: appText(context, 'Territories', 'علاقے'),
           helperText: appText(context, 'Select regions or individual countries.', 'علاقے یا انفرادی ممالک منتخب کریں۔'),
           suffixIcon: const Icon(Icons.arrow_drop_down),
@@ -1703,7 +1703,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                   children: [
                     TextField(
                       controller: searchController,
-                      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                      decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                         hintText: appText(context, 'Search regions or countries', 'علاقے یا ممالک تلاش کریں'),
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: IconButton(
@@ -1717,7 +1717,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                       )),
                       onChanged: (_) => setDialogState(() {}),
                     ),
-                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                    const SizedBox(height: BottomSheet.fieldVerticalGap),
                     Expanded(
                       child: ListView(
                         children: visibleRegions.map((region) {
@@ -1841,7 +1841,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: Theme.of(context).colorScheme.outline),
-        borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
+        borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
       ),
       child: ExpansionTile(
         key: const PageStorageKey<String>('release-store-platform-picker'),
@@ -1875,8 +1875,8 @@ class _CatalogFormsState extends State<CatalogForms> {
             const Divider(height: 1),
             LayoutBuilder(
               builder: (context, constraints) => Wrap(
-                spacing: AppBottomSheet.fieldVerticalGap,
-                runSpacing: AppBottomSheet.fieldVerticalGap,
+                spacing: BottomSheet.fieldVerticalGap,
+                runSpacing: BottomSheet.fieldVerticalGap,
                 children: available.map((platform) {
               final id = platform['id'].toString();
               final selected = _selectedPlatformIds.contains(id);
@@ -1925,7 +1925,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                           DropdownButtonFormField<String>(
                             initialValue: scope,
                             isExpanded: true,
-                            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                            decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                               labelText: appText(context, 'Distribution Territory', 'تقسیم کا علاقہ'),
                             )),
                             items: [
@@ -1947,9 +1947,9 @@ class _CatalogFormsState extends State<CatalogForms> {
                             }),
                           ),
                           if (scope != 'worldwide') ...[
-                            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                            const SizedBox(height: BottomSheet.fieldVerticalGap),
                             InkWell(
-                              borderRadius: BorderRadius.circular(AppBottomSheet.fieldRadius),
+                              borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
                               onTap: _availableTerritories.isEmpty
                                   ? null
                                   : () => _selectPlatformTerritories(
@@ -1964,7 +1964,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   InputDecorator(
-                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                                decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                                   labelText: scopeLabel,
                                   suffixIcon: const Icon(Icons.arrow_drop_down),
                                 )),
@@ -2145,14 +2145,14 @@ class _CatalogFormsState extends State<CatalogForms> {
           ? ListView(
               padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 10),
               children: _fields().map((field) => Padding(
-                padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+                padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
                 child: field,
               )).toList(),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 10),
               children: _fields().map((field) => Padding(
-                padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+                padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
                 child: field,
               )).toList(),
             )),

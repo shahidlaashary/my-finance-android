@@ -526,9 +526,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
           ? Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                  child: LayoutBuilder(
+                if (_budgets.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                    child: LayoutBuilder(
                     builder: (context, constraints) {
                       final segmentLabelWidth = (constraints.maxWidth - 24) / 3;
                       return SegmentedButton<String>(
@@ -589,7 +590,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       );
                     },
                   ),
-                ),
+                  ),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: _loadData,

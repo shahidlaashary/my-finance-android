@@ -1028,7 +1028,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       child: Form(
                 key: formKey,
                 // Sheet ko scroll karne ke bajaye keyboard khulne par upar le jana.
-                child: SingleChildScrollView(
+                child: AppBottomSheetScrollView(
                   primary: false,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,

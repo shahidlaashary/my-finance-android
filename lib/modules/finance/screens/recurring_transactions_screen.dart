@@ -218,6 +218,9 @@ class _RecurringTransactionsScreenState
 
     final result = await BottomSheet.show<bool>(
       context: context,
+      title: existing == null
+          ? appText(context, 'Add Recurring Transaction', 'بار بار ہونے والا لین دین شامل کریں')
+          : appText(context, 'Edit Recurring Transaction', 'بار بار ہونے والے لین دین میں ترمیم کریں'),
       useSharedSurface: true,
       isScrollControlled: true,
       useSafeArea: true,

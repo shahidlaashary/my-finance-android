@@ -234,7 +234,6 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     final selected = await BottomSheet.show<String>(
       context: context,
       title: appText(context, "Recurring", "بار بار ہونے والا"),
-      showDragHandle: true,
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [

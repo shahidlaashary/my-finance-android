@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
@@ -192,7 +192,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   }
 
 
-  Widget field(TextEditingController c,String label,{bool requiredField=false,TextInputType? keyboard,int lines=1})=>TextFormField(controller:c,maxLines:lines,keyboardType:keyboard,validator:requiredField?(v)=>(v==null||v.trim().isEmpty)?tr('Required'):null:null,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr(label),), multiline: lines > 1));
+  Widget field(TextEditingController c,String label,{bool requiredField=false,TextInputType? keyboard,int lines=1})=>TextFormField(controller:c,maxLines:lines,keyboardType:keyboard,validator:requiredField?(v)=>(v==null||v.trim().isEmpty)?tr('Required'):null:null,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr(label),), multiline: lines > 1));
   Future<void> addDocs(int id) async {
     final result=await FilePicker.platform.pickFiles(allowMultiple:true);
     if(result==null)return;
@@ -223,25 +223,25 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     DateTime? date=DateTime.tryParse(row?['purchase_date']?.toString()??'');
     final List<PlatformFile> newDocs=[];
     final key=GlobalKey<FormState>();
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18), child: Form(key:key,child:ListView(children:[
-      AppBottomSheet.header(title:row==null?tr('Add Property'):tr('Edit Property'),onClose:()=>Navigator.pop(sheet)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      field(name,'Property Name',requiredField:true),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(value:type,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Property Type'),)),items:['House','Shop','Flat','Plot','Office','Warehouse','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>type=v);}),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(address,'Address / Location',lines:2),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(value:ownership,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Ownership'),)),items:['Owned','Rented','Leased','Jointly Owned'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>ownership=v);}),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(area,'Area & Unit'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(price,'Purchase Price',keyboard:TextInputType.number),
+      BottomSheet.header(title:row==null?tr('Add Property'):tr('Edit Property'),onClose:()=>Navigator.pop(sheet)),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      field(name,'Property Name',requiredField:true),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      DropdownButtonFormField<String>(value:type,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Property Type'),)),items:['House','Shop','Flat','Plot','Office','Warehouse','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>type=v);}),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),field(address,'Address / Location',lines:2),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      DropdownButtonFormField<String>(value:ownership,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Ownership'),)),items:['Owned','Rented','Leased','Jointly Owned'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>ownership=v);}),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),field(area,'Area & Unit'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(price,'Purchase Price',keyboard:TextInputType.number),
       ListTile(contentPadding:EdgeInsets.zero,title:Text(tr('Purchase Date')),subtitle:Text(date==null?tr('Select date'):MaterialLocalizations.of(ctx).formatMediumDate(date!)),trailing:const Icon(Icons.calendar_month),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:date??DateTime.now(),firstDate:DateTime(1900),lastDate:DateTime(2100));if(d!=null)refresh(()=>date=d);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      field(value,'Current Value',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(value:status,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Active','Vacant','Rented','Sold','Archived'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
+      field(value,'Current Value',keyboard:TextInputType.number),const SizedBox(height: BottomSheet.fieldVerticalGap),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
+      DropdownButtonFormField<String>(value:status,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Active','Vacant','Rented','Sold','Archived'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),
       if(row!=null) ...[
         const SizedBox(height:18),Text(tr('Property Documents'),style:const TextStyle(fontWeight:FontWeight.bold)),
-        FutureBuilder<List<Map<String,dynamic>>>(future:PropertiesService.documents(row['id'] as int),builder:(ctx,s)=>Column(children:(s.data??[]).map((d)=>ListTile(title:Text(d['title'].toString()),subtitle:Text(d['file_name'].toString()),trailing:PopupMenuButton<String>(onSelected:(v)async{if(v=='delete'){await PropertiesService.deleteDocument(d['id'] as int);final oldPath=d['file_path']?.toString()??'';if(oldPath.isNotEmpty){try{await FileStorageService.deleteStoredFile(oldPath);}catch(_){}}}if(v=='edit'){final title=TextEditingController(text:d['title'].toString());final ok=await showDialog<bool>(context:ctx,builder:(dialog)=>AlertDialog(title:Text(tr('Edit Document Name')),content:TextField(controller:title,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Document Name')))),actions:[TextButton(onPressed:()=>Navigator.pop(dialog,false),child:Text(tr('Cancel'))),FilledButton(onPressed:()=>Navigator.pop(dialog,true),child:Text(tr('Save')))]));if(ok==true&&title.text.trim().isNotEmpty)await PropertiesService.updateDocument(d['id'] as int,title:title.text);title.dispose();}if(v=='replace'){final pick=await FilePicker.platform.pickFiles();if(pick!=null&&pick.files.isNotEmpty){final file=pick.files.first,newPath=await FileStorageService.storePickedFile(file,directory:'properties/documents');if(newPath!=null){try{await PropertiesService.updateDocument(d['id'] as int,title:d['title'].toString(),fileName:file.name,filePath:newPath,mimeType:file.extension??'');}catch(_){try{await FileStorageService.deleteStoredFile(newPath);}catch(_){} rethrow;}final oldPath=d['file_path']?.toString()??'';if(oldPath.isNotEmpty){try{await FileStorageService.deleteStoredFile(oldPath);}catch(_){}}}}}refresh((){});},itemBuilder:(_)=>[PopupMenuItem(value:'edit',child:Text(tr('Edit'))),PopupMenuItem(value:'replace',child:Text(tr('Replace'))),PopupMenuItem(value:'delete',child:Text(tr('Delete')))]))).toList())),
+        FutureBuilder<List<Map<String,dynamic>>>(future:PropertiesService.documents(row['id'] as int),builder:(ctx,s)=>Column(children:(s.data??[]).map((d)=>ListTile(title:Text(d['title'].toString()),subtitle:Text(d['file_name'].toString()),trailing:PopupMenuButton<String>(onSelected:(v)async{if(v=='delete'){await PropertiesService.deleteDocument(d['id'] as int);final oldPath=d['file_path']?.toString()??'';if(oldPath.isNotEmpty){try{await FileStorageService.deleteStoredFile(oldPath);}catch(_){}}}if(v=='edit'){final title=TextEditingController(text:d['title'].toString());final ok=await showDialog<bool>(context:ctx,builder:(dialog)=>AlertDialog(title:Text(tr('Edit Document Name')),content:TextField(controller:title,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Document Name')))),actions:[TextButton(onPressed:()=>Navigator.pop(dialog,false),child:Text(tr('Cancel'))),FilledButton(onPressed:()=>Navigator.pop(dialog,true),child:Text(tr('Save')))]));if(ok==true&&title.text.trim().isNotEmpty)await PropertiesService.updateDocument(d['id'] as int,title:title.text);title.dispose();}if(v=='replace'){final pick=await FilePicker.platform.pickFiles();if(pick!=null&&pick.files.isNotEmpty){final file=pick.files.first,newPath=await FileStorageService.storePickedFile(file,directory:'properties/documents');if(newPath!=null){try{await PropertiesService.updateDocument(d['id'] as int,title:d['title'].toString(),fileName:file.name,filePath:newPath,mimeType:file.extension??'');}catch(_){try{await FileStorageService.deleteStoredFile(newPath);}catch(_){} rethrow;}final oldPath=d['file_path']?.toString()??'';if(oldPath.isNotEmpty){try{await FileStorageService.deleteStoredFile(oldPath);}catch(_){}}}}}refresh((){});},itemBuilder:(_)=>[PopupMenuItem(value:'edit',child:Text(tr('Edit'))),PopupMenuItem(value:'replace',child:Text(tr('Replace'))),PopupMenuItem(value:'delete',child:Text(tr('Delete')))]))).toList())),
         OutlinedButton.icon(onPressed:()=>addDocs(row['id'] as int),icon:const Icon(Icons.attach_file),label:Text(tr('Add Documents'))),
       ] else ...[
         OutlinedButton.icon(onPressed:()async{final picked=await FilePicker.platform.pickFiles(allowMultiple:true);if(picked!=null)refresh(()=>newDocs.addAll(picked.files));},icon:const Icon(Icons.attach_file),label:Text(tr('Attach Documents'))),
@@ -253,12 +253,12 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   }
   Future<void> tenantForm({Map<String,dynamic>? row}) async {
     final n=TextEditingController(text:row?['name']?.toString()??''),p1=TextEditingController(text:row?['phone']?.toString()??''),e=TextEditingController(text:row?['email']?.toString()??''),identity=TextEditingController(text:row?['identity_number']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      AppBottomSheet.header(title:row==null?tr('Add Tenant'):tr('Edit Tenant'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      field(n,'Tenant Name',requiredField:true),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(p1,'Phone'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(e,'Email'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(identity,'ID / Passport Number'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
+      BottomSheet.header(title:row==null?tr('Add Tenant'):tr('Edit Tenant'),onClose:()=>Navigator.pop(s)),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      field(n,'Tenant Name',requiredField:true),const SizedBox(height: BottomSheet.fieldVerticalGap),field(p1,'Phone'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(e,'Email'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(identity,'ID / Passport Number'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
       FilledButton(onPressed:()async{try{await PropertiesService.saveTenant(id:row?['id'] as int?,name:n.text,phone:p1.text,email:e.text,identityNumber:identity.text,notes:notes.text);if(s.mounted)Navigator.pop(s);await load();}catch(err){message(err.toString());}},child:Text(tr('Save Tenant'))),
     ])));
     for(final c in [n,p1,e,identity,notes]){c.dispose();}
@@ -266,12 +266,12 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
 
   Future<void> ownerForm({Map<String,dynamic>? row}) async {
     final n=TextEditingController(text:row?['name']?.toString()??''),phone=TextEditingController(text:row?['phone']?.toString()??''),email=TextEditingController(text:row?['email']?.toString()??''),identity=TextEditingController(text:row?['identity_number']?.toString()??''),address=TextEditingController(text:row?['address']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      AppBottomSheet.header(title:tr(row==null?'Add Owner':'Edit Owner'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      field(n,'Owner Name',requiredField:true),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(phone,'Phone'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(email,'Email'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(identity,'ID / Passport Number'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(address,'Address',lines:2),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
+      BottomSheet.header(title:tr(row==null?'Add Owner':'Edit Owner'),onClose:()=>Navigator.pop(s)),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      field(n,'Owner Name',requiredField:true),const SizedBox(height: BottomSheet.fieldVerticalGap),field(phone,'Phone'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(email,'Email'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(identity,'ID / Passport Number'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(address,'Address',lines:2),const SizedBox(height: BottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
       FilledButton(onPressed:()async{try{await PropertiesService.saveOwner(id:row?['id'] as int?,name:n.text,phone:phone.text,email:email.text,identityNumber:identity.text,address:address.text,notes:notes.text);if(s.mounted)Navigator.pop(s);await load();}catch(e){message(e.toString());}},child:Text(tr(row==null?'Save Owner':'Update Owner'))),
     ])));
     for(final c in [n,phone,email,identity,address,notes]){c.dispose();}
@@ -289,23 +289,23 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final newlyStoredPhotos=<String>{};
     var saved=false;
     final title=TextEditingController(text:row?['title']?.toString()??''),description=TextEditingController(text:row?['description']?.toString()??''),assigned=TextEditingController(text:row?['assigned_to']?.toString()??''),estimated=TextEditingController(text:(row?['estimated_cost']??0).toString()),actual=TextEditingController(text:(row?['actual_cost']??0).toString());
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(children:[
-      AppBottomSheet.header(title:tr(row==null?'Add Maintenance':'Edit Maintenance'),onClose:()=>Navigator.pop(sheet)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      BottomSheet.header(title:tr(row==null?'Add Maintenance':'Edit Maintenance'),onClose:()=>Navigator.pop(sheet)),const SizedBox(height: BottomSheet.fieldVerticalGap),
       Expanded(child:ListView(children:[
-        DropdownButtonFormField<int>(value:propertyId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Property'),)),items:properties.map((p)=>DropdownMenuItem(value:p['id'] as int,child:Text(p['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>propertyId=v);}),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(title,'Maintenance Title',requiredField:true),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(description,'Description',lines:3),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-        DropdownButtonFormField<String>(value:category,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Category'),)),items:['General','Plumbing','Electrical','Painting','Cleaning','Appliance','Structural','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>category=v);}),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),DropdownButtonFormField<String>(value:priority,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Priority'),)),items:['Low','Medium','High','Urgent'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>priority=v);}),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(assigned,'Assigned To'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(estimated,'Estimated Cost',keyboard:const TextInputType.numberWithOptions(decimal:true)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(actual,'Actual Cost',keyboard:const TextInputType.numberWithOptions(decimal:true)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-        DropdownButtonFormField<String>(value:status,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Open','In Progress','On Hold','Completed','Cancelled'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        DropdownButtonFormField<int>(value:propertyId,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Property'),)),items:properties.map((p)=>DropdownMenuItem(value:p['id'] as int,child:Text(p['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>propertyId=v);}),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),field(title,'Maintenance Title',requiredField:true),const SizedBox(height: BottomSheet.fieldVerticalGap),field(description,'Description',lines:3),const SizedBox(height: BottomSheet.fieldVerticalGap),
+        DropdownButtonFormField<String>(value:category,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Category'),)),items:['General','Plumbing','Electrical','Painting','Cleaning','Appliance','Structural','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>category=v);}),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),DropdownButtonFormField<String>(value:priority,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Priority'),)),items:['Low','Medium','High','Urgent'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>priority=v);}),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),field(assigned,'Assigned To'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(estimated,'Estimated Cost',keyboard:const TextInputType.numberWithOptions(decimal:true)),const SizedBox(height: BottomSheet.fieldVerticalGap),field(actual,'Actual Cost',keyboard:const TextInputType.numberWithOptions(decimal:true)),const SizedBox(height: BottomSheet.fieldVerticalGap),
+        DropdownButtonFormField<String>(value:status,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Open','In Progress','On Hold','Completed','Cancelled'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
         ListTile(contentPadding:EdgeInsets.zero,title:Text(tr('Due Date')),subtitle:Text(due==null?tr('Not set'):MaterialLocalizations.of(ctx).formatMediumDate(due!)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:due??DateTime.now(),firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>due=d);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
         if(status=='Completed')ListTile(contentPadding:EdgeInsets.zero,title:Text(tr('Completed Date')),subtitle:Text(completed==null?tr('Not set'):MaterialLocalizations.of(ctx).formatMediumDate(completed!)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:completed??DateTime.now(),firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>completed=d);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
         OutlinedButton.icon(onPressed:()async{final pick=await FilePicker.platform.pickFiles(type:FileType.image);if(pick!=null&&pick.files.isNotEmpty){final stored=await FileStorageService.storePickedFile(pick.files.first,directory:'properties/maintenance');if(stored!=null){newlyStoredPhotos.add(stored);refresh(()=>photoPath=stored);}}},icon:const Icon(Icons.photo_outlined),label:Text(tr(photoPath.isEmpty?'Attach Photo':'Replace Photo'))),
         if(photoPath.isNotEmpty)Row(children:[Expanded(child:Text(tr('Maintenance photo attached'))),TextButton(onPressed:()=>refresh(()=>photoPath=''),child:Text(tr('Remove Photo')))]),
       ])),
@@ -323,21 +323,21 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     String status=row?['status']?.toString()??'Active';
     final amount=TextEditingController(text:row?['amount']?.toString()??contract['rent']?.toString()??'');
     final notes=TextEditingController(text:row?['notes']?.toString()??'');
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      AppBottomSheet.header(title:tr(row==null?'Create Rent Schedule':'Edit Rent Schedule'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      field(amount,'Rent Amount',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(value:frequency,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Frequency'),)),items:['Weekly','Monthly','Quarterly','Yearly','One-time'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>frequency=v);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      BottomSheet.header(title:tr(row==null?'Create Rent Schedule':'Edit Rent Schedule'),onClose:()=>Navigator.pop(s)),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      field(amount,'Rent Amount',keyboard:TextInputType.number),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      DropdownButtonFormField<String>(value:frequency,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Frequency'),)),items:['Weekly','Monthly','Quarterly','Yearly','One-time'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>frequency=v);}),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
       ListTile(title:Text(tr('Start Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(start)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:start,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>start=d);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
       ListTile(title:Text(tr('End Date')),subtitle:Text(end==null?tr('No end date'):MaterialLocalizations.of(ctx).formatMediumDate(end!)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:end??start,firstDate:start,lastDate:DateTime(2100));if(d!=null)refresh(()=>end=d);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
       ListTile(title:Text(tr('Next Due Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(next)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:next,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>next=d);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      if(row!=null)DropdownButtonFormField<String>(value:status,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Active','Paused','Completed'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
+      if(row!=null)DropdownButtonFormField<String>(value:status,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Active','Paused','Completed'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),
       field(notes,'Notes',lines:2),const SizedBox(height:16),
       FilledButton(onPressed:()async{try{await PropertiesService.saveRentSchedule(id:row?['id'] as int?,contractId:contract['id'] as int,amount:double.parse(amount.text),frequency:frequency,startDate:start.toIso8601String(),endDate:end?.toIso8601String()??'',nextDueDate:next.toIso8601String(),status:status,notes:notes.text);if(s.mounted)Navigator.pop(s);await load();message(tr(row==null?'Rent schedule saved.':'Rent schedule updated.'));}catch(e){message(e.toString());}},child:Text(tr(row==null?'Save Schedule':'Update Schedule'))),
     ]))));
@@ -349,13 +349,13 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final schedules=await PropertiesService.rentSchedules(contractId:contract['id'] as int);
     final payments=await PropertiesService.rentPayments(contractId:contract['id'] as int);
     if(!mounted)return;
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(tr('Rent Records'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),
       Text('${contract['property_name']} • ${contract['tenant_name']}'),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       Expanded(child:ListView(children:[
         Text(tr('Schedules'),style:const TextStyle(fontWeight:FontWeight.bold)),
         if(schedules.isEmpty)Text(tr('No rent schedules yet.')) else ...schedules.map((r)=>ListTile(
@@ -390,16 +390,16 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final method=TextEditingController(text:row?['payment_method']?.toString()??'');
     final reference=TextEditingController(text:row?['reference']?.toString()??'');
     final notes=TextEditingController(text:row?['notes']?.toString()??'');
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      AppBottomSheet.header(title:tr(row==null?'Record Rent Payment':'Edit Rent Payment'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      BottomSheet.header(title:tr(row==null?'Record Rent Payment':'Edit Rent Payment'),onClose:()=>Navigator.pop(s)),const SizedBox(height: BottomSheet.fieldVerticalGap),
       ListTile(title:Text(tr('Due Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(due)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:due,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>due=d);}),
-      field(dueAmount,'Amount Due',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(paidAmount,'Amount Paid',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      field(dueAmount,'Amount Due',keyboard:TextInputType.number),const SizedBox(height: BottomSheet.fieldVerticalGap),field(paidAmount,'Amount Paid',keyboard:TextInputType.number),const SizedBox(height: BottomSheet.fieldVerticalGap),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
       ListTile(title:Text(tr('Paid Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(paid)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:paid,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>paid=d);}),
-      field(method,'Payment Method'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(reference,'Reference / Cheque Number'),const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
+      field(method,'Payment Method'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(reference,'Reference / Cheque Number'),const SizedBox(height: BottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
       FilledButton(onPressed:()async{try{await PropertiesService.saveRentPayment(id:row?['id'] as int?,contractId:contract['id'] as int,scheduleId:row?['schedule_id'] as int?,dueDate:due.toIso8601String(),amountDue:double.parse(dueAmount.text),amountPaid:double.parse(paidAmount.text),paidDate:double.parse(paidAmount.text)>0?paid.toIso8601String():'',paymentMethod:method.text,reference:reference.text,notes:notes.text);if(s.mounted)Navigator.pop(s);await load();message(tr(row==null?'Rent payment saved.':'Rent payment updated.'));}catch(e){message(e.toString());}},child:Text(tr(row==null?'Save Payment':'Update Payment'))),
     ]))));
     for(final c in [dueAmount,paidAmount,method,reference,notes]){c.dispose();}
@@ -409,22 +409,22 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     if(properties.isEmpty||tenants.isEmpty){message(tr('Add a property and tenant first.'));return;}
     int propertyId=(row?['property_id'] as int?)??(properties.first['id'] as int),tenantId=(row?['tenant_id'] as int?)??(tenants.first['id'] as int);String kind=row?['contract_type']?.toString()??'Rental',frequency=row?['frequency']?.toString()??'Monthly',status=row?['status']?.toString()??'Active';DateTime start=DateTime.tryParse(row?['start_date']?.toString()??'')??DateTime.now();DateTime? end=DateTime.tryParse(row?['end_date']?.toString()??'');
     final rent=TextEditingController(text:row?['rent']?.toString()??''),deposit=TextEditingController(text:row?['deposit']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context:context,
       useSharedSurface: true,isScrollControlled:true,useSafeArea:true,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>SingleChildScrollView(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      AppBottomSheet.header(title:tr(row==null?'Add Contract':'Edit Contract'),onClose:()=>Navigator.pop(s)),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<int>(value:propertyId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Property'),)),items:properties.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>propertyId=v);}),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),DropdownButtonFormField<int>(value:tenantId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Tenant'),)),items:tenants.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>tenantId=v);}),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),DropdownButtonFormField<String>(value:kind,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Contract Type'),)),items:['Rental','Lease','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>kind=v);}),
+      BottomSheet.header(title:tr(row==null?'Add Contract':'Edit Contract'),onClose:()=>Navigator.pop(s)),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      DropdownButtonFormField<int>(value:propertyId,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Property'),)),items:properties.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>propertyId=v);}),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),DropdownButtonFormField<int>(value:tenantId,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Tenant'),)),items:tenants.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>tenantId=v);}),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),DropdownButtonFormField<String>(value:kind,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Contract Type'),)),items:['Rental','Lease','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>kind=v);}),
       ListTile(title:Text(tr('Start Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(start)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:start,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>start=d);}),
-       const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+       const SizedBox(height: BottomSheet.fieldVerticalGap),
       ListTile(title:Text(tr('End Date')),subtitle:Text(end==null?tr('No end date'):MaterialLocalizations.of(ctx).formatMediumDate(end!)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:end??start,firstDate:start,lastDate:DateTime(2100));if(d!=null)refresh(()=>end=d);}),
-      field(rent,'Rent Amount',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(value:frequency,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Payment Frequency'),)),items:['Monthly','Weekly','Quarterly','Yearly','One-time'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>frequency=v);}),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(deposit,'Security Deposit',keyboard:TextInputType.number),const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(value:status,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Draft','Active','Expired','Terminated'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
+      field(rent,'Rent Amount',keyboard:TextInputType.number),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      DropdownButtonFormField<String>(value:frequency,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Payment Frequency'),)),items:['Monthly','Weekly','Quarterly','Yearly','One-time'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>frequency=v);}),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),field(deposit,'Security Deposit',keyboard:TextInputType.number),const SizedBox(height: BottomSheet.fieldVerticalGap),
+      DropdownButtonFormField<String>(value:status,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Status'),)),items:['Draft','Active','Expired','Terminated'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>status=v);}),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),field(notes,'Notes',lines:2),const SizedBox(height:16),
       FilledButton(onPressed:()async{try{await PropertiesService.saveContract(id:row?['id'] as int?,propertyId:propertyId,tenantId:tenantId,contractType:kind,startDate:start.toIso8601String(),endDate:end?.toIso8601String()??'',rent:double.tryParse(rent.text)??0,frequency:frequency,deposit:double.tryParse(deposit.text)??0,status:status,notes:notes.text);if(s.mounted)Navigator.pop(s);await load();}catch(err){message(err.toString());}},child:Text(tr(row==null?'Save Contract':'Update Contract'))),
     ]))));
     rent.dispose();deposit.dispose();notes.dispose();
@@ -437,8 +437,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     await showDialog<void>(context:context,builder:(dialog)=>AlertDialog(
       title:Text(tr('Link Owner')),
       content:Column(mainAxisSize:MainAxisSize.min,children:[
-        DropdownButtonFormField<int>(value:ownerId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Owner'))),items:owners.map((o)=>DropdownMenuItem(value:o['id'] as int,child:Text(o['name'].toString()))).toList(),onChanged:(v){if(v!=null)ownerId=v;}),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),field(share,'Ownership Share (%)',keyboard:const TextInputType.numberWithOptions(decimal:true)),
+        DropdownButtonFormField<int>(value:ownerId,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:tr('Owner'))),items:owners.map((o)=>DropdownMenuItem(value:o['id'] as int,child:Text(o['name'].toString()))).toList(),onChanged:(v){if(v!=null)ownerId=v;}),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),field(share,'Ownership Share (%)',keyboard:const TextInputType.numberWithOptions(decimal:true)),
       ]),
       actions:[TextButton(onPressed:()=>Navigator.pop(dialog),child:Text(tr('Cancel'))),FilledButton(onPressed:()async{try{await PropertiesService.linkOwner(propertyId:property['id'] as int,ownerId:ownerId,ownershipShare:double.parse(share.text));if(dialog.mounted)Navigator.pop(dialog);await load();message(tr('Owner linked.'));}catch(e){message(e.toString());}},child:Text(tr('Link')))],
     ));
@@ -447,13 +447,13 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
 
   Future<void> showProperty(Map<String,dynamic> row) async {
     final docs=await PropertiesService.documents(row['id'] as int);final linkedOwners=await PropertiesService.ownersForProperty(row['id'] as int);if(!mounted)return;
-    await AppBottomSheet.show<void>(context:context,useSafeArea:true,builder:(s)=>Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+    await BottomSheet.show<void>(context:context,useSafeArea:true,builder:(s)=>Padding(padding:const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(row['name'].toString(),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text('${row['type']} • ${row['ownership']}'),Text(row['address']?.toString()??''),Text('${tr('Current Value')}: ${row['current_value']}'),const Divider(),Text(tr('Owners'),style:const TextStyle(fontWeight:FontWeight.bold)),if(linkedOwners.isEmpty)Text(tr('No owners linked')) else ...linkedOwners.map((o)=>ListTile(dense:true,title:Text(o['name'].toString()),subtitle:Text('${o['ownership_share']}%'),trailing:IconButton(icon:const Icon(Icons.link_off),onPressed:()async{await PropertiesService.unlinkOwner(o['link_id'] as int);if(s.mounted)Navigator.pop(s);await showProperty(row);},tooltip:tr('Unlink Owner')))),TextButton.icon(onPressed:()async{Navigator.pop(s);await linkOwnerForm(row);},icon:const Icon(Icons.person_add_alt_1),label:Text(tr('Link Owner'))),const Divider(),Text(tr('Documents'),style:const TextStyle(fontWeight:FontWeight.bold)),
       if(docs.isEmpty)Text(tr('No documents attached')) else ...docs.map((d)=>ListTile(title:Text(d['title'].toString()),subtitle:Text(d['file_name'].toString()),leading:const Icon(Icons.description_outlined),onTap:()async{final opened=await FileStorageService.openFile(d['file_path'].toString());if(!opened)message(tr('Unable to open this document.'));})),
       Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:(){Navigator.pop(s);propertyForm(row:row);},icon:const Icon(Icons.edit),label:Text(tr('Edit Property')))),
     ])));
   }
-  Future<void> plusMenu() async => AppBottomSheet.show<void>(context:context,builder:(s)=>SafeArea(child:Wrap(children:[
+  Future<void> plusMenu() async => BottomSheet.show<void>(context:context,builder:(s)=>SafeArea(child:Wrap(children:[
     ListTile(leading:const Icon(Icons.home_work_outlined),title:Text(tr('Add Property')),onTap:(){Navigator.pop(s);propertyForm();}),
     ListTile(leading:const Icon(Icons.person_add_alt_1),title:Text(tr('Add Tenant')),onTap:(){Navigator.pop(s);tenantForm();}),
     ListTile(leading:const Icon(Icons.description_outlined),title:Text(tr('Add Contract')),onTap:(){Navigator.pop(s);contractForm();}),
@@ -491,7 +491,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
       Text(tr('Portfolio Financial Report'),style:const TextStyle(fontSize:19,fontWeight:FontWeight.bold)),
       Text("${tr('Amounts are shown in the current app base currency:')} $reportCurrency"),
       Card(child:ListTile(leading:const Icon(Icons.date_range_outlined),title:Text(reportRange==null?tr('All dates'):'${MaterialLocalizations.of(context).formatMediumDate(reportRange!.start)} – ${MaterialLocalizations.of(context).formatMediumDate(reportRange!.end)}'),subtitle:Text(tr('Report Period')),onTap:_chooseReportRange,trailing:reportRange==null?const Icon(Icons.edit_calendar_outlined):IconButton(tooltip:tr('Clear date filter'),icon:const Icon(Icons.clear),onPressed:()async{setState(()=>reportRange=null);await load();}))),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.55,crossAxisSpacing:10,mainAxisSpacing:10,children:[
         reportStat(tr('Rent Received'),reportAmount(rent),Icons.payments_outlined),
         reportStat(tr('Maintenance Expenses'),reportAmount(maintenance),Icons.handyman_outlined),

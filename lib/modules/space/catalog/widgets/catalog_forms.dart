@@ -1084,15 +1084,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           Expanded(flex: 6, child: BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
             controller: _medleyCompositions[i]['title'],
             decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-              labelText: _showValidationErrors && _compositionType == 'medley' &&
-                  _medleyCompositions[i]['title']!.text.trim().isEmpty
-                  ? 'Required' : 'Composition ${i + 1} title',
-              labelStyle: _showValidationErrors && _compositionType == 'medley' &&
-                  _medleyCompositions[i]['title']!.text.trim().isEmpty
-                  ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-              floatingLabelStyle: _showValidationErrors && _compositionType == 'medley' &&
-                  _medleyCompositions[i]['title']!.text.trim().isEmpty
-                  ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+              labelText: 'Composition ${i + 1} title',
             )),
             onChanged: (_) { if (_showValidationErrors) setState(() {}); },
             validator: (value) => _compositionType == 'medley' && (value == null || value.trim().isEmpty)

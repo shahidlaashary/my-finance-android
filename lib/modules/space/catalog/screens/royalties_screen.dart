@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
@@ -113,14 +113,14 @@ extension RoyaltyCrud on CatalogSectionState {
 extension RoyaltyFormActions on CatalogSectionState {
   Future<void> openRoyaltyForm({Map<String, Object?>? existing}) async {
       final editing = existing != null;
-      await AppBottomSheet.show<void>(
+      await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
         useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
         backgroundColor: Colors.transparent,
         builder: (sheet) {
           return Column(children: [
-                  AppBottomSheet.header(
+                  BottomSheet.header(
                     title: editing ? 'Edit Royalty' : 'Add Royalty',
                     onClose: () => Navigator.pop(sheet),
                   ),
@@ -335,7 +335,7 @@ extension RoyaltiesRead on CatalogSectionState {
               controller: searchController,
               autofocus: true,
               textInputAction: TextInputAction.search,
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+              decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                 hintText: appText(context, 'Search royalties', 'رائلٹیز تلاش کریں'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: searchController.text.isEmpty
@@ -359,10 +359,10 @@ extension RoyaltiesRead on CatalogSectionState {
                 }
               }),
             ),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            const SizedBox(height: BottomSheet.fieldVerticalGap),
           ],
           if (!recordsOnly) const _RoyaltyCommissionControls(),
-          if (!recordsOnly) const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          if (!recordsOnly) const SizedBox(height: BottomSheet.fieldVerticalGap),
           if (!recordsOnly) LayoutBuilder(
             builder: (context, constraints) {
               final receivedEntries = receivedTotals.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
@@ -487,7 +487,7 @@ extension RoyaltiesRead on CatalogSectionState {
             },
           ),
           if (!recordsOnly) const SizedBox(height: 18),
-          if (!recordsOnly) const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          if (!recordsOnly) const SizedBox(height: BottomSheet.fieldVerticalGap),
           if (!recordsOnly) Builder(builder: (context) {
             final currencies = [...royalties, ...royaltyPayments]
                 .map((r) => r['currency_code']?.toString().toUpperCase() ?? '')
@@ -545,7 +545,7 @@ extension RoyaltiesRead on CatalogSectionState {
                 DropdownButtonFormField<String>(
                   value: value,
                   isExpanded: true,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: label,
                   )),
                   items: options.map((v) => DropdownMenuItem(

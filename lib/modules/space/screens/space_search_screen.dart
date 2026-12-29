@@ -159,7 +159,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         return;
       }
       await BottomSheet.show<void>(
-      title: appText(sheetContext, 'Vendor Information', 'وینڈر کی معلومات'),
+      title: appText(context, 'Vendor Information', 'وینڈر کی معلومات'),
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,

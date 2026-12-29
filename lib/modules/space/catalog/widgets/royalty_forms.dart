@@ -307,7 +307,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
-      child: TextFormField(
+      child: BottomSheet.validatedTextFormField(context: context,
           controller: controller,
           readOnly: true,
           onTap: () => _pickDate(controller),
@@ -340,7 +340,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
-      child: TextFormField(
+      child: BottomSheet.validatedTextFormField(context: context,
         controller: controller,
         readOnly: readOnly,
         keyboardType: keyboard,

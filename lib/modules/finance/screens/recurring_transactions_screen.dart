@@ -935,11 +935,11 @@ class _RecurringTransactionDialogState
         Expanded(child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 20), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SegmentedButton<String>(segments: [ButtonSegment(value: 'income', label: Text(appText(context, "Income", "Income"))), ButtonSegment(value: 'expense', label: Text(appText(context, "Expense", "Expense"))), ButtonSegment(value: 'transfer', label: Text(appText(context, "Transfer", "Transfer")))], selected: {_type}, onSelectionChanged: _saving ? null : (value) => setState(() { _type = value.first; _category = null; _toWalletId = null; })),
           SizedBox(height: BottomSheet.fieldVerticalGap),
-          TextFormField(controller: _titleController, decoration: _decoration('Schedule Title', icon: Icons.title), validator: (value) => value == null || value.trim().isEmpty ? appText(context, 'Please enter a title.', 'براہ کرم عنوان درج کریں۔') : null),
+          BottomSheet.validatedTextFormField(context: context,controller: _titleController, decoration: _decoration('Schedule Title', icon: Icons.title), validator: (value) => value == null || value.trim().isEmpty ? appText(context, 'Please enter a title.', 'براہ کرم عنوان درج کریں۔') : null),
           SizedBox(height: BottomSheet.fieldVerticalGap),
           if (_isTransfer) ...[
             Row(children: [
-              Expanded(child: TextFormField(controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
+              Expanded(child: BottomSheet.validatedTextFormField(context: context,controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
               SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(child: DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _decoration('From Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() { _walletId = value; if (_toWalletId == value) _toWalletId = null; }), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
               SizedBox(width: BottomSheet.fieldHorizontalGap),
@@ -966,7 +966,7 @@ class _RecurringTransactionDialogState
             ),
             if (_transferFeeEnabled) ...[
               SizedBox(height: BottomSheet.fieldVerticalGap),
-              TextFormField(
+              BottomSheet.validatedTextFormField(context: context,
                 controller: _transferFeeController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: _decoration('Fee Amount (${widget.wallets.firstWhere((a) => a['id'] == _walletId, orElse: () => {'currency': ''})['currency'] ?? ''})', icon: Icons.payments_outlined),
@@ -979,7 +979,7 @@ class _RecurringTransactionDialogState
             ],
           ] else ...[
             Row(children: [
-              Expanded(child: TextFormField(controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
+              Expanded(child: BottomSheet.validatedTextFormField(context: context,controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
               SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(child: DropdownButtonFormField<int>(value: _walletId, isExpanded: true, decoration: _decoration('Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _walletId = value), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
             ]),

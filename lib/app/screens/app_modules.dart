@@ -29,7 +29,7 @@ class AppModules extends StatelessWidget {
     switch (id) {
       case 'exchange_rates': return const ExchangeRatesScreen();
       case 'recycle_bin': return const RecycleBinScreen();
-      case 'my_space': return const MySpaceScreen();
+      case 'workspace': return const MySpaceScreen();
       case 'properties_manager': return const PropertiesScreen();
       case 'staff_manager': return const StaffScreen();
       case 'stock_manager': return const StockManagerScreen();

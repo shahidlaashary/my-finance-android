@@ -59,6 +59,85 @@ abstract final class BottomSheet {
     );
   }
 
+  /// Builds a validated text field whose error message replaces the
+  /// in-field hint without changing the shared 48px field height.
+  /// Existing label/floating-label behavior is preserved; only while invalid
+  /// is the label forced to its normal floated position and the error shown
+  /// using the theme's hint typography.
+  static Widget validatedTextFormField({
+    required BuildContext context,
+    required TextEditingController controller,
+    required InputDecoration decoration,
+    String? Function(String?)? validator,
+    ValueChanged<String>? onChanged,
+    FormFieldSetter<String>? onSaved,
+    TextInputType? keyboardType,
+    TextCapitalization textCapitalization = TextCapitalization.none,
+    List<TextInputFormatter>? inputFormatters,
+    int? maxLines = 1,
+    int? minLines,
+    bool enabled = true,
+    bool autofocus = false,
+    bool readOnly = false,
+    bool obscureText = false,
+    TextStyle? style,
+    TextInputAction? textInputAction,
+    GestureTapCallback? onTap,
+    AutovalidateMode autovalidateMode = AutovalidateMode.disabled,
+  }) {
+    final fieldDecoration = BottomSheet.fieldDecoration(
+      context,
+      decoration,
+      multiline: maxLines != null && maxLines > 1,
+    );
+    return FormField<String>(
+      initialValue: controller.text,
+      enabled: enabled,
+      validator: (_) => validator?.call(controller.text),
+      onSaved: (_) => onSaved?.call(controller.text),
+      autovalidateMode: autovalidateMode,
+      builder: (fieldState) {
+        final errorText = fieldState.errorText;
+        final hasError = errorText != null && errorText.isNotEmpty;
+        final colors = Theme.of(context).colorScheme;
+        final effectiveDecoration = fieldDecoration.copyWith(
+          hintText: hasError ? errorText : fieldDecoration.hintText,
+          floatingLabelBehavior: hasError
+              ? FloatingLabelBehavior.always
+              : fieldDecoration.floatingLabelBehavior,
+          errorText: null,
+          border: hasError ? fieldBorder(colors.error) : fieldDecoration.border,
+          enabledBorder: hasError
+              ? fieldBorder(colors.error)
+              : fieldDecoration.enabledBorder,
+          focusedBorder: hasError
+              ? fieldBorder(colors.error)
+              : fieldDecoration.focusedBorder,
+        );
+        return TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          textCapitalization: textCapitalization,
+          inputFormatters: inputFormatters,
+          maxLines: maxLines,
+          minLines: minLines,
+          enabled: enabled,
+          autofocus: autofocus,
+          readOnly: readOnly,
+          obscureText: obscureText,
+          style: style,
+          textInputAction: textInputAction,
+          onTap: onTap,
+          decoration: effectiveDecoration,
+          onChanged: (value) {
+            fieldState.didChange(value);
+            onChanged?.call(value);
+          },
+        );
+      },
+    );
+  }
+
   /// Common Material input decoration defaults; field labels and affordances
   /// remain specific to each field.
   static InputDecorationThemeData fieldDecorationTheme(BuildContext context) {

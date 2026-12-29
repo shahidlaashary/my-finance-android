@@ -13,7 +13,7 @@ abstract final class BottomSheet {
   static const double fieldHeight = 48;
   static const double fieldVerticalGap = 10;
   static const double fieldHorizontalGap = 10;
-  static const double fieldRadius = 4;
+  static const double fieldRadius = 6;
   static const EdgeInsets fieldContentPadding = EdgeInsets.symmetric(
     horizontal: 12,
     vertical: 8,

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:sqflite/sqflite.dart';
@@ -179,7 +179,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
       isExpanded: true,
       icon: const Icon(Icons.keyboard_arrow_down_rounded),
       style: Theme.of(context).textTheme.bodyMedium,
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+      decoration: BottomSheet.fieldDecoration(context, InputDecoration(
         labelText: label,
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
@@ -229,7 +229,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
             ),
             child: Text(appText(context, 'Change', 'Change')),
           ),
-        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+        const SizedBox(width: BottomSheet.fieldHorizontalGap),
         FilledButton.icon(
           onPressed: !_saving ? () => _save(received) : null,
           style: FilledButton.styleFrom(
@@ -273,7 +273,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                 color: colors.onPrimaryContainer,
               ),
             ),
-            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+            const SizedBox(width: BottomSheet.fieldHorizontalGap),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -317,7 +317,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
               ),
           ],
         ),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -454,7 +454,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                   Row(
                     children: [
                       _modeTab(received: true, title: appText(context, 'Royalties Received', 'Royalties Received'), icon: Icons.south_west_rounded),
-                      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                      const SizedBox(width: BottomSheet.fieldHorizontalGap),
                       _modeTab(received: false, title: appText(context, 'Royalties Paid', 'Royalties Paid'), icon: Icons.north_east_rounded),
                     ],
                   ),

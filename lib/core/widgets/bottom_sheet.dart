@@ -3,9 +3,8 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 /// Shared configuration for Flutter's native modal bottom sheets.
 ///
-/// The native showModalBottomSheet route owns presentation, dragging,
-/// dismissal, animation and keyboard-inset animation. This helper only applies
-/// the app-wide sizing and optional shared surface/header styling.
+/// All modal bottom sheets use this single app-wide presentation, interaction,
+/// sizing, keyboard and surface policy. Forms provide only their own content.
 abstract final class AppBottomSheet {
   /// Shared geometry and decoration for every bottom-sheet form field.
   static const double sheetRadius = 20;
@@ -156,18 +155,16 @@ abstract final class AppBottomSheet {
           child: content,
         );
 
-        {
-          content = Container(
-            decoration: BoxDecoration(
-              color: Theme.of(sheetContext).colorScheme.surface,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(sheetRadius),
-              ),
+        content = Container(
+          decoration: BoxDecoration(
+            color: Theme.of(sheetContext).colorScheme.surface,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(sheetRadius),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: content,
-          );
-        }
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: content,
+        );
 
         return AnimatedPadding(
           duration: const Duration(milliseconds: 200),

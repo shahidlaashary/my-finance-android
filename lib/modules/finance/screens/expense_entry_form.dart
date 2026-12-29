@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
+import 'package:my_finance/core/theme/app_colors.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:flutter/services.dart';
@@ -635,7 +636,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = Theme.of(context).colorScheme.error;
+    final accentColor = AppColors.expenseOf(context);
 
     if (loading) {
       return Center(child: CircularProgressIndicator());

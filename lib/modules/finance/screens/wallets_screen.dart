@@ -1116,43 +1116,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           ],
                         ),
 
-                      if (selectedType == 'Bank') ...[
-                        SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
-                          controller: accountHolderController,
-                          decoration: _fieldDecoration('Account Holder'),
-                        ),
-                        SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
-                          controller: accountNoIbanController,
-                          decoration: _fieldDecoration('Account No / IBAN'),
-                        ),
-                        SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
-                          controller: swiftBicCodeController,
-                          decoration: _fieldDecoration('SWIFT / BIC Code'),
-                        ),
-                        SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
-                          controller: localBankCodeController,
-                          decoration: _fieldDecoration('Local Bank Code'),
-                        ),
-                      ],
-
-                      if (selectedType == 'Custom') ...[
-                        SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
-                          controller: customTypeController,
-                          decoration: _fieldDecoration('Custom Wallet Type'),
-                          validator: (value) {
-                            if (selectedType == 'Custom' &&
-                                (value == null || value.trim().isEmpty)) {
-                              return 'Custom type required';
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
+                      SizedBox(height: BottomSheet.fieldVerticalGap),
 
                       // Opening Balance + Wallet Icon: same shared 48px field height.
                       Row(
@@ -1206,6 +1170,46 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             ),
                           ],
                         ),
+
+                      if (selectedType == 'Bank') ...[
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        BottomSheet.validatedTextFormField(context: context,
+                          controller: accountHolderController,
+                          decoration: _fieldDecoration('Account Holder'),
+                        ),
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        BottomSheet.validatedTextFormField(context: context,
+                          controller: accountNoIbanController,
+                          decoration: _fieldDecoration('Account No / IBAN'),
+                        ),
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        BottomSheet.validatedTextFormField(context: context,
+                          controller: swiftBicCodeController,
+                          decoration: _fieldDecoration('SWIFT / BIC Code'),
+                        ),
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        BottomSheet.validatedTextFormField(context: context,
+                          controller: localBankCodeController,
+                          decoration: _fieldDecoration('Local Bank Code'),
+                        ),
+                      ],
+
+                      if (selectedType == 'Custom') ...[
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        BottomSheet.validatedTextFormField(context: context,
+                          controller: customTypeController,
+                          decoration: _fieldDecoration('Custom Wallet Type'),
+                          validator: (value) {
+                            if (selectedType == 'Custom' &&
+                                (value == null || value.trim().isEmpty)) {
+                              return 'Custom type required';
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
+
+
 
                       SizedBox(height: BottomSheet.fieldVerticalGap),
                       // Currency picker apni separate full-width row mein rahega.

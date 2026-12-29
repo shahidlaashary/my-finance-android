@@ -246,7 +246,7 @@ abstract final class BottomSheet {
         final theme = Theme.of(context);
         return Container(
           key: key,
-          height: 44,
+          height: 48,
           padding: const EdgeInsets.fromLTRB(
             AppPagePadding.defaultHorizontal,
             0,

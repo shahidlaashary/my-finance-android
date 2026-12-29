@@ -40,8 +40,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
   Future<void> _openForm({Map<String, Object?>? record}) async {
     await BottomSheet.show<void>(
       context: context,
-      useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
-      useSafeArea: true, backgroundColor: Colors.transparent,
+      title: record == null ? 'Add License' : 'Edit License',
       builder: (_) => _LicenseScreenEntry(record: record),
     );
     if (mounted) await _refresh();
@@ -211,9 +210,6 @@ class _LicenseScreenEntryState extends State<_LicenseScreenEntry> {
   Widget build(BuildContext context) {
     final editing = widget.record != null;
     return Column(children: [
-      BottomSheet.header(title: '${editing ? 'Edit' : 'Add'} License',
-        onClose: () => Navigator.of(context).pop(),
-        ),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'License', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),
     ]);

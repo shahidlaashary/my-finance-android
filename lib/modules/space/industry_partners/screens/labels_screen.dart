@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
@@ -12,7 +12,7 @@ extension LabelDetails on IndustryPartnersSectionState {
   Future<void> showLabel(Map<String, Object?> row) async {
     final linkedReleases = await industryPartnersService.releasesForLabel(row['id'].toString());
     if (!mounted) return;
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -20,7 +20,7 @@ extension LabelDetails on IndustryPartnersSectionState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: row['name']?.toString() ?? appText(context, 'Label', 'لیبل'),
               onClose: () => Navigator.pop(sheet),
             ),
@@ -76,7 +76,7 @@ extension LabelDetails on IndustryPartnersSectionState {
 
 extension LabelsRead on IndustryPartnersSectionState {
   void showLinkedRelease(Map<String, Object?> release) {
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       builder: (sheet) => SafeArea(
@@ -84,7 +84,7 @@ extension LabelsRead on IndustryPartnersSectionState {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: release['title']?.toString() ?? appText(context, 'Release', 'ریلیز'),
               onClose: () => Navigator.pop(sheet),
             ),

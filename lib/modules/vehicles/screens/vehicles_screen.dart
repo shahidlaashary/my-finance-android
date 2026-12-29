@@ -274,12 +274,12 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var purchaseDate = DateTime.tryParse(vehicle?['purchase_date']?.toString() ?? '') ?? DateTime.now();
     await BottomSheet.show<void>(
       context: context,
+      title: vehicle == null ? 'Add Vehicle' : 'Edit Vehicle',
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent, elevation: 0,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _sheetHeader(vehicle == null ? 'Add Vehicle' : 'Edit Vehicle', sheet),
             TextFormField(controller: name, decoration: _decoration('Vehicle Name', Icons.directions_car_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter vehicle name' : null),
             SizedBox(height: BottomSheet.fieldVerticalGap),
             Row(children: [
@@ -343,11 +343,11 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     String unit = (record?['unit'] ?? (_vehicles.firstWhere((v) => v['id'] == vehicleId)['fuel_type'] == 'Electric' ? 'kWh' : 'L')).toString();
     await BottomSheet.show<void>(
       context: context,
+      title: record == null ? 'Add Fuel Entry' : 'Edit Fuel Entry',
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _sheetHeader(record == null ? 'Add Fuel Entry' : 'Edit Fuel Entry', sheet),
             DropdownButtonFormField<int>(value: vehicleId, isExpanded: true, decoration: _decoration('Vehicle', Icons.directions_car_outlined),
               items: _vehicles.map((v) => DropdownMenuItem(value: v['id'] as int, child: Text(v['name'].toString()))).toList(),
               onChanged: (v) { if (v != null) setSheet(() { vehicleId = v; final selected = _vehicles.firstWhere((e) => e['id'] == v); unit = selected['fuel_type'] == 'Electric' ? 'kWh' : 'L'; }); }),
@@ -418,11 +418,11 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var date = DateTime.tryParse(record?['date']?.toString() ?? '') ?? DateTime.now();
     await BottomSheet.show<void>(
       context: context,
+      title: record == null ? 'Add Vehicle Expense' : 'Edit Vehicle Expense',
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _sheetHeader(record == null ? 'Add Vehicle Expense' : 'Edit Vehicle Expense', sheet),
             DropdownButtonFormField<int>(value: vehicleId, isExpanded: true, decoration: _decoration('Vehicle', Icons.directions_car_outlined),
               items: _vehicles.map((v) => DropdownMenuItem(value: v['id'] as int, child: Text(v['name'].toString()))).toList(), onChanged: (v) { if (v != null) setSheet(() => vehicleId = v); }),
             SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -486,11 +486,11 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var dueDate = DateTime.tryParse(reminder?['due_date']?.toString() ?? '') ?? DateTime.now().add(const Duration(days: 30));
     await BottomSheet.show<void>(
       context: context,
+      title: reminder == null ? 'Add Service Reminder' : 'Edit Service Reminder',
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _sheetHeader(reminder == null ? 'Add Service Reminder' : 'Edit Service Reminder', sheet),
             DropdownButtonFormField<int>(value: vehicleId, isExpanded: true, decoration: _decoration('Vehicle', Icons.directions_car_outlined),
               items: _vehicles.map((v) => DropdownMenuItem(value: v['id'] as int, child: Text(v['name'].toString()))).toList(), onChanged: (v) { if (v != null) setSheet(() => vehicleId = v); }),
             SizedBox(height: BottomSheet.fieldVerticalGap),

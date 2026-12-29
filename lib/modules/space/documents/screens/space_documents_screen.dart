@@ -207,6 +207,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
   Future<void> _showDocumentForm({SpaceDocumentModel? document}) async {
     await BottomSheet.show<void>(
       context: context,
+      title: document == null ? 'Add Document' : 'Edit Document',
       useSharedSurface: true,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -791,10 +792,6 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BottomSheet.header(
-                  title: document == null ? 'Add Document' : 'Edit Document',
-                  onClose: () => Navigator.pop(context),
-                ),
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12),

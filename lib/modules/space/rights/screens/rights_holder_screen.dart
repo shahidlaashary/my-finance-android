@@ -42,7 +42,6 @@ class _RightsHolderScreenState extends State<RightsHolderScreen> {
       context: context,
       useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
       useSafeArea: true, backgroundColor: Colors.transparent,
-      manageKeyboardInsets: true,
       builder: (_) => _RightsHolderScreenEntry(record: record),
     );
     if (mounted) await _refresh();

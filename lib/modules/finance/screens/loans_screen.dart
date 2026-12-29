@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -235,7 +235,7 @@ class LoansScreenState extends State<LoansScreen> {
   }
 
   Future<void> _showRepaymentAttachments(int repaymentId) async {
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -296,7 +296,7 @@ class LoansScreenState extends State<LoansScreen> {
                   DropdownButtonFormField<String>(
                     value: actionType,
                     isExpanded: true,
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Action Type')),
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Action Type')),
                     items: const [
                       DropdownMenuItem(value: 'increase', child: Text('Increase')),
                       DropdownMenuItem(value: 'interest', child: Text('Interest')),
@@ -305,12 +305,12 @@ class LoansScreenState extends State<LoansScreen> {
                       actionType = value ?? 'increase';
                     }),
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   TextField(
                     controller: amountController,
                     autofocus: true,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Amount (${loan.currency})')),
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Amount (${loan.currency})')),
                   ),
                   if (actionType == 'increase') ...[
                     const SizedBox(height: 8),
@@ -324,7 +324,7 @@ class LoansScreenState extends State<LoansScreen> {
                       DropdownButtonFormField<int>(
                         value: walletId,
                         isExpanded: true,
-                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Wallet *')),
+                        decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Wallet *')),
                         items: matchingWallets.map((wallet) => DropdownMenuItem<int>(
                           value: (wallet['id'] as num).toInt(),
                           child: Text('${wallet['name']} (${wallet['currency']})',
@@ -347,7 +347,7 @@ class LoansScreenState extends State<LoansScreen> {
                   TextField(
                     controller: notesController,
                     maxLines: 2,
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
                   ),
                 ],
               ),
@@ -422,7 +422,7 @@ class LoansScreenState extends State<LoansScreen> {
                 TextField(
                   controller: amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Amount (${loan.currency})')),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Amount (${loan.currency})')),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -437,7 +437,7 @@ class LoansScreenState extends State<LoansScreen> {
                 TextField(
                   controller: notesController,
                   maxLines: 2,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Notes (Optional)'), multiline: true),
                 ),
               ],
             ),
@@ -487,7 +487,7 @@ class LoansScreenState extends State<LoansScreen> {
     DateTime? dueDate = loan.dueDate == null ? null : DateTime.tryParse(loan.dueDate!);
     bool saved = false;
     try {
-      saved = await AppBottomSheet.show<bool>(
+      saved = await BottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
         isScrollControlled: true,
@@ -499,13 +499,13 @@ class LoansScreenState extends State<LoansScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppBottomSheet.header(
+                    BottomSheet.header(
                       title: appText(context, 'Edit Loan', 'قرض میں ترمیم کریں'),
                       onClose: () => Navigator.pop(sheetContext, false),
                     ),
                     const SizedBox(height: 8),
-                    TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Loan Amount', 'قرض کی رقم')} (${loan.currency})'))),
-                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                    TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Loan Amount', 'قرض کی رقم')} (${loan.currency})'))),
+                    const SizedBox(height: BottomSheet.fieldVerticalGap),
                     Row(children: [
                       Expanded(child: OutlinedButton.icon(
                         onPressed: () async { final date = await _pickDate(lendingDate); if (date != null) setSheetState(() => lendingDate = date); },
@@ -521,10 +521,10 @@ class LoansScreenState extends State<LoansScreen> {
                     ]),
                     if (dueDate != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setSheetState(() => dueDate = null), child: Text(appText(context, 'Clear Due Date', 'مقررہ تاریخ صاف کریں')))),
                     const SizedBox(height: 8),
-                    TextField(controller: descriptionController, maxLines: 1, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Description (Optional)', 'تفصیل (اختیاری)')))),
-                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-                    TextField(controller: notesController, maxLines: 3, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true)),
-                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                    TextField(controller: descriptionController, maxLines: 1, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Description (Optional)', 'تفصیل (اختیاری)')))),
+                    const SizedBox(height: BottomSheet.fieldVerticalGap),
+                    TextField(controller: notesController, maxLines: 3, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Notes', 'نوٹس')), multiline: true)),
+                    const SizedBox(height: BottomSheet.fieldVerticalGap),
                     AttachmentSection(
                       ownerType: AttachmentOwnerTypes.loan,
                       ownerId: loan.id!,
@@ -532,7 +532,7 @@ class LoansScreenState extends State<LoansScreen> {
                     const SizedBox(height: 16),
                     Row(children: [
                       Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))),
-                      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                      const SizedBox(width: BottomSheet.fieldHorizontalGap),
                       Expanded(child: ElevatedButton(onPressed: () => Navigator.pop(sheetContext, true), child: Text(appText(context, 'Save Changes', 'تبدیلیاں محفوظ کریں')))),
                     ]),
                   ],
@@ -650,11 +650,11 @@ class LoansScreenState extends State<LoansScreen> {
                             itemBuilder: (context) => [
                               if (!loan.isAssetLinked)
                                 PopupMenuItem(value: 'edit', child: Row(
-                                  children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: AppBottomSheet.fieldHorizontalGap), Text(appText(context, 'Edit', 'ترمیم کریں'))],
+                                  children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: BottomSheet.fieldHorizontalGap), Text(appText(context, 'Edit', 'ترمیم کریں'))],
                                 )),
                               if (!loan.isAssetLinked)
                                 PopupMenuItem(value: 'delete', child: Row(
-                                  children: [Icon(Icons.delete_outline, size: 18, color: Theme.of(context).colorScheme.error), SizedBox(width: AppBottomSheet.fieldHorizontalGap), Text(appText(context, 'Delete', 'حذف کریں'))],
+                                  children: [Icon(Icons.delete_outline, size: 18, color: Theme.of(context).colorScheme.error), SizedBox(width: BottomSheet.fieldHorizontalGap), Text(appText(context, 'Delete', 'حذف کریں'))],
                                 )),
                             ],
                           ),
@@ -753,7 +753,7 @@ class LoansScreenState extends State<LoansScreen> {
                           },
                         ),
                         if (!loan.isAssetLinked) ...[
-                          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                          const SizedBox(height: BottomSheet.fieldVerticalGap),
                           Row(
                             children: [
                               if (!loan.isPaid)
@@ -786,7 +786,7 @@ class LoansScreenState extends State<LoansScreen> {
                                   ),
                                 ),
                               if (!loan.isPaid && !loan.isAssetLinked)
-                                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                const SizedBox(width: BottomSheet.fieldHorizontalGap),
                               if (!loan.isAssetLinked)
                                 Expanded(
                                   child: OutlinedButton.icon(
@@ -861,7 +861,7 @@ class LoansScreenState extends State<LoansScreen> {
                           child: Row(
                             children: [
                               Icon(isInterest ? Icons.percent_rounded : Icons.add_circle_outline, color: color),
-                              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                              const SizedBox(width: BottomSheet.fieldHorizontalGap),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1455,7 +1455,7 @@ class LoansScreenState extends State<LoansScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  SizedBox(height: BottomSheet.fieldVerticalGap),
                   if (_loans.isEmpty)
                     SizedBox(
                       height: (constraints.maxHeight - 196).clamp(0.0, constraints.maxHeight),
@@ -1464,7 +1464,7 @@ class LoansScreenState extends State<LoansScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.handshake_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
-                            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                            SizedBox(height: BottomSheet.fieldVerticalGap),
                             Text(
                               appText(context, 'No loans added yet.', 'ابھی کوئی قرض شامل نہیں کیا گیا۔'),
                               textAlign: TextAlign.center,
@@ -1532,7 +1532,7 @@ class LoansScreenState extends State<LoansScreen> {
                                           size: 23,
                                         ),
                                       ),
-                                      const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                      const SizedBox(width: BottomSheet.fieldHorizontalGap),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1641,7 +1641,7 @@ class LoansScreenState extends State<LoansScreen> {
                                               child: Row(
                                                 children: [
                                                   Icon(Icons.edit_outlined, size: 18),
-                                                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                                  SizedBox(width: BottomSheet.fieldHorizontalGap),
                                                   Text(appText(context, 'Edit', 'ترمیم کریں')),
                                                 ],
                                               ),
@@ -1658,7 +1658,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                         ? Theme.of(context).disabledColor
                                                         : Theme.of(context).colorScheme.error,
                                                   ),
-                                                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                                  const SizedBox(width: BottomSheet.fieldHorizontalGap),
                                                   Text(appText(context, 'Delete', 'حذف کریں')),
                                                 ],
                                               ),
@@ -1781,13 +1781,13 @@ class LoansScreenState extends State<LoansScreen> {
                                             ],
                                           ),
                                         ),
-                                        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                        const SizedBox(width: BottomSheet.fieldHorizontalGap),
                                         Container(
                                           width: 1,
                                           height: 88,
                                           color: Theme.of(context).colorScheme.outlineVariant,
                                         ),
-                                        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                        const SizedBox(width: BottomSheet.fieldHorizontalGap),
                                         Expanded(
                                           flex: 4,
                                           child: Column(

@@ -226,9 +226,12 @@ Witness: {{witness_name}}''';
   Future<List<Map<String, Object?>>> getReasonTemplates({String language = 'English'}) async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
+    final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
+    final excludedTitles = excludedRows.map((row) => row['title'].toString().toLowerCase()).toSet();
     if (language == 'English' || language == 'Urdu') {
       for (final item in musicTemplateDefinitions) {
         final title = item[language == 'Urdu' ? 'urduTitle' : 'title']!;
+        if (excludedTitles.contains(title.toLowerCase())) continue;
         final existing = await db.query(
           'agreement_templates', columns: ['id'],
           where: 'title = ? COLLATE NOCASE AND language = ?',
@@ -243,8 +246,7 @@ Witness: {{witness_name}}''';
         }
       }
     }
-    final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
-    final excluded = excludedRows.map((row) => row['title'].toString().toLowerCase()).toSet();
+    final excluded = excludedTitles;
     if (language == 'English') for (final title in reasons) {
       if (excluded.contains(title.toLowerCase())) continue;
       final existing = await db.query('agreement_templates',
@@ -403,7 +405,7 @@ Witness: {{witness_name}}''';
         await db.insert('agreement_template_exclusions', {'title': oldTitle}, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
-    if (language == 'English') {
+    if (language == 'English' || musicCategoryForTitle(cleanTitle) != null) {
       await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
     }
     await db.update('agreement_templates', {
@@ -417,8 +419,12 @@ Witness: {{witness_name}}''';
     final rows = await db.query('agreement_templates', columns: ['title', 'is_default', 'language'], where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) return;
     await db.transaction((txn) async {
-      if (rows.first['language']?.toString() == 'English' && ((rows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(rows.first['title'].toString()))) {
-        await txn.insert('agreement_template_exclusions', {'title': rows.first['title'].toString()}, conflictAlgorithm: ConflictAlgorithm.ignore);
+      final deletedTitle = rows.first['title'].toString();
+      final deletedLanguage = rows.first['language']?.toString() ?? 'English';
+      final isBuiltInMusicTemplate = musicCategoryForTitle(deletedTitle) != null;
+      if ((deletedLanguage == 'English' && ((rows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(deletedTitle))) ||
+          isBuiltInMusicTemplate) {
+        await txn.insert('agreement_template_exclusions', {'title': deletedTitle}, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
       await txn.delete('agreement_templates', where: 'id = ?', whereArgs: [id]);
     });

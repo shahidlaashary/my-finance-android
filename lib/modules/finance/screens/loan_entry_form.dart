@@ -65,7 +65,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       builder: (dialogContext, setDialogState) => AlertDialog(
         title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
+          BottomSheet.validatedTextFormField(context: context,controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
           TextFormField(controller: phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
           DropdownButtonFormField<String>(value: currency, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
             items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -205,7 +205,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         validator: (_) => _partyId == null ? appText(context, 'Select a party.', 'پارٹی منتخب کریں۔') : null,
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      TextFormField(
+      BottomSheet.validatedTextFormField(context: context,
         controller: _amount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: _dec(appText(context, 'Amount', 'رقم'), icon: Icons.payments_outlined),

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -129,13 +129,13 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
     final formContributors = formKind == 'Release'
         ? await service.contributors()
         : contributors;
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       builder: (sheet) {
         return Column(children: [
-                AppBottomSheet.header(
+                BottomSheet.header(
                   title: '${editing ? 'Edit' : 'Add'} $displayKind',
                   onClose: () => Navigator.pop(sheet),
                 ),

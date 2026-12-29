@@ -204,10 +204,9 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
               appText(context, 'Other Templates', 'دیگر ٹیمپلیٹس');
           grouped.putIfAbsent(category, () => <Map<String, Object?>>[]).add(row);
         }
-        const categoryOrder = [
-          'Artist & Recording', 'Music Production', 'Copyright & Rights',
-          'Distribution & Label', 'Collaboration', 'Music Business',
-        ];
+        final categoryOrder = AgreementTemplateService.musicCategoryOrder(
+          language: _selectedLanguage,
+        );
         final orderedGroups = grouped.entries.toList()
           ..sort((a, b) {
             final ai = categoryOrder.indexOf(a.key);

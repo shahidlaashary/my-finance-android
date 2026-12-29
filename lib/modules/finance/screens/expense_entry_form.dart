@@ -679,7 +679,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
     return Form(
       key: formKey,
-      child: SingleChildScrollView(
+      child: AppBottomSheetScrollView(
         primary: false,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const ClampingScrollPhysics(),

@@ -187,8 +187,19 @@ class AppTheme {
       onPrimary: activeOnPrimary,
       surface: surface,
       onSurface: text,
+      surfaceContainerLowest: isDark
+          ? HSLColor.fromAHSL(1, accentTone.hue, 0.18, 0.09).toColor()
+          : baseScheme.surfaceContainerLowest,
+      surfaceContainerLow: isDark
+          ? HSLColor.fromAHSL(1, accentTone.hue, 0.21, 0.12).toColor()
+          : baseScheme.surfaceContainerLow,
       surfaceContainer: surfaceContainer,
-      surfaceContainerHighest: surfaceContainer,
+      surfaceContainerHigh: isDark
+          ? HSLColor.fromAHSL(1, accentTone.hue, 0.24, 0.17).toColor()
+          : baseScheme.surfaceContainerHigh,
+      surfaceContainerHighest: isDark
+          ? HSLColor.fromAHSL(1, accentTone.hue, 0.24, 0.19).toColor()
+          : surfaceContainer,
       outline: outline,
       outlineVariant: outline.withOpacity(.55),
       error: p.expense,

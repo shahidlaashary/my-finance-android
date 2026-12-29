@@ -262,11 +262,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     );
   }
 
-  Widget _sheetHeader(String title, BuildContext context) => AppBottomSheet.header(
-    title: title,
-    onClose: () => Navigator.pop(context),
-  );
-
   Future<void> _showVehicleForm({Map<String, dynamic>? vehicle}) async {
     final key = GlobalKey<FormState>();
     final name = TextEditingController(text: vehicle?['name']?.toString() ?? '');

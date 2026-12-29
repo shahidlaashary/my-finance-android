@@ -258,7 +258,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
 
   Widget _buildDateTimeRecurringBox() {
     return Container(
-      padding: const EdgeInsets.only(left: 10, right: 8, top: 4, bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border.all(color: Theme.of(context).dividerColor),

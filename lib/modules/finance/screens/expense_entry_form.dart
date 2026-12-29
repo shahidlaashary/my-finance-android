@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
@@ -125,7 +125,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
 
   InputDecoration decoration(String label, {IconData? icon, bool multiline = false}) {
-    return AppBottomSheet.fieldDecoration(context, InputDecoration(
+    return BottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon),
     ), multiline: multiline);
@@ -175,12 +175,12 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
   Future<void> _showRecurringOptions() async {
     const options = ['None', 'Daily', 'Weekly', 'Monthly', 'Yearly'];
 
-    final selected = await AppBottomSheet.show<String>(
+    final selected = await BottomSheet.show<String>(
       context: context,
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppBottomSheet.header(
+          BottomSheet.header(
             title: appText(context, "Recurring", "بار بار ہونے والا"),
             onClose: () => Navigator.pop(sheetContext),
             showDragHandle: true,
@@ -664,15 +664,15 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildDateTimeRecurringBox(),
-            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
             _amountField(),
-            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
             _descriptionField(),
-            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
             _walletField(),
-            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
             _categoryField(),
-            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
             _notesField(),
             SizedBox(height: 20),
             FilledButton(

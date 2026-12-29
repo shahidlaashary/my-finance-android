@@ -139,6 +139,66 @@ abstract final class BottomSheet {
     );
   }
 
+  /// Validated dropdown variant that renders its validation message in the
+  /// field's hint position and keeps the shared field height unchanged.
+  static Widget validatedDropdownFormField<T>({
+    required BuildContext context,
+    required T? value,
+    required List<DropdownMenuItem<T>> items,
+    required InputDecoration decoration,
+    required ValueChanged<T?>? onChanged,
+    String? Function(T?)? validator,
+    FormFieldSetter<T>? onSaved,
+    Widget? hint,
+    bool isExpanded = false,
+    bool enabled = true,
+    double? menuMaxHeight,
+    BorderRadius? borderRadius,
+  }) {
+    return FormField<T>(
+      initialValue: value,
+      enabled: enabled,
+      validator: validator,
+      onSaved: onSaved,
+      builder: (fieldState) {
+        final errorText = fieldState.errorText;
+        final hasError = errorText != null && errorText.isNotEmpty;
+        final colors = Theme.of(context).colorScheme;
+        final effectiveDecoration = fieldDecoration(context, decoration).copyWith(
+          hintText: hasError ? errorText : decoration.hintText,
+          floatingLabelBehavior: hasError
+              ? FloatingLabelBehavior.always
+              : decoration.floatingLabelBehavior,
+          errorText: null,
+          border: hasError ? fieldBorder(colors.error) : decoration.border,
+          enabledBorder: hasError
+              ? fieldBorder(colors.error)
+              : decoration.enabledBorder,
+          focusedBorder: hasError
+              ? fieldBorder(colors.error)
+              : decoration.focusedBorder,
+        );
+        return DropdownButtonFormField<T>(
+          value: fieldState.value,
+          items: items,
+          isExpanded: isExpanded,
+          enabled: enabled,
+          menuMaxHeight: menuMaxHeight,
+          borderRadius: borderRadius,
+          decoration: effectiveDecoration,
+          hint: hasError
+              ? Text(errorText, style: Theme.of(context).inputDecorationTheme.hintStyle)
+              : hint,
+          onChanged: (nextValue) {
+            fieldState.didChange(nextValue);
+            if (fieldState.errorText != null) fieldState.validate();
+            onChanged?.call(nextValue);
+          },
+        );
+      },
+    );
+  }
+
   /// Common Material input decoration defaults; field labels and affordances
   /// remain specific to each field.
   static InputDecorationThemeData fieldDecorationTheme(BuildContext context) {

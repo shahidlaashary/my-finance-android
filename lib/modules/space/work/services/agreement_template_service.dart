@@ -390,7 +390,7 @@ Witness: {{witness_name}}''';
     }
     final now = DateTime.now().toIso8601String();
     if (id == null) {
-      if (language == 'English') {
+      if (language == 'English' || musicCategoryForTitle(cleanTitle) != null) {
         await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
       }
       return db.insert('agreement_templates', {
@@ -399,7 +399,11 @@ Witness: {{witness_name}}''';
       });
     }
     final existingRows = await db.query('agreement_templates', columns: ['title', 'is_default', 'language'], where: 'id = ?', whereArgs: [id], limit: 1);
-    if (existingRows.isNotEmpty && existingRows.first['language']?.toString() == 'English' && ((existingRows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(existingRows.first['title'].toString()))) {
+    if (existingRows.isNotEmpty &&
+        ((existingRows.first['language']?.toString() == 'English' &&
+            ((existingRows.first['is_default'] as int? ?? 0) == 1 ||
+                reasons.contains(existingRows.first['title'].toString()))) ||
+            musicCategoryForTitle(existingRows.first['title'].toString()) != null)) {
       final oldTitle = existingRows.first['title'].toString();
       if (oldTitle.toLowerCase() != cleanTitle.toLowerCase()) {
         await db.insert('agreement_template_exclusions', {'title': oldTitle}, conflictAlgorithm: ConflictAlgorithm.ignore);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -13,7 +13,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
     required List<(String, String)> fields,
   }) async {
     if (!mounted) return;
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -21,7 +21,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: row['name']?.toString() ?? appText(sheet, fallbackTitle, fallbackTitle),
               onClose: () => Navigator.pop(sheet),
             ),
@@ -153,7 +153,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
       child: TextField(
         controller: searchController,
         autofocus: true,
-        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+        decoration: BottomSheet.fieldDecoration(context, InputDecoration(
           hintText: '${appText(context, 'Search', 'Search')} ${appText(context, tabName, tabName)}',
           prefixIcon: const Icon(Icons.search),
           suffixIcon: query.isEmpty ? null : IconButton(
@@ -175,7 +175,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            const SizedBox(height: BottomSheet.fieldVerticalGap),
             Text(appText(context, emptyTitle, emptyTitle), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(appText(context, emptyText, emptyText), textAlign: TextAlign.center,

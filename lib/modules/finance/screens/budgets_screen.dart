@@ -515,6 +515,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       return true;
     }).toList();
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showBudgetDialog(),
         tooltip: appText(context, 'Create Budget', 'بجٹ بنائیں'),

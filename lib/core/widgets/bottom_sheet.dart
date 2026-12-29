@@ -100,7 +100,9 @@ abstract final class BottomSheet {
     bool enableDrag = true,
     bool useRootNavigator = true,
   }) async {
-    return showModalBottomSheet<T>(
+    _activeSheetCount.value++;
+    try {
+      return await showModalBottomSheet<T>(
       context: context,
       // The app-wide policy is authoritative; legacy per-call arguments are
       // retained temporarily for source compatibility but cannot alter a sheet.
@@ -121,8 +123,9 @@ abstract final class BottomSheet {
         // animate the modal surface above the keyboard, without changing the
         // underlying page's Scaffold or MediaQuery.
         final media = MediaQuery.of(sheetContext);
+        final actualViewInsets = _BottomSheetKeyboardData.of(sheetContext);
         final screenHeight = media.size.height;
-        final keyboardHeight = media.viewInsets.bottom;
+        final keyboardHeight = actualViewInsets.bottom;
         final keyboardIsOpen = keyboardHeight > 0;
         final availableHeight = (screenHeight - keyboardHeight)
             .clamp(220.0, screenHeight)
@@ -169,17 +172,24 @@ abstract final class BottomSheet {
           child: content,
         );
 
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          padding: EdgeInsets.only(bottom: keyboardHeight),
-          child: SafeArea(
-            top: false,
-            child: content,
+        return MediaQuery(
+          data: media.copyWith(viewInsets: actualViewInsets),
+          child: AnimatedPadding(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            padding: EdgeInsets.only(bottom: keyboardHeight),
+            child: SafeArea(
+              top: false,
+              child: content,
+            ),
           ),
         );
       },
-    );
+      );
+    } finally {
+      _activeSheetCount.value =
+          (_activeSheetCount.value - 1).clamp(0, 1000);
+    }
   }
 
 
@@ -319,6 +329,53 @@ abstract final class BottomSheet {
 
 /// Backward-compatible alias while existing call sites are migrated.
 typedef AppBottomSheet = BottomSheet;
+
+/// Keeps the page behind an open modal sheet from reacting to keyboard insets,
+/// while forwarding the real keyboard insets to the sheet content itself.
+class BottomSheetKeyboardScope extends StatelessWidget {
+  const BottomSheetKeyboardScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return _BottomSheetKeyboardData(
+      viewInsets: media.viewInsets,
+      child: ValueListenableBuilder<int>(
+        valueListenable: BottomSheet._activeSheetCount,
+        child: child,
+        builder: (context, activeCount, child) {
+          if (activeCount == 0) return child!;
+          return MediaQuery(
+            data: media.copyWith(viewInsets: EdgeInsets.zero),
+            child: child!,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BottomSheetKeyboardData extends InheritedWidget {
+  const _BottomSheetKeyboardData({
+    required this.viewInsets,
+    required super.child,
+  });
+
+  final EdgeInsets viewInsets;
+
+  static EdgeInsets of(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<_BottomSheetKeyboardData>()
+            ?.viewInsets ??
+        MediaQuery.of(context).viewInsets;
+  }
+
+  @override
+  bool updateShouldNotify(_BottomSheetKeyboardData oldWidget) =>
+      viewInsets != oldWidget.viewInsets;
+}
 
 /// Scrollable bottom-sheet form content that brings its final actions into view
 /// when the keyboard opens. The modal route remains responsible for moving the

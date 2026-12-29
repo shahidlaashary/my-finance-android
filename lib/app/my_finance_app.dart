@@ -66,11 +66,18 @@ class MyFinanceApp extends StatelessWidget {
             ],
             debugShowCheckedModeBanner: false,
             theme: AppTheme.forPreset(
-              preset,
+              AppThemePreset.deepTeal,
               accentColor: accentColor,
               fontFamily: managedLanguageFont,
             ),
-            themeMode: ThemeMode.light,
+            darkTheme: AppTheme.forPreset(
+              AppThemePreset.darkMode,
+              accentColor: accentColor,
+              fontFamily: managedLanguageFont,
+            ),
+            themeMode: preset == AppThemePreset.darkMode
+                ? ThemeMode.dark
+                : ThemeMode.light,
             routes: routes,
             builder: (context, child) => Directionality(
               textDirection: const {'ur', 'ar', 'skr'}

@@ -233,25 +233,21 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(44),
-        child: Material(
-          color: theme.colorScheme.surface,
-          child: BottomSheet.header(
-            title: _isEditing ? tr('Edit Stock Item') : tr('Add Stock Item'),
-            onClose: () => Navigator.of(context).pop(false),
-          ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        BottomSheet.header(
+          title: _isEditing ? tr('Edit Stock Item') : tr('Add Stock Item'),
+          onClose: () => Navigator.of(context).pop(false),
         ),
-      ),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          physics: const ClampingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
-          child: Column(
+        Flexible(
+          fit: FlexFit.loose,
+          child: Form(
+            key: _formKey,
+            child: AppBottomSheetScrollView(
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
+              child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
@@ -361,10 +357,12 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                       )
                     : Text(_isEditing ? tr('Save Changes') : tr('Add Stock Item')),
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    );
+    ],
+  );
   }
 }

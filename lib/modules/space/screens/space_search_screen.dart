@@ -159,6 +159,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         return;
       }
       await BottomSheet.show<void>(
+      title: appText(sheetContext, 'Vendor Information', 'وینڈر کی معلومات'),
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
@@ -175,10 +176,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BottomSheet.header(
-                  title: appText(sheetContext, 'Vendor Information', 'وینڈر کی معلومات'),
-                  onClose: () => Navigator.pop(sheetContext),
-                ),
+                
                 Flexible(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
@@ -216,6 +214,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
 
   Future<void> _showFilters() async {
     await BottomSheet.show<void>(
+      title: appText(context, 'Document filters', 'دستاویز کے فلٹرز'),
       context: context,
       useRootNavigator: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -223,10 +222,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BottomSheet.header(
-                title: appText(context, 'Document filters', 'دستاویز کے فلٹرز'),
-                onClose: () => Navigator.pop(sheetContext),
-              ),
+              
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -314,6 +310,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
           BottomSheet.show<void>(
+      title: record['title']?.toString() ?? '',
             context: context,
             useRootNavigator: true,
             isScrollControlled: true,
@@ -321,10 +318,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  BottomSheet.header(
-                    title: record['title']?.toString() ?? '',
-                    onClose: () => Navigator.pop(ctx),
-                  ),
+                  
                   Flexible(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),

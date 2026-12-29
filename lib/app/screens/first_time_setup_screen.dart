@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:flutter/services.dart';
@@ -256,7 +256,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
 
   Future<void> _showCurrencyPicker() async {
     final theme = Theme.of(context);
-    final picked = await AppBottomSheet.show<String>(
+    final picked = await BottomSheet.show<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
       builder: (sheetContext) {
         var query = '';
@@ -269,7 +269,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppBottomSheet.header(
+              BottomSheet.header(
                 title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
                 onClose: () => Navigator.pop(sheetContext),
               ),
@@ -280,10 +280,10 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                 Text(appText(context, 'Search by currency name or code', 'کرنسی کے نام یا کوڈ سے تلاش کریں'), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 14),
                 TextField(autofocus: true, onChanged: (v) => setSheetState(() => query = v),
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
                     prefixIcon: const Icon(Icons.search_rounded),)),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 Flexible(child: ListView.separated(shrinkWrap: true, itemCount: filtered.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 4),
                   itemBuilder: (context, index) {
@@ -390,7 +390,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _finish(),
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                       hintText: appText(context, 'Enter username', 'صارف نام درج کریں'),
                       prefixIcon: Icon(Icons.person_outline_rounded),
                     )),

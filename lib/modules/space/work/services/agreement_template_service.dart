@@ -121,9 +121,119 @@ The seller declares that, to the best of their knowledge, the property is not su
 Both parties confirm that they have read, understood and voluntarily accepted this deed on {{agreement_date}}.''',
   };
 
+
+  // These additions are seeded independently; existing templates are never
+  // replaced or edited by the built-in music catalogue.
+  static const musicTemplateDefinitions = <Map<String, String>>[
+    {'category':'Artist & Recording','categoryUrdu':'فنکار اور ریکارڈنگ','title':'Artist Recording Agreement','urduTitle':'فنکار ریکارڈنگ معاہدہ','purpose':'The Artist authorizes the agreed recording services and limited use of the identified performances and masters.' ,'purposeUrdu':'فنکار متعین پرفارمنس اور ماسٹرز کی ریکارڈنگ اور محدود استعمال کی اجازت طے شدہ شرائط کے مطابق دیتا/دیتی ہے۔'},
+    {'category':'Artist & Recording','categoryUrdu':'فنکار اور ریکارڈنگ','title':'Singer Agreement','urduTitle':'گلوکار معاہدہ','purpose':'The Singer will perform and record the vocals for the compositions and sessions listed by the parties.','purposeUrdu':'گلوکار/گلوکارہ فریقین کی جانب سے درج کمپوزیشنز اور سیشنز کے لیے آواز ریکارڈ کروائے گا/گی۔'},
+    {'category':'Artist & Recording','categoryUrdu':'فنکار اور ریکارڈنگ','title':'Featured Artist Agreement','urduTitle':'مہمان فنکار معاہدہ','purpose':'The Featured Artist contributes the specified performance to the Lead Artist recording for the agreed fee, royalty and credit.','purposeUrdu':'مہمان فنکار متفقہ فیس، رائلٹی اور کریڈٹ کے عوض مرکزی فنکار کی ریکارڈنگ میں متعین پرفارمنس فراہم کرے گا/گی۔'},
+    {'category':'Music Production','categoryUrdu':'موسیقی کی تیاری','title':'Music Producer Agreement','urduTitle':'میوزک پروڈیوسر معاہدہ','purpose':'The Producer will arrange, produce and deliver the agreed recordings and production materials.','purposeUrdu':'پروڈیوسر متفقہ ریکارڈنگز اور پروڈکشن مواد تیار کرکے فراہم کرے گا/گی۔'},
+    {'category':'Music Production','categoryUrdu':'موسیقی کی تیاری','title':'Beat Licensing Agreement','urduTitle':'بیٹ لائسنس معاہدہ','purpose':'The Licensor grants a defined exclusive or non-exclusive licence to use the selected beat within the agreed limits.','purposeUrdu':'لائسنس دینے والا منتخب بیٹ کے استعمال کا متعین خصوصی یا غیر خصوصی لائسنس طے شدہ حدود کے اندر دیتا ہے۔'},
+    {'category':'Music Production','categoryUrdu':'موسیقی کی تیاری','title':'Studio Recording Agreement','urduTitle':'اسٹوڈیو ریکارڈنگ معاہدہ','purpose':'The Studio provides the booked facilities, equipment and recording services for the agreed sessions.','purposeUrdu':'اسٹوڈیو بک کیے گئے سیشنز کے لیے طے شدہ سہولیات، آلات اور ریکارڈنگ خدمات فراہم کرے گا۔'},
+    {'category':'Copyright & Rights','categoryUrdu':'کاپی رائٹ اور حقوق','title':'Master Recording Ownership Agreement','urduTitle':'ماسٹر ریکارڈنگ ملکیت معاہدہ','purpose':'The parties document ownership shares, control and administration rights for each identified master recording.','purposeUrdu':'فریقین ہر متعین ماسٹر ریکارڈنگ کے ملکیتی حصص، کنٹرول اور انتظامی حقوق درج کرتے ہیں۔'},
+    {'category':'Copyright & Rights','categoryUrdu':'کاپی رائٹ اور حقوق','title':'Music Copyright Assignment Agreement','urduTitle':'موسیقی کاپی رائٹ منتقلی معاہدہ','purpose':'The Assignor transfers only the specifically identified copyright interests to the Assignee for the stated consideration.','purposeUrdu':'حقوق منتقل کرنے والا فریق متعین معاوضے کے عوض صرف واضح طور پر درج کاپی رائٹ حقوق دوسرے فریق کو منتقل کرتا ہے۔'},
+    {'category':'Copyright & Rights','categoryUrdu':'کاپی رائٹ اور حقوق','title':'Music Publishing Agreement','urduTitle':'میوزک پبلشنگ معاہدہ','purpose':'The Writer appoints the Publisher to administer the listed compositions and collect the agreed publishing income.','purposeUrdu':'نغمہ نگار پبلشر کو درج شدہ کمپوزیشنز کے انتظام اور متفقہ پبلشنگ آمدنی وصول کرنے کا اختیار دیتا/دیتی ہے۔'},
+    {'category':'Copyright & Rights','categoryUrdu':'کاپی رائٹ اور حقوق','title':'Music Rights Licensing Agreement','urduTitle':'موسیقی حقوق لائسنس معاہدہ','purpose':'The Rights Holder grants a limited licence to use the identified composition, master or other music rights for the approved purpose.','purposeUrdu':'حقوق کا مالک شناخت شدہ کمپوزیشن، ماسٹر یا دیگر موسیقی حقوق کو منظور شدہ مقصد کے لیے محدود لائسنس دیتا ہے۔'},
+    {'category':'Distribution & Label','categoryUrdu':'ڈسٹری بیوشن اور لیبل','title':'Digital Music Distribution Agreement','urduTitle':'ڈیجیٹل میوزک ڈسٹری بیوشن معاہدہ','purpose':'The Rights Holder appoints the Distributor to deliver and administer approved releases on agreed platforms and territories.','purposeUrdu':'حقوق کا مالک ڈسٹری بیوٹر کو متفقہ پلیٹ فارمز اور علاقوں میں منظور شدہ ریلیزز پہنچانے اور ان کا انتظام کرنے کا اختیار دیتا ہے۔'},
+    {'category':'Distribution & Label','categoryUrdu':'ڈسٹری بیوشن اور لیبل','title':'Record Label Agreement','urduTitle':'ریکارڈ لیبل معاہدہ','purpose':'The Artist and Label set out their recording, release, marketing, master-rights and royalty relationship.','purposeUrdu':'فنکار اور لیبل ریکارڈنگ، ریلیز، مارکیٹنگ، ماسٹر حقوق اور رائلٹی سے متعلق شرائط طے کرتے ہیں۔'},
+    {'category':'Distribution & Label','categoryUrdu':'ڈسٹری بیوشن اور لیبل','title':'Revenue Sharing Agreement','urduTitle':'آمدنی کی تقسیم کا معاہدہ','purpose':'The parties define the revenue sources, deductions, percentage shares, statements and payment schedule for the music activity.','purposeUrdu':'فریقین موسیقی سرگرمی سے متعلق آمدنی کے ذرائع، کٹوتیاں، فیصدی حصص، گوشوارے اور ادائیگی کا شیڈول طے کرتے ہیں۔'},
+    {'category':'Collaboration','categoryUrdu':'مشترکہ تخلیق','title':'Collaboration Agreement','urduTitle':'مشترکہ تخلیقی معاہدہ','purpose':'The collaborators record their contributions, responsibilities, approvals, ownership shares and exploitation terms for the project.','purposeUrdu':'شریک افراد منصوبے میں اپنی شراکت، ذمہ داریاں، منظوریوں، ملکیتی حصص اور تجارتی استعمال کی شرائط درج کرتے ہیں۔'},
+    {'category':'Collaboration','categoryUrdu':'مشترکہ تخلیق','title':'Songwriting Split Sheet','urduTitle':'گیت نگاری حصص شیٹ','purpose':'Each songwriter confirms their agreed percentage share in the identified composition; all shares must total 100 percent.','purposeUrdu':'ہر نغمہ نگار شناخت شدہ کمپوزیشن میں اپنے متفقہ فیصدی حصے کی تصدیق کرتا/کرتی ہے؛ تمام حصص کا مجموعہ 100 فیصد ہوگا۔'},
+    {'category':'Music Business','categoryUrdu':'موسیقی کاروبار','title':'Artist Management Agreement','urduTitle':'فنکار مینجمنٹ معاہدہ','purpose':'The Artist appoints the Manager to provide career-management services within the agreed authority and commission terms.','purposeUrdu':'فنکار مینیجر کو متفقہ اختیار اور کمیشن کی شرائط کے تحت پیشہ ورانہ انتظامی خدمات کے لیے مقرر کرتا/کرتی ہے۔'},
+    {'category':'Music Business','categoryUrdu':'موسیقی کاروبار','title':'Music Promotion Agreement','urduTitle':'میوزک پروموشن معاہدہ','purpose':'The Promoter delivers the agreed campaign and reporting; no streams, followers or commercial results are guaranteed.','purposeUrdu':'پروموٹر متفقہ تشہیری مہم اور رپورٹنگ فراہم کرے گا؛ اسٹریمز، فالوورز یا مالی نتائج کی ضمانت نہیں ہوگی۔'},
+    {'category':'Music Business','categoryUrdu':'موسیقی کاروبار','title':'Music Video Production Agreement','urduTitle':'میوزک ویڈیو پروڈکشن معاہدہ','purpose':'The Producer plans, films, edits and delivers the music video described in the approved creative brief.','purposeUrdu':'پروڈیوسر منظور شدہ تخلیقی بریف کے مطابق میوزک ویڈیو کی منصوبہ بندی، شوٹنگ، ایڈیٹنگ اور حوالگی کرے گا۔'},
+  ];
+
+  static String _musicTemplateBody(Map<String, String> item, String language) {
+    final urdu = language == 'Urdu';
+    final title = item[urdu ? 'urduTitle' : 'title']!;
+    final purpose = item[urdu ? 'purposeUrdu' : 'purpose']!;
+    if (urdu) {
+      return '''1. فریقین اور مقصد
+فریق اول: {{first_party}}
+فریق دوم: {{second_party}}
+معاہدے کا مقصد: $purpose
+
+2. کام اور ذمہ داریاں
+فریقین درج ذیل معاملات اور ذمہ داریوں پر متفق ہیں: معاوضہ، خدمات، فراہم کردہ مواد، منظوریوں، کریڈٹ اور ڈیلیوری کی تفصیل تحریری طور پر درج کی جائے گی۔ ہر فریق مطلوبہ معلومات اور اجازتیں بروقت فراہم کرے گا۔
+
+3. معاوضہ اور حسابات
+فیس، ایڈوانس، رائلٹی، آمدنی کی تقسیم، قابلِ اجازت اخراجات اور ادائیگی کی تاریخیں فریقین واضح طور پر درج کریں گے۔ متعلقہ فریق درست حسابات اور گوشوارے فراہم کرے گا۔
+
+4. حقوق، اجازتیں اور ضمانتیں
+ہر فریق صرف وہی حقوق دے گا جن کا وہ مالک ہو یا دینے کا مجاز ہو۔ واضح طور پر منتقل نہ کیے گئے تمام حقوق اصل مالک کے پاس رہیں گے۔ کوئی خصوصی حق صرف اسی صورت میں ہوگا جب اسے اس معاہدے میں واضح طور پر درج کیا گیا ہو۔ فریقین تیسرے فریق کے حقوق اور ضروری اجازتوں کا احترام کریں گے۔
+
+5. مدت اور علاقہ
+یہ معاہدہ {{agreement_date}} سے {{term_years}} سال تک {{territory}} میں مؤثر ہوگا، الا یہ کہ فریقین تحریری طور پر مختلف مدت یا علاقہ طے کریں۔
+
+6. رازداری، خلاف ورزی اور خاتمہ
+فریقین غیر عوامی کاروباری معلومات خفیہ رکھیں گے۔ مادی خلاف ورزی پر متاثرہ فریق تحریری نوٹس دے کر اصلاح کا مناسب موقع دے گا۔ عدم اصلاح کی صورت میں قابلِ اطلاق قانون کے مطابق معاہدہ ختم کیا جا سکتا ہے۔
+
+7. تنازعات اور مکمل معاہدہ
+فریقین پہلے باہمی گفت و شنید سے تنازع حل کرنے کی کوشش کریں گے۔ قابلِ اطلاق قانون اور مجاز فورم: {{territory}} / فریقین کی تحریری تعیین۔ تبدیلی صرف فریقین کے دستخط شدہ تحریری معاہدے سے ہوگی۔
+
+فریق اول کے دستخط: {{first_party_sign}}
+فریق دوم کے دستخط: {{second_party_sign}}
+گواہ: {{witness_name}}''';
+    }
+    return '''1. Parties & Purpose
+First Party: {{first_party}}
+Second Party: {{second_party}}
+Agreement: $title
+Purpose: $purpose
+
+2. Scope, Services & Responsibilities
+The parties shall record the agreed services, deliverables, approvals, credits, responsibilities and delivery requirements in writing. Each party shall provide the information and permissions reasonably required for performance.
+
+3. Fees, Royalties & Accounting
+All fees, advances, royalties, revenue shares, permitted deductions and payment dates shall be expressly recorded by the parties. The accounting party shall maintain accurate records and provide statements at the agreed intervals.
+
+4. Rights, Permissions & Warranties
+Each party grants only rights it owns or is authorized to grant. All rights not expressly assigned or licensed remain with their original owner. No grant is exclusive unless this agreement expressly says so. Each party shall respect third-party rights and obtain required permissions.
+
+5. Term & Territory
+This agreement takes effect on {{agreement_date}} and continues for {{term_years}} years in {{territory}}, unless the parties expressly agree otherwise in writing.
+
+6. Confidentiality, Breach & Termination
+Each party shall protect non-public business information. For a material breach, the affected party shall give written notice and a reasonable opportunity to remedy it. If not remedied, this agreement may be terminated subject to applicable law.
+
+7. Disputes & Entire Agreement
+The parties shall first attempt to resolve disputes through good-faith discussion. Applicable law and competent forum: {{territory}} / as separately agreed in writing. Changes must be in writing and signed by both parties.
+
+First Party Signature: {{first_party_sign}}
+Second Party Signature: {{second_party_sign}}
+Witness: {{witness_name}}''';
+  }
+
+  static String? musicCategoryForTitle(String title) {
+    for (final item in musicTemplateDefinitions) {
+      if (item['title'] == title) return item['category'];
+      if (item['urduTitle'] == title) return item['categoryUrdu'];
+    }
+    return null;
+  }
+
   Future<List<Map<String, Object?>>> getReasonTemplates({String language = 'English'}) async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
+    if (language == 'English' || language == 'Urdu') {
+      for (final item in musicTemplateDefinitions) {
+        final title = item[language == 'Urdu' ? 'urduTitle' : 'title']!;
+        final existing = await db.query(
+          'agreement_templates', columns: ['id'],
+          where: 'title = ? COLLATE NOCASE AND language = ?',
+          whereArgs: [title, language], limit: 1,
+        );
+        if (existing.isEmpty) {
+          await db.insert('agreement_templates', {
+            'title': title, 'body': _musicTemplateBody(item, language),
+            'language': language, 'is_default': 1,
+            'created_at': now, 'updated_at': now,
+          });
+        }
+      }
+    }
     final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
     final excluded = excludedRows.map((row) => row['title'].toString().toLowerCase()).toSet();
     if (language == 'English') for (final title in reasons) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -49,7 +49,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
     DateTime start = DateTime.now();
     DateTime due = DateTime.now();
 
-    final ok = await AppBottomSheet.show<bool>(
+    final ok = await BottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
       isScrollControlled: true,
@@ -61,7 +61,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppBottomSheet.header(
+              BottomSheet.header(
                         title: appText(context, "Create Committee", "کمیٹی بنائیں"),
                         onClose: () => Navigator.pop(sheetContext, false),
                       ),
@@ -76,18 +76,18 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                               TextField(
                                 controller: name,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Committee name", "کمیٹی کا نام"))),
+                                decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Committee name", "کمیٹی کا نام"))),
                               ),
-                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                              const SizedBox(height: BottomSheet.fieldVerticalGap),
                               TextField(
                                 controller: amount,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Installment amount", "قسط کی رقم"))),
+                                decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Installment amount", "قسط کی رقم"))),
                               ),
-                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                              const SizedBox(height: BottomSheet.fieldVerticalGap),
                               DropdownButtonFormField<String>(
                                 value: frequency,
-                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Frequency", "مدت"))),
+                                decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Frequency", "مدت"))),
                                 items: ['Daily', 'Weekly', 'Monthly']
                                     .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                                     .toList(),
@@ -95,19 +95,19 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   if (v != null) setSheetState(() => frequency = v);
                                 },
                               ),
-                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                              const SizedBox(height: BottomSheet.fieldVerticalGap),
                               TextField(
                                 controller: members,
                                 minLines: 3,
                                 maxLines: 6,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                                decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                                   labelText: appText(context, "Members (one name per line)", "ارکان (ہر سطر میں ایک نام)"),
                                   hintText: appText(context, "Ali\\\\nAhmed\\\\nUsman", "Ali\\\\nAhmed\\\\nUsman"),
                                   alignLabelWithHint: true,
                                 ), multiline: true),
                               ),
-                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                              const SizedBox(height: BottomSheet.fieldVerticalGap),
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(appText(context, "Start date", "آغاز کی تاریخ")),
@@ -123,7 +123,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   if (d != null) setSheetState(() => start = d);
                                 },
                               ),
-                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                              const SizedBox(height: BottomSheet.fieldVerticalGap),
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(appText(context, "First installment due", "پہلی قسط کی تاریخ")),
@@ -139,7 +139,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   if (d != null) setSheetState(() => due = d);
                                 },
                               ),
-                              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                              const SizedBox(height: BottomSheet.fieldVerticalGap),
                               Text(appText(context, "Turn order follows the member order entered above.", "باری کی ترتیب اوپر درج کیے گئے ارکان کے مطابق ہوگی۔"),
                                 style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
                               ),
@@ -152,7 +152,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                       child: Text(appText(context, "Cancel", "منسوخ کریں")),
                                     ),
                                   ),
-                                  const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                  const SizedBox(width: BottomSheet.fieldHorizontalGap),
                                   Expanded(
                                     child: FilledButton(
                                       onPressed: () => Navigator.pop(sheetContext, true),
@@ -211,7 +211,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       ]),
       body: loading ? Center(child:CircularProgressIndicator()) :
         committees.isEmpty ? Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
-          Icon(Icons.groups_outlined,size:56,color:Theme.of(context).hintColor), const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          Icon(Icons.groups_outlined,size:56,color:Theme.of(context).hintColor), const SizedBox(height: BottomSheet.fieldVerticalGap),
           Text(appText(context, "No committees yet", "ابھی کوئی کمیٹی موجود نہیں"),style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
           const SizedBox(height:6), Text(appText(context, "Create a fixed-turn committee and add its members.", "مقررہ باری والی کمیٹی بنائیں اور اس کے ارکان شامل کریں۔"),textAlign:TextAlign.center),
           const SizedBox(height:16), FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:Text(appText(context, "Create Committee", "کمیٹی بنائیں"))),
@@ -285,8 +285,8 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final n=TextEditingController(),p=TextEditingController();
     final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(appText(context, "Add member", "رکن شامل کریں")),
       content:Column(mainAxisSize:MainAxisSize.min,children:[
-        TextField(controller:n,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Member name", "رکن کا نام")))),
-        TextField(controller:p,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Phone (optional)", "فون (اختیاری)"))),keyboardType:TextInputType.phone),
+        TextField(controller:n,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Member name", "رکن کا نام")))),
+        TextField(controller:p,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Phone (optional)", "فون (اختیاری)"))),keyboardType:TextInputType.phone),
       ]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "منسوخ کریں"))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(appText(context, "Add", "شامل کریں")))]));
     if(ok==true){try{await CommitteeService.addMember(id,n.text,p.text);await _load();}catch(e){_msg(e.toString());}}
   }
@@ -319,11 +319,11 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final ok=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setD)=>AlertDialog(
       title:Text(type=='Installment'?'Record Installment Payment':'Record Member Payout'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        DropdownButtonFormField<int>(value:memberId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Member", "رکن"))),
+        DropdownButtonFormField<int>(value:memberId,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Member", "رکن"))),
           items:eligibleMembers.map((m)=>DropdownMenuItem(value:(m['id'] as num).toInt(),child:Text(m['name'].toString()))).toList(),
           onChanged:(v){if(v!=null)setD(()=>memberId=v);}),
-        TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Amount', 'رقم')} (${committeeData['currency'] ?? 'PKR'})'))),
-        DropdownButtonFormField<String>(value:paymentMethod,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Payment method", "ادائیگی کا طریقہ"))),
+        TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText: '${appText(context, 'Amount', 'رقم')} (${committeeData['currency'] ?? 'PKR'})'))),
+        DropdownButtonFormField<String>(value:paymentMethod,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Payment method", "ادائیگی کا طریقہ"))),
           items:[
             DropdownMenuItem(value:'Without Wallet',child:Text(appText(context, "Record Without Wallet", "والٹ کے بغیر درج کریں"))),
             DropdownMenuItem(value:'Existing Wallet',child:Text(appText(context, "Use Existing Wallet", "موجودہ والٹ استعمال کریں"))),
@@ -331,13 +331,13 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
           onChanged:(v){if(v!=null)setD(()=>paymentMethod=v);}),
         if(paymentMethod=='Existing Wallet') ...[
           if(wallets.isEmpty) Padding(padding:EdgeInsets.all(8),child:Text(appText(context, "No existing wallets available.", "کوئی موجودہ والٹ دستیاب نہیں۔"))),
-          if(wallets.isNotEmpty) DropdownButtonFormField<int>(value:walletId,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText:type=='Installment'?'Pay from Wallet':'Receive into Wallet')),
+          if(wallets.isNotEmpty) DropdownButtonFormField<int>(value:walletId,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText:type=='Installment'?'Pay from Wallet':'Receive into Wallet')),
             items:wallets.map((w)=>DropdownMenuItem(value:(w['id'] as num).toInt(),child:Text('${w['name']} • ${w['currency']} ${money.format(w['balance'])}'))).toList(),
             onChanged:(v){setD(()=>walletId=v);}),
         ],
         ListTile(contentPadding:EdgeInsets.zero,title:Text(appText(context, "Date", "تاریخ")),subtitle:Text(DateFormat('dd MMM yyyy').format(date)),
           trailing:const Icon(Icons.calendar_today),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:date,firstDate:DateTime(2000),lastDate:DateTime(2100));if(d!=null)setD(()=>date=d);}),
-        TextField(controller:note,decoration:AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Note (optional)", "نوٹ (اختیاری)")))),
+        TextField(controller:note,decoration:BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Note (optional)", "نوٹ (اختیاری)")))),
         Text(type=='Installment'
           ? 'The committee ledger will receive this installment. A selected personal wallet is reduced only when you choose one.'
           : 'The committee ledger will pay this member. A selected personal wallet is increased only when you choose one.',
@@ -453,13 +453,13 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
         .fold<double>(0, (s, e) => s + (e['amount'] as num).toDouble());
     final received = rows.where((e) => e['entry_type'] == 'Payout')
         .fold<double>(0, (s, e) => s + (e['amount'] as num).toDouble());
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: member['name'].toString(),
               onClose: () => Navigator.pop(ctx),
             ),

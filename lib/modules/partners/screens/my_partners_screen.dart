@@ -54,24 +54,10 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
     required VoidCallback onSave,
   }) => BottomSheet.show<T>(
       context: context,
-      useSharedSurface: true,
+      title: title,
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setS) => Column(
         children: [
-          const SizedBox(height: BottomSheet.fieldVerticalGap),
-          Container(
-            width: 38,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Theme.of(context).dividerColor,
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          BottomSheet.header(
-            title: title,
-            onClose: () => Navigator.pop(sheetContext),
-
-          ),
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

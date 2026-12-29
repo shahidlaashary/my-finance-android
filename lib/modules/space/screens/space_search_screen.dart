@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -158,7 +158,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         );
         return;
       }
-      await AppBottomSheet.show<void>(
+      await BottomSheet.show<void>(
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
@@ -175,7 +175,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppBottomSheet.header(
+                BottomSheet.header(
                   title: appText(sheetContext, 'Vendor Information', 'وینڈر کی معلومات'),
                   onClose: () => Navigator.pop(sheetContext),
                 ),
@@ -215,7 +215,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
   }
 
   Future<void> _showFilters() async {
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -223,7 +223,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppBottomSheet.header(
+              BottomSheet.header(
                 title: appText(context, 'Document filters', 'دستاویز کے فلٹرز'),
                 onClose: () => Navigator.pop(sheetContext),
               ),
@@ -313,7 +313,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         subtitle: Text('${appText(context, 'Agreement', 'معاہدہ')}${detail.isEmpty ? '' : ' • $detail'}',
             maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
-          AppBottomSheet.show<void>(
+          BottomSheet.show<void>(
             context: context,
             useRootNavigator: true,
             isScrollControlled: true,
@@ -321,7 +321,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppBottomSheet.header(
+                  BottomSheet.header(
                     title: record['title']?.toString() ?? '',
                     onClose: () => Navigator.pop(ctx),
                   ),

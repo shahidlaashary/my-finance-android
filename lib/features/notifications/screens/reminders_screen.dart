@@ -72,7 +72,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
       useSharedSurface: true,
       isScrollControlled: true,
       useSafeArea: true,
-      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
           padding: const EdgeInsets.all(18),

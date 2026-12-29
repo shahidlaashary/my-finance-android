@@ -142,7 +142,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                   }).toList(),
               ),
             ],
-            TextFormField(controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Integration Name', 'Integration Name'))),
+            BottomSheet.validatedTextFormField(context: context,controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Integration Name', 'Integration Name'))),
               validator: (v) => (v ?? '').trim().isEmpty ? appText(context, 'Required', 'Required') : null),
             TextFormField(controller: account, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Account / Partner Name', 'Account / Partner Name')))),
             TextFormField(controller: url, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'API Base URL', 'API Base URL'))), keyboardType: TextInputType.url),

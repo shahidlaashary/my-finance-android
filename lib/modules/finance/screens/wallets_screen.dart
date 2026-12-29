@@ -619,7 +619,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   late final TextEditingController customTypeController;
   late final TextEditingController openingController;
   late final TextEditingController currentController;
-  late final TextEditingController numberController;
+  late final TextEditingController accountHolderController;
+  late final TextEditingController accountNoIbanController;
+  late final TextEditingController swiftBicCodeController;
+  late final TextEditingController localBankCodeController;
 
   late String selectedType;
   late String selectedCurrency;
@@ -649,9 +652,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     currentController = TextEditingController(
       text: (wallet?['balance'] ?? 0).toString(),
     );
-    numberController = TextEditingController(
-      text: wallet?['wallet_number'] as String? ?? '',
-    );
+    accountHolderController = TextEditingController(text: wallet?['account_holder'] as String? ?? '');
+    accountNoIbanController = TextEditingController(text: wallet?['account_no_iban'] as String? ?? '');
+    swiftBicCodeController = TextEditingController(text: wallet?['swift_bic_code'] as String? ?? '');
+    localBankCodeController = TextEditingController(text: wallet?['local_bank_code'] as String? ?? '');
 
     selectedType = wallet?['type'] as String? ?? 'Cash';
     selectedCurrency = wallet?['currency'] as String? ?? 'PKR';
@@ -684,7 +688,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     customTypeController.dispose();
     openingController.dispose();
     currentController.dispose();
-    numberController.dispose();
+    accountHolderController.dispose();
+    accountNoIbanController.dispose();
+    swiftBicCodeController.dispose();
+    localBankCodeController.dispose();
     super.dispose();
   }
 
@@ -708,9 +715,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
               : null,
           currency: selectedCurrency,
           requestedCurrentBalance: readAmount(currentController),
-          walletNumber: numberController.text.trim().isEmpty
-              ? null
-              : numberController.text.trim(),
+          accountHolder: accountHolderController.text.trim().isEmpty ? null : accountHolderController.text.trim(),
+          accountNoIban: accountNoIbanController.text.trim().isEmpty ? null : accountNoIbanController.text.trim(),
+          swiftBicCode: swiftBicCodeController.text.trim().isEmpty ? null : swiftBicCodeController.text.trim(),
+          localBankCode: localBankCodeController.text.trim().isEmpty ? null : localBankCodeController.text.trim(),
           iconCode: selectedIcon,
           excludeTotal: excludeTotal,
         );
@@ -723,9 +731,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
               : null,
           currency: selectedCurrency,
           openingBalance: readAmount(openingController),
-          walletNumber: numberController.text.trim().isEmpty
-              ? null
-              : numberController.text.trim(),
+          accountHolder: accountHolderController.text.trim().isEmpty ? null : accountHolderController.text.trim(),
+          accountNoIban: accountNoIbanController.text.trim().isEmpty ? null : accountNoIbanController.text.trim(),
+          swiftBicCode: swiftBicCodeController.text.trim().isEmpty ? null : swiftBicCodeController.text.trim(),
+          localBankCode: localBankCodeController.text.trim().isEmpty ? null : localBankCodeController.text.trim(),
           iconCode: selectedIcon,
           excludeTotal: excludeTotal,
         );
@@ -1173,14 +1182,28 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ),
                       ),
 
-                      SizedBox(height: 7),
-                      TextFormField(
-                        controller: numberController,
-                        decoration: _fieldDecoration(
-                          'Wallet Number',
-                          icon: Icons.numbers_outlined,
+                      if (selectedType == 'Bank') ...[
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        TextFormField(
+                          controller: accountHolderController,
+                          decoration: _fieldDecoration('Account Holder'),
                         ),
-                      ),
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        TextFormField(
+                          controller: accountNoIbanController,
+                          decoration: _fieldDecoration('Account No / IBAN'),
+                        ),
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        TextFormField(
+                          controller: swiftBicCodeController,
+                          decoration: _fieldDecoration('SWIFT / BIC Code'),
+                        ),
+                        SizedBox(height: BottomSheet.fieldVerticalGap),
+                        TextFormField(
+                          controller: localBankCodeController,
+                          decoration: _fieldDecoration('Local Bank Code'),
+                        ),
+                      ],
 
                       SizedBox(height: 3),
                       // Label aur standard toggle aik hi seedhi line mein.

@@ -195,12 +195,6 @@ class _RightsFormsState extends State<RightsForms> {
 
   Widget _dateField(TextEditingController controller, String label,
       {bool required = false, String? Function(String?)? validator}) {
-    final currentError = _showValidationErrors
-        ? (validator?.call(controller.text) ??
-            (required && controller.text.trim().isEmpty ? _t('Required') : null))
-        : null;
-    final hasError = currentError != null;
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
     padding: EdgeInsets.zero,
     child: BottomSheet.validatedTextFormField(context: context,
@@ -208,9 +202,7 @@ class _RightsFormsState extends State<RightsForms> {
       readOnly: true,
       onTap: () => _pickDate(controller),
       decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-        labelText: hasError ? (controller.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
-        labelStyle: hasError ? TextStyle(color: errorColor) : null,
-        floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+        labelText: _t(label),
         hintText: _t('DD/MM/YYYY'),
         suffixIcon: IconButton(
           tooltip: _t('Choose date'),
@@ -412,17 +404,10 @@ class _RightsFormsState extends State<RightsForms> {
     bool required = true, int lines = 1, TextInputType? keyboard,
     String? Function(String?)? validator,
   }) {
-    final currentError = _showValidationErrors
-        ? (validator?.call(c.text) ?? (required && c.text.trim().isEmpty ? _t('Required') : null))
-        : null;
-    final hasError = currentError != null;
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(padding: EdgeInsets.zero, child: BottomSheet.validatedTextFormField(context: context,
       controller: c, maxLines: lines, keyboardType: keyboard,
       decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-        labelText: hasError ? (c.text.trim().isEmpty ? _t('Required') : _t('Invalid')) : _t(label),
-        labelStyle: hasError ? TextStyle(color: errorColor) : null,
-        floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+        labelText: _t(label),
       ), multiline: lines > 1),
       onChanged: (_) { if (_showValidationErrors) setState(() {}); },
       validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? _t('Required') : null,
@@ -431,14 +416,10 @@ class _RightsFormsState extends State<RightsForms> {
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items,
       ValueChanged<T?> change, {bool required = false}) {
-    final hasError = _showValidationErrors && required && value == null;
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(padding: EdgeInsets.zero, child: BottomSheet.validatedDropdownFormField<T>(context: context,
       initialValue: value, isExpanded: true,
       decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-        labelText: hasError ? _t('Required') : _t(label),
-        labelStyle: hasError ? TextStyle(color: errorColor) : null,
-        floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+        labelText: _t(label),
       )),
       items: items,
       onChanged: (next) { change(next); if (_showValidationErrors) setState(() {}); },

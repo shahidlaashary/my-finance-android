@@ -178,14 +178,12 @@ abstract final class AppBottomSheet {
           );
         }
 
+        // showModalBottomSheet already animates its route above the keyboard.
+        // Only constrain the sheet's content here; applying another bottom
+        // inset would move the sheet twice and reduce the scroll viewport.
         return SafeArea(
           top: false,
-          child: AnimatedPadding(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            padding: EdgeInsets.only(bottom: keyboardHeight),
-            child: content,
-          ),
+          child: content,
         );
       },
     );

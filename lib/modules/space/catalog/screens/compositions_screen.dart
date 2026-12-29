@@ -123,6 +123,7 @@ Future<void> showComposition(Map<String, Object?> composition) async {
     ];
 
     BottomSheet.show<void>(
+      title: composition['title']?.toString() ?? 'Composition',
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -130,10 +131,7 @@ Future<void> showComposition(Map<String, Object?> composition) async {
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BottomSheet.header(
-            title: composition['title']?.toString() ?? 'Composition',
-            onClose: () => Navigator.pop(sheetContext),
-          ),
+          
           Flexible(
             child: ListView(
               shrinkWrap: true,

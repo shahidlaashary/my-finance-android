@@ -431,20 +431,14 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
     }
     if (!mounted) return;
     BottomSheet.show<void>(
+      title: appText(context, 'Foreign Currencies Summary',
+                  'غیر ملکی کرنسیوں کا خلاصہ'),
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: appText(context, 'Foreign Currencies Summary',
-                  'غیر ملکی کرنسیوں کا خلاصہ'),
-              leading: Icon(
-                Icons.currency_exchange_rounded,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              onClose: () => Navigator.pop(sheetContext),
-            ),
+            
               Flexible(
                 child: entries.isEmpty
                     ? Padding(

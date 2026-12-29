@@ -297,7 +297,7 @@ class AssetsScreenState extends State<AssetsScreen> {
 
     final saved = await BottomSheet.show<bool>(
       context: context,
-      useSharedSurface: true,
+      title: asset == null ? appText(context, 'Add Asset', 'اثاثہ شامل کریں') : appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'),
       builder: (_) => AssetPurchaseEntryForm(asset: asset),
     );
 

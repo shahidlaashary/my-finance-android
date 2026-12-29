@@ -84,7 +84,6 @@ abstract final class BottomSheet {
     required BuildContext context,
     required WidgetBuilder builder,
     String? title,
-    VoidCallback? onClose,
     Color? backgroundColor,
     Color? barrierColor,
     double? elevation,
@@ -140,7 +139,7 @@ abstract final class BottomSheet {
             children: [
               _buildHeader(
                 title: title,
-                onClose: onClose ?? () => Navigator.of(sheetContext).pop(),
+                onClose: () => Navigator.of(sheetContext).pop(),
               ),
               Flexible(fit: FlexFit.loose, child: content),
             ],

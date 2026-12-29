@@ -230,6 +230,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: _activeTabCanPop ? null : SpaceAppBar(
         automaticallyImplyLeading: false,
         leading: (_canHandleCatalogBack || _canHandleAiMusicBack)
@@ -348,9 +349,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      body: IndexedStack(
-        index: _selectedTabIndex - 1,
-        children: _tabOrder.map(_buildTabNavigator).toList(),
+      body: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        child: IndexedStack(
+          index: _selectedTabIndex - 1,
+          children: _tabOrder.map(_buildTabNavigator).toList(),
+        ),
       ),
       ),
       ),

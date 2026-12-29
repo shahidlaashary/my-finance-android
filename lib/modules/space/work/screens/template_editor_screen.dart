@@ -112,16 +112,14 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       return;
     }
     final selected = await BottomSheet.show<ManagedFontOption>(
+      title: appText(context, "Font Library", "Font Library"),
       context: context,
       useRootNavigator: true,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           children: [
-            BottomSheet.header(
-              title: appText(context, "Font Library", "Font Library"),
-              onClose: () => Navigator.pop(context),
-            ),
+            
             ...fonts.map((font) => ListTile(
               title: Text(font.name, style: TextStyle(fontFamily: font.family)),
               subtitle: Text(font.path.startsWith('assets/') ? 'Built-in font' : 'Imported font'),
@@ -138,6 +136,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 
   Future<void> _chooseField() async {
     final field = await BottomSheet.show<MapEntry<String, String>>(
+      title: appText(context, "Insert Field", "Insert Field"),
       context: context,
       isScrollControlled: true,
       builder: (context) => SafeArea(
@@ -145,10 +144,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
           children: [
-            BottomSheet.header(
-              title: appText(context, "Insert Field", "Insert Field"),
-              onClose: () => Navigator.pop(context),
-            ),
+            
             ..._fields.map((entry) => ListTile(
               dense: true,
               leading: const Icon(Icons.data_object),

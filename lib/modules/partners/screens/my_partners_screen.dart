@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -52,13 +52,13 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
     required String saveLabel,
     required Widget Function(BuildContext, StateSetter) body,
     required VoidCallback onSave,
-  }) => AppBottomSheet.show<T>(
+  }) => BottomSheet.show<T>(
       context: context,
       useSharedSurface: true,
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setS) => Column(
         children: [
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
           Container(
             width: 38,
             height: 4,
@@ -67,7 +67,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          AppBottomSheet.header(
+          BottomSheet.header(
             title: title,
             onClose: () => Navigator.pop(sheetContext),
 
@@ -89,7 +89,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
                     child: Text(appText(context, "Cancel", "منسوخ کریں")),
                   ),
                 ),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap),
                 Expanded(
                   child: FilledButton(onPressed: onSave, child: Text(saveLabel)),
                 ),
@@ -115,20 +115,20 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
       onSave: () { if (key.currentState?.validate() == true) Navigator.pop(context, true); },
       body: (context, setS) => Form(key: key, child: Column(children: [
         DropdownButtonFormField<String>(
-          value: type, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Partner Type", "پارٹنر کی قسم"))),
+          value: type, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Partner Type", "پارٹنر کی قسم"))),
           items: [DropdownMenuItem(value: 'Business', child: Text(appText(context, "Business Partner", "کاروباری پارٹنر"))), DropdownMenuItem(value: 'Personal', child: Text(appText(context, "Personal Partner", "ذاتی پارٹنر")))],
           onChanged: (v) => setS(() => type = v ?? type),
         ),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-        TextFormField(controller: name, textCapitalization: TextCapitalization.words, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Partner Name *", "پارٹنر کا نام *"))), validator: (v) => v == null || v.trim().isEmpty ? 'Enter partner name.' : null),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-        TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Phone Number (optional)", "فون نمبر (اختیاری)")))),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-        if (type == 'Business') TextFormField(controller: share, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Profit Share (%)", "منافع میں حصہ (%)"))), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || n < 0 || n > 100 ? 'Enter 0–100%.' : null; }),
-        if (type == 'Business') const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-        TextFormField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Opening Balance", "ابتدائی بیلنس")))),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-        TextFormField(controller: notes, maxLines: 3, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت")), multiline: true)),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
+        TextFormField(controller: name, textCapitalization: TextCapitalization.words, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Partner Name *", "پارٹنر کا نام *"))), validator: (v) => v == null || v.trim().isEmpty ? 'Enter partner name.' : null),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
+        TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Phone Number (optional)", "فون نمبر (اختیاری)")))),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
+        if (type == 'Business') TextFormField(controller: share, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Profit Share (%)", "منافع میں حصہ (%)"))), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || n < 0 || n > 100 ? 'Enter 0–100%.' : null; }),
+        if (type == 'Business') const SizedBox(height: BottomSheet.fieldVerticalGap),
+        TextFormField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Opening Balance", "ابتدائی بیلنس")))),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
+        TextFormField(controller: notes, maxLines: 3, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت")), multiline: true)),
       ])),
     );
     if (saved == true) {
@@ -185,7 +185,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
               child: TextField(
                 autofocus: true,
                 onChanged: (value) => setState(() => _search = value),
-                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                   hintText: appText(context, "Search name, phone or notes", "نام، فون یا نوٹس سے تلاش کریں"),
                   prefixIcon: Icon(Icons.search_rounded, color: Theme.of(context).colorScheme.primary),
                   suffixIcon: _search.isEmpty ? null : IconButton(
@@ -204,7 +204,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
             Text(appText(context, "Partner Overview", "پارٹنر کا جائزہ"), style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Text(_partners.length.toString() + ' Partners', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 25, fontWeight: FontWeight.w800)),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            const SizedBox(height: BottomSheet.fieldVerticalGap),
             Row(children: [
               Expanded(child: _overview('Business', businesses, Icons.business_center_outlined)),
               Expanded(child: _overview('Personal', personals, Icons.people_alt_outlined)),
@@ -215,7 +215,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
           const SizedBox(height: 8),
           if (visible.isEmpty) Padding(padding: EdgeInsets.only(top: 55), child: Column(children: [
             Icon(Icons.handshake_outlined, size: 56, color: Theme.of(context).colorScheme.primary),
-            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
             Text(appText(context, "No partners added yet", "ابھی کوئی پارٹنر شامل نہیں کیا گیا"), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             SizedBox(height: 5),
             Text(appText(context, "Add a business or personal partner to get started.", "شروع کرنے کے لیے کاروباری یا ذاتی پارٹنر شامل کریں۔"), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
@@ -295,13 +295,13 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
     required String save,
     required Widget Function(BuildContext, StateSetter) body,
     required VoidCallback onSave,
-  }) => AppBottomSheet.show<T>(
+  }) => BottomSheet.show<T>(
       context: context,
       useSharedSurface: true,
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setS) => Column(
         children: [
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
           Container(
             width: 38,
             height: 4,
@@ -344,7 +344,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
                     child: Text(appText(context, "Cancel", "منسوخ کریں")),
                   ),
                 ),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap),
                 Expanded(
                   child: FilledButton(onPressed: onSave, child: Text(save)),
                 ),
@@ -391,18 +391,18 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
       body: (context, setS) => Column(children: [
         DropdownButtonFormField<bool>(
           value: walletToPartner,
-          decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Transfer Direction", "منتقلی کی سمت"))),
+          decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Transfer Direction", "منتقلی کی سمت"))),
           items: [
             DropdownMenuItem(value: true, child: Text(appText(context, "Existing Wallet → Partner", "موجودہ والٹ → پارٹنر"))),
             DropdownMenuItem(value: false, child: Text(appText(context, "Partner → Existing Wallet", "پارٹنر → موجودہ والٹ"))),
           ],
           onChanged: (v) => setS(() => walletToPartner = v ?? walletToPartner),
         ),
-        TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Amount *", "رقم *")))),
+        TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Amount *", "رقم *")))),
         DropdownButtonFormField<int>(
           value: walletId,
           isExpanded: true,
-          decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Linked Wallet", "منسلک والٹ"))),
+          decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Linked Wallet", "منسلک والٹ"))),
           items: _linked.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(),
           onChanged: (v) => setS(() => walletId = v),
         ),
@@ -416,7 +416,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
             if (d != null) setS(() => date = d);
           },
         ),
-        TextFormField(controller: note, maxLines: 2, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت")), multiline: true)),
+        TextFormField(controller: note, maxLines: 2, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت")), multiline: true)),
       ]),
     );
     if (result == true && walletId != null) {
@@ -453,12 +453,12 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
       if (n == null || !n.isFinite || n <= 0) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Enter a valid amount.", "درست رقم درج کریں۔")))); return; }
       Navigator.pop(context, true);
     }, body: (context, setS) => Column(children: [
-      DropdownButtonFormField<String>(value: type, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Transaction Type", "لین دین کی قسم"))), items: types.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(), onChanged: (v) => setS(() => type = v ?? type)),
-      TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Amount *", "رقم *")))),
-      DropdownButtonFormField<int>(value: walletId, isExpanded: true, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Wallet", "والٹ"))), items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) => setS(() => walletId = v)),
-      TextFormField(controller: category, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Category", "زمرہ")))),
+      DropdownButtonFormField<String>(value: type, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Transaction Type", "لین دین کی قسم"))), items: types.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(), onChanged: (v) => setS(() => type = v ?? type)),
+      TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Amount *", "رقم *")))),
+      DropdownButtonFormField<int>(value: walletId, isExpanded: true, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Wallet", "والٹ"))), items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString() + ' (' + w['currency'].toString() + ')'))).toList(), onChanged: (v) => setS(() => walletId = v)),
+      TextFormField(controller: category, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Category", "زمرہ")))),
       ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, "Transaction Date", "لین دین کی تاریخ")), subtitle: Text(date.toIso8601String().split('T').first), trailing: Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) setS(() => date = d); }),
-      TextFormField(controller: note, maxLines: 3, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت")), multiline: true)),
+      TextFormField(controller: note, maxLines: 3, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Notes / Memo", "نوٹس / یادداشت")), multiline: true)),
     ]));
     if (result == true) {
       try { await _service.addTransaction(partnerId: widget.partnerId, type: type, amount: double.parse(amount.text), walletId: walletId, category: category.text, note: note.text, date: date);  await _load(); }
@@ -501,7 +501,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
           if ((p['phone'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(p['phone'].toString())),
           if (p['type'] == 'Business') Padding(padding: const EdgeInsets.only(top: 6), child: Text(appText(context, "Profit share: ", "منافع میں حصہ: ") + p['profit_share'].toString() + '%')),
         ])),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         Card(color: Theme.of(context).colorScheme.surface, child: ListTile(leading: Icon(Icons.account_balance_wallet_outlined, color: Theme.of(context).colorScheme.primary), title: Text(appText(context, "Linked Wallets", "منسلک والٹس"), style: TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(_linked.isEmpty ? 'No wallets linked' : _linked.length.toString() + ' wallet(s) linked'), trailing: Icon(Icons.chevron_right_rounded), onTap: _manageWallets)),
         Card(color: Theme.of(context).colorScheme.surface, child: ListTile(
           leading: Icon(Icons.swap_horiz_rounded, color: Theme.of(context).colorScheme.primary),

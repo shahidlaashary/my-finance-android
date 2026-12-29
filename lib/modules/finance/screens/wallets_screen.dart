@@ -343,7 +343,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
-                                          color: Theme.of(context).hintColor,
+                                          color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.72),
                                         ),
                                       ),
                                       const SizedBox(height: 3),
@@ -371,7 +371,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                           style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
-                                            color: Theme.of(context).colorScheme.primary,
+                                            color: Theme.of(context).colorScheme.onPrimaryContainer,
                                           ),
                                         ),
                                     ],

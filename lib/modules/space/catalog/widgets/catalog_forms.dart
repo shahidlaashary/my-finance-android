@@ -1081,7 +1081,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         padding: EdgeInsets.zero,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(flex: 6, child: BottomSheet.validatedTextFormField(context: context,
-            controller: _medleyCompositions[i]['title'],
+            controller: _medleyCompositions[i]['title'] as TextEditingController,
             decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: 'Composition ${i + 1} title',
             )),
@@ -1091,7 +1091,7 @@ class _CatalogFormsState extends State<CatalogForms> {
           )),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
           Expanded(flex: 4, child: TextFormField(
-            controller: _medleyCompositions[i]['composer'],
+            controller: _medleyCompositions[i]['composer'] as TextEditingController,
             decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, 'Composer', 'کمپوزر'),
             )),

@@ -671,11 +671,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     };
     final selected = await BottomSheet.show<String>(
       context: context,
+      title: appText(context, "Repeating Section", "Repeating Section"),
       useRootNavigator: true,
       builder: (sheetContext) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(title: Text(appText(context, "Repeating Section", "Repeating Section"),
-            style: TextStyle(fontWeight: FontWeight.w700))),
           ...presets.keys.map((name) => ListTile(
             leading: const Icon(Icons.view_list_outlined),
             title: Text(name),

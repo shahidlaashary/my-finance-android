@@ -197,7 +197,7 @@ class _ManagePartiesState extends State<ManageParties> {
           ),
           multiline: multiline,
         );
-    Widget field(TextEditingController c, String label, IconData icon, {TextInputType? type, int lines = 1, String? Function(String?)? validator}) => TextFormField(
+    Widget field(TextEditingController c, String label, IconData icon, {TextInputType? type, int lines = 1, String? Function(String?)? validator}) => BottomSheet.validatedTextFormField(context: context,
       controller: c, keyboardType: type, maxLines: lines, validator: validator,
       decoration: inputDecoration(label, icon, multiline: lines > 1),
     );

@@ -700,6 +700,15 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     return double.tryParse(controller.text.trim()) ?? 0;
   }
 
+  void _selectZeroAmountOnTap(TextEditingController controller) {
+    if ((double.tryParse(controller.text.trim()) ?? double.nan) == 0) {
+      controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: controller.text.length,
+      );
+    }
+  }
+
   Future<void> saveWallet() async {
     if (!formKey.currentState!.validate()) return;
 
@@ -1135,6 +1144,9 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                 keyboardType: const TextInputType.numberWithOptions(
                                   decimal: true,
                                   signed: true,
+                                ),
+                                onTap: () => _selectZeroAmountOnTap(
+                                  isEditing ? currentController : openingController,
                                 ),
                                 decoration: _fieldDecoration(
                                   isEditing ? 'Current Balance' : 'Opening Balance',

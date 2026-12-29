@@ -642,15 +642,10 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   Future<void> _showDeviceModelsSheet() async {
     await BottomSheet.show<void>(
       context: context,
-      useSharedSurface: true,
+      title: appText(context, 'Device & AI models', 'ڈیوائس اور اے آئی ماڈلز'),
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BottomSheet.header(
-            title: appText(sheetContext, 'Device & AI models', 'ڈیوائس اور اے آئی ماڈلز'),
-            onClose: () => Navigator.pop(sheetContext),
-            showDragHandle: true,
-          ),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(

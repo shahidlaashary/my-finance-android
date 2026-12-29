@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -122,7 +122,7 @@ Future<void> showComposition(Map<String, Object?> composition) async {
       ('Notes', composition['notes']?.toString() ?? ''),
     ];
 
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -130,7 +130,7 @@ Future<void> showComposition(Map<String, Object?> composition) async {
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppBottomSheet.header(
+          BottomSheet.header(
             title: composition['title']?.toString() ?? 'Composition',
             onClose: () => Navigator.pop(sheetContext),
           ),

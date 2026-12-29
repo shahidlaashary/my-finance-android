@@ -414,15 +414,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
 
   Future<void> _showRecentlyDeleted() async {
     await BottomSheet.show<void>(
+      title: appText(context, "Recently Deleted", "حال ہی میں حذف شدہ"),
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: appText(context, "Recently Deleted", "حال ہی میں حذف شدہ"),
-              onClose: () => Navigator.pop(sheetContext),
-            ),
+            
             if (_deletedFonts.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),
@@ -467,15 +465,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       await FontLibraryService.registerBuiltInFont(font);
       if (!mounted) return;
       await BottomSheet.show<void>(
+      title: font.name,
         context: context,
         builder: (sheetContext) => SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BottomSheet.header(
-                title: font.name,
-                onClose: () => Navigator.pop(sheetContext),
-              ),
+              
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),
@@ -503,15 +499,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     await _registerFont(font);
     if (!mounted) return;
     await BottomSheet.show<void>(
+      title: font.name,
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: font.name,
-              onClose: () => Navigator.pop(sheetContext),
-            ),
+            
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24),

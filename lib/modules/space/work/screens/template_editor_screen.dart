@@ -118,7 +118,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            ListTile(title: Text(appText(context, "Font Library", "Font Library"), style: TextStyle(fontWeight: FontWeight.bold))),
+            AppBottomSheet.header(
+              title: appText(context, "Font Library", "Font Library"),
+              onClose: () => Navigator.pop(context),
+            ),
             ...fonts.map((font) => ListTile(
               title: Text(font.name, style: TextStyle(fontFamily: font.family)),
               subtitle: Text(font.path.startsWith('assets/') ? 'Built-in font' : 'Imported font'),
@@ -142,10 +145,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-              child: Text(appText(context, "Insert Field", "Insert Field"),
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            AppBottomSheet.header(
+              title: appText(context, "Insert Field", "Insert Field"),
+              onClose: () => Navigator.pop(context),
             ),
             ..._fields.map((entry) => ListTile(
               dense: true,

@@ -70,8 +70,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final result = await BottomSheet.show<bool>(
       context: context,
       useSharedSurface: true,
-      isScrollControlled: true,
-      useSafeArea: true,
+      title: appText(context, 'New Reminder', 'نئی یاددہانی'),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
           padding: const EdgeInsets.all(18),
@@ -82,10 +81,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BottomSheet.header(
-                    title: appText(context, 'New Reminder', 'نئی یاددہانی'),
-                    onClose: () => Navigator.pop(sheetContext, false),
-                  ),
                   const SizedBox(height: BottomSheet.fieldVerticalGap),
                   TextFormField(
                     controller: title,

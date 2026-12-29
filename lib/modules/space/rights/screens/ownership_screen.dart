@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -38,7 +38,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
   String _subtitle(Map<String, Object?> row) => '${row['asset_type'] ?? 'Asset'} • ${row['share_percent'] ?? 0}% • ${row['territory'] ?? 'Worldwide'}';
 
   Future<void> _openForm({Map<String, Object?>? record}) async {
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
       useSafeArea: true, backgroundColor: Colors.transparent,
@@ -212,7 +212,7 @@ class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
   Widget build(BuildContext context) {
     final editing = widget.record != null;
     return Column(children: [
-      AppBottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Ownership',
+      BottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Ownership',
         onClose: () => Navigator.of(context).pop(),
         ),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,

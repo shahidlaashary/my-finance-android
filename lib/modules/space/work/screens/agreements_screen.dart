@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -42,7 +42,7 @@ Future<void> showAgreementFormSheet(
   BuildContext context, {
   Map<String, Object?>? record,
 }) async {
-  await AppBottomSheet.show<void>(
+  await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
     builder: (_) => AgreementFormScreen(record: record),
@@ -200,7 +200,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
               ),
               child: Icon(icon, color: color, size: 17),
             ),
-            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+            const SizedBox(width: BottomSheet.fieldHorizontalGap),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -287,14 +287,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                   Icons.handshake_outlined,
                   Theme.of(context).colorScheme.primary,
                 ),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap),
                 _agreementSummaryCard(
                   _agreementUiText(appText(context, "Active Agreements", "Active Agreements"), 'فعال معاہدے'),
                   activeCount,
                   Icons.check_circle_outline_rounded,
                   Theme.of(context).colorScheme.tertiary,
                 ),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap),
                 Expanded(
                   child: SizedBox(
                     height: 58,
@@ -341,7 +341,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 20),
                     itemCount: filteredRows.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                    separatorBuilder: (_, __) => const SizedBox(height: BottomSheet.fieldVerticalGap),
                     itemBuilder: (context, index) {
                       final row = filteredRows[index];
                       final applicantName = row['party_one']?.toString().trim() ?? '';
@@ -422,7 +422,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               value: 'edit',
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.edit_outlined, size: 18),
-                                SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                SizedBox(width: BottomSheet.fieldHorizontalGap),
                                 Text(_agreementUiText(appText(context, "Edit", "Edit"), 'ترمیم کریں')),
                               ]),
                             ),
@@ -430,7 +430,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               value: 'share',
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.share_outlined, size: 18),
-                                SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                SizedBox(width: BottomSheet.fieldHorizontalGap),
                                 Text(_agreementUiText(appText(context, "Share PDF", "Share PDF"), 'PDF شیئر کریں')),
                               ]),
                             ),
@@ -439,7 +439,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 value: 'reinstate',
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(Icons.restore_rounded, size: 18),
-                                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                  SizedBox(width: BottomSheet.fieldHorizontalGap),
                                   Text(_agreementUiText(appText(context, "Reinstate", "Reinstate"), 'بحال کریں')),
                                 ]),
                               )
@@ -448,7 +448,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 value: 'terminate',
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(Icons.block_outlined, size: 18),
-                                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                  SizedBox(width: BottomSheet.fieldHorizontalGap),
                                   Text(_agreementUiText(appText(context, "Terminate", "Terminate"), 'ختم کریں')),
                                 ]),
                               ),
@@ -456,7 +456,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               value: 'delete',
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.delete_outline_rounded, size: 18),
-                                SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                                SizedBox(width: BottomSheet.fieldHorizontalGap),
                                 Text(_agreementUiText(appText(context, "Delete", "Delete"), 'حذف کریں')),
                               ]),
                             ),
@@ -504,11 +504,11 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 Text(
                   _agreementUiText('“${row['title']}” will be marked as Terminated. This will not delete the agreement.', '“${row['title']}” کو ختم شدہ نشان زد کیا جائے گا۔ معاہدہ حذف نہیں ہوگا.'),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 TextFormField(
                   controller: dateController,
                   readOnly: true,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: _agreementUiText(appText(context, "Termination Date", "Termination Date"), 'خاتمے کی تاریخ'),
                     suffixIcon: Icon(Icons.calendar_month_outlined),
                   )),
@@ -526,10 +526,10 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                     }
                   },
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 CompactDropdownButtonFormField<String>(
                   value: selectedReason,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: _agreementUiText(appText(context, "Termination Reason", "Termination Reason"), 'خاتمے کی وجہ'),
                   )),
                   items: const [
@@ -615,14 +615,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   Future<void> _showDetails(BuildContext context, Map<String, Object?> row) async {
     final pageFormat = await AgreementPdfService.instance.resolvePageFormat(row);
     if (!context.mounted) return;
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (sheetContext) => Column(
         children: [
-          AppBottomSheet.header(
+          BottomSheet.header(
             title: _agreementUiText(appText(context, "Agreement Preview", "Agreement Preview"), 'معاہدے کا پیش منظر'),
             onClose: () => Navigator.pop(sheetContext),
           ),
@@ -1151,10 +1151,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Widget _buildReasonDropdown() => Padding(
-    padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+    padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
     child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
       value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Reason", "Reason"),)),
+      decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Reason", "Reason"),)),
       items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
         value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
       )).toList(),
@@ -1333,22 +1333,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     icon: const Icon(Icons.delete_outline),
                   ),
               ]),
-              TextFormField(controller: row['track_title'], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Track Title", "Track Title"),))),
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              TextFormField(controller: row['track_title'], decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Track Title", "Track Title"),))),
+              const SizedBox(height: BottomSheet.fieldVerticalGap),
               Row(children: [
-                Expanded(child: TextFormField(controller: row['artist'], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Artist", "Artist"),)))),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
-                Expanded(child: TextFormField(controller: row['lyricist'], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Lyricist", "Lyricist"),)))),
+                Expanded(child: TextFormField(controller: row['artist'], decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Artist", "Artist"),)))),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap),
+                Expanded(child: TextFormField(controller: row['lyricist'], decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Lyricist", "Lyricist"),)))),
               ]),
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              const SizedBox(height: BottomSheet.fieldVerticalGap),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: TextFormField(
                     controller: row['composer'],
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Composer", "Composer"),)),
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Composer", "Composer"),)),
                   ),
                 ),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap),
                 Expanded(
                   child: SizedBox(
                     height: 56,
@@ -1710,7 +1710,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+            decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, "Description", "Description"),
             )),
           ),
@@ -1773,7 +1773,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!mounted) return;
     final searchController = TextEditingController();
     try {
-      final selected = await AppBottomSheet.show<Map<String, Object?>>(
+      final selected = await BottomSheet.show<Map<String, Object?>>(
         context: context, isScrollControlled: true, useSafeArea: true,
         builder: (sheetContext) => StatefulBuilder(
           builder: (context, setSheetState) {
@@ -1785,7 +1785,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppBottomSheet.header(
+                BottomSheet.header(
                   title: appText(context, 'Select Release', 'Select Release'),
                   onClose: () => Navigator.pop(sheetContext),
                 ),
@@ -1796,12 +1796,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   TextField(
                     controller: searchController,
                     onChanged: (_) => setSheetState(() {}),
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                       hintText: appText(context, 'Search release or artist...', 'Search release or artist...'),
                       prefixIcon: const Icon(Icons.search),
                     )),
                   ),
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   Expanded(child: filtered.isEmpty
                     ? const Center(child: Text('No releases found'))
                     : ListView.separated(
@@ -1856,13 +1856,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     bool required = false,
     bool releaseSearch = false,
   }) =>
-    Padding(padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap), child: TextFormField(
+    Padding(padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap), child: TextFormField(
       controller: controller, maxLines: lines,
       onChanged: (_) {
         if (releaseSearch && !_applyingReleaseSelection) _selectedReleaseId = null;
         if (mounted) setState(() {});
       },
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+      decoration: BottomSheet.fieldDecoration(context, InputDecoration(
         labelText: label,
         suffixIcon: releaseSearch
             ? IconButton(
@@ -1927,7 +1927,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               child: Column(children: [
                 TextField(
                   controller: searchController,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                     hintText: appText(context, "Search continents or countries", "Search continents or countries"),
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: IconButton(
@@ -1937,7 +1937,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   )),
                   onChanged: (_) => setDialogState(() {}),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 Expanded(child: ListView(
                   children: [
                     if (worldwideMatches)
@@ -2177,14 +2177,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       );
       return;
     }
-    final selected = await AppBottomSheet.show<ManagedFontOption>(
+    final selected = await BottomSheet.show<ManagedFontOption>(
       context: context,
       useRootNavigator: true,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: appText(context, "Font Library", "Font Library"),
               onClose: () => Navigator.pop(sheetContext),
             ),
@@ -2605,19 +2605,19 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Widget _dateField(TextEditingController controller, String label, {bool optional = false, bool required = false}) =>
     Padding(
-      padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+      padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
       child: TextFormField(
         controller: controller,
         readOnly: true,
         onTap: () => _pickDate(controller),
-        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+        decoration: BottomSheet.fieldDecoration(context, InputDecoration(
           labelText: label,
           hintText: optional ? 'Optional' : 'Select date',
           suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
             if (optional && controller.text.isNotEmpty)
               IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(controller.clear)),
             const Icon(Icons.calendar_month_outlined),
-            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+            const SizedBox(width: BottomSheet.fieldHorizontalGap),
           ]),
         )),
         validator: required ? (value) => value == null || value.trim().isEmpty ? 'Required' : null : null,
@@ -2802,7 +2802,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     return Column(
       children: [
-        AppBottomSheet.header(
+        BottomSheet.header(
           title: _stageTwo
               ? 'Agreement Details'
               : _isEStampFormat ? 'E-Stamp Details' : 'General Details',
@@ -2819,7 +2819,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16), children: [
         if (!_stageTwo) ...[
           Padding(
-            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+            padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2832,7 +2832,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         description: 'E-stamp agreement',
                       ),
                     ),
-                    const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                    const SizedBox(width: BottomSheet.fieldHorizontalGap),
                     Expanded(
                       child: _agreementModeCard(
                         format: 'General',
@@ -2843,14 +2843,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   ],
                 ),
                 if (_agreementMode.isNotEmpty) ...[
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                 Row(
                   children: [
                     Expanded(
                       child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                         openBelow: true,
                         value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
-                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Page Size", "Page Size"),)),
+                        decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Page Size", "Page Size"),)),
                         items: _pageSizes.map((size) => DropdownMenuItem<String>(
                           value: size, child: Text(size),
                         )).toList(),
@@ -2859,12 +2859,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         },
                       )),
                     ),
-                    const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                    const SizedBox(width: BottomSheet.fieldHorizontalGap),
                     Expanded(
                       child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                         openBelow: true,
                         value: _agreementLanguages.contains(_language) ? _language : 'English',
-                        decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Language", "Language"),)),
+                        decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Language", "Language"),)),
                         items: _agreementLanguages.map((language) => DropdownMenuItem<String>(
                           value: language, child: Text(language, overflow: TextOverflow.ellipsis),
                         )).toList(),
@@ -2892,21 +2892,21 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (_agreementMode.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            const SizedBox(height: BottomSheet.fieldVerticalGap),
             Text(appText(context, "Select a Format to open its form.", "Select a Format to open its form."), textAlign: TextAlign.center),
           ]))
         else ...[
         if (_isEStampFormat && !_stageTwo)
           EStampAgreementForm(children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+            padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                   value: ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
                       ? _stampType.text
                       : 'Low Denomination',
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Type", "Type"),)),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Type", "Type"),)),
                   items: const ['Low Denomination', 'Medium Denomination', 'High Denomination']
                       .map((value) => DropdownMenuItem<String>(
                         value: value,
@@ -2927,16 +2927,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   },
                 )),
               ),
-              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+              const SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(child: TextFormField(
                 controller: _stampAmount,
                 onChanged: (_) { if (mounted) setState(() {}); },
-                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Amount", "Amount"),)),
+                decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Amount", "Amount"),)),
               )),
             ]),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+            padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (_enableDescriptionOnForm) ...[
                 Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
@@ -2944,7 +2944,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   value: _agreementDescriptions.contains(_stampDescription.text)
                       ? _stampDescription.text
                       : (_agreementDescriptions.isNotEmpty ? _agreementDescriptions.first : null),
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Description", "Description"),)),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Description", "Description"),)),
                   items: [
                     ..._agreementDescriptions.map((value) =>
                       DropdownMenuItem<String>(value: value, child: Text(value))),
@@ -2962,41 +2962,41 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     }
                   },
                 ))),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap),
               ],
               Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                 value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
-                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Agent", "Agent"),)),
+                decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Agent", "Agent"),)),
                 items: _stampAgentOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
                 onChanged: _saving ? null : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
               ))),
             ]),
           ),
           _field(_stampApplicant, 'Applicant', required: true, releaseSearch: true),
-          Padding(padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "CNIC / ID Number", "CNIC / ID Number"), hintText: appText(context, "12345-1234567-1", "12345-1234567-1"),)))),
+          Padding(padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "CNIC / ID Number", "CNIC / ID Number"), hintText: appText(context, "12345-1234567-1", "12345-1234567-1"),)))),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(
-            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+            padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: TextFormField(
                 controller: _stampIssueDate, readOnly: true,
                 onTap: _saving ? null : _pickStampIssueDate,
-                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                   labelText: appText(context, "Issue Date", "Issue Date"),
                   suffixIcon: Icon(Icons.calendar_today_outlined),
                 )),
               )),
-              const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+              const SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(child: TextFormField(
                 controller: _stampValidity,
                 onChanged: (_) { if (mounted) setState(() {}); },
-                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Delisted On/Validity", "Delisted On/Validity"),)),
+                decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Delisted On/Validity", "Delisted On/Validity"),)),
               )),
             ]),
           ),
         if (_agreementMode.isNotEmpty) _buildReasonDropdown(),
-          Padding(padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
               future: _stampVendorOptions,
               builder: (context, snapshot) {
@@ -3004,7 +3004,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 final selectedExists = vendors.any((row) => row['id'] == _stampVendorCityId);
                 return LayoutBuilder(builder: (context, constraints) => CompactDropdownButtonFormField<int>(
                   value: selectedExists ? _stampVendorCityId : null,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Vendor Information", "Vendor Information"),)),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Vendor Information", "Vendor Information"),)),
                   hint: Text(snapshot.connectionState == ConnectionState.waiting ? 'Loading vendors...' : 'Select vendor'),
                   items: vendors.map((row) => DropdownMenuItem<int>(
                     value: row['id'] as int,
@@ -3037,7 +3037,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ])),
           if (_vendorStampVisible)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+              padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -3046,7 +3046,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
                           ? _selectedVendorStampId : null,
                       isExpanded: true,
-                      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                      decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                         labelText: appText(context, "Select Vendor Stamp", "Select Vendor Stamp"),
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                       )),
@@ -3072,7 +3072,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ]) else if (!_stageTwo)
           GeneralAgreementForm(children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+            padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -3080,14 +3080,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   flex: 3,
                   child: _field(_stampApplicant, 'First Party', required: true, releaseSearch: true),
                 ),
-                const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                const SizedBox(width: BottomSheet.fieldHorizontalGap),
                 Expanded(
                   flex: 1,
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                     value: _stampAgentOptions.contains(_stampAgent.text)
                         ? _stampAgent.text
                         : 'Self',
-                    decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, "Agent", "Agent"),
                     )),
                     items: _stampAgentOptions.map((value) =>
@@ -3108,7 +3108,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _field(_address, 'Address', lines: 2),
         ]) else ...[
         Padding(
-          padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+          padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _field(_partyOne, 'First Party', required: _isEStampFormat, releaseSearch: true),
@@ -3116,11 +3116,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 CompactDropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
                   isExpanded: true,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "First Party Role", "First Party Role"),)),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "First Party Role", "First Party Role"),)),
                   items: _firstPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: _saving ? null : (v) => setState(() => _firstPartyRole.text = v ?? _firstPartyRoleOptions.first),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
 
               ],
               if (_stageTwo) ...[
@@ -3131,22 +3131,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
                 if (_firstPartySign.isNotEmpty)
                   Text(appText(context, "Signature captured.", "Signature captured."), style: TextStyle(fontSize: 12)),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 _dateField(_firstPartySignedController, 'First Party Signed', optional: true),
               ],
             ])),
-            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+            const SizedBox(width: BottomSheet.fieldHorizontalGap),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _field(_partyTwo, 'Second Party'),
               if (_stageTwo) ...[
                 CompactDropdownButtonFormField<String>(
                   value: _secondPartyRoleOptions.contains(_secondPartyRole.text) ? _secondPartyRole.text : _secondPartyRoleOptions.first,
                   isExpanded: true,
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Second Party Role", "Second Party Role"),)),
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Second Party Role", "Second Party Role"),)),
                   items: _secondPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: _saving ? null : (v) => setState(() => _secondPartyRole.text = v ?? _secondPartyRoleOptions.first),
                 ),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
 
               ],
               if (_stageTwo) ...[
@@ -3157,7 +3157,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
                 if (_secondPartySign.isNotEmpty)
                   Text(appText(context, "Signature captured.", "Signature captured."), style: TextStyle(fontSize: 12)),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 _dateField(_secondPartySignedController, 'Second Party Signed', optional: true),
               ],
             ])),
@@ -3166,14 +3166,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
         _field(_labelName, 'Label Name'),
         Padding(
-          padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+          padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: InkWell(
                 onTap: _selectTerritories,
                 borderRadius: BorderRadius.circular(4),
                 child: InputDecorator(
-                  decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+                  decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                     labelText: appText(context, "Territory", "Territory"),
                     suffixIcon: Icon(Icons.arrow_drop_down),
                   )),
@@ -3185,11 +3185,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+            const SizedBox(width: BottomSheet.fieldHorizontalGap),
             Expanded(
               child: CompactDropdownButtonFormField<String>(
                 value: selectedTerm,
-                decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Agreement Term", "Agreement Term"),)),
+                decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Agreement Term", "Agreement Term"),)),
                 items: terms.map((v) => DropdownMenuItem(value: v, child: Text('$v Years'))).toList(),
                 onChanged: (v) => setState(() => _termYears.text = v ?? '10'),
               ),
@@ -3198,10 +3198,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ),
         _buildEStampTrackEditor(),
         Padding(
-          padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+          padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _dateField(_agreementDate, 'Agreement Date', required: true)),
-            const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+            const SizedBox(width: BottomSheet.fieldHorizontalGap),
             Expanded(child: _dateField(_end, 'End / Expiry Date', optional: true)),
           ]),
         ),
@@ -3213,13 +3213,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
         if (_agreementClausesVisible) ...[
           Padding(
-            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+            padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
             child: _buildAgreementFormattingToolbar(),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: AppBottomSheet.fieldVerticalGap),
+            padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
             child: InputDecorator(
-              decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(
+              decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                 labelText: appText(context, "Agreement Clauses", "Agreement Clauses"),
                 alignLabelWithHint: true,
               ), multiline: true),
@@ -3259,7 +3259,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         )),
         ],
         ..._customFieldsForStage(_stageTwo ? 'Stage 2' : 'Stage 1'),
-        const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(child: OutlinedButton.icon(
             onPressed: _previewing ? null : _previewAgreement,
@@ -3466,9 +3466,9 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     TextField(
       controller: _typeController,
       onChanged: (_) => setState(() {}),
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Signature name", "Signature name"),)),
+      decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Signature name", "Signature name"),)),
     ),
-    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+    const SizedBox(height: BottomSheet.fieldVerticalGap),
     RepaintBoundary(
       key: _typeKey,
       child: Container(
@@ -3486,7 +3486,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
             : const CircularProgressIndicator(),
       ),
     ),
-    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+    const SizedBox(height: BottomSheet.fieldVerticalGap),
     Row(
       children: [
         _signatureFormatButton(
@@ -3528,7 +3528,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircularProgressIndicator(),
-                    SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                    SizedBox(height: BottomSheet.fieldVerticalGap),
                     Text(appText(context, "Loading built-in fonts…", "Loading built-in fonts…")),
                   ],
                 )
@@ -3669,7 +3669,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
   Widget _drawPanel() => Column(mainAxisSize: MainAxisSize.min, children: [
     Text(appText(context, "Sign inside the box using your finger or stylus.", "Sign inside the box using your finger or stylus.")),
-    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+    const SizedBox(height: BottomSheet.fieldVerticalGap),
     Container(
       height: 170, width: double.infinity,
       decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
@@ -3735,13 +3735,13 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
   Widget _capturePanel() => Column(mainAxisSize: MainAxisSize.min, children: [
     Text(appText(context, "Capture a signature on paper. Use dark ink and plain paper for best results.", "Capture a signature on paper. Use dark ink and plain paper for best results.")),
-    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+    const SizedBox(height: BottomSheet.fieldVerticalGap),
     Container(
       height: 170, width: double.infinity, alignment: Alignment.center,
       decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
       child: _captured == null ? const Icon(Icons.draw_outlined, size: 48, color: Colors.black45) : Image.memory(base64Decode(_captured!), fit: BoxFit.contain),
     ),
-    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+    const SizedBox(height: BottomSheet.fieldVerticalGap),
     Row(
       children: [
         Expanded(
@@ -3759,7 +3759,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
             ),
           ),
         ),
-        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+        const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(
           child: OutlinedButton.icon(
             onPressed: _busy ? null : _uploadSignatureImage,
@@ -3884,7 +3884,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
           _signatureModeChip(2, 'Capture', Icons.camera_alt_outlined),
         ],
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       if (_mode == 0) _drawPanel(),
       if (_mode == 1) _typePanel(),
       if (_mode == 2) _capturePanel(),
@@ -4109,7 +4109,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
                 );
               },
         child: InputDecorator(
-          decoration: AppBottomSheet.fieldDecoration(context, decoration.copyWith(
+          decoration: BottomSheet.fieldDecoration(context, decoration.copyWith(
             enabled: onChanged != null,
             suffixIcon: const Icon(Icons.arrow_drop_down),
           )),

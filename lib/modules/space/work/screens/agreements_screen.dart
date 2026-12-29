@@ -44,7 +44,7 @@ Future<void> showAgreementFormSheet(
 }) async {
   await BottomSheet.show<void>(
       context: context,
-      useSharedSurface: true,
+      title: appText(context, 'Agreement', 'معاہدہ'),
     builder: (_) => AgreementFormScreen(record: record),
     );
 }
@@ -2796,21 +2796,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     return Column(
       children: [
-        BottomSheet.header(
-          title: _stageTwo
-              ? 'Agreement Details'
-              : _isEStampFormat ? 'E-Stamp Details' : 'General Details',
-          onClose: _saving ? null : () => Navigator.pop(context),
-          leading: _stageTwo
-              ? IconButton(
-                  tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  onPressed: () => setState(() => _stageTwo = false),
-                )
-              : null,
-        ),
         Expanded(
           child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16), children: [
+        if (_stageTwo)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _stageTwo = false),
+              icon: const Icon(Icons.arrow_back_rounded),
+              label: Text(_isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details'),
+            ),
+          ),
         if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),

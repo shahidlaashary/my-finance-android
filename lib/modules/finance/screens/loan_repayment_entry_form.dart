@@ -174,7 +174,7 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
         } catch (_) { failures++; }
       }
       if (!mounted) return;
-      if (failures > 0) _message(appText(context, isGiven ? 'Collection saved, but some attachments could not be added.' : 'Repayment saved, but some attachments could not be added.', isGiven ? 'وصولی محفوظ ہو گئی، لیکن کچھ منسلک فائلیں شامل نہیں ہو سکیں۔' : 'قرض کی ادائیگی محفوظ ہو گئی، لیکن کچھ منسلک فائلیں شامل نہیں ہو سکیں۔'));
+      if (failures > 0) _message(appText(context, _loan.loanType == 'given' ? 'Collection saved, but some attachments could not be added.' : 'Repayment saved, but some attachments could not be added.', _loan.loanType == 'given' ? 'وصولی محفوظ ہو گئی، لیکن کچھ منسلک فائلیں شامل نہیں ہو سکیں۔' : 'قرض کی ادائیگی محفوظ ہو گئی، لیکن کچھ منسلک فائلیں شامل نہیں ہو سکیں۔'));
       Navigator.of(context).pop(true);
     } catch (e) {  if (mounted) { setState(() => _saving = false); _message(e); } }
   }

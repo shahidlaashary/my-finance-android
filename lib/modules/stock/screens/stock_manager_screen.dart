@@ -40,7 +40,7 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
   Future<void> _edit([StockItem? item]) async {
     final saved = await BottomSheet.show<bool>(
       context: context,
-      useSharedSurface: true,
+      title: item == null ? tr('Add Stock Item') : tr('Edit Stock Item'),
       builder: (_) => StockItemFormScreen(item: item),
     );
     if (saved == true && mounted) {
@@ -233,13 +233,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        BottomSheet.header(
-          title: _isEditing ? tr('Edit Stock Item') : tr('Add Stock Item'),
-          onClose: () => Navigator.of(context).pop(false),
-        ),
+    return Form(
         Flexible(
           fit: FlexFit.loose,
           child: Form(
@@ -361,8 +355,6 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
             ),
           ),
         ),
-      ),
-    ],
-  );
+    );
   }
 }

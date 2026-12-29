@@ -6,6 +6,8 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 /// All modal bottom sheets use this single app-wide presentation, interaction,
 /// sizing, keyboard and surface policy. Forms provide only their own content.
 abstract final class BottomSheet {
+  static final ValueNotifier<int> _activeSheetCount = ValueNotifier<int>(0);
+
   /// Shared geometry and decoration for every bottom-sheet form field.
   static const double sheetRadius = 24;
   static const double maxHeightFactor = .70;
@@ -188,7 +190,7 @@ abstract final class BottomSheet {
       );
     } finally {
       _activeSheetCount.value =
-          (_activeSheetCount.value - 1).clamp(0, 1000);
+          (_activeSheetCount.value - 1).clamp(0, 1000).toInt();
     }
   }
 

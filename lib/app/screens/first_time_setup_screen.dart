@@ -257,6 +257,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
   Future<void> _showCurrencyPicker() async {
     final theme = Theme.of(context);
     final picked = await BottomSheet.show<String>(
+      title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
       context: context, isScrollControlled: true, useSafeArea: true,
       builder: (sheetContext) {
         var query = '';
@@ -269,10 +270,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BottomSheet.header(
-                title: appText(context, 'Choose base currency', 'بنیادی کرنسی منتخب کریں'),
-                onClose: () => Navigator.pop(sheetContext),
-              ),
+              
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

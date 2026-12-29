@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:flutter/services.dart';
 
 import 'package:my_finance/core/theme/appearance_settings_service.dart';
@@ -300,7 +300,7 @@ class AppTheme {
         backgroundColor: p.surface, modalBackgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppBottomSheet.sheetRadius)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(BottomSheet.sheetRadius)),
         ),
       ),
       dialogTheme: DialogThemeData(

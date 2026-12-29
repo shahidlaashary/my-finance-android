@@ -506,9 +506,6 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   Widget _dateField(TextEditingController controller, String label,
       {bool required = false}) {
-    final hasError =
-        _showValidationErrors && required && controller.text.trim().isEmpty;
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
       child: BottomSheet.validatedTextFormField(context: context,
@@ -518,11 +515,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         decoration: BottomSheet.fieldDecoration(
           context,
           InputDecoration(
-            labelText: hasError
-                ? appText(context, 'Required', 'ضروری ہے')
-                : appText(context, label, label),
-            labelStyle: hasError ? TextStyle(color: errorColor) : null,
-            floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+            labelText: appText(context, label, label),
             hintText: appText(context, 'MM/DD/YYYY', 'MM/DD/YYYY'),
             suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
           ),
@@ -542,9 +535,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     int lines = 1,
     TextInputType? keyboard,
   }) {
-    final hasError = _showValidationErrors &&
-        required && controller.text.trim().isEmpty;
-    final errorColor = Theme.of(context).colorScheme.error;
     return BottomSheet.validatedTextFormField(context: context,
       controller: controller,
       maxLines: lines,
@@ -552,11 +542,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       decoration: BottomSheet.fieldDecoration(
         context,
         InputDecoration(
-          labelText: hasError
-              ? appText(context, 'Required', 'ضروری ہے')
-              : appText(context, label, label),
-          labelStyle: hasError ? TextStyle(color: errorColor) : null,
-          floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+          labelText: appText(context, label, label),
         ),
         multiline: lines > 1,
       ),
@@ -578,18 +564,13 @@ class _CatalogFormsState extends State<CatalogForms> {
     TextCapitalization capitalization = TextCapitalization.sentences,
     String? Function(String?)? validator,
   }) {
-    final validationMessage = _showValidationErrors ? validator?.call(controller.text) : null;
-    final hasError = validationMessage != null;
-    final colors = Theme.of(context).colorScheme;
     return BottomSheet.validatedTextFormField(context: context,
       controller: controller,
       maxLines: lines,
       keyboardType: keyboard,
       textCapitalization: capitalization,
       decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-        labelText: hasError ? (controller.text.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : appText(context, 'Invalid', 'غلط')) : appText(context, label, label),
-        labelStyle: hasError ? TextStyle(color: colors.error) : null,
-        floatingLabelStyle: hasError ? TextStyle(color: colors.error) : null,
+        labelText: appText(context, label, label),
       ), multiline: lines > 1),
       onChanged: (_) {
         if (_showValidationErrors) setState(() {});
@@ -601,8 +582,6 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items,
       ValueChanged<T?> onChanged, {bool required = false}) {
-    final hasError = _showValidationErrors && required && value == null;
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: EdgeInsets.zero,
       child: BottomSheet.validatedDropdownFormField<T>(context: context,
@@ -611,11 +590,7 @@ class _CatalogFormsState extends State<CatalogForms> {
         decoration: BottomSheet.fieldDecoration(
           context,
           InputDecoration(
-            labelText: hasError
-                ? appText(context, 'Required', 'ضروری ہے')
-                : appText(context, label, label),
-            labelStyle: hasError ? TextStyle(color: errorColor) : null,
-            floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+            labelText: appText(context, label, label),
           ),
         ),
         items: items,

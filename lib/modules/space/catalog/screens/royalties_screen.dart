@@ -114,16 +114,14 @@ extension RoyaltyFormActions on CatalogSectionState {
   Future<void> openRoyaltyForm({Map<String, Object?>? existing}) async {
       final editing = existing != null;
       await BottomSheet.show<void>(
+      title: editing ? 'Edit Royalty' : 'Add Royalty',
       context: context,
       useSharedSurface: true,
         useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
         backgroundColor: Colors.transparent,
         builder: (sheet) {
           return Column(children: [
-                  BottomSheet.header(
-                    title: editing ? 'Edit Royalty' : 'Add Royalty',
-                    onClose: () => Navigator.pop(sheet),
-                  ),
+                  
                   Expanded(child: RoyaltyForms(
                     artists: artists, labels: labels, companies: companies, publishers: publishers,
                     distributors: distributors,

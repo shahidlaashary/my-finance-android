@@ -117,7 +117,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
   }
 
   Widget _field(TextEditingController c, String label, IconData icon, {bool requiredField = false, TextInputType? keyboard, int maxLines = 1}) =>
-    TextFormField(controller: c, keyboardType: keyboard, maxLines: maxLines,
+    BottomSheet.validatedTextFormField(context: context,controller: c, keyboardType: keyboard, maxLines: maxLines,
       validator: requiredField ? (v) => (v == null || v.trim().isEmpty) ? tr('Required') : null : null,
       decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr(label), prefixIcon: Icon(icon),), multiline: maxLines > 1));
 
@@ -136,7 +136,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
           key: key,
           child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18), children: [
             const SizedBox(height: BottomSheet.fieldVerticalGap), DropdownButtonFormField<int>(value: staffId, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Staff Member'),)), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() { staffId = v; amount.text = _staff.firstWhere((s) => s['id'] == v)['salary'].toString(); }); }),
-            const SizedBox(height: BottomSheet.fieldVerticalGap), TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final parsed = double.tryParse((v ?? '').trim()); return parsed == null || !parsed.isFinite || parsed <= 0 ? tr('Enter a valid amount') : null; }, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Amount'), prefixIcon: const Icon(Icons.payments_outlined),))),
+            const SizedBox(height: BottomSheet.fieldVerticalGap), BottomSheet.validatedTextFormField(context: context,controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final parsed = double.tryParse((v ?? '').trim()); return parsed == null || !parsed.isFinite || parsed <= 0 ? tr('Enter a valid amount') : null; }, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Amount'), prefixIcon: const Icon(Icons.payments_outlined),))),
             const SizedBox(height: BottomSheet.fieldVerticalGap), DropdownButtonFormField<int>(value: walletId, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Wallet'),)), items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => walletId = v); }),
             const SizedBox(height: BottomSheet.fieldVerticalGap), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Payment Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
             const SizedBox(height: BottomSheet.fieldVerticalGap), TextFormField(controller: note, maxLines: 2, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Notes (optional)'),), multiline: true)),

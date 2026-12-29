@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
@@ -88,24 +88,24 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     final salary = TextEditingController(text: member?['salary']?.toString() ?? '');
     final notes = TextEditingController(text: member?['notes']?.toString() ?? '');
     DateTime joined = DateTime.tryParse(member?['joined_at']?.toString() ?? '') ?? DateTime.now();
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       builder: (sheet) => StatefulBuilder(
         builder: (context, refresh) => Column(
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: member == null ? tr('Add Staff') : tr('Edit Staff'),
               onClose: () => Navigator.pop(sheet),
             ),
             Expanded(
               child: Form(key: key, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 22), children: [
                 _field(name, 'Staff Name', Icons.person_outline, requiredField: true),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap), _field(phone, 'Phone', Icons.phone_outlined, keyboard: TextInputType.phone),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap), _field(role, 'Job Title', Icons.work_outline),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap), _field(salary, 'Monthly Salary', Icons.payments_outlined, keyboard: const TextInputType.numberWithOptions(decimal: true)),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Joining Date')), subtitle: Text(DateFormat.yMMMd().format(joined)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: joined, firstDate: DateTime(1990), lastDate: DateTime(2100)); if (d != null) refresh(() => joined = d); }),
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap), _field(notes, 'Notes', Icons.notes_outlined, maxLines: 3),
+                const SizedBox(height: BottomSheet.fieldVerticalGap), _field(phone, 'Phone', Icons.phone_outlined, keyboard: TextInputType.phone),
+                const SizedBox(height: BottomSheet.fieldVerticalGap), _field(role, 'Job Title', Icons.work_outline),
+                const SizedBox(height: BottomSheet.fieldVerticalGap), _field(salary, 'Monthly Salary', Icons.payments_outlined, keyboard: const TextInputType.numberWithOptions(decimal: true)),
+                const SizedBox(height: BottomSheet.fieldVerticalGap), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Joining Date')), subtitle: Text(DateFormat.yMMMd().format(joined)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: joined, firstDate: DateTime(1990), lastDate: DateTime(2100)); if (d != null) refresh(() => joined = d); }),
+                const SizedBox(height: BottomSheet.fieldVerticalGap), _field(notes, 'Notes', Icons.notes_outlined, maxLines: 3),
                 const SizedBox(height: 20), FilledButton(onPressed: () async {
                   if (!key.currentState!.validate()) return;
                   try { await StaffService.saveStaff(id: member?['id'] as int?, name: name.text, phone: phone.text, role: role.text, salary: double.tryParse(salary.text) ?? 0, joinedAt: joined, notes: notes.text);  if (sheet.mounted) Navigator.pop(sheet); await _load(); }
@@ -123,7 +123,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
   Widget _field(TextEditingController c, String label, IconData icon, {bool requiredField = false, TextInputType? keyboard, int maxLines = 1}) =>
     TextFormField(controller: c, keyboardType: keyboard, maxLines: maxLines,
       validator: requiredField ? (v) => (v == null || v.trim().isEmpty) ? tr('Required') : null : null,
-      decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr(label), prefixIcon: Icon(icon),), multiline: maxLines > 1));
+      decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr(label), prefixIcon: Icon(icon),), multiline: maxLines > 1));
 
   Future<void> _salaryForm() async {
     if (_staff.isEmpty || _wallets.isEmpty) { _message(_staff.isEmpty ? tr('Add staff first.') : tr('Add a wallet first.')); return; }
@@ -132,19 +132,19 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     final note = TextEditingController();
     DateTime date = DateTime.now();
     final key = GlobalKey<FormState>();
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       builder: (sheet) => StatefulBuilder(
         builder: (context, refresh) => Form(
           key: key,
           child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18), children: [
-            AppBottomSheet.header(title: tr('Pay Salary'), onClose: () => Navigator.pop(sheet)),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap), DropdownButtonFormField<int>(value: staffId, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Staff Member'),)), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() { staffId = v; amount.text = _staff.firstWhere((s) => s['id'] == v)['salary'].toString(); }); }),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap), TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final parsed = double.tryParse((v ?? '').trim()); return parsed == null || !parsed.isFinite || parsed <= 0 ? tr('Enter a valid amount') : null; }, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Amount'), prefixIcon: const Icon(Icons.payments_outlined),))),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap), DropdownButtonFormField<int>(value: walletId, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Wallet'),)), items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => walletId = v); }),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Payment Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap), TextFormField(controller: note, maxLines: 2, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Notes (optional)'),), multiline: true)),
+            BottomSheet.header(title: tr('Pay Salary'), onClose: () => Navigator.pop(sheet)),
+            const SizedBox(height: BottomSheet.fieldVerticalGap), DropdownButtonFormField<int>(value: staffId, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Staff Member'),)), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() { staffId = v; amount.text = _staff.firstWhere((s) => s['id'] == v)['salary'].toString(); }); }),
+            const SizedBox(height: BottomSheet.fieldVerticalGap), TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final parsed = double.tryParse((v ?? '').trim()); return parsed == null || !parsed.isFinite || parsed <= 0 ? tr('Enter a valid amount') : null; }, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Amount'), prefixIcon: const Icon(Icons.payments_outlined),))),
+            const SizedBox(height: BottomSheet.fieldVerticalGap), DropdownButtonFormField<int>(value: walletId, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Wallet'),)), items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => walletId = v); }),
+            const SizedBox(height: BottomSheet.fieldVerticalGap), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Payment Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
+            const SizedBox(height: BottomSheet.fieldVerticalGap), TextFormField(controller: note, maxLines: 2, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Notes (optional)'),), multiline: true)),
             const SizedBox(height: 20), FilledButton(onPressed: () async { if (!key.currentState!.validate()) return; try { await StaffService.paySalary(staffId: staffId, amount: double.parse(amount.text), walletId: walletId, date: date, note: note.text);  if (sheet.mounted) Navigator.pop(sheet); await _load(); } catch (e) { _message(e.toString()); } }, child: Text(tr('Save Salary Payment'))),
           ]),
         ),
@@ -157,17 +157,17 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     if (_staff.isEmpty) { _message(tr('Add staff first.')); return; }
     int staffId = _staff.first['id'] as int; String status = 'Present'; DateTime date = DateTime.now();
     final note = TextEditingController();
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useSharedSurface: true,
       builder: (sheet) => StatefulBuilder(
         builder: (context, refresh) => ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 18), children: [
-          AppBottomSheet.header(title: tr('Mark Attendance'), onClose: () => Navigator.pop(sheet)),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap), DropdownButtonFormField<int>(value: staffId, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Staff Member'),)), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => staffId = v); }),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap), DropdownButtonFormField<String>(value: status, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Status'),)), items: ['Present','Absent','Late','Leave','Half Day'].map((s) => DropdownMenuItem(value: s, child: Text(tr(s)))).toList(), onChanged: (v) { if (v != null) refresh(() => status = v); }),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
-          const SizedBox(height: AppBottomSheet.fieldVerticalGap),
-          TextField(controller: note, maxLines: 2, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Notes (optional)'),), multiline: true)),
+          BottomSheet.header(title: tr('Mark Attendance'), onClose: () => Navigator.pop(sheet)),
+          const SizedBox(height: BottomSheet.fieldVerticalGap), DropdownButtonFormField<int>(value: staffId, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Staff Member'),)), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => staffId = v); }),
+          const SizedBox(height: BottomSheet.fieldVerticalGap), DropdownButtonFormField<String>(value: status, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Status'),)), items: ['Present','Absent','Late','Leave','Half Day'].map((s) => DropdownMenuItem(value: s, child: Text(tr(s)))).toList(), onChanged: (v) { if (v != null) refresh(() => status = v); }),
+          const SizedBox(height: BottomSheet.fieldVerticalGap), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
+          TextField(controller: note, maxLines: 2, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: tr('Notes (optional)'),), multiline: true)),
           const SizedBox(height: 20), FilledButton(onPressed: () async { try { await StaffService.saveAttendance(staffId: staffId, date: date, status: status, note: note.text);  if (sheet.mounted) Navigator.pop(sheet); await _load(); } catch (e) { _message(e.toString()); } }, child: Text(tr('Save Attendance'))),
         ]),
       ),
@@ -234,7 +234,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     appBar: AppBar(
       title: _searchVisible && _tabs.index == 0
         ? TextField(autofocus: true, onChanged: (v) => setState(() => _staffSearch = v),
-            decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(hintText: tr('Search staff'), hintStyle: TextStyle(color: Theme.of(context).hintColor))))
+            decoration: BottomSheet.fieldDecoration(context, InputDecoration(hintText: tr('Search staff'), hintStyle: TextStyle(color: Theme.of(context).hintColor))))
         : Text(tr('Staff Manager')),
       actions: [
         AnimatedBuilder(animation: _tabs, builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [

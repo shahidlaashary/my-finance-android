@@ -147,7 +147,7 @@ abstract final class AppBottomSheet {
           top: false,
           child: LayoutBuilder(
             builder: (layoutContext, constraints) {
-              final keyboardIsOpen = manageKeyboardInsets &&
+              final keyboardIsOpen =
                   MediaQuery.viewInsetsOf(layoutContext).bottom > 0;
               final maxHeight = constraints.maxHeight *
                   (keyboardIsOpen

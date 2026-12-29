@@ -269,6 +269,7 @@ class _WalletsPageState extends State<WalletsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       floatingActionButton: FloatingActionButton(
         onPressed: () => openWalletForm(),
         tooltip: appText(context, 'Add Wallet', 'والٹ شامل کریں'),

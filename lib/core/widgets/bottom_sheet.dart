@@ -274,28 +274,6 @@ abstract final class BottomSheet {
             : screenHeight * AppBottomSheet.maxHeightFactor;
 
         Widget content = builder(sheetContext);
-        // Shared custom drag handle: kept inside the sheet surface and above
-        // the optional title header. Native Material drag handle stays off.
-        content = Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: 16,
-              child: Center(
-                child: Container(
-                  width: 32,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Theme.of(sheetContext).colorScheme.onSurfaceVariant
-                        .withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-            ),
-            Flexible(fit: FlexFit.loose, child: content),
-          ],
-        );
         if (title != null) {
           content = Column(
             mainAxisSize: MainAxisSize.min,
@@ -406,6 +384,26 @@ abstract final class BottomSheet {
           ),
           child: Stack(
             children: [
+              // Keep the drag handle inside the 48px header rather than in
+              // a separate strip above it. Its 6px top inset matches the
+              // sheet's top spacing while the title and close action remain
+              // vertically centered.
+              Positioned(
+                top: 6,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.onSurfaceVariant
+                          .withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [

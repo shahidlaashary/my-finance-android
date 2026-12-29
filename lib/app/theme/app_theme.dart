@@ -103,33 +103,44 @@ class AppTheme {
         brightness: Brightness.light,
       ),
       AppThemePreset.lightMode => const _AppThemePalette(
-        primary: Color(0xFF985B3D), secondary: Color(0xFF76566F), onSecondary: Colors.white,
-        background: Color(0xFFF5F3F0), surface: Color(0xFFFFFEFC),
-        surfaceContainer: Color(0xFFEAE6E1), text: Color(0xFF292522),
-        input: Color(0xFFFAF8F5), onPrimary: Colors.white,
-        outline: Color(0xFF9B9188), muted: Color(0xFF6D625A),
-        income: Color(0xFF216B55), expense: Color(0xFFB9363E),
-        warning: Color(0xFF80520C), success: Color(0xFF216B55),
+        primary: Color(0xFF174253), secondary: Color(0xFFB56B45), onSecondary: Colors.white,
+        background: Color(0xFFF2F3F1), surface: Color(0xFFFFFFFF),
+        surfaceContainer: Color(0xFFE4EBE8), text: Color(0xFF24363A),
+        input: Color(0xFFF8FAF8), onPrimary: Colors.white,
+        outline: Color(0xFFA7B8B2), muted: Color(0xFF657773),
+        income: Color(0xFF16836A), expense: Color(0xFFC94C55),
+        warning: Color(0xFFB7791F), success: Color(0xFF557D3E),
         brightness: Brightness.light,
       ),
       AppThemePreset.darkMode => const _AppThemePalette(
-        primary: Color(0xFFE6AD8D), secondary: Color(0xFFD4B4CC), onSecondary: Color(0xFF382638),
-        background: Color(0xFF171513), surface: Color(0xFF211E1B),
-        surfaceContainer: Color(0xFF302A25), text: Color(0xFFF1ECE6),
-        input: Color(0xFF29231F), onPrimary: Color(0xFF402719),
-        outline: Color(0xFF887D73), muted: Color(0xFFC2B7AC),
+        primary: Color(0xFF8AB9C8), secondary: Color(0xFFB56B45), onSecondary: Colors.white,
+        background: Color(0xFF10191C), surface: Color(0xFF182326),
+        surfaceContainer: Color(0xFF243337), text: Color(0xFFE8F0F1),
+        input: Color(0xFF1D2A2E), onPrimary: Color(0xFF102024),
+        outline: Color(0xFF53666B), muted: Color(0xFFAAB9BC),
         income: Color(0xFF81D6AE), expense: Color(0xFFFF8A8A),
         warning: Color(0xFFF2CC7D), success: Color(0xFF81D6AE),
         brightness: Brightness.dark,
       ),
     };
 
-    final activePrimary = accentColor ?? p.primary;
-    final activeOnPrimary = accentColor == null
-        ? p.onPrimary
-        : (accentColor.computeLuminance() > 0.42
-            ? const Color(0xFF172326)
-            : Colors.white);
+    // In dark mode use a lighter tonal variant of the selected swatch so
+    // primary controls remain visible against the deep neutral surfaces.
+    final selectedAccent = accentColor ?? p.primary;
+    final activePrimary = p.brightness == Brightness.dark
+        ? Color.lerp(selectedAccent, Colors.white, 0.28)!
+        : selectedAccent;
+    final activeOnPrimary = activePrimary.computeLuminance() > 0.42
+        ? const Color(0xFF172326)
+        : Colors.white;
+    final activePrimaryContainer = Color.lerp(
+      p.surface,
+      selectedAccent,
+      p.brightness == Brightness.dark ? 0.34 : 0.14,
+    )!;
+    final activeOnPrimaryContainer = p.brightness == Brightness.dark
+        ? Color.lerp(selectedAccent, Colors.white, 0.62)!
+        : selectedAccent;
 
     final baseScheme = ColorScheme.fromSeed(
       seedColor: activePrimary, brightness: p.brightness,
@@ -228,8 +239,14 @@ class AppTheme {
     final scheme = presetScheme.copyWith(
       primary: activePrimary,
       onPrimary: activeOnPrimary,
-      primaryContainer: Color.lerp(p.surface, activePrimary, 0.15)!,
-      onPrimaryContainer: activePrimary,
+      primaryContainer: activePrimaryContainer,
+      onPrimaryContainer: activeOnPrimaryContainer,
+      secondary: activePrimary,
+      onSecondary: activeOnPrimary,
+      secondaryContainer: activePrimaryContainer,
+      onSecondaryContainer: activeOnPrimaryContainer,
+      surfaceTint: activePrimary,
+      inversePrimary: selectedAccent,
     );
 
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));

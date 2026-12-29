@@ -388,6 +388,8 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                     onSubmitted: (_) => _finish(),
                     decoration: BottomSheet.fieldDecoration(context, InputDecoration(
                       labelText: appText(context, 'Username', 'صارف نام'),
+                      hintText: appText(context, 'Enter username', 'صارف نام درج کریں'),
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
                       prefixIcon: const Icon(Icons.person_outline_rounded),
                     )),
                   ),

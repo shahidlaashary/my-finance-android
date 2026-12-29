@@ -237,6 +237,7 @@ class LoansScreenState extends State<LoansScreen> {
   Future<void> _showRepaymentAttachments(int repaymentId) async {
     await BottomSheet.show<void>(
       context: context,
+      title: appText(context, 'Repayment Attachments', 'ادائیگی کی منسلک فائلیں'),
       isScrollControlled: true,
       useSafeArea: true,
       builder: (sheetContext) => SafeArea(

@@ -133,10 +133,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
       context: context,
       useSharedSurface: true,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: Colors.transparent,
       builder: (sheet) {
-        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
-        final height = MediaQuery.sizeOf(sheet).height;
         return Column(children: [
                 AppBottomSheet.header(
                   title: '${editing ? 'Edit' : 'Add'} $displayKind',

@@ -73,7 +73,8 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final formKey = GlobalKey<FormState>();
     final result = await BottomSheet.show<bool>(
       context: context,
-      useSharedSurface: true,
+      title: direction == 'sell' ? appText(context, 'Give / Sell on Installments', 'قسطوں پر دیں / فروخت کریں') : appText(context, 'Take / Buy on Installments', 'قسطوں پر لیں / خریدیں'),
+
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -82,11 +83,6 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BottomSheet.header(
-                        title: direction == 'sell' ? appText(context, 'Give / Sell on Installments', 'قسطوں پر دیں / فروخت کریں') : appText(context, 'Take / Buy on Installments', 'قسطوں پر لیں / خریدیں'),
-                        onClose: () => Navigator.pop(sheetContext, false),
-
-                      ),
               Flexible(
                 child: SingleChildScrollView(
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

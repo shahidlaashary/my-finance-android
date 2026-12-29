@@ -482,7 +482,7 @@ class _WalletsPageState extends State<WalletsPage> {
                       final excluded = (wallet['exclude_total'] as int) == 1;
 
                       return Card(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                         elevation: 0,
                         margin: EdgeInsets.zero,
                         clipBehavior: Clip.antiAlias,
@@ -571,7 +571,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                           maxLines: 1, textAlign: TextAlign.end,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontSize: 12,
-                                            fontWeight: FontWeight.w900, color: Colors.white,
+                                            fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.surface,
                                             letterSpacing: -0.2)),
                                       ),
                                       if (excluded) ...[
@@ -1519,7 +1519,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   Widget build(BuildContext context) => Scaffold(
     appBar:AppBar(
       title:Text(appText(context,'Manage Wallets','والٹس کا انتظام')),
-      backgroundColor:Colors.white,
+      backgroundColor:Theme.of(context).colorScheme.surface,
       foregroundColor:Theme.of(context).colorScheme.onSurface,
       bottom:TabBar(
         controller:_tabs,

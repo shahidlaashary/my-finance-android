@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
@@ -181,7 +181,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
   }
 
   InputDecoration decoration(String label, {IconData? icon, bool multiline = false}) {
-    return AppBottomSheet.fieldDecoration(context, InputDecoration(
+    return BottomSheet.fieldDecoration(context, InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon),
     ), multiline: multiline);
@@ -231,12 +231,12 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
   Future<void> _showRecurringOptions() async {
     const options = ['None', 'Daily', 'Weekly', 'Monthly', 'Yearly'];
 
-    final selected = await AppBottomSheet.show<String>(
+    final selected = await BottomSheet.show<String>(
       context: context,
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppBottomSheet.header(
+          BottomSheet.header(
             title: appText(context, "Recurring", "بار بار ہونے والا"),
             onClose: () => Navigator.pop(sheetContext),
             showDragHandle: true,
@@ -1014,29 +1014,29 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildDateTimeRecurringBox(),
-            SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
             if (isTransfer) ...[
               Row(
                 children: [
                   Expanded(child: _walletField()),
-                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                  SizedBox(width: BottomSheet.fieldHorizontalGap),
                   Expanded(child: _destinationWalletField()),
                 ],
               ),
-              SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              SizedBox(height: BottomSheet.fieldVerticalGap),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: AppBottomSheet.fieldHeight,
+                      height: BottomSheet.fieldHeight,
                       child: _amountField(),
                     ),
                   ),
-                  SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                  SizedBox(width: BottomSheet.fieldHorizontalGap),
                   Expanded(
                     child: SizedBox(
-                      height: AppBottomSheet.fieldHeight,
+                      height: BottomSheet.fieldHeight,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
@@ -1090,7 +1090,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                 ],
               ),
               if (transferFeeEnabled) ...[
-                SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                SizedBox(height: BottomSheet.fieldVerticalGap),
                 TextFormField(
                   controller: transferFeeController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1103,7 +1103,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
               if (selectedWallet != null &&
                   selectedDestinationWallet != null &&
                   selectedWallet!['currency'] != selectedDestinationWallet!['currency']) ...[
-                SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                SizedBox(height: BottomSheet.fieldVerticalGap),
                 TextFormField(
                   controller: destinationAmountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1113,33 +1113,33 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                   ),
                 ),
               ],
-              SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              SizedBox(height: BottomSheet.fieldVerticalGap),
               _descriptionField(),
-              SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              SizedBox(height: BottomSheet.fieldVerticalGap),
               _notesField(),
             ] else ...[
               foreignIncomeEnabled ? _walletAmountField() : _amountField(),
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              const SizedBox(height: BottomSheet.fieldVerticalGap),
               _descriptionField(),
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              const SizedBox(height: BottomSheet.fieldVerticalGap),
               _walletField(),
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              const SizedBox(height: BottomSheet.fieldVerticalGap),
               _categoryAndForeignToggleRow(),
               if (foreignIncomeEnabled) ...[
-                const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                const SizedBox(height: BottomSheet.fieldVerticalGap),
                 Row(
                   children: [
                     Expanded(child: _foreignCurrencyField()),
-                    const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+                    const SizedBox(width: BottomSheet.fieldHorizontalGap),
                     Expanded(child: _foreignAmountField()),
                   ],
                 ),
                 if (!_sameForeignWalletCurrency) ...[
-                  const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
                   _foreignRateField(),
                 ],
               ],
-              const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+              const SizedBox(height: BottomSheet.fieldVerticalGap),
               _notesField(),
             ],
             SizedBox(height: 20),

@@ -229,8 +229,12 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && _canHandleBack) _handleBack();
       },
-      child: Scaffold(
-      resizeToAvoidBottomInset: false,
+      child: ValueListenableBuilder<int>(
+        valueListenable: AppBottomSheet.activeSheetCount,
+        builder: (context, activeSheetCount, _) {
+          final sheetOpen = activeSheetCount > 0;
+          return Scaffold(
+      resizeToAvoidBottomInset: !sheetOpen,
       appBar: _activeTabCanPop ? null : SpaceAppBar(
         automaticallyImplyLeading: false,
         leading: (_canHandleCatalogBack || _canHandleAiMusicBack)
@@ -349,15 +353,17 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      body: MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
+      body: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          viewInsets: sheetOpen ? EdgeInsets.zero : MediaQuery.viewInsetsOf(context),
+        ),
         child: IndexedStack(
           index: _selectedTabIndex - 1,
           children: _tabOrder.map(_buildTabNavigator).toList(),
         ),
       ),
-      ),
+          );
+        },
       ),
     );
   }

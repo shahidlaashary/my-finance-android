@@ -761,7 +761,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
 
     return Form(
       key: formKey,
-      child: SingleChildScrollView(
+      child: AppBottomSheetScrollView(
         primary: false,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const ClampingScrollPhysics(),

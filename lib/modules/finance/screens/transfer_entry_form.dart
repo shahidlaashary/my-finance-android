@@ -458,7 +458,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
     return TextFormField(
       controller: descriptionController,
       maxLines: 1,
-      decoration: decoration('Description (Optional)', icon: Icons.description_outlined),
+      decoration: decoration('Description', icon: Icons.description_outlined),
     );
   }
 
@@ -466,7 +466,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
     return TextFormField(
       controller: noteController,
       maxLines: 2,
-      decoration: decoration('Notes (Optional)', icon: Icons.notes_rounded, multiline: true).copyWith(
+      decoration: decoration('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
         suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),

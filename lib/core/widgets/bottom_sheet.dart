@@ -121,9 +121,9 @@ abstract final class BottomSheet {
       enableDrag: true,
       showDragHandle: false,
       builder: (sheetContext) {
-        // Preserve the previously working AppFormSheet interaction pattern:
-        // animate the modal surface above the keyboard, without changing the
-        // underlying page's Scaffold or MediaQuery.
+        // Keep the underlying page's MediaQuery free of keyboard insets.
+        // Restore the real insets only inside this modal sheet so its content
+        // can resize and scroll independently of the background page.
         final media = MediaQuery.of(sheetContext);
         final actualViewInsets = _BottomSheetKeyboardData.of(sheetContext);
         final screenHeight = media.size.height;

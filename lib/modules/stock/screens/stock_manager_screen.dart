@@ -234,9 +234,6 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Form(
-        Flexible(
-          fit: FlexFit.loose,
-          child: Form(
             key: _formKey,
             child: AppBottomSheetScrollView(
               physics: const ClampingScrollPhysics(),
@@ -354,7 +351,6 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
               ],
             ),
           ),
-        ),
     );
   }
 }

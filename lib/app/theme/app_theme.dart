@@ -149,21 +149,21 @@ class AppTheme {
     final isDark = p.brightness == Brightness.dark;
     final background = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.20, 0.075).toColor()
-        : background;
+        : HSLColor.fromAHSL(1, accentTone.hue, 0.13, 0.975).toColor();
     final surface = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.22, 0.105).toColor()
-        : surface;
+        : HSLColor.fromAHSL(1, accentTone.hue, 0.10, 0.998).toColor();
     final surfaceContainer = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.24, 0.145).toColor()
-        : surfaceContainer;
+        : HSLColor.fromAHSL(1, accentTone.hue, 0.18, 0.935).toColor();
     final inputSurface = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.22, 0.125).toColor()
-        : p.input;
+        : HSLColor.fromAHSL(1, accentTone.hue, 0.09, 0.985).toColor();
     final outline = isDark
         ? HSLColor.fromAHSL(1, accentTone.hue, 0.18, 0.31).toColor()
-        : outline;
-    final text = isDark ? const Color(0xFFEAF1F2) : text;
-    final muted = isDark ? const Color(0xFFB0BEC1) : muted;
+        : HSLColor.fromAHSL(1, accentTone.hue, 0.18, 0.72).toColor();
+    final text = isDark ? const Color(0xFFEAF1F2) : const Color(0xFF263238);
+    final muted = isDark ? const Color(0xFFB0BEC1) : const Color(0xFF667579);
     final activePrimary = isDark
         ? Color.lerp(selectedAccent, Colors.white, 0.28)!
         : selectedAccent;
@@ -189,14 +189,14 @@ class AppTheme {
       onSurface: text,
       surfaceContainerLowest: isDark
           ? HSLColor.fromAHSL(1, accentTone.hue, 0.18, 0.09).toColor()
-          : baseScheme.surfaceContainerLowest,
+          : HSLColor.fromAHSL(1, accentTone.hue, 0.12, 0.965).toColor(),
       surfaceContainerLow: isDark
           ? HSLColor.fromAHSL(1, accentTone.hue, 0.21, 0.12).toColor()
-          : baseScheme.surfaceContainerLow,
+          : HSLColor.fromAHSL(1, accentTone.hue, 0.15, 0.95).toColor(),
       surfaceContainer: surfaceContainer,
       surfaceContainerHigh: isDark
           ? HSLColor.fromAHSL(1, accentTone.hue, 0.24, 0.17).toColor()
-          : baseScheme.surfaceContainerHigh,
+          : HSLColor.fromAHSL(1, accentTone.hue, 0.20, 0.92).toColor(),
       surfaceContainerHighest: isDark
           ? HSLColor.fromAHSL(1, accentTone.hue, 0.24, 0.19).toColor()
           : surfaceContainer,

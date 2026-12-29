@@ -1372,7 +1372,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   Future<void> _edit(Map<String, dynamic> wallet) async {
     final saved = await BottomSheet.show<bool>(
       context: context,
-      useSharedSurface: true,
+      title: 'Edit Wallet',
       builder: (_) => WalletFormDialog(wallet: wallet),
       backgroundColor: Theme.of(context).colorScheme.surface,
     );

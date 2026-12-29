@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -52,7 +52,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
+  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
   Map<String, dynamic>? get _wallet { for (final w in _wallets) { if (w['id'] == _walletId) return w; } return null; }
 
   Future<void> _createParty() async {
@@ -65,9 +65,9 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       builder: (dialogContext, setDialogState) => AlertDialog(
         title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: name, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
-          TextFormField(controller: phone, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
-          DropdownButtonFormField<String>(value: currency, decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
+          TextFormField(controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
+          TextFormField(controller: phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
+          DropdownButtonFormField<String>(value: currency, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
             items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
         ])),
@@ -164,7 +164,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         selected: {_type},
         onSelectionChanged: (v) => setState(() => _type = v.first),
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       DropdownButtonFormField<String>(
         value: _partyId?.toString(),
         isExpanded: true,
@@ -204,7 +204,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         },
         validator: (_) => _partyId == null ? appText(context, 'Select a party.', 'پارٹی منتخب کریں۔') : null,
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       TextFormField(
         controller: _amount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -214,13 +214,13 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
           return n == null || !n.isFinite || n <= 0 ? appText(context, 'Enter a valid amount.', 'درست رقم درج کریں۔') : null;
         },
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       TextFormField(
         controller: _description,
         maxLines: 1,
         decoration: _dec(appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'), icon: Icons.description_outlined),
       ),
-      const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں')),
@@ -243,7 +243,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         ),
       Row(children:[
         Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Lending date', 'قرض دینے کی تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), onTap: () => _pickDate(false))),
-        const SizedBox(width: AppBottomSheet.fieldHorizontalGap),
+        const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Due date', 'واپسی کی آخری تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
       ]),
       TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (Optional)', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(

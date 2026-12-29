@@ -100,11 +100,11 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TextFormField(controller: _name, decoration: _dec('Budget Name', Icons.pie_chart_outline),
+        BottomSheet.validatedTextFormField(context: context,controller: _name, decoration: _dec('Budget Name', Icons.pie_chart_outline),
           validator: (v) => v == null || v.trim().isEmpty ? 'Enter budget name' : null),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
-          Expanded(child: TextFormField(controller: _amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          Expanded(child: BottomSheet.validatedTextFormField(context: context,controller: _amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: _dec('Budget Limit', Icons.currency_exchange),
             validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid budget amount' : null; })),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),

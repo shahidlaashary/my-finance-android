@@ -808,7 +808,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     final screen = MediaQuery.sizeOf(context);
     final anchor = _pickerAnchorCenter(_walletIconPickerKey);
     final popupWidth = (screen.width - 32).clamp(220.0, 280.0).toDouble();
-    const popupHeight = 174.0;
+    const popupHeight = 190.0;
     final picked = await showDialog<int>(
       context: context,
       barrierDismissible: true,
@@ -1090,7 +1090,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                   child: InputDecorator(
                                     decoration: _fieldDecoration('Wallet Icon'),
                                     child: Row(children: [
-                                      Icon(selectedIcon, size: 19,
+                                      Icon(IconData(selectedIcon, fontFamily: 'MaterialIcons'), size: 19,
                                         color: Theme.of(context).colorScheme.primary),
                                       const Spacer(),
                                       const Icon(Icons.arrow_drop_down_rounded, size: 21),

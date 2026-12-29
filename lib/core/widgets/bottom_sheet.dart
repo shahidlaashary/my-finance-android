@@ -41,16 +41,8 @@ abstract final class BottomSheet {
     bool multiline = false,
   }) {
     final colors = Theme.of(context).colorScheme;
-    final sharedDecorationTheme = fieldDecorationTheme(context);
-    TextStyle? sharedTextStyle(TextStyle? override, TextStyle? shared) {
-      return shared?.copyWith(color: override?.color) ?? override;
-    }
     return decoration.copyWith(
       constraints: multiline ? fieldMultilineConstraints : fieldConstraints,
-      labelStyle: sharedTextStyle(decoration.labelStyle, sharedDecorationTheme.labelStyle),
-      floatingLabelStyle: sharedTextStyle(decoration.floatingLabelStyle, sharedDecorationTheme.floatingLabelStyle),
-      hintStyle: sharedTextStyle(decoration.hintStyle, sharedDecorationTheme.hintStyle),
-      helperStyle: sharedTextStyle(decoration.helperStyle, sharedDecorationTheme.helperStyle),
       isDense: true,
       contentPadding: fieldContentPadding,
       prefixIconConstraints: fieldPrefixIconConstraints,
@@ -76,15 +68,6 @@ abstract final class BottomSheet {
       contentPadding: fieldContentPadding,
       prefixIconConstraints: fieldPrefixIconConstraints,
       suffixIconConstraints: fieldSuffixIconConstraints,
-      labelStyle: theme.inputDecorationTheme.labelStyle ??
-          theme.textTheme.bodyMedium,
-      floatingLabelStyle:
-          theme.inputDecorationTheme.floatingLabelStyle ??
-              theme.textTheme.bodyMedium,
-      hintStyle: theme.inputDecorationTheme.hintStyle ??
-          theme.textTheme.bodyMedium,
-      helperStyle: theme.inputDecorationTheme.helperStyle ??
-          theme.textTheme.bodySmall,
       errorStyle: const TextStyle(height: 0, fontSize: 0),
       border: fieldBorder(colors.outline),
       enabledBorder: fieldBorder(colors.outline),

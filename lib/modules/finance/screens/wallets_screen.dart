@@ -213,7 +213,7 @@ class _WalletsPageState extends State<WalletsPage> {
     // Wallet ka form aik behtar bottom sheet mein kholta hai.
     final saved = await BottomSheet.show<bool>(
       context: context,
-      title: isEditing ? 'Edit Wallet' : 'Add Wallet',
+      title: wallet != null ? 'Edit Wallet' : 'Add Wallet',
       builder: (_) => WalletFormDialog(wallet: wallet),
       backgroundColor: Theme.of(context).colorScheme.surface,
     );

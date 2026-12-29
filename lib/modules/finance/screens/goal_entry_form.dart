@@ -109,11 +109,11 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TextFormField(controller: _name, decoration: _dec('Goal Name', Icons.flag_outlined),
+        BottomSheet.validatedTextFormField(context: context,controller: _name, decoration: _dec('Goal Name', Icons.flag_outlined),
           validator: (v) => v == null || v.trim().isEmpty ? 'Enter goal name' : null),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
-          Expanded(child: TextFormField(controller: _target, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          Expanded(child: BottomSheet.validatedTextFormField(context: context,controller: _target, keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: _dec('Target Amount', Icons.savings_outlined),
             validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid target amount' : null; })),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),

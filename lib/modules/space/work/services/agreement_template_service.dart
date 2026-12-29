@@ -206,6 +206,15 @@ Second Party Signature: {{second_party_sign}}
 Witness: {{witness_name}}''';
   }
 
+  static List<String> musicCategoryOrder({String language = 'English'}) {
+    final categories = <String>[];
+    for (final item in musicTemplateDefinitions) {
+      final category = item[language == 'Urdu' ? 'categoryUrdu' : 'category']!;
+      if (!categories.contains(category)) categories.add(category);
+    }
+    return categories;
+  }
+
   static String? musicCategoryForTitle(String title) {
     for (final item in musicTemplateDefinitions) {
       if (item['title'] == title) return item['category'];

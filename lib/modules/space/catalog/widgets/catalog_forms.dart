@@ -481,7 +481,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget _releaseTitleField() {
     return Padding(
       padding: EdgeInsets.zero,
-      child: BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,
+      child: BottomSheet.validatedTextFormField(context: context,
         context: context,
         controller: _name,
         textCapitalization: TextCapitalization.sentences,
@@ -503,7 +503,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       {bool required = false}) {
     return Padding(
       padding: EdgeInsets.zero,
-      child: BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
+      child: BottomSheet.validatedTextFormField(context: context,
         controller: controller,
         readOnly: true,
         onTap: () => _pickDate(controller),
@@ -530,7 +530,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     int lines = 1,
     TextInputType? keyboard,
   }) {
-    return BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
+    return BottomSheet.validatedTextFormField(context: context,
       controller: controller,
       maxLines: lines,
       keyboardType: keyboard,
@@ -559,7 +559,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     TextCapitalization capitalization = TextCapitalization.sentences,
     String? Function(String?)? validator,
   }) {
-    return BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
+    return BottomSheet.validatedTextFormField(context: context,
       controller: controller,
       maxLines: lines,
       keyboardType: keyboard,
@@ -1081,7 +1081,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       Padding(
         padding: EdgeInsets.zero,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 6, child: BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
+          Expanded(flex: 6, child: BottomSheet.validatedTextFormField(context: context,
             controller: _medleyCompositions[i]['title'],
             decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: 'Composition ${i + 1} title',

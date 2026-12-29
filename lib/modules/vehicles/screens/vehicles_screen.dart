@@ -278,7 +278,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent, elevation: 0,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
-        Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        Form(key: key, child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             TextFormField(controller: name, decoration: _decoration('Vehicle Name', Icons.directions_car_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter vehicle name' : null),
             SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -346,7 +346,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       title: record == null ? 'Add Fuel Entry' : 'Edit Fuel Entry',
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
-        Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        Form(key: key, child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             DropdownButtonFormField<int>(value: vehicleId, isExpanded: true, decoration: _decoration('Vehicle', Icons.directions_car_outlined),
               items: _vehicles.map((v) => DropdownMenuItem(value: v['id'] as int, child: Text(v['name'].toString()))).toList(),
@@ -421,7 +421,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       title: record == null ? 'Add Vehicle Expense' : 'Edit Vehicle Expense',
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
-        Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        Form(key: key, child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             DropdownButtonFormField<int>(value: vehicleId, isExpanded: true, decoration: _decoration('Vehicle', Icons.directions_car_outlined),
               items: _vehicles.map((v) => DropdownMenuItem(value: v['id'] as int, child: Text(v['name'].toString()))).toList(), onChanged: (v) { if (v != null) setSheet(() => vehicleId = v); }),
@@ -489,7 +489,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       title: reminder == null ? 'Add Service Reminder' : 'Edit Service Reminder',
       useSharedSurface: true, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
-        Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        Form(key: key, child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             DropdownButtonFormField<int>(value: vehicleId, isExpanded: true, decoration: _decoration('Vehicle', Icons.directions_car_outlined),
               items: _vehicles.map((v) => DropdownMenuItem(value: v['id'] as int, child: Text(v['name'].toString()))).toList(), onChanged: (v) { if (v != null) setSheet(() => vehicleId = v); }),

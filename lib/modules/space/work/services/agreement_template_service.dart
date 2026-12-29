@@ -145,33 +145,114 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     {'category':'Music Business','categoryUrdu':'موسیقی کاروبار','title':'Music Video Production Agreement','urduTitle':'میوزک ویڈیو پروڈکشن معاہدہ','purpose':'The Producer plans, films, edits and delivers the music video described in the approved creative brief.','purposeUrdu':'پروڈیوسر منظور شدہ تخلیقی بریف کے مطابق میوزک ویڈیو کی منصوبہ بندی، شوٹنگ، ایڈیٹنگ اور حوالگی کرے گا۔'},
   ];
 
+  static String _musicSpecificTerms(String title, bool urdu) {
+    const terms = <String, List<String>>{
+      'Artist Recording Agreement': [
+        'Recording commitment: list tracks, versions, session dates, delivery formats, approved budget and included revisions. Artist approval is required for material creative changes.\nMaster and performance rights: identify the master owner, exclusive/non-exclusive licence, permitted exploitation, term, territory and any re-recording restriction. No ownership transfers unless expressly stated.\nCredits and release: define billing, metadata, release approval, unused recordings and takedown procedure.',
+        'ریکارڈنگ کی ذمہ داری: گانوں، ورژنز، سیشن تاریخوں، ڈیلیوری فارمیٹ، بجٹ اور شامل نظرثانیوں کی تفصیل دیں۔ تخلیقی تبدیلی کے لیے فنکار کی منظوری ضروری ہوگی۔\nماسٹر اور پرفارمنس حقوق: ماسٹر کا مالک، خصوصی یا غیر خصوصی لائسنس، مجاز استعمال، مدت، علاقہ اور دوبارہ ریکارڈنگ کی پابندی واضح کریں۔ واضح شرط کے بغیر ملکیت منتقل نہیں ہوگی۔\nکریڈٹ اور ریلیز: کریڈٹ، میٹا ڈیٹا، ریلیز منظوری، غیر استعمال شدہ ریکارڈنگ اور ٹیک ڈاؤن کا طریقہ درج کریں۔'
+      ],
+      'Singer Agreement': [
+        'Performance: identify compositions, lyrics version, vocal parts, session dates, retakes and final files. Fee: state session fee, overtime/retake charges, payment milestones and any royalty/neighbouring-rights share. Consent: define recording, editing, reproduction, distribution, promotion, credit, term and territory; address synthetic voice/AI training separately.',
+        'پرفارمنس: کمپوزیشنز، بولوں کے ورژن، آواز کے حصے، سیشن تاریخیں، دوبارہ ریکارڈنگ اور حتمی فائلیں درج کریں۔ فیس: سیشن فیس، اضافی وقت، دوبارہ ریکارڈنگ، ادائیگی اور رائلٹی/متعلقہ حقوق کا حصہ واضح کریں۔ رضامندی: ریکارڈنگ، ایڈیٹنگ، نقل، تقسیم، تشہیر، کریڈٹ، مدت اور علاقہ طے کریں؛ مصنوعی آواز یا AI تربیت کی اجازت الگ واضح کریں۔'
+      ],
+      'Featured Artist Agreement': [
+        'Contribution and billing: identify the featured performance, approved edits, artist name, billing order, artwork and metadata. Compensation: specify feature fee, master royalty percentage, calculation base, deductions, statements and payment dates, including whether fee is recoupable. Clearances: each party clears material it supplies; define approved uses and release term.',
+        'شراکت اور کریڈٹ: مہمان پرفارمنس، منظور شدہ ایڈٹس، فنکار کا نام، کریڈٹ ترتیب، آرٹ ورک اور میٹا ڈیٹا درج کریں۔ معاوضہ: فیچر فیس، ماسٹر رائلٹی فیصد، حساب کی بنیاد، کٹوتیاں، گوشوارے اور ادائیگی کی تاریخیں لکھیں؛ فیس قابلِ واپسی ہے یا نہیں واضح کریں۔ اجازتیں: ہر فریق اپنے فراہم کردہ مواد کی اجازت حاصل کرے؛ استعمال اور ریلیز کی مدت طے کریں۔'
+      ],
+      'Music Producer Agreement': [
+        'Services: list composition, arrangement, sound design, recording, editing, mixing, mastering, stems, project files, revisions and deadlines. Compensation: set flat fee/advance, producer points, royalty base, recoupment and statements. Rights: identify beat/sample/master ownership, producer credit, permitted use and written sample clearances.',
+        'خدمات: کمپوزیشن، ارینجمنٹ، ساؤنڈ ڈیزائن، ریکارڈنگ، ایڈیٹنگ، مکسنگ، ماسٹرنگ، اسٹیمز، پروجیکٹ فائلز، نظرثانی اور آخری تاریخیں درج کریں۔ معاوضہ: فیس، ایڈوانس، پروڈیوسر پوائنٹس، رائلٹی کی بنیاد، ریکوپمنٹ اور گوشوارے طے کریں۔ حقوق: بیٹ، سیمپل اور ماسٹر کی ملکیت، کریڈٹ، استعمال اور سیمپل کی تحریری اجازت واضح کریں۔'
+      ],
+      'Beat Licensing Agreement': [
+        'Licence type: select non-exclusive lease, exclusive licence or assignment; identify beat/version and whether prior licences survive. Usage limits: specify streams, video views, performances, monetization, platforms, territory, term, edits and sublicensing. Restrictions: prohibit resale/redistribution of the beat file and unauthorized Content ID registration; state stems, credit, upgrade fees and expiry/takedown rules.',
+        'لائسنس کی قسم: غیر خصوصی لیز، خصوصی لائسنس یا حقوق کی منتقلی میں سے ایک منتخب کریں؛ بیٹ/ورژن اور سابقہ لائسنس کی حیثیت درج کریں۔ استعمال کی حد: اسٹریمز، ویڈیو ویوز، پرفارمنس، مونیٹائزیشن، پلیٹ فارمز، علاقہ، مدت، ایڈٹس اور سب لائسنس واضح کریں۔ پابندیاں: بیٹ فائل کی دوبارہ فروخت/تقسیم اور غیر مجاز Content ID رجسٹریشن ممنوع کریں؛ اسٹیمز، کریڈٹ، اپ گریڈ فیس اور اختتام درج کریں۔'
+      ],
+      'Studio Recording Agreement': [
+        'Booking: specify rooms, engineer, equipment, session hours, dates and included services. Fees: state deposit, hourly/day rate, overtime, rescheduling, cancellation, damage and payment terms. Materials: define recording/project-file delivery, backup, retention and collection deadlines; studio services alone do not transfer music ownership.',
+        'بکنگ: رومز، انجینئر، آلات، سیشن اوقات، تاریخیں اور شامل خدمات درج کریں۔ فیس: ایڈوانس، فی گھنٹہ/دن شرح، اضافی وقت، تاریخ کی تبدیلی، منسوخی، نقصان اور ادائیگی طے کریں۔ مواد: ریکارڈنگ/پروجیکٹ فائلز کی حوالگی، بیک اپ، محفوظ رکھنے اور وصولی کی مدت لکھیں؛ اسٹوڈیو سروس سے موسیقی کی ملکیت منتقل نہیں ہوگی۔'
+      ],
+      'Master Recording Ownership Agreement': [
+        'Master schedule: list each master, version, ISRC and each owner’s percentage; shares must total 100%. Separate master ownership from composition/publishing. Control: define release, licensing, edits, sync, takedown, distribution and Content ID approval authority. Income: define receipts, costs, recoupment, statements, audit, payments and transfer/sale of an owner share.',
+        'ماسٹر فہرست: ہر ماسٹر، ورژن، ISRC اور ہر مالک کا فیصد درج کریں؛ حصص 100 فیصد ہوں۔ ماسٹر ملکیت کو کمپوزیشن/پبلشنگ سے الگ رکھیں۔ کنٹرول: ریلیز، لائسنس، ایڈٹ، سنک، ٹیک ڈاؤن، ڈسٹری بیوشن اور Content ID منظوری کا اختیار طے کریں۔ آمدنی: وصولی، اخراجات، ریکوپمنٹ، گوشوارے، آڈٹ، ادائیگی اور حصے کی منتقلی/فروخت درج کریں۔'
+      ],
+      'Music Copyright Assignment Agreement': [
+        'Assigned work: identify each composition, lyrics, recording and exact rights assigned; state full/limited, exclusive/non-exclusive, territory and legal term. Consideration: record price, payment condition and effective date. Warranties: disclose co-writers, prior licences, publishers, samples and encumbrances; define accrued royalties and further-assurance documents.',
+        'منتقل شدہ کام: ہر کمپوزیشن، بول، ریکارڈنگ اور منتقل ہونے والے حقوق کی شناخت کریں؛ مکمل/محدود، خصوصی/غیر خصوصی، علاقہ اور قانونی مدت لکھیں۔ معاوضہ: قیمت، ادائیگی کی شرط اور مؤثر تاریخ درج کریں۔ ضمانتیں: شریک مصنفین، سابقہ لائسنس، پبلشرز، سیمپلز اور پابندیاں ظاہر کریں؛ پہلے سے حاصل رائلٹی اور اضافی دستاویزات کا طریقہ طے کریں۔'
+      ],
+      'Music Publishing Agreement': [
+        'Works and appointment: attach compositions, writers, shares and work identifiers. State administration-only, co-publishing or assignment; territory and term. Administration: define registration, collection, licensing, sync approval, sub-publishing and adaptations. Income: specify writer/publisher shares, fees, deductions, statements, audit, direct collections and reversion after expiry.',
+        'کام اور تقرری: کمپوزیشنز، مصنفین، حصص اور ورک شناخت کی فہرست منسلک کریں۔ صرف ایڈمنسٹریشن، کو پبلشنگ یا منتقلی میں سے نوعیت، علاقہ اور مدت واضح کریں۔ انتظام: رجسٹریشن، وصولی، لائسنس، سنک منظوری، سب پبلشنگ اور ترمیمات طے کریں۔ آمدنی: رائٹر/پبلشر حصے، فیس، کٹوتیاں، گوشوارے، آڈٹ، براہِ راست وصولی اور مدت ختم ہونے پر حقوق واپسی درج کریں۔'
+      ],
+      'Music Rights Licensing Agreement': [
+        'Licensed rights: identify composition, lyrics, master, performance, artwork/video and permitted sync, reproduction, distribution or public-performance uses. Limits: specify exclusive status, purpose, media, platforms, territory, term, number of uses, edits and sublicensing. Fees/enforcement: set fee/royalty, reporting, audit, credit, takedown and infringement notice; licensee receives no ownership.',
+        'لائسنس یافتہ حقوق: کمپوزیشن، بول، ماسٹر، پرفارمنس، آرٹ ورک/ویڈیو اور سنک، نقل، تقسیم یا عوامی پرفارمنس کے مجاز استعمال درج کریں۔ حدود: خصوصی حیثیت، مقصد، میڈیا، پلیٹ فارمز، علاقہ، مدت، استعمال کی تعداد، ایڈٹس اور سب لائسنس واضح کریں۔ فیس/نفاذ: فیس یا رائلٹی، رپورٹنگ، آڈٹ، کریڈٹ، ٹیک ڈاؤن اور خلاف ورزی کی اطلاع طے کریں؛ لائسنس لینے والے کو ملکیت نہیں ملے گی۔'
+      ],
+      'Digital Music Distribution Agreement': [
+        'Delivery: define platforms, territories, release dates, audio formats, metadata, artwork, ISRC/UPC responsibility and correction/rejection process. Monetization/Content ID: expressly state audio/video monetization, YouTube Content ID administration, user-upload claims, channel whitelisting and claim release; exclude non-exclusive or undocumented rights and duplicate references. Accounting/exit: set commission, deductions, reserves, statements, payout threshold, audit, takedown, catalog transfer and final accounting.',
+        'ڈیلیوری: پلیٹ فارمز، علاقے، ریلیز تاریخیں، آڈیو فارمیٹس، میٹا ڈیٹا، آرٹ ورک، ISRC/UPC کی ذمہ داری اور درستگی/مسترد کرنے کا عمل طے کریں۔ مونیٹائزیشن/Content ID: آڈیو/ویڈیو مونیٹائزیشن، YouTube Content ID انتظام، صارف اپ لوڈ کلیمز، چینل وائٹ لسٹنگ اور کلیم ریلیز واضح کریں؛ غیر خصوصی یا غیر دستاویزی حقوق اور متضاد ریفرنسز خارج ہوں گے۔ حساب/اختتام: کمیشن، کٹوتیاں، ریزرو، گوشوارے، ادائیگی حد، آڈٹ، ٹیک ڈاؤن، کیٹلاگ منتقلی اور آخری حساب درج کریں۔'
+      ],
+      'Record Label Agreement': [
+        'Recording commitment: specify album/single options, delivery standards, deadlines, budget, advances and recoupable costs; define label release commitment. Masters: state ownership or exclusive licence, term, territory, exploitation, re-recording limits and reversion; composition rights remain separate unless stated. Royalties: define rate/base, deductions, reserves, recoupment waterfall, cross-collateralization, statements, audit, marketing approvals and termination.',
+        'ریکارڈنگ ذمہ داری: البم/سنگل آپشنز، ڈیلیوری معیار، آخری تاریخ، بجٹ، ایڈوانس اور قابلِ واپسی اخراجات درج کریں؛ لیبل کی ریلیز ذمہ داری واضح کریں۔ ماسٹرز: ملکیت یا خصوصی لائسنس، مدت، علاقہ، تجارتی استعمال، دوبارہ ریکارڈنگ پابندی اور حقوق واپسی لکھیں؛ کمپوزیشن حقوق الگ رہیں گے۔ رائلٹی: شرح/بنیاد، کٹوتیاں، ریزرو، ریکوپمنٹ، کراس کولیٹرلائزیشن، گوشوارے، آڈٹ، مارکیٹنگ منظوری اور اختتام طے کریں۔'
+      ],
+      'Revenue Sharing Agreement': [
+        'Revenue pool: identify releases, platforms and income streams included/excluded. Calculation: define gross receipts, taxes, platform/distributor fees, refunds, approved expenses and recoupment order. Shares: list every participant and percentage; total must equal 100% of the defined pool. Reporting: set statement periods, currency, payment threshold/date, audit, dispute window and correction of underpayments.',
+        'آمدنی کا دائرہ: شامل/خارج ریلیزز، پلیٹ فارمز اور آمدنی کی اقسام درج کریں۔ حساب: مجموعی وصولی، ٹیکس، پلیٹ فارم/ڈسٹری بیوٹر فیس، ریفنڈ، منظور شدہ اخراجات اور ریکوپمنٹ کی ترتیب واضح کریں۔ حصص: ہر شریک اور فیصد درج کریں؛ مجموعہ 100 فیصد ہو۔ رپورٹنگ: گوشواروں کی مدت، کرنسی، ادائیگی حد/تاریخ، آڈٹ، اعتراض کی مدت اور کم ادائیگی کی درستگی طے کریں۔'
+      ],
+      'Collaboration Agreement': [
+        'Contributions: list each collaborator’s role, lyrics, composition, beat, performance, production and delivery obligations. Ownership/decisions: record separate composition and master shares, writer splits, credits, sample clearances and approval process for licensing, edits, release and takedown. Costs/exit: define budget contributions, expense approval, revenue, recoupment, statements, withdrawal, replacement and unfinished material.',
+        'شراکت: ہر شریک کا کردار، بول، کمپوزیشن، بیٹ، پرفارمنس، پروڈکشن اور ڈیلیوری ذمہ داری درج کریں۔ ملکیت/فیصلے: کمپوزیشن اور ماسٹر کے الگ حصص، رائٹر اسپلٹس، کریڈٹ، سیمپل اجازت اور لائسنس، ایڈٹ، ریلیز اور ٹیک ڈاؤن کی منظوری طے کریں۔ اخراجات/اختتام: بجٹ، اخراجات منظوری، آمدنی، ریکوپمنٹ، گوشوارے، علیحدگی، متبادل شریک اور نامکمل مواد کا طریقہ لکھیں۔'
+      ],
+      'Songwriting Split Sheet': [
+        'Composition: identify song title/version, writers and work identifier. This sheet covers composition only, not the sound recording. Writer table: list legal/professional name, publisher, PRO/CMO, IPI/CAE and exact share for every writer; writer shares must total exactly 100%. Publisher shares must be listed separately. All writers confirm samples/interpolations disclosure; changes require written approval of all affected writers.',
+        'کمپوزیشن: گانے کا نام/ورژن، مصنفین اور ورک شناخت درج کریں۔ یہ شیٹ صرف کمپوزیشن کے لیے ہے، ساؤنڈ ریکارڈنگ کے لیے نہیں۔ رائٹر جدول: ہر مصنف کا قانونی/پیشہ ورانہ نام، پبلشر، PRO/CMO، IPI/CAE اور درست حصہ درج کریں؛ رائٹر حصص کا مجموعہ لازماً 100 فیصد ہو۔ پبلشر حصص الگ درج ہوں۔ تمام مصنفین سیمپلز/انٹرپولیشن ظاہر کریں؛ تبدیلی کے لیے متاثرہ تمام مصنفین کی تحریری منظوری ضروری ہے۔'
+      ],
+      'Artist Management Agreement': [
+        'Appointment: define services, territory, exclusivity, term and decisions requiring Artist approval. Manager cannot bind Artist without written authority. Commission: state percentage and precise income base; list exclusions (pre-existing deals, taxes, touring/recording costs, third-party commissions) and any post-term sunset. Accounting/conflicts: require statements, expense approval, disclosure of conflicts/no hidden commissions and return of accounts/property on termination.',
+        'تقرری: خدمات، علاقہ، خصوصی حیثیت، مدت اور فنکار کی منظوری والے فیصلے طے کریں۔ تحریری اختیار کے بغیر مینیجر فنکار کو پابند نہیں کر سکتا۔ کمیشن: فیصد اور آمدنی کی بنیاد درج کریں؛ پہلے سے موجود معاہدے، ٹیکس، ٹور/ریکارڈنگ اخراجات، تیسرے فریق کمیشن اور بعد از اختتام کمیشن کے استثنا واضح کریں۔ حساب/مفادات: گوشوارے، اخراجات منظوری، مفادات کا انکشاف، خفیہ کمیشن کی ممانعت اور اختتام پر اکاؤنٹس/جائیداد کی واپسی طے کریں۔'
+      ],
+      'Music Promotion Agreement': [
+        'Campaign: identify release, audience, territories, platforms, dates, deliverables, posting schedule, ad spend and reporting metrics. Compliance: prohibit fake streams, followers, views, comments and deceptive playlist placement; require platform-compliant methods. No guarantee: no fixed streams, followers, virality, playlist placement or revenue is promised. Define fee/refunds, proof of work, reports, account access and removal of access after campaign.',
+        'مہم: ریلیز، سامعین، علاقے، پلیٹ فارمز، تاریخیں، ڈیلیوری، پوسٹنگ شیڈول، اشتہاری بجٹ اور رپورٹنگ میٹرکس درج کریں۔ پابندی: جعلی اسٹریمز، فالوورز، ویوز، کمنٹس اور دھوکہ دہ پلے لسٹ پلیسمنٹ ممنوع؛ پلیٹ فارم کے مطابق طریقے لازم ہوں گے۔ عدم ضمانت: اسٹریمز، فالوورز، وائرل ہونے، پلے لسٹ یا آمدنی کی ضمانت نہیں۔ فیس/ریفنڈ، کام کا ثبوت، رپورٹ، اکاؤنٹ رسائی اور مہم کے بعد رسائی ختم کرنے کا طریقہ لکھیں۔'
+      ],
+      'Music Video Production Agreement': [
+        'Creative brief: attach treatment, script, storyboard, locations, cast, crew, shooting days and approved budget. Deliverables: define formats, aspect ratios, edits, captions, thumbnails, raw footage/project files, deadlines, revisions and acceptance period. Rights/releases: state ownership/licence of finished video, footage, performances, artwork and music synchronization; producer obtains cast/crew/location and third-party clearances. Set credits, portfolio use, reshoots and cancellation.',
+        'تخلیقی بریف: ٹریٹمنٹ، اسکرپٹ، اسٹوری بورڈ، مقامات، کاسٹ، عملہ، شوٹنگ دن اور بجٹ منسلک کریں۔ ڈیلیوری: فارمیٹس، پہلو تناسب، ایڈٹس، کیپشنز، تھمب نیلز، خام فوٹیج/پروجیکٹ فائلز، آخری تاریخ، نظرثانی اور منظوری کی مدت طے کریں۔ حقوق/اجازتیں: تیار ویڈیو، فوٹیج، پرفارمنس، آرٹ ورک اور موسیقی سنک کی ملکیت/لائسنس لکھیں؛ پروڈیوسر کاسٹ، عملے، مقام اور تیسرے فریق کی اجازت لے گا۔ کریڈٹ، پورٹ فولیو استعمال، دوبارہ شوٹنگ اور منسوخی طے کریں۔'
+      ],
+    };
+    final pair = terms[title];
+    return pair == null ? '' : pair[urdu ? 1 : 0];
+  }
+
   static String _musicTemplateBody(Map<String, String> item, String language) {
     final urdu = language == 'Urdu';
     final title = item[urdu ? 'urduTitle' : 'title']!;
     final purpose = item[urdu ? 'purposeUrdu' : 'purpose']!;
+    final clauses = _musicSpecificTerms(item['title']!, urdu);
     if (urdu) {
       return '''1. فریقین اور مقصد
 فریق اول: {{first_party}}
 فریق دوم: {{second_party}}
-معاہدے کا مقصد: $purpose
+معاہدہ: $title
+مقصد: $purpose
 
-2. کام اور ذمہ داریاں
-فریقین درج ذیل معاملات اور ذمہ داریوں پر متفق ہیں: معاوضہ، خدمات، فراہم کردہ مواد، منظوریوں، کریڈٹ اور ڈیلیوری کی تفصیل تحریری طور پر درج کی جائے گی۔ ہر فریق مطلوبہ معلومات اور اجازتیں بروقت فراہم کرے گا۔
+2. معاہدے کی مخصوص شرائط
+$clauses
 
-3. معاوضہ اور حسابات
-فیس، ایڈوانس، رائلٹی، آمدنی کی تقسیم، قابلِ اجازت اخراجات اور ادائیگی کی تاریخیں فریقین واضح طور پر درج کریں گے۔ متعلقہ فریق درست حسابات اور گوشوارے فراہم کرے گا۔
+3. خدمات، ذمہ داریاں اور منظوری
+فریقین خدمات، ڈیلیوری، ذمہ داریوں، منظوری کے مجاز افراد، کریڈٹ اور شیڈول درج کریں گے۔ اضافی کام یا بنیادی تبدیلی تحریری منظوری کے بغیر لازم نہیں ہوگی۔
 
-4. حقوق، اجازتیں اور ضمانتیں
-ہر فریق صرف وہی حقوق دے گا جن کا وہ مالک ہو یا دینے کا مجاز ہو۔ واضح طور پر منتقل نہ کیے گئے تمام حقوق اصل مالک کے پاس رہیں گے۔ کوئی خصوصی حق صرف اسی صورت میں ہوگا جب اسے اس معاہدے میں واضح طور پر درج کیا گیا ہو۔ فریقین تیسرے فریق کے حقوق اور ضروری اجازتوں کا احترام کریں گے۔
+4. معاوضہ، رائلٹی اور حسابات
+فیس، ایڈوانس، رائلٹی، آمدنی کی تقسیم، قابلِ اجازت کٹوتیاں، ریکوپمنٹ، گوشواروں کی مدت اور ادائیگی کی تاریخیں واضح درج کریں۔ حساب رکھنے والا فریق درست ریکارڈ اور ثبوت فراہم کرے گا۔
 
-5. مدت اور علاقہ
-یہ معاہدہ {{agreement_date}} سے {{term_years}} سال تک {{territory}} میں مؤثر ہوگا، الا یہ کہ فریقین تحریری طور پر مختلف مدت یا علاقہ طے کریں۔
+5. حقوق، اجازتیں اور ضمانتیں
+ہر فریق صرف وہ حقوق دے گا جن کا وہ مالک ہو یا دینے کا مجاز ہو۔ واضح طور پر منتقل یا لائسنس نہ کیے گئے حقوق اصل مالک کے پاس رہیں گے۔ خصوصی حیثیت صرف واضح تحریری شرط سے ہوگی۔ سیمپلز، پرفارمنس، آرٹ ورک اور تیسرے فریق مواد کی ضروری اجازتیں حاصل کرنا فراہم کنندہ کی ذمہ داری ہوگی۔
 
-6. رازداری، خلاف ورزی اور خاتمہ
-فریقین غیر عوامی کاروباری معلومات خفیہ رکھیں گے۔ مادی خلاف ورزی پر متاثرہ فریق تحریری نوٹس دے کر اصلاح کا مناسب موقع دے گا۔ عدم اصلاح کی صورت میں قابلِ اطلاق قانون کے مطابق معاہدہ ختم کیا جا سکتا ہے۔
+6. مدت، علاقہ اور اختتام
+یہ معاہدہ {{agreement_date}} سے {{term_years}} سال تک {{territory}} میں مؤثر ہوگا۔ مادی خلاف ورزی پر تحریری نوٹس اور اصلاح کا مناسب موقع دیا جائے گا۔ اختتام پر واجب الادا رقم، جاری لائسنس، مواد کی واپسی/ٹیک ڈاؤن اور آخری حساب درج ہوگا۔
 
-7. تنازعات اور مکمل معاہدہ
-فریقین پہلے باہمی گفت و شنید سے تنازع حل کرنے کی کوشش کریں گے۔ قابلِ اطلاق قانون اور مجاز فورم: {{territory}} / فریقین کی تحریری تعیین۔ تبدیلی صرف فریقین کے دستخط شدہ تحریری معاہدے سے ہوگی۔
+7. رازداری، تنازعات اور مکمل معاہدہ
+فریقین غیر عوامی کاروباری معلومات خفیہ رکھیں گے۔ تنازع پہلے باہمی گفت و شنید سے حل کرنے کی کوشش ہوگی۔ قابلِ اطلاق قانون اور مجاز فورم درج کریں؛ تبدیلی صرف دستخط شدہ تحریری معاہدے سے ہوگی۔
 
 فریق اول کے دستخط: {{first_party_sign}}
 فریق دوم کے دستخط: {{second_party_sign}}
@@ -183,23 +264,23 @@ Second Party: {{second_party}}
 Agreement: $title
 Purpose: $purpose
 
-2. Scope, Services & Responsibilities
-The parties shall record the agreed services, deliverables, approvals, credits, responsibilities and delivery requirements in writing. Each party shall provide the information and permissions reasonably required for performance.
+2. Agreement-Specific Clauses
+$clauses
 
-3. Fees, Royalties & Accounting
-All fees, advances, royalties, revenue shares, permitted deductions and payment dates shall be expressly recorded by the parties. The accounting party shall maintain accurate records and provide statements at the agreed intervals.
+3. Services, Responsibilities & Approvals
+Specify services, deliverables, responsibilities, authorized approvers, credits and timelines. Additional work or material changes require written approval.
 
-4. Rights, Permissions & Warranties
-Each party grants only rights it owns or is authorized to grant. All rights not expressly assigned or licensed remain with their original owner. No grant is exclusive unless this agreement expressly says so. Each party shall respect third-party rights and obtain required permissions.
+4. Fees, Royalties & Accounting
+Record fees, advances, royalties, revenue shares, permitted deductions, recoupment, statement periods and payment dates. The accounting party shall keep accurate records and supporting evidence.
 
-5. Term & Territory
-This agreement takes effect on {{agreement_date}} and continues for {{term_years}} years in {{territory}}, unless the parties expressly agree otherwise in writing.
+5. Rights, Permissions & Warranties
+Each party grants only rights it owns or is authorized to grant. Rights not expressly assigned or licensed remain with their original owner. Exclusivity applies only when expressly stated in writing. The party supplying samples, performances, artwork or third-party material is responsible for obtaining required clearances.
 
-6. Confidentiality, Breach & Termination
-Each party shall protect non-public business information. For a material breach, the affected party shall give written notice and a reasonable opportunity to remedy it. If not remedied, this agreement may be terminated subject to applicable law.
+6. Term, Territory & Termination
+This agreement takes effect on {{agreement_date}} for {{term_years}} years in {{territory}}. A material breach requires written notice and a reasonable opportunity to remedy. Specify outstanding payments, surviving licences, return/takedown of materials and final accounting on termination.
 
-7. Disputes & Entire Agreement
-The parties shall first attempt to resolve disputes through good-faith discussion. Applicable law and competent forum: {{territory}} / as separately agreed in writing. Changes must be in writing and signed by both parties.
+7. Confidentiality, Disputes & Entire Agreement
+Each party shall protect non-public business information. Disputes shall first be addressed through good-faith discussion. Specify governing law and competent forum. Amendments must be in writing and signed by both parties.
 
 First Party Signature: {{first_party_sign}}
 Second Party Signature: {{second_party_sign}}
@@ -233,7 +314,7 @@ Witness: {{witness_name}}''';
         final title = item[language == 'Urdu' ? 'urduTitle' : 'title']!;
         if (excludedTitles.contains(title.toLowerCase())) continue;
         final existing = await db.query(
-          'agreement_templates', columns: ['id'],
+          'agreement_templates', columns: ['id', 'is_default'],
           where: 'title = ? COLLATE NOCASE AND language = ?',
           whereArgs: [title, language], limit: 1,
         );
@@ -243,6 +324,11 @@ Witness: {{witness_name}}''';
             'language': language, 'is_default': 1,
             'created_at': now, 'updated_at': now,
           });
+        } else if ((existing.first['is_default'] as int? ?? 0) == 1) {
+          await db.update('agreement_templates', {
+            'body': _musicTemplateBody(item, language),
+            'updated_at': now,
+          }, where: 'id = ?', whereArgs: [existing.first['id']]);
         }
       }
     }
@@ -413,7 +499,7 @@ Witness: {{witness_name}}''';
       await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
     }
     await db.update('agreement_templates', {
-      'title': cleanTitle, 'body': cleanBody, 'language': language, 'updated_at': now,
+      'title': cleanTitle, 'body': cleanBody, 'language': language, 'is_default': 0, 'updated_at': now,
     }, where: 'id = ?', whereArgs: [id]);
     return id;
   }

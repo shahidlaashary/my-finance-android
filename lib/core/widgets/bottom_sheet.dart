@@ -180,7 +180,7 @@ abstract final class BottomSheet {
               : decoration.focusedBorder,
         );
         return DropdownButtonFormField<T>(
-          value: fieldState.value,
+          value: hasError ? null : fieldState.value,
           items: items,
           isExpanded: isExpanded,
           enabled: enabled,

@@ -106,7 +106,6 @@ abstract final class AppBottomSheet {
     Clip? clipBehavior,
     BoxConstraints? constraints,
     String? barrierLabel,
-    bool manageKeyboardInsets = true,
     bool useSharedSurface = false,
     bool isScrollControlled = true,
     bool useSafeArea = true,
@@ -153,12 +152,6 @@ abstract final class AppBottomSheet {
           ),
           child: content,
         );
-        if (!manageKeyboardInsets) {
-          content = MediaQuery(
-            data: media.copyWith(viewInsets: EdgeInsets.zero),
-            child: content,
-          );
-        }
         content = ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: content,

@@ -401,8 +401,10 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
   }
 
   void _showAddMenu() {
-    BottomSheet.show(context: context, builder: (ctx) => SafeArea(child: Column(
+    BottomSheet.show(
+      context: context,
       title: appText(context, 'Create Installment Plan', 'قسطوں کا منصوبہ بنائیں'),
+      builder: (ctx) => SafeArea(child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         

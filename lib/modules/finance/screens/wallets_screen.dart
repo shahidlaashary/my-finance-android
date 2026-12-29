@@ -1172,7 +1172,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                   child: InputDecorator(
                                     decoration: _fieldDecoration('Wallet Icon'),
                                     child: Row(children: [
-                                      Icon(IconData(selectedIcon, fontFamily: 'MaterialIcons'), size: 19,
+                                      Icon(FinanceIconResolver.fromCodePoint(selectedIcon), size: 19,
                                         color: Theme.of(context).colorScheme.primary),
                                       const Spacer(),
                                       const Icon(Icons.arrow_drop_down_rounded, size: 21),

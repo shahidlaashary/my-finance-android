@@ -92,13 +92,13 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                app_bottom_sheet.BottomSheet.validatedTextFormField(context: context,
+                                app_bottom_sheet.app_bottom_sheet.BottomSheet.validatedTextFormField(context: context,
                                   controller: item,
                                   decoration: app_bottom_sheet.BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Item / Product name *', 'آئٹم / پروڈکٹ کا نام *'))),
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,
                                 ),
                                 const SizedBox(height: app_bottom_sheet.BottomSheet.fieldVerticalGap),
-                                BottomSheet.validatedTextFormField(context: context,
+                                app_bottom_sheet.BottomSheet.validatedTextFormField(context: context,
                                   controller: party,
                                   decoration: app_bottom_sheet.BottomSheet.fieldDecoration(context, InputDecoration(labelText: direction == 'sell' ? appText(context, 'Customer name *', 'گاہک کا نام *') : appText(context, 'Seller name *', 'فروخت کنندہ کا نام *'))),
                                   validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Required', 'ضروری ہے') : null,

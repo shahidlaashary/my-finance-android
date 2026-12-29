@@ -768,7 +768,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(6),
                         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                       ),
                       child: Row(

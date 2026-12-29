@@ -534,16 +534,12 @@ class _ManagePartiesState extends State<ManageParties> {
     if (!mounted) return;
     await BottomSheet.show<void>(
       context: context,
-      isScrollControlled: true,
+      title: '${party['name']} • Ledger',
       builder: (sheetContext) => SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BottomSheet.header(
-              title: '${party['name']} • Ledger',
-              onClose: () => Navigator.pop(sheetContext),
-            ),
             if (loans.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),

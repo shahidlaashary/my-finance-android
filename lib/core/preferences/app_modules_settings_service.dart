@@ -21,7 +21,7 @@ class AppModulesSettingsService {
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
   static const List<AppModuleDefinition> modules = [
-    AppModuleDefinition(id: 'my_space', title: 'Workspace', subtitle: 'Manage agreements and documents in one place', icon: Icons.folder_special_outlined),
+    AppModuleDefinition(id: 'workspace', title: 'Workspace', subtitle: 'Manage agreements and documents in one place', icon: Icons.folder_special_outlined),
     AppModuleDefinition(id: 'properties_manager', title: 'Properties Manager', subtitle: 'Manage properties, tenants, contracts and documents', icon: Icons.home_work_outlined),
     AppModuleDefinition(id: 'staff_manager', title: 'Staff Manager', subtitle: 'Manage staff details and related records', icon: Icons.badge_outlined),
     AppModuleDefinition(id: 'stock_manager', title: 'Stock Manager', subtitle: 'Track inventory, purchases and stock levels', icon: Icons.inventory_2_outlined),
@@ -38,7 +38,7 @@ class AppModulesSettingsService {
     final preferences = await SharedPreferences.getInstance();
     return {
       for (final module in modules)
-        module.id: preferences.getBool(_key(module.id)) ?? module.id == 'my_space',
+        module.id: preferences.getBool(_key(module.id)) ?? module.id == 'workspace',
     };
   }
 

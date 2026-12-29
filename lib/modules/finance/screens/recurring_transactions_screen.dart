@@ -928,10 +928,6 @@ class _RecurringTransactionDialogState
   Widget build(BuildContext context) {
     final categories = _availableCategories;
     return Column(children: [
-        BottomSheet.header(
-          title: widget.existing == null ? appText(context, 'Add Schedule', 'Add Schedule') : appText(context, 'Edit Schedule', 'Edit Schedule'),
-          onClose: _saving ? null : () => Navigator.pop(context, false),
-        ),
         
         Expanded(child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 18, AppPagePadding.defaultHorizontal, 20), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SegmentedButton<String>(segments: [ButtonSegment(value: 'income', label: Text(appText(context, "Income", "Income"))), ButtonSegment(value: 'expense', label: Text(appText(context, "Expense", "Expense"))), ButtonSegment(value: 'transfer', label: Text(appText(context, "Transfer", "Transfer")))], selected: {_type}, onSelectionChanged: _saving ? null : (value) => setState(() { _type = value.first; _category = null; _toWalletId = null; })),

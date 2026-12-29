@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -123,7 +123,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
         : '${releaseType[0].toUpperCase()}${releaseType.substring(1)}';
     final tracks = await service.releaseTracks(id);
     if (!mounted) return;
-    AppBottomSheet.show<void>(
+    BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -131,7 +131,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: release['title'].toString(),
               onClose: () => Navigator.pop(sheetContext),
             ),
@@ -408,7 +408,7 @@ extension ReleaseTakedown on CatalogSectionState {
     var requests = await service.releaseTakedownRequests(releaseId);
     if (!mounted) return;
 
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -416,7 +416,7 @@ extension ReleaseTakedown on CatalogSectionState {
         builder: (sheetContext, setSheetState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: appText(context, 'Takedown History', 'ہٹانے کی درخواستوں کی تاریخ'),
               onClose: () => Navigator.pop(sheetContext),
             ),

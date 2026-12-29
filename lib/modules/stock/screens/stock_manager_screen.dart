@@ -248,7 +248,6 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          primary: false,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const ClampingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),

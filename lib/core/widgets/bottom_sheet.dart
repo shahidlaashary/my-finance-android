@@ -134,15 +134,12 @@ abstract final class AppBottomSheet {
       builder: (sheetContext) {
         final media = MediaQuery.of(sheetContext);
         final screenHeight = media.size.height;
-        final keyboardIsOpen = media.viewInsets.bottom > 0;
-
-        // The modal route already removes the keyboard's view-inset area
-        // from the space available to this sheet. Subtracting viewInsets
-        // from MediaQuery.size here as well can count the keyboard twice on
-        // resize-based platforms and collapse/push the sheet downward.
-        // Keep the app's height cap relative to the route's viewport; the
-        // route itself keeps the sheet above the keyboard.
-        final maxHeight = screenHeight *
+        final keyboardHeight =
+            manageKeyboardInsets ? media.viewInsets.bottom : 0.0;
+        final keyboardIsOpen = keyboardHeight > 0;
+        final availableHeight =
+            (screenHeight - keyboardHeight).clamp(0.0, screenHeight);
+        final maxHeight = availableHeight *
             (keyboardIsOpen
                 ? AppBottomSheet.keyboardMaxHeightFactor
                 : AppBottomSheet.maxHeightFactor);
@@ -181,7 +178,15 @@ abstract final class AppBottomSheet {
           );
         }
 
-        return SafeArea(top: false, child: content);
+        return SafeArea(
+          top: false,
+          child: AnimatedPadding(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            padding: EdgeInsets.only(bottom: keyboardHeight),
+            child: content,
+          ),
+        );
       },
     );
   }

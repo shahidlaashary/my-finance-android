@@ -238,7 +238,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(8),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -269,7 +269,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
               onTap: _pickTime,
               borderRadius: BorderRadius.circular(8),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [

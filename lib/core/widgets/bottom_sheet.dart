@@ -132,57 +132,61 @@ abstract final class AppBottomSheet {
       enableDrag: enableDrag,
       showDragHandle: false,
       builder: (sheetContext) {
-        // Use the constraints delivered by Flutter's modal route. On Android
-        // with adjustResize, MediaQuery.size can already exclude the keyboard;
-        // subtracting viewInsets from it again double-counts the keyboard and
-        // collapses the sheet to its header/tabs.
-        return SafeArea(
-          top: false,
-          child: LayoutBuilder(
-            builder: (layoutContext, constraints) {
-              final keyboardIsOpen =
-                  MediaQuery.viewInsetsOf(layoutContext).bottom > 0;
-              final maxHeight = constraints.maxHeight *
-                  (keyboardIsOpen
-                      ? AppBottomSheet.keyboardMaxHeightFactor
-                      : AppBottomSheet.maxHeightFactor);
+        // Preserve the previously working AppFormSheet interaction pattern:
+        // animate the modal surface above the keyboard, without changing the
+        // underlying page's Scaffold or MediaQuery.
+        final media = MediaQuery.of(sheetContext);
+        final screenHeight = media.size.height;
+        final keyboardHeight = media.viewInsets.bottom;
+        final keyboardIsOpen = keyboardHeight > 0;
+        final availableHeight = (screenHeight - keyboardHeight)
+            .clamp(220.0, screenHeight)
+            .toDouble();
+        final maxHeight = keyboardIsOpen
+            ? availableHeight * AppBottomSheet.keyboardMaxHeightFactor
+            : screenHeight * AppBottomSheet.maxHeightFactor;
 
-              Widget content = builder(layoutContext);
-              content = Theme(
-                data: Theme.of(layoutContext).copyWith(
-                  inputDecorationTheme: fieldDecorationTheme(layoutContext),
-                ),
-                child: content,
-              );
-              if (!manageKeyboardInsets) {
-                final media = MediaQuery.of(layoutContext);
-                content = MediaQuery(
-                  data: media.copyWith(viewInsets: EdgeInsets.zero),
-                  child: content,
-                );
-              }
-              content = ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxHeight),
-                child: content,
-              );
+        Widget content = builder(sheetContext);
+        content = Theme(
+          data: Theme.of(sheetContext).copyWith(
+            inputDecorationTheme: fieldDecorationTheme(sheetContext),
+          ),
+          child: content,
+        );
+        if (!manageKeyboardInsets) {
+          content = MediaQuery(
+            data: media.copyWith(viewInsets: EdgeInsets.zero),
+            child: content,
+          );
+        }
+        content = ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: content,
+        );
 
-              if (useSharedSurface) {
-                content = Container(
-                  decoration: BoxDecoration(
-                    color: backgroundColor == null ||
-                            backgroundColor == Colors.transparent
-                        ? Theme.of(layoutContext).colorScheme.surface
-                        : backgroundColor,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(sheetRadius),
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: content,
-                );
-              }
-              return content;
-            },
+        if (useSharedSurface) {
+          content = Container(
+            decoration: BoxDecoration(
+              color: backgroundColor == null ||
+                      backgroundColor == Colors.transparent
+                  ? Theme.of(sheetContext).colorScheme.surface
+                  : backgroundColor,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(sheetRadius),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: content,
+          );
+        }
+
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: keyboardHeight),
+          child: SafeArea(
+            top: false,
+            child: content,
           ),
         );
       },

@@ -1057,7 +1057,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     children: [
                       SizedBox(height: BottomSheet.fieldVerticalGap),
 
-                      // Wallet Name + Wallet Icon: same 6:3 width ratio.
+                      // Wallet Name + Wallet Type: select type before showing type-specific fields.
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1082,17 +1082,20 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             Expanded(
                               flex: 3,
                               child: InkWell(
-                                key: _walletIconPickerKey,
+                                key: _walletTypePickerKey,
                                 borderRadius: BorderRadius.circular(12),
-                                onTap: saving ? null : _showWalletIconPicker,
+                                onTap: saving ? null : _showWalletTypePicker,
                                 child: Transform.translate(
                                   offset: const Offset(0, 1),
                                   child: InputDecorator(
-                                    decoration: _fieldDecoration('Wallet Icon'),
+                                    decoration: _fieldDecoration('Wallet Type'),
                                     child: Row(children: [
-                                      Icon(IconData(selectedIcon, fontFamily: 'MaterialIcons'), size: 19,
-                                        color: Theme.of(context).colorScheme.primary),
-                                      const Spacer(),
+                                      Icon(_walletTypeIcons[selectedType] ?? Icons.wallet_outlined,
+                                        size: 19, color: Theme.of(context).colorScheme.primary),
+                                      const SizedBox(width: 7),
+                                      Expanded(child: Text(selectedType,
+                                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 13))),
                                       const Icon(Icons.arrow_drop_down_rounded, size: 21),
                                     ]),
                                   ),
@@ -1118,7 +1121,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ),
                       ],
 
-                      // Opening Balance + Wallet Type: same 6:3 width ratio.
+                      // Opening Balance + Wallet Icon: same 6:3 width ratio.
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1149,20 +1152,17 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             Expanded(
                               flex: 3,
                               child: InkWell(
-                                key: _walletTypePickerKey,
+                                key: _walletIconPickerKey,
                                 borderRadius: BorderRadius.circular(12),
-                                onTap: saving ? null : _showWalletTypePicker,
+                                onTap: saving ? null : _showWalletIconPicker,
                                 child: Transform.translate(
                                   offset: const Offset(0, 1),
                                   child: InputDecorator(
-                                    decoration: _fieldDecoration('Wallet Type'),
+                                    decoration: _fieldDecoration('Wallet Icon'),
                                     child: Row(children: [
-                                      Icon(_walletTypeIcons[selectedType] ?? Icons.wallet_outlined,
-                                        size: 19, color: Theme.of(context).colorScheme.primary),
-                                      const SizedBox(width: 7),
-                                      Expanded(child: Text(selectedType,
-                                        maxLines: 1, overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 13))),
+                                      Icon(IconData(selectedIcon, fontFamily: 'MaterialIcons'), size: 19,
+                                        color: Theme.of(context).colorScheme.primary),
+                                      const Spacer(),
                                       const Icon(Icons.arrow_drop_down_rounded, size: 21),
                                     ]),
                                   ),

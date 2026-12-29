@@ -918,14 +918,10 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     try{
       await BottomSheet.show<void>(
       context:context,
-      useSharedSurface: true,backgroundColor:Colors.transparent,isScrollControlled:true,useSafeArea:true,
+      title: appText(context, 'Add Vehicle Record', 'گاڑی کا ریکارڈ شامل کریں'),
       builder:(sheet)=>StatefulBuilder(builder:(ctx,setSheet){
         final cards=[('Vehicle',Icons.directions_car_outlined,_green),('Fuel',Icons.local_gas_station_outlined,Theme.of(ctx).colorScheme.tertiary),('Expense',Icons.build_outlined,Theme.of(ctx).colorScheme.error),('Reminder',Icons.notifications_active_outlined,Theme.of(ctx).colorScheme.secondary)];
         return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 16), child: SingleChildScrollView(keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-          BottomSheet.header(
-            title: heading(),
-            onClose: () => Navigator.pop(sheet),
-          ),
           const SizedBox(height:8),
           LayoutBuilder(builder:(context,constraints){
             final cardWidth=constraints.maxWidth<376?(constraints.maxWidth-18)/4:88.0;

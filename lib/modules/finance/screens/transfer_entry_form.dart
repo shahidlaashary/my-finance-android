@@ -199,14 +199,11 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
 
     final selected = await BottomSheet.show<String>(
       context: context,
+      title: appText(context, "Recurring", "بار بار ہونے والا"),
+      showDragHandle: true,
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BottomSheet.header(
-            title: appText(context, "Recurring", "بار بار ہونے والا"),
-            onClose: () => Navigator.pop(sheetContext),
-            showDragHandle: true,
-          ),
           ...options.map(
             (option) => ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: AppPagePadding.defaultHorizontal),

@@ -63,7 +63,7 @@ Future<bool?> showEStampVendorEditor({
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: TextFormField(
+                        child: BottomSheet.validatedTextFormField(context: context,
                           controller: vendorController,
                           decoration: eStampVendorInputDecoration(dialogContext, 'Vendor Name'),
                           validator: (value) =>
@@ -74,7 +74,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                       const SizedBox(width: BottomSheet.fieldHorizontalGap),
                       Expanded(
-                        child: TextFormField(
+                        child: BottomSheet.validatedTextFormField(context: context,
                           controller: serialController,
                           keyboardType: TextInputType.number,
                           decoration: eStampVendorInputDecoration(dialogContext, 'Serial'),
@@ -93,7 +93,7 @@ Future<bool?> showEStampVendorEditor({
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: TextFormField(
+                        child: BottomSheet.validatedTextFormField(context: context,
                           controller: cityController,
                           onChanged: (_) => setDialogState(
                             () => cityCodeController.text =
@@ -108,7 +108,7 @@ Future<bool?> showEStampVendorEditor({
                       ),
                       const SizedBox(width: BottomSheet.fieldHorizontalGap),
                       Expanded(
-                        child: TextFormField(
+                        child: BottomSheet.validatedTextFormField(context: context,
                           controller: cityCodeController,
                           textCapitalization: TextCapitalization.characters,
                           decoration: eStampVendorInputDecoration(dialogContext, 'City Code'),
@@ -121,7 +121,7 @@ Future<bool?> showEStampVendorEditor({
                     ],
                   ),
                   const SizedBox(height: BottomSheet.fieldVerticalGap),
-                  TextFormField(
+                  BottomSheet.validatedTextFormField(context: context,
                     controller: CourtOfficeShopController,
                     decoration: eStampVendorInputDecoration(dialogContext, 'Court / Office / Shop'),
                           validator: (value) => value == null || value.trim().isEmpty

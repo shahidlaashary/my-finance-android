@@ -117,7 +117,7 @@ abstract final class AppBottomSheet {
     return showModalBottomSheet<T>(
       context: context,
       useRootNavigator: useRootNavigator,
-      isScrollControlled: true,
+      isScrollControlled: isScrollControlled,
       useSafeArea: useSafeArea,
       backgroundColor: useSharedSurface
           ? Colors.transparent
@@ -134,14 +134,18 @@ abstract final class AppBottomSheet {
       builder: (sheetContext) {
         final media = MediaQuery.of(sheetContext);
         final screenHeight = media.size.height;
-        final keyboardHeight = media.viewInsets.bottom;
-        final availableHeight =
-            (screenHeight - keyboardHeight)
-                .clamp(0.0, screenHeight)
-                .toDouble();
-        final maxHeight = keyboardHeight > 0
-            ? availableHeight * AppBottomSheet.keyboardMaxHeightFactor
-            : screenHeight * AppBottomSheet.maxHeightFactor;
+        final keyboardIsOpen = media.viewInsets.bottom > 0;
+
+        // The modal route already removes the keyboard's view-inset area
+        // from the space available to this sheet. Subtracting viewInsets
+        // from MediaQuery.size here as well can count the keyboard twice on
+        // resize-based platforms and collapse/push the sheet downward.
+        // Keep the app's height cap relative to the route's viewport; the
+        // route itself keeps the sheet above the keyboard.
+        final maxHeight = screenHeight *
+            (keyboardIsOpen
+                ? AppBottomSheet.keyboardMaxHeightFactor
+                : AppBottomSheet.maxHeightFactor);
 
         Widget content = builder(sheetContext);
         content = Theme(

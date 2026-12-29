@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -285,7 +285,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: AppBottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Font name", "فونٹ کا نام"))),
+          decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Font name", "فونٹ کا نام"))),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, "Cancel", "منسوخ کریں"))),
@@ -413,13 +413,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   }
 
   Future<void> _showRecentlyDeleted() async {
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: appText(context, "Recently Deleted", "حال ہی میں حذف شدہ"),
               onClose: () => Navigator.pop(sheetContext),
             ),
@@ -435,7 +435,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                   padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
                   children: [
                     Text(appText(context, "Fonts stay on this device until you permanently delete them.", "فونٹس اس ڈیوائس پر رہیں گے جب تک آپ انہیں مستقل طور پر حذف نہیں کرتے۔")),
-                    const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+                    const SizedBox(height: BottomSheet.fieldVerticalGap),
                     ..._deletedFonts.map((font) => Card(
                       child: ListTile(
                         title: Text(font.name),
@@ -466,13 +466,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     try {
       await FontLibraryService.registerBuiltInFont(font);
       if (!mounted) return;
-      await AppBottomSheet.show<void>(
+      await BottomSheet.show<void>(
         context: context,
         builder: (sheetContext) => SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppBottomSheet.header(
+              BottomSheet.header(
                 title: font.name,
                 onClose: () => Navigator.pop(sheetContext),
               ),
@@ -502,13 +502,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   Future<void> _showFontDetails(_ManagedFont font) async {
     await _registerFont(font);
     if (!mounted) return;
-    await AppBottomSheet.show<void>(
+    await BottomSheet.show<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppBottomSheet.header(
+            BottomSheet.header(
               title: font.name,
               onClose: () => Navigator.pop(sheetContext),
             ),
@@ -1009,7 +1009,7 @@ class _EmptyFontLibrary extends StatelessWidget {
           children: [
             Icon(Icons.library_books_outlined,
                 size: 42, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: AppBottomSheet.fieldVerticalGap),
+            const SizedBox(height: BottomSheet.fieldVerticalGap),
             Text(appText(context, "Your Font Library is Empty", "آپ کی فونٹ لائبریری خالی ہے"),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,

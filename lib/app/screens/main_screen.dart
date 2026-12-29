@@ -154,8 +154,12 @@ class _MainScreenState extends State<MainScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && _canHandleBack) _handleBack();
       },
-      child: Scaffold(
-      resizeToAvoidBottomInset: false,
+      child: ValueListenableBuilder<int>(
+        valueListenable: AppBottomSheet.activeSheetCount,
+        builder: (context, activeSheetCount, _) {
+          final sheetOpen = activeSheetCount > 0;
+          return Scaffold(
+      resizeToAvoidBottomInset: !sheetOpen,
       appBar: _activeTabCanPop ? null : AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
@@ -185,9 +189,10 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
       ),
-      body: MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
+      body: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          viewInsets: sheetOpen ? EdgeInsets.zero : MediaQuery.viewInsetsOf(context),
+        ),
         child: IndexedStack(
         index: selectedIndex,
         children: List.generate(
@@ -311,7 +316,8 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ),
         ),
-      ),
+          );
+        },
       ),
     );
   }

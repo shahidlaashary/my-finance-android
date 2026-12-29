@@ -77,7 +77,6 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (ctx, setD) {
           return Column(

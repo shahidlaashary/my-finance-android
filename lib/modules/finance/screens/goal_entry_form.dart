@@ -134,7 +134,7 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
             child: Text(DateFormat('dd MMM yyyy').format(_targetDate), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))))),
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
-        TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes (optional)', Icons.notes_outlined, multiline: true)),
+        TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes', Icons.notes_outlined, multiline: true)),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Icon(Icons.attach_file, size: 19), const SizedBox(width: 8), Expanded(child: Text(appText(context, 'Attachments', 'منسلک فائلیں'), style: const TextStyle(fontWeight: FontWeight.w700))), Text('${_attachments.length}')]),

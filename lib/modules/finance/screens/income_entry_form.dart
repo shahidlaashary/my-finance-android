@@ -514,7 +514,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: scheme.outlineVariant),
             ),
             child: Column(

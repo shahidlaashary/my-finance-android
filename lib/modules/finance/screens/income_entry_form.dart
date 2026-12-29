@@ -1029,7 +1029,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
 
     return Form(
       key: formKey,
-      child: SingleChildScrollView(
+      child: AppBottomSheetScrollView(
         primary: false,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const ClampingScrollPhysics(),

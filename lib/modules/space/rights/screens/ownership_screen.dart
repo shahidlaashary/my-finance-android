@@ -40,8 +40,7 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
   Future<void> _openForm({Map<String, Object?>? record}) async {
     await BottomSheet.show<void>(
       context: context,
-      useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
-      useSafeArea: true, backgroundColor: Colors.transparent,
+      title: record == null ? 'Add Ownership' : 'Edit Ownership',
       builder: (_) => _OwnershipScreenEntry(record: record),
     );
     if (mounted) await _refresh();
@@ -212,9 +211,6 @@ class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
   Widget build(BuildContext context) {
     final editing = widget.record != null;
     return Column(children: [
-      BottomSheet.header(title: '${editing ? 'Edit' : 'Add'} Ownership',
-        onClose: () => Navigator.of(context).pop(),
-        ),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
         child: RightsForms(kind: 'Ownership', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),
     ]);

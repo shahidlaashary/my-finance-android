@@ -42,7 +42,6 @@ class _LicenseScreenState extends State<LicenseScreen> {
       context: context,
       useSharedSurface: true, useRootNavigator: true, isScrollControlled: true,
       useSafeArea: true, backgroundColor: Colors.transparent,
-      manageKeyboardInsets: true,
       builder: (_) => _LicenseScreenEntry(record: record),
     );
     if (mounted) await _refresh();

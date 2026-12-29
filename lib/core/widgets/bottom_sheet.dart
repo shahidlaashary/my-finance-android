@@ -85,9 +85,6 @@ abstract final class BottomSheet {
     required WidgetBuilder builder,
     String? title,
     VoidCallback? onClose,
-    Widget? leading,
-    List<Widget>? headerActions,
-    bool showDragHandle = false,
     Color? backgroundColor,
     Color? barrierColor,
     double? elevation,
@@ -144,9 +141,6 @@ abstract final class BottomSheet {
               _buildHeader(
                 title: title,
                 onClose: onClose ?? () => Navigator.of(sheetContext).pop(),
-                leading: leading,
-                actions: headerActions,
-                showDragHandle: showDragHandle,
               ),
               Flexible(fit: FlexFit.loose, child: content),
             ],
@@ -232,28 +226,18 @@ abstract final class BottomSheet {
     Key? key,
     required String title,
     required VoidCallback? onClose,
-    Widget? leading,
-    List<Widget>? actions,
     String closeTooltip = 'Close',
-    bool showDragHandle = false,
   }) => _buildHeader(
     key: key,
     title: title,
     onClose: onClose,
-    leading: leading,
-    actions: actions,
-    closeTooltip: closeTooltip,
-    showDragHandle: showDragHandle,
   );
 
   static Widget _buildHeader({
     Key? key,
     required String title,
     required VoidCallback? onClose,
-    Widget? leading,
-    List<Widget>? actions,
     String closeTooltip = 'Close',
-    bool showDragHandle = false,
   }) {
     return Builder(
       builder: (context) {
@@ -277,7 +261,6 @@ abstract final class BottomSheet {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (leading != null) ...[leading, const SizedBox(width: 4)],
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,
@@ -292,7 +275,6 @@ abstract final class BottomSheet {
                       ),
                     ),
                   ),
-                  if (actions != null) ...actions,
                   IconButton(
                     tooltip: closeTooltip,
                     onPressed: onClose,
@@ -304,24 +286,6 @@ abstract final class BottomSheet {
                   ),
                 ],
               ),
-              if (showDragHandle)
-                Positioned(
-                  top: 6,
-                  left: 0,
-                  right: 0,
-                  child: IgnorePointer(
-                    child: Center(
-                      child: Container(
-                        width: 36,
-                        height: 2,
-                        decoration: BoxDecoration(
-                          color: theme.dividerColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         );
@@ -536,8 +500,7 @@ class _AppBottomSheetTabbedContentState
         BottomSheet._buildHeader(
           title: selected.title ?? widget.title,
           onClose: () => Navigator.pop(context),
-          showDragHandle: true,
-        ),
+            ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppPagePadding.defaultHorizontal, 8,

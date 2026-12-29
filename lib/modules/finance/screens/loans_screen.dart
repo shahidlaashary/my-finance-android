@@ -774,8 +774,8 @@ class LoansScreenState extends State<LoansScreen> {
                                     icon: const Icon(Icons.payments_outlined, size: 18),
                                     label: Text(
                                       loan.loanType == 'given'
-                                          ? 'Receive Repayment'
-                                          : 'Make Repayment',
+                                          ? 'Collect'
+                                          : 'Repay',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1020,7 +1020,7 @@ class LoansScreenState extends State<LoansScreen> {
                                           Text(
                                             repayment.notes.trim().isNotEmpty
                                                 ? repayment.notes.trim()
-                                                : 'Loan Repayment',
+                                                : (loan.loanType == 'given' ? 'Loan Collection' : 'Loan Repayment'),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -1818,7 +1818,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                    onPressed: () => _addRepayment(loan),
                                                    icon: Icon(Icons.payments_outlined, size: 17),
                                                    label: Text(
-                                                     loan.loanType == 'given' ? 'Receive' : 'Pay Back',
+                                                     loan.loanType == 'given' ? 'Collect' : 'Repay',
                                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
                                                    ),
                                                  ),

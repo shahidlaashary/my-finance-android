@@ -242,11 +242,6 @@ class _ManagePartiesState extends State<ManageParties> {
           return Form(
                 key: formKey,
                 child: Column(children: [
-                  BottomSheet.header(
-                    title: party == null ? appText(context, 'Add New Party', 'نئی پارٹی شامل کریں') : appText(context, 'Edit Party', 'پارٹی میں ترمیم کریں'),
-                    onClose: () => Navigator.pop(sheetContext, false),
-
-                  ),
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 12),

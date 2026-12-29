@@ -108,7 +108,7 @@ abstract final class BottomSheet {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      elevation: 0,
+      elevation: 3,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(sheetRadius)),
       ),

@@ -570,7 +570,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                         child: Text(formatMoney(balance, currency),
                                           maxLines: 1, textAlign: TextAlign.end,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(fontSize: 12,
+                                          style: TextStyle(fontSize: 12,
                                             fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.surface,
                                             letterSpacing: -0.2)),
                                       ),

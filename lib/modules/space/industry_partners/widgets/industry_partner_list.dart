@@ -14,7 +14,7 @@ extension IndustryPartnerLists on IndustryPartnersSectionState {
   }) async {
     if (!mounted) return;
     await BottomSheet.show<void>(
-      title: row['name']?.toString() ?? appText(sheet, fallbackTitle, fallbackTitle),
+      title: row['name']?.toString() ?? appText(context, fallbackTitle, fallbackTitle),
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

@@ -180,9 +180,11 @@ abstract final class BottomSheet {
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
             padding: EdgeInsets.only(bottom: keyboardHeight),
-            child: SafeArea(
-              top: false,
-              child: content,
+            child: _BottomSheetKeyboardScrollScope(
+              child: SafeArea(
+                top: false,
+                child: content,
+              ),
             ),
           ),
         );
@@ -377,6 +379,61 @@ class _BottomSheetKeyboardData extends InheritedWidget {
   @override
   bool updateShouldNotify(_BottomSheetKeyboardData oldWidget) =>
       viewInsets != oldWidget.viewInsets;
+}
+
+
+/// Provides one scroll controller to every vertical scrollable inside a
+/// shared sheet. When the keyboard opens, the shared controller moves the
+/// form to its end so bottom actions (including Save) can remain reachable.
+class _BottomSheetKeyboardScrollScope extends StatefulWidget {
+  const _BottomSheetKeyboardScrollScope({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_BottomSheetKeyboardScrollScope> createState() =>
+      _BottomSheetKeyboardScrollScopeState();
+}
+
+class _BottomSheetKeyboardScrollScopeState
+    extends State<_BottomSheetKeyboardScrollScope> {
+  final ScrollController _controller = ScrollController();
+  bool _keyboardWasOpen = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboardIsOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final keyboardJustOpened = !_keyboardWasOpen && keyboardIsOpen;
+    _keyboardWasOpen = keyboardIsOpen;
+    if (!keyboardJustOpened) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients) return;
+      for (final position in _controller.positions.toList()) {
+        if (!position.hasContentDimensions) continue;
+        final target = position.maxScrollExtent;
+        if (target <= position.pixels) continue;
+        position.animateTo(
+          target,
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PrimaryScrollController(
+        controller: _controller,
+        child: widget.child,
+      );
 }
 
 /// Scrollable bottom-sheet form content that brings its final actions into view

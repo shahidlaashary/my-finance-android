@@ -158,7 +158,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       useSharedSurface: true,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
-        return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        return Padding(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 12), child: Form(key: formKey, child: AppBottomSheetScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AppBottomSheet.header(title: goal == null ? appText(context, 'New Goal', 'نیا ہدف') : appText(context, 'Edit Goal', 'ہدف میں ترمیم کریں'), onClose: () => Navigator.pop(sheetContext)),
                   const SizedBox(height: AppBottomSheet.fieldVerticalGap),

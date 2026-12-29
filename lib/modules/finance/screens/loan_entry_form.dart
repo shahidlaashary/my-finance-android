@@ -53,6 +53,25 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
   InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
+
+  Widget _notesField() {
+    return TextFormField(
+      controller: _notes,
+      maxLines: 2,
+      decoration: _dec('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
+        suffixIcon: PopupMenuButton<String>(
+          tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
+          icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
+          onSelected: _attachments,
+          itemBuilder: (context) => [
+            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'کیمرہ'))),
+            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
+            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
+          ],
+        ),
+      ),
+    );
+  }
   Map<String, dynamic>? get _wallet { for (final w in _wallets) { if (w['id'] == _walletId) return w; } return null; }
 
   Future<void> _createParty() async {
@@ -247,16 +266,8 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Due date', 'واپسی کی آخری تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
       ]),
-      TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes', multiline: true).copyWith(suffixIcon: PopupMenuButton<String>(
-          tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
-          icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
-          onSelected: _attachments,
-          itemBuilder: (context) => [
-            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'کیمرہ'))),
-            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
-            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
-          ],
-        ))),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
+      _notesField(),
       if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
       const SizedBox(height: 16),
       FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Save Loan', 'قرض محفوظ کریں'))),

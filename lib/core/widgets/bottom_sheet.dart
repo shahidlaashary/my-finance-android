@@ -222,6 +222,7 @@ abstract final class AppBottomSheet {
     Widget? leading,
     List<Widget>? actions,
     String closeTooltip = 'Close',
+    bool showDragHandle = false,
   }) {
     return Builder(
       builder: (context) {
@@ -240,34 +241,56 @@ abstract final class AppBottomSheet {
               bottom: BorderSide(color: theme.dividerColor, width: 1),
             ),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          child: Stack(
             children: [
-              if (leading != null) ...[leading, const SizedBox(width: 4)],
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (leading != null) ...[leading, const SizedBox(width: 4)],
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (actions != null) ...actions,
+                  IconButton(
+                    tooltip: closeTooltip,
+                    onPressed: onClose,
+                    visualDensity: VisualDensity.compact,
+                    constraints:
+                        const BoxConstraints.tightFor(width: 30, height: 30),
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.close_rounded, size: 24),
+                  ),
+                ],
+              ),
+              if (showDragHandle)
+                Positioned(
+                  top: 6,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: Container(
+                        width: 36,
+                        height: 2,
+                        decoration: BoxDecoration(
+                          color: theme.dividerColor,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (actions != null) ...actions,
-              IconButton(
-                tooltip: closeTooltip,
-                onPressed: onClose,
-                visualDensity: VisualDensity.compact,
-                constraints:
-                    const BoxConstraints.tightFor(width: 30, height: 30),
-                padding: EdgeInsets.zero,
-                icon: const Icon(Icons.close_rounded, size: 24),
-              ),
             ],
           ),
         );
@@ -401,6 +424,7 @@ class _AppBottomSheetTabbedContentState
         AppBottomSheet.header(
           title: selected.title ?? widget.title,
           onClose: () => Navigator.pop(context),
+          showDragHandle: true,
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(

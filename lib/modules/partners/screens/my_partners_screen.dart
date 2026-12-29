@@ -283,36 +283,10 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
     required VoidCallback onSave,
   }) => BottomSheet.show<T>(
       context: context,
-      useSharedSurface: true,
-    builder: (sheetContext) => StatefulBuilder(
+      title: title,
+      builder: (sheetContext) => StatefulBuilder(
       builder: (context, setS) => Column(
         children: [
-          const SizedBox(height: BottomSheet.fieldVerticalGap),
-          Container(
-            width: 38,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Theme.of(context).dividerColor,
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(sheetContext),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
-          ),
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

@@ -280,6 +280,75 @@ abstract final class AppBottomSheet {
 }
 
 
+
+/// Scrollable bottom-sheet form content that brings its final actions into view
+/// when the keyboard opens. The modal route remains responsible for moving the
+/// sheet above the keyboard; this widget only adjusts the form scroll offset.
+class AppBottomSheetScrollView extends StatefulWidget {
+  const AppBottomSheetScrollView({
+    super.key,
+    required this.child,
+    this.padding,
+    this.physics,
+    this.primary = false,
+    this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.manual,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final ScrollPhysics? physics;
+  final bool primary;
+  final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
+
+  @override
+  State<AppBottomSheetScrollView> createState() =>
+      _AppBottomSheetScrollViewState();
+}
+
+class _AppBottomSheetScrollViewState extends State<AppBottomSheetScrollView> {
+  final ScrollController _controller = ScrollController();
+  bool? _keyboardWasOpen;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboardIsOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final keyboardJustOpened = _keyboardWasOpen == false && keyboardIsOpen;
+    _keyboardWasOpen = keyboardIsOpen;
+    if (keyboardJustOpened) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_controller.hasClients) return;
+        final position = _controller.position;
+        if (position.maxScrollExtent <= position.minScrollExtent) return;
+        _controller.animateTo(
+          position.maxScrollExtent,
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOut,
+        );
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      controller: _controller,
+      primary: widget.primary,
+      padding: widget.padding,
+      physics: widget.physics,
+      keyboardDismissBehavior: widget.keyboardDismissBehavior,
+      child: widget.child,
+    );
+  }
+}
+
+
 /// A tab and its form content for [AppBottomSheet.tabbed].
 class AppBottomSheetTab {
   const AppBottomSheetTab({

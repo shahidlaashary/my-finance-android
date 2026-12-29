@@ -254,7 +254,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   TextFormField(
                     controller: notesController,
                     maxLines: 2,
-                    decoration: decoration('Notes (Optional)', Icons.notes_outlined, multiline: true).copyWith(
+                    decoration: decoration('Notes', Icons.notes_outlined, multiline: true).copyWith(
                       suffixIcon: PopupMenuButton<String>(
                         tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
                         icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),

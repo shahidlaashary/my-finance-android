@@ -115,18 +115,19 @@ abstract final class AppBottomSheet {
   }) async {
     return showModalBottomSheet<T>(
       context: context,
-      useRootNavigator: useRootNavigator,
-      isScrollControlled: isScrollControlled,
-      useSafeArea: useSafeArea,
+      // The app-wide policy is authoritative; legacy per-call arguments are
+      // retained temporarily for source compatibility but cannot alter a sheet.
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      barrierColor: barrierColor,
-      elevation: elevation,
-      shape: shape,
-      clipBehavior: clipBehavior,
-      constraints: constraints,
-      barrierLabel: barrierLabel,
-      isDismissible: isDismissible,
-      enableDrag: enableDrag,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(sheetRadius)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      isDismissible: true,
+      enableDrag: true,
       showDragHandle: false,
       builder: (sheetContext) {
         // Preserve the previously working AppFormSheet interaction pattern:
@@ -155,7 +156,7 @@ abstract final class AppBottomSheet {
           child: content,
         );
 
-        if (useSharedSurface) {
+        {
           content = Container(
             decoration: BoxDecoration(
               color: Theme.of(sheetContext).colorScheme.surface,

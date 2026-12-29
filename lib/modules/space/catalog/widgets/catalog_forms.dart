@@ -482,7 +482,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     return Padding(
       padding: EdgeInsets.zero,
       child: BottomSheet.validatedTextFormField(context: context,
-        context: context,
         controller: _name,
         textCapitalization: TextCapitalization.sentences,
         decoration: BottomSheet.fieldDecoration(

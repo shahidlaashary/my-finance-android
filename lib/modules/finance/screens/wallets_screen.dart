@@ -1177,7 +1177,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       TextFormField(
                         controller: numberController,
                         decoration: _fieldDecoration(
-                          'Wallet Number (Optional)',
+                          'Wallet Number',
                           icon: Icons.numbers_outlined,
                         ),
                       ),

@@ -236,7 +236,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         height: BottomSheet.fieldHeight,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          border: BottomSheet.fieldBorder(Theme.of(context).colorScheme.outline),
+                          border: Border.all(color: Theme.of(context).colorScheme.outline, width: 1),
                           borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
                         ),
                         child: Row(children: [
@@ -264,7 +264,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         height: BottomSheet.fieldHeight,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          border: BottomSheet.fieldBorder(Theme.of(context).colorScheme.outline),
+                          border: Border.all(color: Theme.of(context).colorScheme.outline, width: 1),
                           borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
                         ),
                         child: Row(children: [

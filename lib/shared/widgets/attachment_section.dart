@@ -450,7 +450,9 @@ class _AttachmentSectionState extends State<AttachmentSection> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.thumbnailGrid) return _buildThumbnailGrid(context);
+    // Read-only attachment sections on detail pages show thumbnails only.
+    // The grid itself stays fixed at three columns and hides when there are no files.
+    if (widget.thumbnailGrid || !widget.allowAdd) return _buildThumbnailGrid(context);
     if (widget.compact) return _buildCompactAttachments(context);
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),

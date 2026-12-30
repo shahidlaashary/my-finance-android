@@ -537,7 +537,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
         const SizedBox(width: 7),
         SizedBox(
           width: 98,
-          height: 50,
+          height: 48,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(

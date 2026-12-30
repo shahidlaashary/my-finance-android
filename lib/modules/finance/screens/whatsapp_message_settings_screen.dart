@@ -167,7 +167,7 @@ class _WhatsAppMessageSettingsScreenState
                   appText(
                     context,
                     '{currency} and {amount} are read-only placeholders. They are filled automatically from the selected loan record. You can edit the rest of the message.',
-                    '{currency} اور {amount} تبدیل نہیں کیے جا سکتے۔ یہ منتخب کردہ قرض کے ریکارڈ سے خودکار طور پر شامل ہوں گے۔ آپ باقی پیغام تبدیل کر سکتے ہیں۔',
+                    '{currency} اور {amount} میں ترمیم نہیں کی جا سکتی۔ یہ منتخب کردہ قرض کے ریکارڈ سے خود بخود پُر ہوں گے۔ باقی پیغام آپ اپنی مرضی سے تبدیل کر سکتے ہیں۔',
                   ),
                   textDirection:
                       isUrdu ? TextDirection.rtl : TextDirection.ltr,

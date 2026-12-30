@@ -88,7 +88,6 @@ class _WhatsAppMessageSettingsScreenState
   Future<void> _saveSettings() async {
     final bankName = _bankNameController.text.trim();
     final accountNumber = _accountNumberController.text.trim();
-    final isUrdu = _selectedLanguage == 'ur';
     if (accountNumber.isEmpty ||
         (_accountType == WhatsAppMessageSettingsService.bankAccount && bankName.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(

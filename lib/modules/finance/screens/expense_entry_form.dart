@@ -393,21 +393,24 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
         final iconCode = category['icon'] as int;
         return DropdownMenuItem<String>(
           value: category['name'] as String,
-          child: Row(
-            children: [
-              Icon(
-                FinanceIconResolver.fromCodePoint(iconCode),
-                size: 19,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  category['name'] as String,
-                  overflow: TextOverflow.ellipsis,
+          child: Transform.translate(
+            offset: const Offset(-8, 0),
+            child: Row(
+              children: [
+                Icon(
+                  FinanceIconResolver.fromCodePoint(iconCode),
+                  size: 19,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-              ),
-            ],
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    category['name'] as String,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),

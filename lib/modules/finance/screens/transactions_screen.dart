@@ -2098,7 +2098,6 @@ class TransactionDetailScreen extends StatelessWidget {
         add('Payment Method', transaction['payment_method']);
         add('Notes', transaction['note']);
       } else {
-        add('Transaction ID', '#' + transaction['id'].toString());
         add('Type', type);
         add('Date & Time', dateText(date));
         if (isTransfer) {

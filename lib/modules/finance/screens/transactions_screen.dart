@@ -1699,6 +1699,14 @@ class TransactionDetailScreen extends StatelessWidget {
           pw.SizedBox(height: 5),
           pw.Text('Statement Date: $statementDate', style: pw.TextStyle(fontSize: 10, color: PdfColor.fromInt(0xFF526568))),
           pw.SizedBox(height: 16),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text('Opening Balance', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+              pw.Text('$currency 0.00', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+            ],
+          ),
+          pw.SizedBox(height: 12),
           pw.Table(
             columnWidths: const {0: pw.FlexColumnWidth(1.15), 1: pw.FlexColumnWidth(2.5), 2: pw.FlexColumnWidth(1.35)},
             border: pw.TableBorder(

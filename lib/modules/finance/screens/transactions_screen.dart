@@ -1665,7 +1665,6 @@ class TransactionDetailScreen extends StatelessWidget {
         'Action: $action',
         'Amount: $amountText',
         'Date: $dateText',
-        'Loan ID: #$loanId',
         'Remaining Balance: $remainingText',
       ].where((line) => line.isNotEmpty).join('\\n');
 

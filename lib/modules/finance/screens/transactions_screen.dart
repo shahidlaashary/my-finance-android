@@ -1732,6 +1732,13 @@ class TransactionDetailScreen extends StatelessWidget {
       if (!calculatedRemaining.isFinite || calculatedRemaining < -0.005) {
         throw StateError('Loan statement balance does not reconcile.');
       }
+      final hasFutureDatedActivity = loanDate.isAfter(statementCutoff) ||
+          repayments.any((repayment) => parseLoanDate(repayment.repaymentDate).isAfter(statementCutoff)) ||
+          adjustments.any((adjustment) => parseLoanDate(adjustment['action_date']).isAfter(statementCutoff));
+      if (!hasFutureDatedActivity &&
+          (calculatedRemaining - loan.remainingAmount).abs() > 0.01) {
+        throw StateError('Loan statement total does not match the saved loan balance.');
+      }
       final remainingAtStatementDate = calculatedRemaining < 0.005 ? 0.0 : calculatedRemaining;
       remainingText = '$currency ${remainingAtStatementDate.toStringAsFixed(2)}';
 

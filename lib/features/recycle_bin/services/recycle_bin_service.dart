@@ -148,16 +148,6 @@ class RecycleBinService {
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;
       }
-      if (table == 'managed_fonts') {
-      final record = Map<String, dynamic>.from(
-        jsonDecode(item['payload'].toString()) as Map,
-      );
-      final fontPath = record['font_path']?.toString();
-      if (fontPath != null) {
-        final file = File(fontPath);
-        if (await file.exists()) await file.delete();
-      }
-    }
     if (table == 'assets') {
         await AssetsService.restoreArchivedAsset(
           txn,
@@ -300,6 +290,16 @@ class RecycleBinService {
     if (table.startsWith('vehicle_manager_data_v1:')) {
       final key = table.substring('vehicle_manager_data_v1:'.length);
       ownerType = key == 'vehicles' ? 'vehicle' : key == 'fuel_logs' ? 'vehicle_fuel' : key == 'expenses' ? 'vehicle_expense' : null;
+    }
+    if (table == 'managed_fonts') {
+      final record = Map<String, dynamic>.from(
+        jsonDecode(item['payload'].toString()) as Map,
+      );
+      final fontPath = record['font_path']?.toString();
+      if (fontPath != null) {
+        final file = File(fontPath);
+        if (await file.exists()) await file.delete();
+      }
     }
     if (table == 'assets') {
       final raw = item['related_payload']?.toString();

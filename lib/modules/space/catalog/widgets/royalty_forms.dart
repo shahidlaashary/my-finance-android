@@ -457,7 +457,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
           items: _availableWallets.map((w) => DropdownMenuItem<int>(
             value: (w['id'] as num).toInt(),
-            child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
+            child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}', maxLines: 1, overflow: TextOverflow.ellipsis),
           )).toList(),
           onChanged: _selectWallet,
           validator: (v) => v == null ? 'Select a receiving wallet' : null,
@@ -531,7 +531,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
           hasError: _showValidationErrors && _recipientId == null),
         items: recipientRows.map((row) => DropdownMenuItem<String>(
-          value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
+          value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis))).toList(),
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
         validator: (v) => v == null ? 'Select a recipient' : null,
       ),
@@ -543,7 +543,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           isExpanded: true,
           decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
           items: _availableWallets.map((wallet) => DropdownMenuItem<int>(
-            value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
+            value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}', maxLines: 1, overflow: TextOverflow.ellipsis))).toList(),
           onChanged: _selectWallet,
           validator: (v) => v == null ? 'Select a payment wallet' : null,
         ),
@@ -631,7 +631,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       key: _formKey,
     child: Column(children: [
       Expanded(child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 5, AppPagePadding.defaultHorizontal, 10),
+        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 10),
         children: [
           ...<Widget>[
           SizedBox(

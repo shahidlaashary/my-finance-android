@@ -1638,20 +1638,6 @@ class TransactionDetailScreen extends StatelessWidget {
                     border: const OutlineInputBorder(),
                   ),
                 ),
-                const SizedBox(height: 14),
-                Text(
-                  [
-                    'Action: $action',
-                    'Amount: $amountText',
-                    'Date: $dateText',
-                    'Loan ID: #$loanId',
-                    'Remaining Balance: $remainingText',
-                  ].join('\n'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    height: 1.5,
-                  ),
-                ),
               ],
             ),
           ),

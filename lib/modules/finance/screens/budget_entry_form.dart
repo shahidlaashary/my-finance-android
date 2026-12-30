@@ -136,7 +136,9 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             initialValue: DateFormat('dd MMM yyyy').format(_start),
             readOnly: true,
             onTap: () => _pickDate(true),
-            decoration: _dec('Start Date', Icons.calendar_month),
+            decoration: _dec('Start Date', Icons.calendar_month).copyWith(
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+            ),
           )),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
           Expanded(child: TextFormField(
@@ -144,7 +146,9 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             initialValue: DateFormat('dd MMM yyyy').format(_end),
             readOnly: true,
             onTap: () => _pickDate(false),
-            decoration: _dec('End Date', Icons.event),
+            decoration: _dec('End Date', Icons.event).copyWith(
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+            ),
           )),
         ]),
         if (_savedBudgetId != null) ...[

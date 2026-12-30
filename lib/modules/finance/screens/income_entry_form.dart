@@ -465,6 +465,9 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
       isExpanded: true,
       decoration: decoration('Category', icon: Icons.category_outlined).copyWith(
         suffixIcon: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 32, height: 48),
+          alignment: Alignment.centerRight,
           tooltip: appText(context, 'Manage Categories', 'زمرے منظم کریں'),
           icon: const Icon(Icons.tune_rounded),
           onPressed: _manageCategories,

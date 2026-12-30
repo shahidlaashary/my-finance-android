@@ -32,7 +32,8 @@ class AppModulesSettingsService {
     AppModuleDefinition(id: 'manage_parties', title: 'Manage Parties', subtitle: 'Manage your parties and contact records', icon: Icons.people_alt_outlined),
   ];
 
-  String _key(String id) => 'app_module_${id}_enabled';
+  // Fresh preference namespace: previous module selections are not reused.
+  String _key(String id) => 'app_module_fresh_${id}_enabled';
 
   Future<Map<String, bool>> loadAll() async {
     final preferences = await SharedPreferences.getInstance();

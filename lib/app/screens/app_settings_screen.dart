@@ -18,6 +18,7 @@ import 'package:my_finance/features/settings/screens/language_settings_screen.da
 import 'package:my_finance/features/settings/screens/font_manager_screen.dart';
 import 'package:my_finance/features/recycle_bin/screens/recycle_bin_screen.dart';
 import 'package:my_finance/features/notifications/screens/reminders_screen.dart';
+import 'package:my_finance/modules/finance/screens/whatsapp_message_settings_screen.dart';
 import 'package:my_finance/app/screens/about_hub_screen.dart';
 
 /// App appearance, security aur general settings tak rasai dene wali screen.
@@ -92,6 +93,12 @@ class AppSettingsScreen extends StatelessWidget {
             title: appText(context, 'Base Currency', 'بنیادی کرنسی'),
             subtitle: appText(context, 'Choose the currency for consolidated totals', 'مجموعی حساب کے لیے کرنسی منتخب کریں'),
             onTap: () => _openScreen(context, const BaseCurrencyScreen()),
+          ),
+          _SettingsInfoTile(
+            icon: Icons.qr_code_2_rounded,
+            title: appText(context, 'Bank & QR Setup', 'بینک اور کیو آر سیٹ اپ'),
+            subtitle: appText(context, 'Manage payment account details and QR codes', 'ادائیگی کے اکاؤنٹ کی تفصیلات اور کیو آر کوڈز منظم کریں'),
+            onTap: () => _openScreen(context, const WhatsAppMessageSettingsScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.notifications_active_outlined,

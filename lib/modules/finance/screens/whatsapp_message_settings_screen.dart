@@ -145,14 +145,9 @@ class _WhatsAppMessageSettingsScreenState
                   inputFormatters: const [
                     _ProtectedReminderPlaceholdersFormatter(),
                   ],
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
                     alignLabelWithHint: true,
-                    labelText: appText(
-                      context,
-                      'WhatsApp message',
-                      'واٹس ایپ پیغام',
-                    ),
                   ),
                 ),
                 const SizedBox(height: 10),

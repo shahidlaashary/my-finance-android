@@ -1556,133 +1556,180 @@ class TransactionDetailScreen extends StatelessWidget {
 
   final Map<String, dynamic> transaction;
 
-  Future<void> _shareLoanOnWhatsApp(BuildContext context) async {
-    final greetingController = TextEditingController(text: 'Hello');
-    final messageController = TextEditingController();
-
+  Future<void> _showLoanWhatsAppOptions(BuildContext context) async {
     try {
       final partyId = (transaction['party_id'] as num?)?.toInt();
-      if (partyId == null || partyId <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(appText(context, 'Party phone number is not available.', 'Party phone number is not available.'))),
-        );
+      final loanId = (transaction['loan_id'] as num?)?.toInt();
+      if (partyId == null || partyId <= 0 || loanId == null || loanId <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Loan or party record could not be found.')));
         return;
       }
-
       final parties = await PartyService.getParties(includeArchived: true);
       final matches = parties.where((party) => (party['id'] as num?)?.toInt() == partyId);
       final party = matches.isEmpty ? null : matches.first;
-      final rawPhone = party?['phone']?.toString().trim() ?? '';
-      var phone = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
+      var phone = (party?['phone']?.toString() ?? '').replaceAll(RegExp(r'[^0-9]'), '');
       if (phone.startsWith('0')) {
         phone = '92${phone.substring(1)}';
       } else if (phone.length == 10 && phone.startsWith('3')) {
         phone = '92$phone';
       }
       if (phone.length < 10 || phone.length > 15) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(appText(context, 'Add a valid phone number to this party first.', 'Add a valid phone number to this party first.'))),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add a valid phone number to this party first.')));
         return;
       }
-
-      final loanId = (transaction['loan_id'] as num?)?.toInt();
-      final loan = loanId == null ? null : await LoansService.getLoanById(loanId);
+      final loan = await LoansService.getLoanById(loanId);
       if (loan == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(appText(context, 'Loan record could not be found.', 'Loan record could not be found.'))),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Loan record could not be found.')));
         return;
       }
+      if (!context.mounted) return;
 
-      final action = transaction['loan_adjustment_entry'] == true
-          ? 'Increase'
-          : transaction['loan_repayment_entry'] == true
-              ? (transaction['loan_type'] == 'given' ? 'Receive Repayment' : 'Make Repayment')
-              : (transaction['loan_type'] == 'given' ? 'Loan Given' : 'Loan Taken');
-      final amount = ((transaction['original_amount'] as num?)?.toDouble() ?? (transaction['amount'] as num?)?.toDouble() ?? 0);
-      final currency = loan.currency.trim().isNotEmpty
-          ? loan.currency.trim().toUpperCase()
-          : (transaction['wallet_currency']?.toString().trim().toUpperCase() ?? '');
-      final date = DateTime.tryParse(transaction['date']?.toString() ?? '');
-      final dateText = date == null ? '—' : DateFormat('dd MMM yyyy').format(date);
-      final amountText = '$currency ${amount.toStringAsFixed(2)}';
-      final remainingText = '$currency ${loan.remainingAmount.toStringAsFixed(2)}';
-
-      final shouldContinue = await showDialog<bool>(
+      final choice = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(appText(context, 'Compose Message', 'Compose Message')),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  controller: greetingController,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: appText(context, 'Greeting', 'Greeting'),
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
+          title: const Text('WhatsApp'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.message_outlined),
+              title: const Text('Payment Reminder'),
+              subtitle: const Text('Send a reminder message to the party.'),
+              onTap: () => Navigator.pop(dialogContext, 'reminder'),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.picture_as_pdf_outlined),
+              title: const Text('Loan Statement'),
+              subtitle: const Text('Share the complete loan statement as a PDF.'),
+              onTap: () => Navigator.pop(dialogContext, 'statement'),
+            ),
+          ]),
+          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
+        ),
+      );
+      if (choice == null || !context.mounted) return;
+
+      final currency = loan.currency.trim().isNotEmpty ? loan.currency.trim().toUpperCase() : 'PKR';
+      final remainingText = '$currency ${loan.remainingAmount.toStringAsFixed(2)}';
+
+      if (choice == 'reminder') {
+        final greetingController = TextEditingController(text: 'Hello');
+        final messageController = TextEditingController(
+          text: 'I hope you are doing well. This is a friendly reminder regarding your pending loan payment of $remainingText. Please let me know when you can make the payment.',
+        );
+        try {
+          final proceed = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('Payment Reminder'),
+              content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                TextField(controller: greetingController, textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(labelText: 'Greeting', border: OutlineInputBorder())),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: messageController,
-                  minLines: 2,
-                  maxLines: 4,
+                TextField(controller: messageController, minLines: 3, maxLines: 5,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: appText(context, 'Message', 'Message'),
-                    hintText: appText(context, 'Write your message (optional)', 'Write your message (optional)'),
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
+                  decoration: const InputDecoration(labelText: 'Message', border: OutlineInputBorder())),
+              ])),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+                FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continue')),
               ],
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(appText(context, 'Cancel', 'Cancel')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(appText(context, 'Continue', 'Continue')),
-            ),
-          ],
+          );
+          if (proceed != true || !context.mounted) return;
+          final greeting = greetingController.text.trim();
+          final body = messageController.text.trim();
+          final message = [if (greeting.isNotEmpty) greeting, if (body.isNotEmpty) body].join('\n');
+          final uri = Uri.https('wa.me', '/$phone', {'text': message});
+          final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+          if (!launched && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open WhatsApp.')));
+          }
+        } finally {
+          greetingController.dispose();
+          messageController.dispose();
+        }
+        return;
+      }
+
+      final repayments = await LoansService.getRepayments(loanId);
+      final adjustments = await LoansService.getLoanAdjustments(loanId);
+      final rows = <Map<String, dynamic>>[
+        {'date': DateTime.tryParse(loan.lendingDate) ?? DateTime(1970), 'description': loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken', 'amount': loan.amount, 'order': 0},
+        ...repayments.map((r) => <String, dynamic>{
+          'date': DateTime.tryParse(r.repaymentDate) ?? DateTime(1970),
+          'description': loan.loanType == 'given' ? 'Receive Repayment' : 'Make Repayment',
+          'amount': -r.amount, 'order': r.id ?? 0,
+        }),
+        ...adjustments.map((r) => <String, dynamic>{
+          'date': DateTime.tryParse(r['action_date']?.toString() ?? '') ?? DateTime(1970),
+          'description': r['action_type']?.toString() == 'interest' ? 'Interest' : 'Increase',
+          'amount': (r['amount'] as num?)?.toDouble() ?? 0.0, 'order': r['id'] as int? ?? 0,
+        }),
+      ]..sort((x, y) {
+        final d = (x['date'] as DateTime).compareTo(y['date'] as DateTime);
+        return d != 0 ? d : (x['order'] as int).compareTo(y['order'] as int);
+      });
+
+      pw.Widget cell(String value, {bool header = false, bool right = false}) => pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 5),
+        child: pw.Align(
+          alignment: right ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
+          child: pw.Text(value, style: pw.TextStyle(
+            fontSize: header ? 8 : 9,
+            fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
+            color: header ? PdfColor.fromInt(0xFF526568) : PdfColor.fromInt(0xFF263638),
+          )),
         ),
       );
 
-      if (shouldContinue != true || !context.mounted) return;
-
-      final greeting = greetingController.text.trim();
-      final customMessage = messageController.text.trim();
-      final message = [
-        if (greeting.isNotEmpty) greeting,
-        if (customMessage.isNotEmpty) customMessage,
-        '',
-        'Action: $action',
-        'Amount: $amountText',
-        'Date: $dateText',
-        'Remaining Balance: $remainingText',
-      ].where((line) => line.isNotEmpty).join('\\n');
-
-      final uri = Uri.https('wa.me', '/$phone', {'text': message});
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!launched && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(appText(context, 'Could not open WhatsApp.', 'Could not open WhatsApp.'))),
-        );
-      }
+      final partyName = party?['name']?.toString().trim().isNotEmpty == true ? party!['name'].toString().trim() : '—';
+      final statementDate = DateFormat('dd MMM yyyy').format(DateTime.now());
+      final pdf = pw.Document();
+      pdf.addPage(pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(34),
+        build: (_) => [
+          pw.Text('Party Name: $partyName', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+          pw.SizedBox(height: 5),
+          pw.Text('Statement Date: $statementDate', style: pw.TextStyle(fontSize: 10, color: PdfColor.fromInt(0xFF526568))),
+          pw.SizedBox(height: 16),
+          pw.Table(
+            columnWidths: const {0: pw.FlexColumnWidth(1.15), 1: pw.FlexColumnWidth(2.5), 2: pw.FlexColumnWidth(1.35)},
+            border: pw.TableBorder(
+              top: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+              bottom: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+              horizontalInside: pw.BorderSide(color: PdfColor.fromInt(0xFFE2E8E8), width: 0.5),
+            ),
+            children: [
+              pw.TableRow(children: [cell('DATE', header: true), cell('DESCRIPTION', header: true), cell('AMOUNT', header: true, right: true)]),
+              ...rows.map((r) {
+                final date = r['date'] as DateTime;
+                final amount = (r['amount'] as num).toDouble();
+                final sign = amount > 0 ? '+' : amount < 0 ? '−' : '';
+                return pw.TableRow(children: [
+                  cell(DateFormat('dd MMM yyyy').format(date)),
+                  cell(r['description'].toString()),
+                  cell('$sign$currency ${amount.abs().toStringAsFixed(2)}', right: true),
+                ]);
+              }),
+            ],
+          ),
+          pw.SizedBox(height: 18),
+          pw.Container(
+            padding: const pw.EdgeInsets.only(top: 10),
+            decoration: pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.8))),
+            child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
+              pw.Text('Remaining Balance', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+              pw.Text(remainingText, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF174E46))),
+            ]),
+          ),
+        ],
+      ));
+      await Printing.sharePdf(bytes: await pdf.save(), filename: 'loan_statement_$loanId.pdf');
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Could not open WhatsApp', 'Could not open WhatsApp')}: $error')),
-      );
-    } finally {
-      greetingController.dispose();
-      messageController.dispose();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not share: $error')));
     }
   }
 
@@ -1741,7 +1788,7 @@ class TransactionDetailScreen extends StatelessWidget {
             IconButton(
               tooltip: appText(context, 'Share on WhatsApp', 'Share on WhatsApp'),
               icon: const Icon(Icons.chat_rounded),
-              onPressed: () => _shareLoanOnWhatsApp(context),
+              onPressed: () => _showLoanWhatsAppOptions(context),
             ),
           IconButton(
             tooltip: appText(context, 'Share Receipt', 'Share Receipt'),

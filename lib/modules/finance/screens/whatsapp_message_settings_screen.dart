@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:flutter/services.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -22,6 +26,9 @@ class _WhatsAppMessageSettingsScreenState
   bool _saving = false;
   String _selectedLanguage = WhatsAppMessageSettingsService.defaultLanguage;
   String _accountType = WhatsAppMessageSettingsService.bankAccount;
+  String _paymentQrType = WhatsAppMessageSettingsService.raastP2pQr;
+  Uint8List? _paymentQrImage;
+  final ImagePicker _imagePicker = ImagePicker();
 
   @override
   void initState() {
@@ -33,12 +40,16 @@ class _WhatsAppMessageSettingsScreenState
     final language = await WhatsAppMessageSettingsService.getSelectedLanguage();
     final message = await WhatsAppMessageSettingsService.getTemplate(language: language);
     final account = await WhatsAppMessageSettingsService.getAccountDetails();
+    final qrType = await WhatsAppMessageSettingsService.getPaymentQrType();
+    final qrImage = await WhatsAppMessageSettingsService.getPaymentQrImage();
     if (!mounted) return;
     _selectedLanguage = language;
     _messageController.text = message;
     _accountType = account.type;
     _bankNameController.text = account.bankName;
     _accountNumberController.text = account.accountNumber;
+    _paymentQrType = qrType;
+    _paymentQrImage = qrImage;
     setState(() => _loading = false);
   }
 
@@ -51,6 +62,38 @@ class _WhatsAppMessageSettingsScreenState
     _selectedLanguage = language;
     _messageController.text = message;
     setState(() => _loading = false);
+  }
+
+  Future<void> _pickPaymentQr() async {
+    try {
+      final file = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 100,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty || bytes.lengthInBytes > 2 * 1024 * 1024) {
+        throw StateError('Choose a valid QR image up to 2 MB.');
+      }
+      final scanner = MobileScannerController();
+      try {
+        final capture = await scanner.analyzeImage(file.path);
+        final hasQr = capture?.barcodes.any((barcode) =>
+              barcode.rawValue != null && barcode.rawValue!.trim().isNotEmpty) ?? false;
+        if (!hasQr) {
+          throw StateError('No readable QR code was found. Please choose a clear original QR image.');
+        }
+      } finally {
+        await scanner.dispose();
+      }
+      if (!mounted) return;
+      setState(() => _paymentQrImage = bytes);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Bad state: ', ''))),
+      );
+    }
   }
 
   Future<void> _saveSettings() async {
@@ -77,6 +120,10 @@ class _WhatsAppMessageSettingsScreenState
         type: _accountType,
         bankName: bankName,
         accountNumber: accountNumber,
+      );
+      await WhatsAppMessageSettingsService.savePaymentQr(
+        type: _paymentQrType,
+        imageBytes: _paymentQrImage,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -219,6 +266,85 @@ class _WhatsAppMessageSettingsScreenState
                         ? appText(context, 'Account Number / IBAN', 'اکاؤنٹ نمبر / آئی بین')
                         : appText(context, 'Account Number', 'اکاؤنٹ نمبر'),
                     border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  appText(context, 'Payment QR Code', 'ادائیگی کا کیو آر کوڈ'),
+                  textDirection: direction,
+                  textAlign: alignment,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  value: _paymentQrType,
+                  decoration: InputDecoration(
+                    labelText: appText(context, 'QR Type', 'کیو آر کی قسم'),
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: WhatsAppMessageSettingsService.raastP2pQr,
+                      child: const Text('Raast P2P'),
+                    ),
+                    DropdownMenuItem(
+                      value: WhatsAppMessageSettingsService.bankSpecificQr,
+                      child: Text(appText(context, 'Bank-specific QR', 'بینک کا مخصوص کیو آر')),
+                    ),
+                  ],
+                  onChanged: _saving ? null : (value) {
+                    if (value != null) setState(() => _paymentQrType = value);
+                  },
+                ),
+                const SizedBox(height: 10),
+                if (_paymentQrImage != null) ...[
+                  Container(
+                    height: 156,
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Image.memory(_paymentQrImage!, fit: BoxFit.contain),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _saving ? null : _pickPaymentQr,
+                        icon: const Icon(Icons.upload_file_outlined),
+                        label: Text(appText(
+                          context,
+                          _paymentQrImage == null ? 'Upload Image' : 'Replace Image',
+                          _paymentQrImage == null ? 'تصویر اپ لوڈ کریں' : 'تصویر تبدیل کریں',
+                        )),
+                      ),
+                    ),
+                    if (_paymentQrImage != null) ...[
+                      const SizedBox(width: 8),
+                      IconButton(
+                        tooltip: appText(context, 'Remove QR', 'کیو آر ہٹائیں'),
+                        onPressed: _saving ? null : () => setState(() => _paymentQrImage = null),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  appText(
+                    context,
+                    'Upload the original QR image from your bank app. Only a readable QR image can be selected.',
+                    'اپنی بینک ایپ سے اصل کیو آر تصویر اپ لوڈ کریں۔ صرف قابلِ مطالعہ کیو آر تصویر منتخب کی جا سکتی ہے۔',
+                  ),
+                  textDirection: direction,
+                  textAlign: alignment,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 18),

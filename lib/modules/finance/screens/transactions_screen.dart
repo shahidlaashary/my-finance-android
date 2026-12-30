@@ -1529,7 +1529,7 @@ class TransactionDetailScreen extends StatelessWidget {
     final toAmount = (transaction['to_amount'] as num?)?.toDouble();
     final currency = transaction['wallet_currency']?.toString() ?? '';
     final date = DateTime.tryParse(transaction['date']?.toString() ?? '');
-    final note = transaction['note']?.toString().trim() ?? '';
+    final description = transaction['description']?.toString().trim() ?? '';
     final category = transaction['category']?.toString().trim() ?? '';
 
     return Scaffold(
@@ -1559,7 +1559,7 @@ class TransactionDetailScreen extends StatelessWidget {
                   ? 'Personal Wallet → Committee Ledger'
                   : 'Committee Ledger → Personal Wallet'),
             _detailRow(context, 'Category', category.isEmpty ? (isTransfer ? 'Transfer' : 'No category') : category),
-            _detailRow(context, 'Description / Note', note.isEmpty ? '—' : note),
+            _detailRow(context, 'Description', description.isEmpty ? '—' : description),
             if (transaction['original_amount'] is num && (transaction['original_currency']?.toString().isNotEmpty ?? false))
               _detailRow(context, 'Original loan amount',
                 '${transaction['original_currency']} ${((transaction['original_amount'] as num).toDouble()).toStringAsFixed(2)}'),

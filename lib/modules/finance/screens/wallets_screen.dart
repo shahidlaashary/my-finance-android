@@ -397,11 +397,11 @@ class _WalletsPageState extends State<WalletsPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          appText(context, 'Your Wallets', 'آپ کے والٹس'),
+                          appText(context, 'Wallets', 'والٹس'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       ),

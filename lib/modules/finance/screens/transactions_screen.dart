@@ -1637,6 +1637,7 @@ class TransactionDetailScreen extends StatelessWidget {
                 allowAdd: false,
                 showManagementMenu: false,
                 thumbnailGrid: true,
+                thumbnailCard: true,
               ),
               const SizedBox(height: 4),
             ],

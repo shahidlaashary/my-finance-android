@@ -1921,7 +1921,7 @@ class TransactionDetailScreen extends StatelessWidget {
               _detailRow(context, 'Foreign amount',
                 '${transaction['foreign_currency']} ${((transaction['foreign_amount'] as num).toDouble()).toStringAsFixed(2)}'),
             if (isIncome && transaction['foreign_exchange_rate'] is num)
-              _detailRow(context, 'Foreign exchange rate',
+              _detailRow(context, 'Exchange rate',
                 '1 ${transaction['foreign_currency']} = $currency ${((transaction['foreign_exchange_rate'] as num).toDouble()).toStringAsFixed(4)}'),
             if (isIncome && (transaction['foreign_rate_source']?.toString().isNotEmpty ?? false))
               _detailRow(context, 'Rate source', transaction['foreign_rate_source'].toString()),
@@ -2121,7 +2121,7 @@ class TransactionDetailScreen extends StatelessWidget {
           add('Applied rate', '1 ' + transaction['original_currency'].toString() + ' = ' + currency + ' ' + (transaction['exchange_rate'] as num).toDouble().toStringAsFixed(4));
         }
         if (isIncome && transaction['foreign_amount'] is num) add('Foreign amount', transaction['foreign_currency'].toString() + ' ' + (transaction['foreign_amount'] as num).toDouble().toStringAsFixed(2));
-        if (isIncome && transaction['foreign_exchange_rate'] is num) add('Foreign exchange rate', '1 ' + transaction['foreign_currency'].toString() + ' = ' + currency + ' ' + (transaction['foreign_exchange_rate'] as num).toDouble().toStringAsFixed(4));
+        if (isIncome && transaction['foreign_exchange_rate'] is num) add('Exchange rate', '1 ' + transaction['foreign_currency'].toString() + ' = ' + currency + ' ' + (transaction['foreign_exchange_rate'] as num).toDouble().toStringAsFixed(4));
         if (isIncome && transaction['foreign_rate_source'] != null) add('Rate source', transaction['foreign_rate_source']);
         if (isIncome && transaction['foreign_rate_source'] != null) add('Rate source', transaction['foreign_rate_source']);
       }

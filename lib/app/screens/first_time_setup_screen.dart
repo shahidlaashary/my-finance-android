@@ -205,7 +205,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
         // Keep the existing/default rate; the app can refresh it later.
       }
 
-      await GeneralPreferences.instance.setYourName(name);
+      await GeneralPreferences.instance.setProfileName(name);
       await CurrencyService.setBaseCurrency(_currency);
 
       // Fresh-install defaults: create only missing standard wallets, all

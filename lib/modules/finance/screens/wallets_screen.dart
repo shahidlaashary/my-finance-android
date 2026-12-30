@@ -1075,7 +1075,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           children: [
                             Expanded(
                               flex: 6,
-                              child: BottomSheet.validatedTextFormField(context: context,
+                              child: SizedBox(
+                              height: BottomSheet.fieldHeight,
+                              child: BottomSheet.validatedTextFormField(
+                                context: context,
                                 controller: nameController,
                                 decoration: _fieldDecoration(
                                   'Wallet Name',
@@ -1087,7 +1090,8 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                   }
                                   return null;
                                 },
-                                ),
+                              ),
+                            ),
                               ),
                             ),
                             SizedBox(width: BottomSheet.fieldHorizontalGap),

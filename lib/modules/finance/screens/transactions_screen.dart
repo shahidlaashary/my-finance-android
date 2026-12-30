@@ -1808,6 +1808,8 @@ class TransactionDetailScreen extends StatelessWidget {
       final isRepayment = transaction['loan_repayment_entry'] == true;
       final isAsset = transaction['asset_entry'] == true;
       final isAssetRepayment = transaction['asset_loan_repayment_entry'] == true;
+      final isAdjustment = type.toLowerCase() == 'adjustment';
+      final isCommitteeTransfer = transaction['category']?.toString() == 'Committee Transfer';
       final isLoanActivity = isLoan || isRepayment;
       final currency = transaction['wallet_currency']?.toString() ?? '';
       final amount = (transaction['amount'] as num?)?.toDouble() ?? 0;
@@ -1872,15 +1874,32 @@ class TransactionDetailScreen extends StatelessWidget {
         } else {
           add('Wallet', walletName(transaction['wallet_id']));
         }
+        if (isCommitteeTransfer) {
+          final delta = (transaction['balance_delta'] as num?)?.toDouble();
+          add('Transfer link', delta != null && delta < 0
+              ? 'Personal Wallet → Committee Ledger'
+              : 'Committee Ledger → Personal Wallet');
+        }
         add('Category', category.isEmpty ? (isTransfer ? 'Transfer' : 'No category') : category);
         add('Description', description);
         add('Notes', transaction['note']);
         if (transaction['original_amount'] is num) add('Original loan amount', transaction['original_currency'].toString() + ' ' + (transaction['original_amount'] as num).toDouble().toStringAsFixed(2));
+        if (transaction['exchange_rate'] is num && transaction['original_currency']?.toString().toUpperCase() != currency.toUpperCase()) {
+          add('Applied rate', '1 ' + transaction['original_currency'].toString() + ' = ' + currency + ' ' + (transaction['exchange_rate'] as num).toDouble().toStringAsFixed(4));
+        }
         if (isIncome && transaction['foreign_amount'] is num) add('Foreign amount', transaction['foreign_currency'].toString() + ' ' + (transaction['foreign_amount'] as num).toDouble().toStringAsFixed(2));
-        if (isIncome && transaction['foreign_exchange_rate'] is num) add('Foreign exchange rate', transaction['foreign_exchange_rate'].toString());
+        if (isIncome && transaction['foreign_exchange_rate'] is num) add('Foreign exchange rate', '1 ' + transaction['foreign_currency'].toString() + ' = ' + currency + ' ' + (transaction['foreign_exchange_rate'] as num).toDouble().toStringAsFixed(4));
+        if (isIncome && transaction['foreign_rate_source'] != null) add('Rate source', transaction['foreign_rate_source']);
         if (isIncome && transaction['foreign_rate_source'] != null) add('Rate source', transaction['foreign_rate_source']);
       }
 
+      final balanceDelta = (transaction['balance_delta'] as num?)?.toDouble();
+      final displayAmount = (isAdjustment || isCommitteeTransfer) ? (balanceDelta?.abs() ?? amount) : amount;
+      final amountSign = isIncome ? '+ ' : isExpense ? '- ' :
+          (isAdjustment || isCommitteeTransfer) ? ((balanceDelta ?? 0) >= 0 ? '+ ' : '- ') : '';
+      final receiptType = isAsset
+          ? (transaction['asset_action'] == 'sale' ? 'Asset Sale' : 'Asset Purchase')
+          : isLoanActivity ? (transaction['category']?.toString() ?? type) : type;
       final doc = pw.Document();
       final pageHeight = 185 + rows.length * 25;
       doc.addPage(pw.Page(
@@ -1902,7 +1921,7 @@ class TransactionDetailScreen extends StatelessWidget {
               pw.Container(
                 padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: pw.BoxDecoration(color: PdfColor.fromInt(0xFFE8F1EE), borderRadius: pw.BorderRadius.circular(10)),
-                child: pw.Text((isLoanActivity ? (transaction['category']?.toString() ?? type) : type).toUpperCase(),
+                child: pw.Text(receiptType.toUpperCase(),
                   style: pw.TextStyle(color: PdfColor.fromInt(0xFF245E50), fontSize: 8, fontWeight: pw.FontWeight.bold)),
               ),
             ]),
@@ -1913,7 +1932,7 @@ class TransactionDetailScreen extends StatelessWidget {
               child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
                 pw.Text('TRANSACTION RECEIPT', style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 8, letterSpacing: 0.6)),
                 pw.SizedBox(height: 5),
-                pw.Text((isIncome ? '+ ' : isExpense ? '- ' : '') + currency + ' ' + amount.toStringAsFixed(2),
+                pw.Text(amountSign + currency + ' ' + displayAmount.toStringAsFixed(2),
                   style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 21, fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(height: 3),
                 pw.Text('Transaction ID: #' + (transaction['id'] ?? transaction['loan_id'] ?? transaction['asset_id'] ?? '—').toString(),

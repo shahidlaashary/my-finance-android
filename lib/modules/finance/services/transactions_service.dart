@@ -618,6 +618,7 @@ class TransactionsService {
         'to_amount': normalized == 'Transfer' ? (toAmount ?? amount) : null,
         'exchange_rate': normalized == 'Transfer' ? (exchangeRate ?? ((toAmount ?? amount) / amount)) : null,
         'category': normalized == 'Transfer' ? '' : (category ?? ''),
+        'description': description,
         'note': note,
         'date': date,
       }, where: 'id = ?', whereArgs: [id]);

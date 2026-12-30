@@ -741,10 +741,10 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     return TextFormField(
       controller: exchangeRateController,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: decoration('Exchange Rate (1 ${selectedForeignCurrency ?? ''} = ${_walletCurrency})',
-        icon: Icons.swap_horiz_rounded).copyWith(
-          helperText: loadingForeignRate ? 'Fetching rate...' : '$foreignRateSource • Editable',
-        ),
+      decoration: decoration(
+        'Exchange Rate (1 ${selectedForeignCurrency ?? ''} = ${_walletCurrency})',
+        icon: Icons.swap_horiz_rounded,
+      ),
       onChanged: (_) {
         foreignRateSource = 'Manual';
         _recalculateWalletAmount();

@@ -1768,6 +1768,12 @@ class TransactionDetailScreen extends StatelessWidget {
 
       final partyName = party?['name']?.toString().trim().isNotEmpty == true ? party!['name'].toString().trim() : '—';
       final statementDate = DateFormat('dd MMM yyyy').format(statementDay);
+      final paymentQrBytes = await WhatsAppMessageSettingsService.getPaymentQrImage();
+      final paymentQrType = await WhatsAppMessageSettingsService.getPaymentQrType();
+      final paymentQrImage = paymentQrBytes == null ? null : pw.MemoryImage(paymentQrBytes);
+      final paymentQrLabel = paymentQrType == WhatsAppMessageSettingsService.raastP2pQr
+          ? 'Raast P2P QR'
+          : 'Bank-specific QR';
       final pdf = pw.Document();
       pdf.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
@@ -1865,6 +1871,35 @@ class TransactionDetailScreen extends StatelessWidget {
               pw.Text(remainingText, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF174E46))),
             ]),
           ),
+          if (paymentQrImage != null) ...[
+            pw.SizedBox(height: 20),
+            pw.Container(
+              padding: const pw.EdgeInsets.all(12),
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+              ),
+              child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                children: [
+                  pw.Image(paymentQrImage, width: 112, height: 112, fit: pw.BoxFit.contain),
+                  pw.SizedBox(width: 14),
+                  pw.Expanded(
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text('Payment QR Code', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+                        pw.SizedBox(height: 5),
+                        pw.Text(paymentQrLabel, style: pw.TextStyle(fontSize: 9, color: PdfColor.fromInt(0xFF526568))),
+                        pw.SizedBox(height: 5),
+                        pw.Text('Scan using a supported banking app to continue payment.', style: pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF526568))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ));
       await Printing.sharePdf(bytes: await pdf.save(), filename: 'loan_statement_$loanId.pdf');

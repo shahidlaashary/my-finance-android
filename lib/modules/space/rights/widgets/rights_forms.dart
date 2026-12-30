@@ -216,19 +216,19 @@ class _RightsFormsState extends State<RightsForms> {
   );
   }
 
-  Widget _territoryField() => Padding(
-    padding: EdgeInsets.zero,
+  Widget _territoryField() => SizedBox(
+    height: BottomSheet.fieldHeight,
     child: InkWell(
       onTap: _selectTerritories,
       borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
       child: InputDecorator(
         decoration: BottomSheet.fieldDecoration(context, InputDecoration(
           labelText: _t('Territory'),
-          suffixIcon: Icon(Icons.arrow_drop_down),
+          suffixIcon: const Icon(Icons.arrow_drop_down),
         )),
         child: Text(
           _territory.text.trim().isEmpty ? _t('Worldwide') : _territory.text,
-          maxLines: 2,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
       ),
@@ -384,20 +384,22 @@ class _RightsFormsState extends State<RightsForms> {
     }
   }
 
-  Widget _assetTypeDropdown(List<String> types) => Padding(
-    padding: EdgeInsets.zero,
-    child: DropdownButtonFormField<String>(
-      initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
-      isExpanded: true,
-      decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: _t('Asset type'),)),
-      items: types.map((type) => DropdownMenuItem(
-        value: type,
-        child: Text(_assetTypeLabel(type)),
-      )).toList(),
-      onChanged: (value) {
-        if (value != null) setState(() => _assetType.text = value);
-      },
+  Widget _assetTypeDropdown(List<String> types) =>
+      BottomSheet.validatedDropdownFormField<String>(
+    context: context,
+    initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
+    isExpanded: true,
+    decoration: BottomSheet.fieldDecoration(
+      context,
+      InputDecoration(labelText: _t('Asset type')),
     ),
+    items: types.map((type) => DropdownMenuItem(
+      value: type,
+      child: Text(_assetTypeLabel(type)),
+    )).toList(),
+    onChanged: (value) {
+      if (value != null) setState(() => _assetType.text = value);
+    },
   );
 
   Widget _field(TextEditingController c, String label, {
@@ -489,14 +491,19 @@ class _RightsFormsState extends State<RightsForms> {
             ], (v) => setState(() => _licenseStatus = v ?? 'active'))),
             const SizedBox(width: BottomSheet.fieldHorizontalGap),
             Expanded(
-              child: SizedBox(
-                height: 52,
+              child: Container(
+                height: BottomSheet.fieldHeight,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Theme.of(context).colorScheme.outline),
+                  borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
-                        _t('Exclusive\\nLicense'),
-                        maxLines: 2,
+                        _t('Exclusive License'),
+                        maxLines: 1,
                         softWrap: false,
                       ),
                     ),

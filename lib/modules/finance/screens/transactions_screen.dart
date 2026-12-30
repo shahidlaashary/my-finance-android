@@ -1564,6 +1564,13 @@ class TransactionDetailScreen extends StatelessWidget {
                   : 'Committee Ledger → Personal Wallet'),
             _detailRow(context, 'Category', category.isEmpty ? (isTransfer ? 'Transfer' : 'No category') : category),
             _detailRow(context, 'Description', description.isEmpty ? '—' : description),
+            _detailRow(
+              context,
+              'Notes',
+              (transaction['note']?.toString().trim().isNotEmpty ?? false)
+                  ? transaction['note'].toString().trim()
+                  : '—',
+            ),
             if (transaction['original_amount'] is num && (transaction['original_currency']?.toString().isNotEmpty ?? false))
               _detailRow(context, 'Original loan amount',
                 '${transaction['original_currency']} ${((transaction['original_amount'] as num).toDouble()).toStringAsFixed(2)}'),
@@ -1579,13 +1586,6 @@ class TransactionDetailScreen extends StatelessWidget {
                 '1 ${transaction['foreign_currency']} = $currency ${((transaction['foreign_exchange_rate'] as num).toDouble()).toStringAsFixed(4)}'),
             if (isIncome && (transaction['foreign_rate_source']?.toString().isNotEmpty ?? false))
               _detailRow(context, 'Rate source', transaction['foreign_rate_source'].toString()),
-            _detailRow(
-              context,
-              'Notes',
-              (transaction['note']?.toString().trim().isNotEmpty ?? false)
-                  ? transaction['note'].toString().trim()
-                  : '—',
-            ),
           ];
 
           return ListView(

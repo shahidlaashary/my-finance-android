@@ -2123,7 +2123,6 @@ class TransactionDetailScreen extends StatelessWidget {
         if (isIncome && transaction['foreign_amount'] is num) add('Foreign amount', transaction['foreign_currency'].toString() + ' ' + (transaction['foreign_amount'] as num).toDouble().toStringAsFixed(2));
         if (isIncome && transaction['foreign_exchange_rate'] is num) add('Exchange rate', '1 ' + transaction['foreign_currency'].toString() + ' = ' + currency + ' ' + (transaction['foreign_exchange_rate'] as num).toDouble().toStringAsFixed(4));
         if (isIncome && transaction['foreign_rate_source'] != null) add('Rate source', transaction['foreign_rate_source']);
-        if (isIncome && transaction['foreign_rate_source'] != null) add('Rate source', transaction['foreign_rate_source']);
       }
 
       final balanceDelta = (transaction['balance_delta'] as num?)?.toDouble();

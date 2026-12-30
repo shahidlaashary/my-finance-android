@@ -536,7 +536,7 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
   final _picker = ImagePicker();
 
   Future<void> _changeName() async {
-    final controller = TextEditingController(text: await _preferences.yourName);
+    final controller = TextEditingController(text: await _preferences.profileName);
     if (!mounted) {
       controller.dispose();
       return;
@@ -550,7 +550,7 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
           autofocus: true,
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
-            labelText: appText(context, 'Your Name', 'آپ کا نام'),
+            labelText: appText(context, 'Profile Name', 'پروفائل کا نام'),
             hintText: appText(context, 'Enter your name', 'اپنا نام درج کریں'),
           ),
         ),
@@ -566,7 +566,7 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
         ],
       ),
     );
-    if (saved == true) await _preferences.setYourName(controller.text);
+    if (saved == true) await _preferences.setProfileName(controller.text);
     controller.dispose();
   }
 
@@ -639,7 +639,7 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: _preferences.revision,
     builder: (context, _, __) => FutureBuilder<String>(
-      future: _preferences.yourName,
+      future: _preferences.profileName,
       builder: (context, nameSnapshot) => FutureBuilder<String>(
         future: _preferences.profilePhotoPath,
         builder: (context, photoSnapshot) {

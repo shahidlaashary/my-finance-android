@@ -154,7 +154,7 @@ class _WhatsAppMessageSettingsScreenState
                 Text(
                   appText(
                     context,
-                    '{currency} and {amount} are auto-filled and cannot be edited.',
+                    'The currency and amount will be added automatically and cannot be edited. You can change the rest of the message as you like.',
                     'کرنسی اور رقم خود بخود شامل ہوں گی، ان میں ترمیم نہیں کی جا سکتی۔ باقی پیغام آپ اپنی مرضی سے تبدیل کر سکتے ہیں۔',
                   ),
                   textDirection:

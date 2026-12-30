@@ -424,8 +424,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ..._availablePublishers.map((r) => {'name': r['name'].toString(), 'type': 'publisher'}),
     ];
     return [
-      _fieldRow(
-        BottomSheet.validatedDropdownFormField<String>(context: context,
+      BottomSheet.validatedDropdownFormField<String>(context: context,
           value: _partnerSelection,
           isExpanded: true,
           decoration: _validationDropdownDecoration('Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),
@@ -456,7 +455,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           ],
           onChanged: (value) => setState(() => _companyLabelSelection = value),
         ),
-      ),
+      ,
       _fieldRow(
         _dateField(_receivedDate, 'Receiving date'),
         BottomSheet.validatedDropdownFormField<int>(context: context,
@@ -520,7 +519,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         : _recipientType == 'label' ? _availableLabels : _rightsHolders;
     final nameKey = _recipientType == 'artist' ? 'display_name' : 'name';
     return [
-      _fieldRow(
       BottomSheet.validatedDropdownFormField<String>(context: context,
         value: _recipientType,
         isExpanded: true,
@@ -543,7 +541,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
         validator: (v) => v == null ? 'Select a recipient' : null,
       ),
-      ),
+      ,
       _fieldRow(
         _dateField(_paymentDate, 'Payment date'),
         BottomSheet.validatedDropdownFormField<int>(context: context,

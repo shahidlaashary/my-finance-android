@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/theme/app_colors.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
@@ -1164,6 +1165,12 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
               _descriptionField(),
               SizedBox(height: BottomSheet.fieldVerticalGap),
               _notesField(),
+              LocalAttachmentPreviewGrid(
+        images: selectedNoteImages,
+        pdfs: selectedNotePdfs,
+        onRemoveImage: (index) => setState(() => selectedNoteImages.removeAt(index)),
+        onRemovePdf: (index) => setState(() => selectedNotePdfs.removeAt(index)),
+      ),
             ] else ...[
               foreignIncomeEnabled ? _walletAmountField() : _amountField(),
               const SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -1188,6 +1195,12 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
               ],
               const SizedBox(height: BottomSheet.fieldVerticalGap),
               _notesField(),
+              LocalAttachmentPreviewGrid(
+        images: selectedNoteImages,
+        pdfs: selectedNotePdfs,
+        onRemoveImage: (index) => setState(() => selectedNoteImages.removeAt(index)),
+        onRemovePdf: (index) => setState(() => selectedNotePdfs.removeAt(index)),
+      ),
             ],
             SizedBox(height: 20),
             FilledButton(

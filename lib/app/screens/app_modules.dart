@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
+import 'package:my_finance/app/screens/app_modules_settings_screen.dart';
 import 'package:my_finance/app/screens/app_settings_screen.dart';
 import 'package:my_finance/core/preferences/app_modules_settings_service.dart';
 import 'package:my_finance/modules/space/screens/my_space_screen.dart';
@@ -47,9 +48,9 @@ class AppModules extends StatelessWidget {
         title: Text(appText(context, 'App Modules', 'ایپ ماڈیولز'), style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            tooltip: appText(context, 'Settings', 'ترتیبات'),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppSettingsScreen())),
-            icon: const Icon(Icons.settings_outlined),
+            tooltip: appText(context, 'Manage Modules', 'ماڈیولز منظم کریں'),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppModulesSettingsScreen())),
+            icon: const Icon(Icons.tune_rounded),
           ),
         ],
       ),

@@ -1267,184 +1267,182 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
                               final isScheduled = item['is_scheduled'] == true;
                               final isReadOnlySource = isScheduled || isSourceRecord;
-                              return InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                onTap: isReadOnlySource ? null : () {
-                                  financeNavigator(context).push(
-      MaterialPageRoute(
-                                      builder: (_) => TransactionDetailScreen(
-                                        transaction: item,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Container(
+                              return Card(
                                 margin: EdgeInsets.only(
-                                  bottom: index == displayRows.length - 1 ? 4 : 10,
+                                  bottom: index == displayRows.length - 1 ? 4 : 9,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.035),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(10, 8, 5, 8),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: color.withValues(alpha: 0.11),
-                                          borderRadius: BorderRadius.circular(12),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: isReadOnlySource ? null : () {
+                                    financeNavigator(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => TransactionDetailScreen(
+                                          transaction: item,
                                         ),
-                                        child: Icon(icon, color: color, size: 21),
                                       ),
-                                      const SizedBox(width: 9),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                    );
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 42,
+                                          height: 42,
+                                          decoration: BoxDecoration(
+                                            color: color.withValues(alpha: 0.11),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Icon(icon, color: color, size: 22),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                title,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Theme.of(context).colorScheme.onSurface,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '${[
+                                                  if (isSourceRecord) (category.isEmpty ? (isAssetRecord ? 'Asset' : 'Loan') : category),
+                                                  if (!isScheduled && !isSourceRecord) isAdjustment ? 'Balance Adjustment' : (isTransfer ? 'Transfer' : (category.isEmpty ? 'No category' : category)),
+                                                  if (isScheduled && item['frequency'] != null) item['frequency'].toString(),
+                                                  if (isTransfer && fee > 0) 'Fee: $currency ${money(fee)}',
+                                                  if (isAssetRecord && item['payment_type'] != null) 'Payment: ${item['payment_type']}',
+                                                ].join('  •  ')} ($dateLabel)',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  color: Theme.of(context).hintColor,
+                                                ),
+                                              ),
+                                              if (showOriginalAmount) ...[
+                                                const SizedBox(height: 3),
+                                                Text(
+                                                  'Loan amount: $originalCurrency ${money(originalAmount)}',
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
+                                                ),
+                                                if (exchangeRate != null && exchangeRate > 0)
+                                                  Text(
+                                                    'Rate: 1 $originalCurrency = $currency ${exchangeRate.toStringAsFixed(4)}',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(fontSize: 9.5, color: Theme.of(context).hintColor),
+                                                  ),
+                                              ],
+                                              if (showForeignIncomeDetails) ...[
+                                                const SizedBox(height: 3),
+                                                Text(
+                                                  'Foreign: $foreignIncomeCurrency ${money(foreignIncomeAmount)}',
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
+                                                ),
+                                                if (foreignIncomeRate != null && foreignIncomeRate > 0)
+                                                  Text(
+                                                    'Rate: 1 $foreignIncomeCurrency = $currency ${foreignIncomeRate.toStringAsFixed(4)} • $foreignIncomeRateSource',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(fontSize: 9.5, color: Theme.of(context).hintColor),
+                                                  ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Text(
-                                              title,
+                                              '${isIncome ? '+' : isExpense ? '-' : isAdjustment ? (((item['balance_delta'] as num?)?.toDouble() ?? 0) >= 0 ? '+' : '-') : isCommittee ? ((item['category']?.toString().toLowerCase().contains('installment') ?? false) ? '+' : '-') : '⇄'} $currency ${money(isAdjustment ? ((item['balance_delta'] as num?)?.toDouble().abs() ?? amount) : amount)}',
                                               maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w700,
-                                                color: Theme.of(context).colorScheme.onSurface,
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w800,
+                                                color: color,
                                               ),
                                             ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              [
-                                                if (isSourceRecord) (category.isEmpty ? (isAssetRecord ? 'Asset' : 'Loan') : category),
-                                                if (!isScheduled && !isSourceRecord) isAdjustment ? 'Balance Adjustment' : (isTransfer ? 'Transfer' : (category.isEmpty ? 'No category' : category)),
-                                                                                                 if (isScheduled && item['frequency'] != null) item['frequency'].toString(),
-                                                 if (isTransfer && fee > 0) 'Fee: $currency ${money(fee)}',
-                                                 if (isAssetRecord && item['payment_type'] != null) 'Payment: ${item['payment_type']}',
-                                              ].join('  •  '),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 11.5,
-                                                color: Theme.of(context).hintColor,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            if (showOriginalAmount) ...[
-                                              Text(
-                                                'Loan amount: $originalCurrency ${money(originalAmount)}',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
-                                              ),
-                                              if (exchangeRate != null && exchangeRate > 0)
-                                                Text(
-                                                  'Rate: 1 $originalCurrency = $currency ${exchangeRate.toStringAsFixed(4)}',
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: TextStyle(fontSize: 9.5, color: Theme.of(context).hintColor),
+                                            const SizedBox(height: 1),
+                                            if (isScheduled)
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: Theme.of(context).colorScheme.primaryContainer,
+                                                  borderRadius: BorderRadius.circular(8),
                                                 ),
-                                              const SizedBox(height: 2),
-                                            ],
-                                            if (showForeignIncomeDetails) ...[
-                                              Text(
-                                                'Foreign: $foreignIncomeCurrency ${money(foreignIncomeAmount)}',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
-                                              ),
-                                              if (foreignIncomeRate != null && foreignIncomeRate > 0)
-                                                Text(
-                                                  'Rate: 1 $foreignIncomeCurrency = $currency ${foreignIncomeRate.toStringAsFixed(4)} • $foreignIncomeRateSource',
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: TextStyle(fontSize: 9.5, color: Theme.of(context).hintColor),
+                                                child: Text(
+                                                  appText(context, 'Scheduled', 'Scheduled'),
+                                                  style: TextStyle(
+                                                    color: Theme.of(context).colorScheme.primary,
+                                                    fontSize: 9.5,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
                                                 ),
-                                              const SizedBox(height: 2),
-                                            ],
-                                            Text(
-                                              dateLabel,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 10.5,
-                                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                              )
+                                            else if (isSourceRecord)
+                                              Padding(
+                                                padding: const EdgeInsets.all(6),
+                                                child: Icon(
+                                                  Icons.lock_outline_rounded,
+                                                  size: 16,
+                                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                                ),
+                                              )
+                                            else
+                                              PopupMenuButton<String>(
+                                                padding: EdgeInsets.zero,
+                                                constraints: const BoxConstraints(minWidth: 150),
+                                                iconSize: 19,
+                                                style: IconButton.styleFrom(
+                                                  minimumSize: const Size(30, 28),
+                                                  maximumSize: const Size(30, 28),
+                                                  padding: EdgeInsets.zero,
+                                                  visualDensity: VisualDensity.compact,
+                                                ),
+                                                icon: Icon(
+                                                  Icons.more_horiz,
+                                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                                  size: 19,
+                                                ),
+                                                onSelected: (value) {
+                                                  if (value == 'edit') {
+                                                    editTransaction(item);
+                                                  } else if (value == 'delete') {
+                                                    deleteTransaction(item);
+                                                  }
+                                                },
+                                                itemBuilder: (context) => [
+                                                  if (!isCommittee && !isCommitteeTransfer)
+                                                    PopupMenuItem(
+                                                      value: 'edit',
+                                                      child: Text(appText(context, 'Edit', 'ترمیم کریں')),
+                                                    ),
+                                                  if (!isCommittee && !isCommitteeTransfer)
+                                                    PopupMenuItem(
+                                                      value: 'delete',
+                                                      child: Text(appText(context, 'Delete', 'Delete')),
+                                                    ),
+                                                ],
                                               ),
-                                            ),
                                           ],
                                         ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            '${isIncome ? '+' : isExpense ? '-' : isAdjustment ? (((item['balance_delta'] as num?)?.toDouble() ?? 0) >= 0 ? '+' : '-') : isCommittee ? ((item['category']?.toString().toLowerCase().contains('installment') ?? false) ? '+' : '-') : '⇄'} $currency ${money(isAdjustment ? ((item['balance_delta'] as num?)?.toDouble().abs() ?? amount) : amount)}',
-                                            maxLines: 1,
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w800,
-                                              color: color,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 1),
-                                          if (isScheduled)
-                                             Container(
-                                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                                               decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(8)),
-                                               child: Text(appText(context, 'Scheduled', 'Scheduled'), style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 9.5, fontWeight: FontWeight.w800)),
-                                             )
-                                           else if (isSourceRecord)
-                                            Padding(padding: const EdgeInsets.all(6), child: Icon(Icons.lock_outline_rounded, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant))
-                                           else
-                                           PopupMenuButton<String>(
-                                            padding: EdgeInsets.zero,
-                                            constraints: const BoxConstraints(minWidth: 150),
-                                            iconSize: 19,
-                                            style: IconButton.styleFrom(
-                                              minimumSize: const Size(30, 28),
-                                              maximumSize: const Size(30, 28),
-                                              padding: EdgeInsets.zero,
-                                              visualDensity: VisualDensity.compact,
-                                            ),
-                                            icon: Icon(
-                                              Icons.more_horiz,
-                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                              size: 19,
-                                            ),
-                                            onSelected: (value) {
-                                              if (value == 'edit') {
-                                                editTransaction(item);
-                                              } else if (value == 'delete') {
-                                                deleteTransaction(item);
-                                              }
-                                            },
-                                            itemBuilder: (context) => [
-                                              if (!isCommittee && !isCommitteeTransfer) PopupMenuItem(
-                                                value: 'edit',
-                                                child: Text(appText(context, 'Edit', 'ترمیم کریں')),
-                                              ),
-                                              if (!isCommittee && !isCommitteeTransfer) PopupMenuItem(
-                                                value: 'delete',
-                                                child: Text(appText(context, 'Delete', 'Delete')),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
                                 ),
                               );
                             },

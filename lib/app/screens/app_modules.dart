@@ -20,21 +20,21 @@ class AppModules extends StatelessWidget {
   const AppModules({super.key});
 
   static const List<AppModuleDefinition> _alwaysAvailable = [
-    AppModuleDefinition(id: 'exchange_rates', title: 'Exchange Rates', subtitle: 'View and manage currency exchange rates', icon: Icons.currency_exchange_rounded),
+    AppModuleDefinition(id: 'exchange_rates', title: 'Exchange Rates', subtitle: 'View currency exchange rates', icon: Icons.currency_exchange_rounded),
   ];
 
   Widget _screenFor(String id) {
     switch (id) {
       case 'exchange_rates': return const ExchangeRatesScreen();
       case 'workspace': return const MySpaceScreen();
-      case 'properties_manager': return const PropertiesScreen();
-      case 'staff_manager': return const StaffScreen();
-      case 'stock_manager': return const StockManagerScreen();
-      case 'vehicle_manager': return const VehiclesScreen();
-      case 'installment_manager': return const InstallmentsScreen();
+      case 'properties': return const PropertiesScreen();
+      case 'staff': return const StaffScreen();
+      case 'stock': return const StockManagerScreen();
+      case 'vehicles': return const VehiclesScreen();
+      case 'installments': return const InstallmentsScreen();
       case 'committee': return const CommitteeScreen();
       case 'my_partners': return const MyPartnersScreen();
-      case 'manage_parties': return ManageParties(hideBalances: false, onLoanTap: (_) {});
+      case 'parties': return ManageParties(hideBalances: false, onLoanTap: (_) {});
       default: return const SizedBox.shrink();
     }
   }

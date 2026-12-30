@@ -766,9 +766,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                   ),
                   SizedBox(width: BottomSheet.fieldHorizontalGap),
                   Expanded(
-                    child: Transform.translate(
-                      offset: const Offset(0, -2),
-                      child: Container(
+                    child: Container(
                       height: BottomSheet.fieldHeight,
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
@@ -820,7 +818,6 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                             ),
                         ],
                       ),
-                    ),
                     ),
                   ),
                 ],

@@ -481,7 +481,7 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget _releaseTitleField() {
     return Padding(
       padding: EdgeInsets.zero,
-      child: BottomSheet.validatedTextFormField(context: context,
+      child: BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
         controller: _name,
         textCapitalization: TextCapitalization.sentences,
         decoration: BottomSheet.fieldDecoration(
@@ -502,7 +502,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       {bool required = false}) {
     return Padding(
       padding: EdgeInsets.zero,
-      child: BottomSheet.validatedTextFormField(context: context,
+      child: BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
         controller: controller,
         readOnly: true,
         onTap: () => _pickDate(controller),
@@ -529,7 +529,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     int lines = 1,
     TextInputType? keyboard,
   }) {
-    return BottomSheet.validatedTextFormField(context: context,
+    return BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
       controller: controller,
       maxLines: lines,
       keyboardType: keyboard,
@@ -558,7 +558,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     TextCapitalization capitalization = TextCapitalization.sentences,
     String? Function(String?)? validator,
   }) {
-    return BottomSheet.validatedTextFormField(context: context,
+    return BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
       controller: controller,
       maxLines: lines,
       keyboardType: keyboard,
@@ -578,7 +578,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       ValueChanged<T?> onChanged, {bool required = false}) {
     return Padding(
       padding: EdgeInsets.zero,
-      child: BottomSheet.validatedDropdownFormField<T>(context: context,
+      child: BottomSheet.validatedDropdownFormField<T>(context: context,context: context,
         initialValue: value,
         isExpanded: true,
         decoration: BottomSheet.fieldDecoration(
@@ -776,7 +776,7 @@ class _CatalogFormsState extends State<CatalogForms> {
     );
   }
 
-  Widget _iswcField() => TextFormField(
+  Widget _iswcField() => BottomSheet.validatedTextFormField(context: context,
     controller: _iswc,
     textCapitalization: TextCapitalization.characters,
     decoration: BottomSheet.fieldDecoration(context, InputDecoration(
@@ -786,7 +786,7 @@ class _CatalogFormsState extends State<CatalogForms> {
 
   Widget _publisherField() => Padding(
     padding: EdgeInsets.zero,
-    child: DropdownButtonFormField<String?>(
+    child: BottomSheet.validatedDropdownFormField<String?>(context: context,
       initialValue: _availablePublishers.any((publisher) => publisher['id']?.toString() == _publisherId)
           ? _publisherId : null,
       isExpanded: true,
@@ -867,7 +867,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             children: [
               Expanded(
                 flex: 3,
-                child: TextFormField(
+                child: BottomSheet.validatedTextFormField(context: context,
                   controller: _releaseTrackTitles[i],
                   textCapitalization: TextCapitalization.sentences,
                   decoration: BottomSheet.fieldDecoration(context, InputDecoration(
@@ -931,7 +931,7 @@ class _CatalogFormsState extends State<CatalogForms> {
               const SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(
                 flex: 2,
-                child: TextFormField(
+                child: BottomSheet.validatedTextFormField(context: context,
                   controller: _releaseTrackIsrcs[i],
                   textCapitalization: TextCapitalization.characters,
                   decoration: BottomSheet.fieldDecoration(context, InputDecoration(
@@ -1080,7 +1080,7 @@ class _CatalogFormsState extends State<CatalogForms> {
       Padding(
         padding: EdgeInsets.zero,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 6, child: BottomSheet.validatedTextFormField(context: context,
+          Expanded(flex: 6, child: BottomSheet.validatedBottomSheet.validatedTextFormField(context: context,context: context,
             controller: _medleyCompositions[i]['title'] as TextEditingController,
             decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: 'Composition ${i + 1} title',
@@ -1090,7 +1090,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                 ? 'Required' : null,
           )),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
-          Expanded(flex: 4, child: TextFormField(
+          Expanded(flex: 4, child: BottomSheet.validatedTextFormField(context: context,
             controller: _medleyCompositions[i]['composer'] as TextEditingController,
             decoration: BottomSheet.fieldDecoration(context, InputDecoration(
               labelText: appText(context, 'Composer', 'کمپوزر'),
@@ -1347,7 +1347,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                     flex: 3,
                     child: Column(
                       children: [
-                          DropdownButtonFormField<String?>(
+                          BottomSheet.validatedDropdownFormField<String?>(context: context,
                               initialValue: _releaseMainArtistId,
                               isExpanded: true,
                               decoration: BottomSheet.fieldDecoration(context, InputDecoration(
@@ -1373,7 +1373,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               ),
                             ),
                           const SizedBox(height: BottomSheet.fieldVerticalGap),
-                          DropdownButtonFormField<String?>(
+                          BottomSheet.validatedDropdownFormField<String?>(context: context,
                               initialValue: _distributorId,
                               isExpanded: true,
                               decoration: BottomSheet.fieldDecoration(context, InputDecoration(
@@ -1399,7 +1399,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                               ),
                             ),
                           const SizedBox(height: BottomSheet.fieldVerticalGap),
-                          TextFormField(
+                          BottomSheet.validatedTextFormField(context: context,
                               controller: _upc,
                               keyboardType: TextInputType.number,
                               decoration: BottomSheet.fieldDecoration(context, InputDecoration(
@@ -1883,7 +1883,7 @@ class _CatalogFormsState extends State<CatalogForms> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          DropdownButtonFormField<String>(
+                          BottomSheet.validatedDropdownFormField<String>(context: context,
                             initialValue: scope,
                             isExpanded: true,
                             decoration: BottomSheet.fieldDecoration(context, InputDecoration(

@@ -175,6 +175,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             otherRows.add({
               'id': 'loan_repayment_${repayment.id}',
               'source_record': true,
+              'loan_repayment_entry': true,
+              'repayment_id': repayment.id,
+              'loan_id': loan.id,
+              'party_name': loan.partyId == null ? '—' : (partyNames[loan.partyId] ?? 'Unknown Party'),
+              'loan_type': loan.loanType,
               'type': 'loan',
               // Wallet history mein exact saved wallet-side snapshot use karein.
               // Loan/Asset Details repayment.amount ko loan currency mein hi use karte hain.
@@ -182,7 +187,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               'wallet_id': repayment.walletId,
               'category': loan.loanType == 'given' ? 'Loan Collection' : 'Loan Repayment',
               'note': loan.loanType == 'given' ? 'Loan Collection' : 'Loan Repayment',
-              'date': repayment.repaymentDate,
+              'date': repayment.createdAt,
+              'repayment_date': repayment.repaymentDate,
+              'created_at': repayment.createdAt,
+              'payment_method': repayment.paymentMethod,
+              'note': repayment.notes,
               'wallet_currency': repayment.walletCurrency,
               'original_currency': loan.currency,
               'original_amount': repayment.amount,
@@ -1283,7 +1292,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
                               final isScheduled = item['is_scheduled'] == true;
                               final isLoanEntry = item['loan_entry'] == true;
-                              final isReadOnlySource = isScheduled || (isSourceRecord && !isLoanEntry);
+                              final isLoanRepaymentEntry = item['loan_repayment_entry'] == true;
+                              final isReadOnlySource = isScheduled || (isSourceRecord && !isLoanEntry && !isLoanRepaymentEntry);
                               return Card(
                                 margin: EdgeInsets.only(
                                   bottom: index == displayRows.length - 1 ? 4 : 9,
@@ -1489,8 +1499,10 @@ class TransactionDetailScreen extends StatelessWidget {
     final isAdjustment = normalized == 'adjustment';
     final isCommittee = normalized == 'committee';
     final isLoanEntry = transaction['loan_entry'] == true;
+    final isLoanRepaymentEntry = transaction['loan_repayment_entry'] == true;
+    final isLoanActivity = isLoanEntry || isLoanRepaymentEntry;
     final isCommitteeTransfer = transaction['category']?.toString() == 'Committee Transfer';
-    final color = isLoanEntry
+    final color = isLoanActivity
         ? Theme.of(context).colorScheme.tertiary
         : isCommittee
         ? Theme.of(context).colorScheme.secondary
@@ -1501,7 +1513,7 @@ class TransactionDetailScreen extends StatelessWidget {
         : isExpense
             ? Theme.of(context).colorScheme.error
             : Theme.of(context).colorScheme.primary;
-    final icon = isLoanEntry
+    final icon = isLoanActivity
         ? Icons.handshake_outlined
         : isCommittee
         ? Icons.groups_2_outlined
@@ -1522,8 +1534,8 @@ class TransactionDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(appText(context,
-          isLoanEntry ? 'Loan Transaction Details' : 'Transaction Details',
-          isLoanEntry ? 'Loan Transaction Details' : 'Transaction Details')),
+          isLoanActivity ? 'Loan Transaction Details' : 'Transaction Details',
+          isLoanActivity ? 'Loan Transaction Details' : 'Transaction Details')),
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: WalletService.getWallets(),
@@ -1560,6 +1572,24 @@ class TransactionDetailScreen extends StatelessWidget {
               _detailRow(context, 'Notes',
                 (transaction['note']?.toString().trim().isNotEmpty ?? false)
                   ? transaction['note'].toString().trim() : '—'),
+            ] else if (isLoanRepaymentEntry) ...[
+              _detailRow(context, 'Loan ID', '#${transaction['loan_id']}'),
+              _detailRow(context, 'Party', transaction['party_name']?.toString() ?? '—'),
+              _detailRow(context, 'Loan Type', transaction['category']?.toString() ?? 'Loan'),
+              _detailRow(context, 'Date & Time', date == null
+                  ? (transaction['date']?.toString() ?? '—')
+                  : DateFormat('dd MMM yyyy, hh:mm a').format(date)),
+              _detailRow(context, 'Repayment Date', DateTime.tryParse(transaction['repayment_date']?.toString() ?? '') == null
+                  ? (transaction['repayment_date']?.toString() ?? '—')
+                  : DateFormat('dd MMM yyyy').format(DateTime.parse(transaction['repayment_date'].toString()))),
+              _detailRow(context, 'Wallet', walletName(sourceId)),
+              _detailRow(context, 'Amount', '${currency} ${amount.toStringAsFixed(2)}'),
+              if (transaction['original_amount'] is num && (transaction['original_currency']?.toString().isNotEmpty ?? false))
+                _detailRow(context, 'Loan Currency Amount', '${transaction['original_currency']} ${((transaction['original_amount'] as num).toDouble()).toStringAsFixed(2)}'),
+              if (transaction['exchange_rate'] is num && (transaction['original_currency']?.toString().toUpperCase() != currency.toUpperCase()))
+                _detailRow(context, 'Applied Rate', '1 ${transaction['original_currency']} = $currency ${((transaction['exchange_rate'] as num).toDouble()).toStringAsFixed(4)}'),
+              _detailRow(context, 'Payment Method', transaction['payment_method']?.toString() ?? '—'),
+              _detailRow(context, 'Notes', (transaction['note']?.toString().trim().isNotEmpty ?? false) ? transaction['note'].toString().trim() : '—'),
             ] else ...[
             _detailRow(context, 'Transaction ID', '#${transaction['id']}'),
             _detailRow(context, 'Type', type),
@@ -1629,7 +1659,7 @@ class TransactionDetailScreen extends StatelessWidget {
                       child: Icon(icon, color: color, size: 21),
                     ),
                     const SizedBox(height: 4),
-                    Text(isLoanEntry ? (transaction['category']?.toString() ?? type) : type,
+                    Text(isLoanActivity ? (transaction['category']?.toString() ?? type) : type,
                       style: TextStyle(color: color, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(
@@ -1651,6 +1681,15 @@ class TransactionDetailScreen extends StatelessWidget {
                 AttachmentSection(
                   ownerType: AttachmentOwnerTypes.loan,
                   ownerId: transaction['loan_id'] as int,
+                  allowAdd: false,
+                  showManagementMenu: false,
+                  thumbnailGrid: true,
+                  thumbnailCard: true,
+                )
+              else if (isLoanRepaymentEntry)
+                AttachmentSection(
+                  ownerType: AttachmentOwnerTypes.repayment,
+                  ownerId: transaction['repayment_id'] as int,
                   allowAdd: false,
                   showManagementMenu: false,
                   thumbnailGrid: true,

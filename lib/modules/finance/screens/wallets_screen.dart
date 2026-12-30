@@ -468,7 +468,7 @@ class _WalletsPageState extends State<WalletsPage> {
                   curve: Curves.easeInOut,
                   alignment: Alignment.topCenter,
                   child: _walletsExpanded
-                      ? (wallets.isEmpty
+                      ? wallets.isEmpty
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: Center(
@@ -619,7 +619,7 @@ class _WalletsPageState extends State<WalletsPage> {
                         ),
                       );
                             },
-                          ),)
+                          )
                       : const SizedBox.shrink(),
                 ),
                   ],

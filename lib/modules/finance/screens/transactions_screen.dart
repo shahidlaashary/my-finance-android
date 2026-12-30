@@ -2169,7 +2169,7 @@ class TransactionDetailScreen extends StatelessWidget {
                 ]),
                 pw.SizedBox(height: 5),
                 pw.Text(amountSign + currency + ' ' + displayAmount.toStringAsFixed(2),
-                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 23, fontWeight: pw.FontWeight.bold)),
+                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 21, fontWeight: pw.FontWeight.bold)),
               ]),
             ),
             pw.SizedBox(height: 14),

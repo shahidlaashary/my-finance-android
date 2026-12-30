@@ -111,8 +111,8 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           _SettingsInfoTile(
             icon: Icons.chat_rounded,
-            title: appText(context, 'WhatsApp Automation', 'واٹس ایپ آٹومیشن'),
-            subtitle: appText(context, 'Automate finance updates and messages on WhatsApp', 'واٹس ایپ پر مالی اپ ڈیٹس اور پیغامات خودکار بنائیں'),
+            title: appText(context, 'WhatsApp Messages', 'واٹس ایپ پیغامات'),
+            subtitle: appText(context, 'Compose and send messages manually on WhatsApp', 'واٹس ایپ پر پیغامات خود تیار کریں اور بھیجیں'),
             onTap: () => _openScreen(
               context,
               const WhatsAppAutomationScreen(),

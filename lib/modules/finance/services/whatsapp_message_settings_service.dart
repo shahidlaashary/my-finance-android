@@ -11,31 +11,31 @@ class WhatsAppMessageSettingsService {
   static const String defaultLanguage = 'en';
 
   static const String defaultMessage =
-      'Hello,\\n'
-      'Umeed hai aap khairiyat se honge.\\n'
-      'Aap ki payment {currency} {amount} abhi pending hai. Kindly Easypay/Jazzcash: 03XXXXXXXXX par send kar dein.\\n\\n'
+      'Hello,\n'
+      'Umeed hai aap khairiyat se honge.\n'
+      'Aap ki payment {currency} {amount} abhi pending hai. Kindly Easypay/Jazzcash: 03XXXXXXXXX par send kar dein.\n\n'
       'Shukriya.';
 
   static const String defaultUrduMessage =
-      'السلام علیکم،\\n'
-      'امید ہے آپ خیریت سے ہوں گے۔\\n'
-      'آپ کی {currency} {amount} کی ادائیگی ابھی باقی ہے۔ براہِ کرم Easypay/Jazzcash: 03XXXXXXXXX پر بھیج دیں۔\\n\\n'
+      'السلام علیکم،\n'
+      'امید ہے آپ خیریت سے ہوں گے۔\n'
+      'آپ کی {currency} {amount} کی ادائیگی ابھی باقی ہے۔ براہِ کرم Easypay/Jazzcash: 03XXXXXXXXX پر بھیج دیں۔\n\n'
       'شکریہ۔';
 
   /// Keeps embedded English text and numeric placeholders in left-to-right
   /// order while the surrounding Urdu sentence remains right-to-left.
   static String _applyUrduBidiIsolation(String message) {
     var result = message;
-    if (!result.contains('\\u2066{currency}')) {
+    if (!result.contains('\u2066{currency}')) {
       result = result.replaceAll(
         '{currency} {amount}',
-        '\\u2066{currency} {amount}\\u2069',
+        '\u2066{currency} {amount}\u2069',
       );
     }
-    if (!result.contains('\\u2066Easypay/Jazzcash:')) {
+    if (!result.contains('\u2066Easypay/Jazzcash:')) {
       result = result.replaceAll(
         'Easypay/Jazzcash: 03XXXXXXXXX',
-        '\\u2066Easypay/Jazzcash: 03XXXXXXXXX\\u2069',
+        '\u2066Easypay/Jazzcash: 03XXXXXXXXX\u2069',
       );
     }
     return result;

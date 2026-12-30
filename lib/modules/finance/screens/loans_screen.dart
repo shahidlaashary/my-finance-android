@@ -1487,7 +1487,7 @@ class LoansScreenState extends State<LoansScreen> {
                         margin: EdgeInsets.only(
                           bottom: entry.key == _loans.length - 1 ? 4 : 12,
                         ),
-                        color: Theme.of(context).colorScheme.surfaceContainer,
+                        color: Theme.of(context).colorScheme.surface,
                         shadowColor: Colors.black.withValues(alpha: 0.10),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(22),

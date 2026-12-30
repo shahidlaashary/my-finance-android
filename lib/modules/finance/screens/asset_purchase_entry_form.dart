@@ -247,7 +247,8 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     return Form(key: _key, child: AppBottomSheetScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       BottomSheet.validatedTextFormField(context: context,controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(
+      BottomSheet.validatedDropdownFormField<String>(
+        context: context,
         value: _category,
         isExpanded: true,
         decoration: _dec('Category'),
@@ -255,7 +256,8 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         onChanged: (v) { if (v != null) setState(() => _category = v); },
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      DropdownButtonFormField<String>(
+      BottomSheet.validatedDropdownFormField<String>(
+        context: context,
         value: _payment,
         isExpanded: true,
         decoration: _dec('Payment type'),
@@ -342,10 +344,10 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           child: SizedBox(
             height: 48,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
                 border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Row(

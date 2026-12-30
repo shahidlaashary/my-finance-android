@@ -1224,6 +1224,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       SizedBox(
                         key: _currencyPickerKey,
                         width: double.infinity,
+                        height: BottomSheet.fieldHeight,
                         child: InkWell(
                           borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
                           onTap: saving ? null : _showWalletCurrencyPicker,

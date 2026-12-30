@@ -397,7 +397,7 @@ class _WalletsPageState extends State<WalletsPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          appText(context, 'Wallets', 'والٹس'),
+                          appText(context, 'Wallets List', 'والٹس کی فہرست'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,

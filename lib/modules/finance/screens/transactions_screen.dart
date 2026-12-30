@@ -1579,6 +1579,13 @@ class TransactionDetailScreen extends StatelessWidget {
                 '1 ${transaction['foreign_currency']} = $currency ${((transaction['foreign_exchange_rate'] as num).toDouble()).toStringAsFixed(4)}'),
             if (isIncome && (transaction['foreign_rate_source']?.toString().isNotEmpty ?? false))
               _detailRow(context, 'Rate source', transaction['foreign_rate_source'].toString()),
+            _detailRow(
+              context,
+              'Notes',
+              (transaction['note']?.toString().trim().isNotEmpty ?? false)
+                  ? transaction['note'].toString().trim()
+                  : '—',
+            ),
           ];
 
           return ListView(

@@ -21,13 +21,13 @@ class GeneralPreferences {
   static const _deleteConfirmKey = 'general_delete_confirmation';
   static const _hideBalancesKey = 'general_hide_balances';
   static const _hapticsKey = 'general_haptic_feedback';
-  static const _yourNameKey = 'general_header_name';
+  static const _profileNameKey = 'general_header_name';
   static const _profilePhotoKey = 'general_profile_photo_path';
 
-  Future<String> get yourName async =>
-      (await SharedPreferences.getInstance()).getString(_yourNameKey) ?? '';
-  Future<void> setYourName(String value) async {
-    await (await SharedPreferences.getInstance()).setString(_yourNameKey, value.trim());
+  Future<String> get profileName async =>
+      (await SharedPreferences.getInstance()).getString(_profileNameKey) ?? '';
+  Future<void> setProfileName(String value) async {
+    await (await SharedPreferences.getInstance()).setString(_profileNameKey, value.trim());
     _notifyChanged();
   }
 
@@ -51,7 +51,7 @@ class GeneralPreferences {
       ValueListenableBuilder<int>(
         valueListenable: revision,
         builder: (context, _, __) => FutureBuilder<String>(
-          future: yourName,
+          future: profileName,
           builder: (context, nameSnapshot) {
             final name = nameSnapshot.data?.trim() ?? '';
             if (name.isEmpty) return fallback;
@@ -148,7 +148,7 @@ class GeneralPreferences {
 
   Future<void> reset() async {
     final p = await SharedPreferences.getInstance();
-    for (final key in [_dateFormatKey,_weekStartKey,_numberFormatKey,_rememberWalletKey,_defaultDateKey,_deleteConfirmKey,_hideBalancesKey,_hapticsKey,_yourNameKey,_profilePhotoKey]) {
+    for (final key in [_dateFormatKey,_weekStartKey,_numberFormatKey,_rememberWalletKey,_defaultDateKey,_deleteConfirmKey,_hideBalancesKey,_hapticsKey,_profileNameKey,_profilePhotoKey]) {
       await p.remove(key);
     }
     _notifyChanged();

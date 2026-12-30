@@ -1,5 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// App ki aam preferences ko SharedPreferences mein save aur load karta hai.
@@ -20,6 +24,7 @@ class GeneralPreferences {
   static const _hideBalancesKey = 'general_hide_balances';
   static const _hapticsKey = 'general_haptic_feedback';
   static const _yourNameKey = 'general_header_name';
+  static const _profilePhotoKey = 'general_profile_photo_path';
 
   Future<String> get yourName async =>
       (await SharedPreferences.getInstance()).getString(_yourNameKey) ?? '';
@@ -28,16 +33,71 @@ class GeneralPreferences {
     _notifyChanged();
   }
 
+  Future<String> get profilePhotoPath async =>
+      (await SharedPreferences.getInstance()).getString(_profilePhotoKey) ?? '';
+
+  Future<void> setProfilePhotoPath(String value) async {
+    final preferences = await SharedPreferences.getInstance();
+    final oldPath = preferences.getString(_profilePhotoKey) ?? '';
+    await preferences.setString(_profilePhotoKey, value);
+    if (oldPath.isNotEmpty && oldPath != value) {
+      try {
+        final oldFile = File(oldPath);
+        if (await oldFile.exists()) await oldFile.delete();
+      } catch (_) {}
+    }
+    _notifyChanged();
+  }
+
+  Future<void> saveProfilePhoto(String sourcePath) async {
+    final docs = await getApplicationDocumentsDirectory();
+    final folder = Directory(p.join(docs.path, 'profile'));
+    if (!await folder.exists()) await folder.create(recursive: true);
+    final extension = p.extension(sourcePath);
+    final fileName = 'profile_photo${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}';
+    final saved = await File(sourcePath).copy(p.join(folder.path, fileName));
+    await setProfilePhotoPath(saved.path);
+  }
+
   Widget personalizedHeaderTitle(BuildContext context, Widget fallback) =>
       ValueListenableBuilder<int>(
         valueListenable: revision,
         builder: (context, _, __) => FutureBuilder<String>(
           future: yourName,
-          builder: (context, snapshot) {
-            final name = snapshot.data?.trim() ?? '';
-            return name.isEmpty ? fallback : Text(name, maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800));
+          builder: (context, nameSnapshot) {
+            final name = nameSnapshot.data?.trim() ?? '';
+            if (name.isEmpty) return fallback;
+            return FutureBuilder<String>(
+              future: profilePhotoPath,
+              builder: (context, photoSnapshot) {
+                final photoPath = photoSnapshot.data ?? '';
+                final hasPhoto = photoPath.isNotEmpty && File(photoPath).existsSync();
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      radius: 15,
+                      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                      backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
+                      child: hasPhoto ? null : Icon(
+                        Icons.person_rounded,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
           },
         ),
       );
@@ -100,7 +160,7 @@ class GeneralPreferences {
 
   Future<void> reset() async {
     final p = await SharedPreferences.getInstance();
-    for (final key in [_dateFormatKey,_weekStartKey,_numberFormatKey,_rememberWalletKey,_defaultDateKey,_deleteConfirmKey,_hideBalancesKey,_hapticsKey,_yourNameKey]) {
+    for (final key in [_dateFormatKey,_weekStartKey,_numberFormatKey,_rememberWalletKey,_defaultDateKey,_deleteConfirmKey,_hideBalancesKey,_hapticsKey,_yourNameKey,_profilePhotoKey]) {
       await p.remove(key);
     }
     _notifyChanged();

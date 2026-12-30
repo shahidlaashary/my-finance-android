@@ -105,10 +105,15 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
           BottomSheet.validatedTextFormField(context: context,controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
           BottomSheet.validatedTextFormField(context: context, controller: phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
-          BottomSheet.validatedDropdownFormField<String>(context: context, value: currency, isExpanded: true, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
-            items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-            onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
+          const SizedBox(height: BottomSheet.fieldVerticalGap),
+          SizedBox(
+            height: BottomSheet.fieldHeight,
+            child: BottomSheet.validatedDropdownFormField<String>(context: context, value: currency, isExpanded: true, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
+              items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
+          ),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),

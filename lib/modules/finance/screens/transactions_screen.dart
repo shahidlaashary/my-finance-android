@@ -1916,7 +1916,7 @@ class TransactionDetailScreen extends StatelessWidget {
               pw.SizedBox(width: 10),
               pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
                 pw.Text('MY FINANCE', style: pw.TextStyle(color: PdfColor.fromInt(0xFF17474A), fontSize: 15, fontWeight: pw.FontWeight.bold)),
-                pw.Text('TRANSACTION RECORD', style: pw.TextStyle(color: PdfColor.fromInt(0xFF788789), fontSize: 7)),
+                
               ])),
               pw.Container(
                 padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 5),

@@ -1584,58 +1584,77 @@ class TransactionDetailScreen extends StatelessWidget {
         return;
       }
       if (!context.mounted) return;
-
-      final choice = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('WhatsApp'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.message_outlined),
-              title: const Text('Payment Reminder'),
-              subtitle: const Text('Send a reminder message to the party.'),
-              onTap: () => Navigator.pop(dialogContext, 'reminder'),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.picture_as_pdf_outlined),
-              title: const Text('Loan Statement'),
-              subtitle: const Text('Share the complete loan statement as a PDF.'),
-              onTap: () => Navigator.pop(dialogContext, 'statement'),
-            ),
-          ]),
-          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
-        ),
-      );
-      if (choice == null || !context.mounted) return;
-
       final currency = loan.currency.trim().isNotEmpty ? loan.currency.trim().toUpperCase() : 'PKR';
-      var remainingText = '$currency ${loan.remainingAmount.toStringAsFixed(2)}';
-
-      if (choice == 'reminder') {
-        final amountText = NumberFormat('#,##0.00').format(loan.remainingAmount);
-        final defaultTemplate = await WhatsAppMessageSettingsService.getMessage();
-        final message = defaultTemplate
-            .replaceAll('{currency}', currency)
-            .replaceAll('{amount}', amountText)
-            .trim();
-        if (message.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Payment reminder message is empty.')),
-          );
-          return;
-        }
-        final uri = Uri.https('wa.me', '/$phone', {'text': message});
-        final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-        if (!launched && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not open WhatsApp.')),
-          );
-        }
+      final amountText = NumberFormat('#,##0.00').format(loan.remainingAmount);
+      final defaultTemplate = await WhatsAppMessageSettingsService.getMessage();
+      final message = defaultTemplate
+          .replaceAll('{currency}', currency)
+          .replaceAll('{amount}', amountText)
+          .trim();
+      if (message.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Payment reminder message is empty.')),
+        );
         return;
       }
+      final uri = Uri.https('wa.me', '/$phone', {'text': message});
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open WhatsApp.')),
+        );
+      }
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not open WhatsApp: $error')));
+    }
+  }
 
+  Future<void> _showLoanShareOptions(BuildContext context) async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Share'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('Share Receipt'),
+            onTap: () => Navigator.pop(dialogContext, 'receipt'),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.picture_as_pdf_outlined),
+            title: const Text('Loan Statement (PDF)'),
+            onTap: () => Navigator.pop(dialogContext, 'statement'),
+          ),
+        ]),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
+      ),
+    );
+    if (!context.mounted || choice == null) return;
+    if (choice == 'receipt') {
+      await _shareReceipt(context);
+    } else if (choice == 'statement') {
+      await _shareLoanStatement(context);
+    }
+  }
+
+  Future<void> _shareLoanStatement(BuildContext context) async {
+    try {
+      final loanId = (transaction['loan_id'] as num?)?.toInt();
+      final partyId = (transaction['party_id'] as num?)?.toInt();
+      if (loanId == null || loanId <= 0 || partyId == null || partyId <= 0) {
+        throw StateError('Loan or party record could not be found.');
+      }
+      final loan = await LoansService.getLoanById(loanId);
+      if (loan == null) throw StateError('Loan record could not be found.');
+      final parties = await PartyService.getParties(includeArchived: true);
+      final matches = parties.where((party) => (party['id'] as num?)?.toInt() == partyId);
+      final party = matches.isEmpty ? null : matches.first;
+      if (!context.mounted) return;
+      final currency = loan.currency.trim().isNotEmpty ? loan.currency.trim().toUpperCase() : 'PKR';
+      var remainingText = '$currency ${loan.remainingAmount.toStringAsFixed(2)}';
       final repayments = await LoansService.getRepayments(loanId);
       final adjustments = await LoansService.getLoanAdjustments(loanId);
       final statementDay = DateTime.now();
@@ -1904,9 +1923,11 @@ class TransactionDetailScreen extends StatelessWidget {
               onPressed: () => _showLoanWhatsAppOptions(context),
             ),
           IconButton(
-            tooltip: appText(context, 'Share Receipt', 'Share Receipt'),
+            tooltip: appText(context, isLoanActivity ? 'Share loan details' : 'Share Receipt', isLoanActivity ? 'Share loan details' : 'Share Receipt'),
             icon: const Icon(Icons.share_rounded),
-            onPressed: () => _shareReceipt(context),
+            onPressed: () => isLoanActivity
+                ? _showLoanShareOptions(context)
+                : _shareReceipt(context),
           ),
         ],
       ),

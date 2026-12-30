@@ -5,6 +5,7 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/features/notifications/services/reminder_service.dart';
+import 'package:my_finance/modules/finance/screens/whatsapp_message_settings_screen.dart';
 
 /// Saved reminders ko list, refresh aur manage karne wali screen.
 class RemindersScreen extends StatefulWidget {
@@ -203,6 +204,33 @@ class _RemindersScreenState extends State<RemindersScreen> {
     _message('Reminder removed.');
   }
 
+  Widget _buildBankQrSetupTile(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        leading: const Icon(Icons.qr_code_2_rounded),
+        title: Text(
+          appText(context, 'Bank & QR Setup', 'بینک اور کیو آر سیٹ اپ'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(appText(
+          context,
+          'Manage payment accounts, QR codes and WhatsApp messages.',
+          'ادائیگی کے اکاؤنٹس، کیو آر کوڈز اور واٹس ایپ پیغامات منظم کریں۔',
+        )),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const WhatsAppMessageSettingsScreen(),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -220,8 +248,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
           : RefreshIndicator(
               onRefresh: _load,
               child: _items.isEmpty
-                  ? ListView(children: [
-                      const SizedBox(height: 100),
+                  ? ListView(
+                      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 100),
+                      children: [
+                      _buildBankQrSetupTile(context),
+                      const SizedBox(height: 84),
                       Icon(Icons.notifications_none, size: 58, color: Theme.of(context).hintColor),
                       const SizedBox(height: BottomSheet.fieldVerticalGap),
                       Center(child: Text(appText(context, 'No reminders scheduled yet.', 'ابھی کوئی یاددہانی شیڈول نہیں کی گئی۔'))),
@@ -230,10 +261,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     ])
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 100),
-                      itemCount: _items.length,
+                      itemCount: _items.length + 1,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
-                        final item = _items[index];
+                        if (index == 0) return _buildBankQrSetupTile(context);
+                        final item = _items[index - 1];
                         final when = DateTime.parse(item['when'] as String).toLocal();
                         final past = !when.isAfter(DateTime.now());
                         return Card(

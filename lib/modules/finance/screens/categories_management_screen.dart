@@ -322,25 +322,23 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         itemBuilder: (context, index) {
                           final category = categories[index];
                           final iconCode = category['icon'] as int;
-                          return Container(
+                          return Card(
                             key: ValueKey(
                               '${selectedType}_${category['name']}_$index',
                             ),
-                            margin: EdgeInsets.only(bottom: index == categories.length - 1 ? 4 : 0),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              border: Border(
-                                bottom: BorderSide(color: Theme.of(context).dividerColor),
-                              ),
+                            margin: EdgeInsets.only(
+                              bottom: index == categories.length - 1 ? 4 : 9,
                             ),
-                            child: SizedBox(
-                              height: 82,
+                            clipBehavior: Clip.antiAlias,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 13, 6, 13),
                               child: Row(
                                 children: [
                                   ReorderableDragStartListener(
                                     index: index,
                                     child: SizedBox(
                                       width: 28,
+                                      height: 42,
                                       child: Icon(
                                         Icons.drag_indicator_rounded,
                                         color: Theme.of(context).hintColor,
@@ -349,47 +347,56 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                     ),
                                   ),
                                   Container(
-                                    width: 52,
-                                    height: 52,
+                                    width: 42,
+                                    height: 42,
                                     decoration: BoxDecoration(
                                       color: categoryColor.withValues(alpha: 0.12),
-                                      shape: BoxShape.circle,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Icon(
                                       FinanceIconResolver.fromCodePoint(iconCode),
                                       color: categoryColor,
-                                      size: 25,
+                                      size: 22,
                                     ),
                                   ),
-                                  SizedBox(width: 14),
+                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       category['name'] as String,
-                                      maxLines: 2,
+                                      maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 15,
                                         fontWeight: FontWeight.w600,
                                         color: Theme.of(context).colorScheme.onSurface,
                                       ),
                                     ),
                                   ),
-                                  IconButton(
-                                    tooltip: appText(context, 'Edit', 'Edit'),
-                                    onPressed: () => showCategoryDialog(index: index),
-                                    icon: Icon(
-                                      Icons.edit_outlined,
-                                      color: Theme.of(context).hintColor,
-                                      size: 23,
+                                  SizedBox(
+                                    width: 36,
+                                    height: 36,
+                                    child: IconButton(
+                                      tooltip: appText(context, 'Edit', 'Edit'),
+                                      onPressed: () => showCategoryDialog(index: index),
+                                      padding: EdgeInsets.zero,
+                                      icon: Icon(
+                                        Icons.edit_outlined,
+                                        color: Theme.of(context).hintColor,
+                                        size: 20,
+                                      ),
                                     ),
                                   ),
-                                  IconButton(
-                                    tooltip: appText(context, 'Delete', 'Delete'),
-                                    onPressed: () => deleteCategory(index),
-                                    icon: Icon(
-                                      Icons.delete_outline_rounded,
-                                      color: Theme.of(context).hintColor,
-                                      size: 23,
+                                  SizedBox(
+                                    width: 36,
+                                    height: 36,
+                                    child: IconButton(
+                                      tooltip: appText(context, 'Delete', 'Delete'),
+                                      onPressed: () => deleteCategory(index),
+                                      padding: EdgeInsets.zero,
+                                      icon: Icon(
+                                        Icons.delete_outline_rounded,
+                                        color: Theme.of(context).hintColor,
+                                        size: 20,
+                                      ),
                                     ),
                                   ),
                                 ],

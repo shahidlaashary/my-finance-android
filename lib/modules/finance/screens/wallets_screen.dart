@@ -1132,16 +1132,15 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
 
                       // Opening Balance + Wallet Icon: same shared 48px field height.
                       Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              flex: 6,
-                              child: SizedBox(
-                                height: BottomSheet.fieldHeight,
-                                child: BottomSheet.validatedTextFormField(context: context,
-                                controller: isEditing
-                                    ? currentController
-                                    : openingController,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            flex: 6,
+                            child: SizedBox(
+                              height: BottomSheet.fieldHeight,
+                              child: BottomSheet.validatedTextFormField(
+                                context: context,
+                                controller: isEditing ? currentController : openingController,
                                 keyboardType: const TextInputType.numberWithOptions(
                                   decimal: true,
                                   signed: true,
@@ -1161,66 +1160,67 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                 },
                               ),
                             ),
-                            SizedBox(width: BottomSheet.fieldHorizontalGap),
-                            Expanded(
-                              flex: 3,
-                              child: SizedBox(
-                                height: BottomSheet.fieldHeight,
-                                child: InkWell(
-                                  key: _walletIconPickerKey,
-                                  borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                                  onTap: saving ? null : _showWalletIconPicker,
-                                  child: InputDecorator(
-                                    decoration: _fieldDecoration('Wallet Icon'),
-                                    child: Row(children: [
-                                      Icon(FinanceIconResolver.fromCodePoint(selectedIcon), size: 19,
-                                        color: Theme.of(context).colorScheme.primary),
-                                      const Spacer(),
-                                      const Icon(Icons.arrow_drop_down_rounded, size: 21),
-                                    ]),
-                                  ),
+                          ),
+                          SizedBox(width: BottomSheet.fieldHorizontalGap),
+                          Expanded(
+                            flex: 3,
+                            child: SizedBox(
+                              height: BottomSheet.fieldHeight,
+                              child: InkWell(
+                                key: _walletIconPickerKey,
+                                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                                onTap: saving ? null : _showWalletIconPicker,
+                                child: InputDecorator(
+                                  decoration: _fieldDecoration('Wallet Icon'),
+                                  child: Row(children: [
+                                    Icon(FinanceIconResolver.fromCodePoint(selectedIcon), size: 19,
+                                      color: Theme.of(context).colorScheme.primary),
+                                    const Spacer(),
+                                    const Icon(Icons.arrow_drop_down_rounded, size: 21),
+                                  ]),
                                 ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
+                      ),
 
                       if (selectedType == 'Bank') ...[
                         SizedBox(height: BottomSheet.fieldVerticalGap),
                         SizedBox(
                           height: BottomSheet.fieldHeight,
-                          child: BottomSheet.validatedTextFormField(context: context,
-                          controller: accountHolderController,
-                          decoration: _fieldDecoration('Account Holder'),
+                          child: BottomSheet.validatedTextFormField(
+                            context: context,
+                            controller: accountHolderController,
+                            decoration: _fieldDecoration('Account Holder'),
                           ),
-                        ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
                         SizedBox(
                           height: BottomSheet.fieldHeight,
-                          child: BottomSheet.validatedTextFormField(context: context,
-                          controller: accountNoIbanController,
-                          decoration: _fieldDecoration('Account No / IBAN'),
+                          child: BottomSheet.validatedTextFormField(
+                            context: context,
+                            controller: accountNoIbanController,
+                            decoration: _fieldDecoration('Account No / IBAN'),
                           ),
-                        ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
                         SizedBox(
                           height: BottomSheet.fieldHeight,
-                          child: BottomSheet.validatedTextFormField(context: context,
-                          controller: swiftBicCodeController,
-                          decoration: _fieldDecoration('SWIFT / BIC Code'),
+                          child: BottomSheet.validatedTextFormField(
+                            context: context,
+                            controller: swiftBicCodeController,
+                            decoration: _fieldDecoration('SWIFT / BIC Code'),
                           ),
-                        ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
                         SizedBox(
                           height: BottomSheet.fieldHeight,
-                          child: BottomSheet.validatedTextFormField(context: context,
-                          controller: localBankCodeController,
-                          decoration: _fieldDecoration('Local Bank Code'),
+                          child: BottomSheet.validatedTextFormField(
+                            context: context,
+                            controller: localBankCodeController,
+                            decoration: _fieldDecoration('Local Bank Code'),
                           ),
-                        ),
                         ),
                       ],
 

@@ -1091,7 +1091,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                   return null;
                                 },
                               ),
-                            ),
                               ),
                             ),
                             SizedBox(width: BottomSheet.fieldHorizontalGap),

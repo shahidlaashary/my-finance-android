@@ -186,7 +186,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               'amount': repayment.walletAmount,
               'wallet_id': repayment.walletId,
               'category': loan.loanType == 'given' ? 'Loan Collection' : 'Loan Repayment',
-              'note': loan.loanType == 'given' ? 'Loan Collection' : 'Loan Repayment',
+              'description': loan.loanType == 'given' ? 'Loan Collection' : 'Loan Repayment',
               'date': repayment.createdAt,
               'repayment_date': repayment.repaymentDate,
               'created_at': repayment.createdAt,

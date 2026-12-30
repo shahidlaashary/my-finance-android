@@ -181,11 +181,28 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     return null;
   }
 
-  InputDecoration decoration(String label, {IconData? icon, bool multiline = false}) {
-    return BottomSheet.fieldDecoration(context, InputDecoration(
-      labelText: label,
+  InputDecoration decoration(String label, {IconData? icon, bool multiline = false, bool shiftTextLeft = false}) {
+    final base = InputDecoration(
+      labelText: shiftTextLeft ? null : label,
+      label: shiftTextLeft
+          ? Transform.translate(
+              offset: const Offset(8, 0),
+              child: Text(label),
+            )
+          : null,
       prefixIcon: icon == null ? null : Icon(icon),
-    ), multiline: multiline);
+    );
+    final shared = BottomSheet.fieldDecoration(context, base, multiline: multiline);
+    if (!shiftTextLeft) return shared;
+    final padding = shared.contentPadding as EdgeInsets? ?? BottomSheet.fieldContentPadding;
+    return shared.copyWith(
+      contentPadding: EdgeInsets.fromLTRB(
+        (padding.left - 8).clamp(0.0, padding.left),
+        padding.top,
+        padding.right,
+        padding.bottom,
+      ),
+    );
   }
 
   Future<void> _pickDate() async {
@@ -373,6 +390,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
       controller: amountController,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: decoration('Amount', icon: Icons.payments_outlined),
+      textLeftShift: 8,
       validator: (value) {
         final amount = double.tryParse(value?.trim() ?? '');
         if (amount == null || !amount.isFinite || amount <= 0) {
@@ -742,7 +760,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     return TextFormField(
       controller: descriptionController,
       maxLines: 1,
-      decoration: decoration('Description', icon: Icons.description_outlined),
+      decoration: decoration('Description', icon: Icons.description_outlined, shiftTextLeft: true),
     );
   }
 
@@ -750,7 +768,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     return TextFormField(
       controller: noteController,
       maxLines: 2,
-      decoration: decoration('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
+      decoration: decoration('Notes', icon: Icons.notes_rounded, multiline: true, shiftTextLeft: true).copyWith(
         suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),

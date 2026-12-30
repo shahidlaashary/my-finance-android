@@ -340,7 +340,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         const SizedBox(width: BottomSheet.fieldHorizontalGap),
         Expanded(
           child: SizedBox(
-            height: 50,
+            height: 48,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
               decoration: BoxDecoration(

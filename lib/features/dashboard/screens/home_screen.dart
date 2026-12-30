@@ -477,7 +477,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                                   width: 22,
                                   child: Text(
                                     _currencyFlag(entry.key),
-                                    style: TextStyle(fontSize: 18),
+                                    style: TextStyle(fontSize: Theme.of(context).textTheme.titleMedium?.fontSize),
                                   ),
                                 ),
                                 SizedBox(width: 6),
@@ -489,7 +489,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                                     softWrap: false,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                                       fontWeight: FontWeight.w700,
                                       color: Theme.of(context).colorScheme.onSurface,
                                     ),
@@ -513,7 +513,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                                             softWrap: false,
                                             textAlign: TextAlign.right,
                                             style: TextStyle(
-                                              fontSize: 12,
+                                              fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                                               fontWeight: FontWeight.w800,
                                               color: Theme.of(context).colorScheme.onSurface,
                                               ),
@@ -533,7 +533,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                                             softWrap: false,
                                             textAlign: TextAlign.right,
                                             style: TextStyle(
-                                              fontSize: 12,
+                                              fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                                               fontWeight: FontWeight.w800,
                                               color: converted == null
                                                   ? Theme.of(context).colorScheme.error
@@ -566,7 +566,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                         child: Text(
                           'Total of foreign currencies in $baseCurrency',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                             fontWeight: FontWeight.w700,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
@@ -586,7 +586,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                                         foreignTotalInBaseCurrency / selectedBaseRate,
                                       ),
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: Theme.of(context).textTheme.bodyMedium?.fontSize,
                           fontWeight: FontWeight.w900,
                           color: Theme.of(context).colorScheme.primary,
                         ),
@@ -631,7 +631,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                     children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('$baseCurrency Wallets Total',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .5)),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, fontWeight: FontWeight.w700, letterSpacing: .5)),
                         SizedBox(height: 5),
                         loading ? SizedBox(height: 25, width: 25,
                           child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onPrimary, strokeWidth: 2))
@@ -645,7 +645,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                                   child: Text(_currencyAmount(baseCurrency, baseCurrencyWalletTotal),
                                     maxLines: 1,
                                     softWrap: false,
-                                    style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 25, fontWeight: FontWeight.w800)),
+                                    style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: Theme.of(context).textTheme.headlineSmall?.fontSize, fontWeight: FontWeight.w800)),
                                 ),
                               ),
                             ),
@@ -653,14 +653,14 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                       SizedBox(width: 14),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(appText(context, 'Other Currencies', 'دیگر کرنسیاں'),
-                          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 11, fontWeight: FontWeight.w700)),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, fontWeight: FontWeight.w700)),
                         SizedBox(height: 3),
                         if (loading)
                           SizedBox(height: 25, width: 25,
                             child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onPrimary, strokeWidth: 2))
                         else if (firstOtherCurrency == null)
                           Text(appText(context, 'No other currencies', 'کوئی دوسری کرنسی نہیں'),
-                            style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 12))
+                            style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: Theme.of(context).textTheme.bodySmall?.fontSize))
                         else ...[
                           SizedBox(
                             height: 20,
@@ -672,20 +672,20 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                                 child: Text(_currencyAmount(firstOtherCurrency!.key, firstOtherCurrency!.value),
                                   maxLines: 1,
                                   softWrap: false,
-                                  style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 16, fontWeight: FontWeight.w800)),
+                                  style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: Theme.of(context).textTheme.titleMedium?.fontSize, fontWeight: FontWeight.w800)),
                               ),
                             ),
                           ),
                           if (otherCurrencyTotals.length > 1)
                             Padding(padding: const EdgeInsets.only(top: 1),
                               child: Text('+${otherCurrencyTotals.length - 1} ${appText(context, 'more currencies', 'مزید کرنسیاں')}',
-                                style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 10))),
+                                style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: Theme.of(context).textTheme.labelSmall?.fontSize))),
                           TextButton(onPressed: _showAllCurrencies,
                             style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onPrimary,
                               padding: const EdgeInsets.symmetric(vertical: 0), minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                             child: Text(appText(context, 'View All Currencies', 'تمام کرنسیاں دیکھیں'),
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
+                              style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, fontWeight: FontWeight.w700))),
                         ],
                       ])),
                     ],
@@ -698,13 +698,13 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                       borderRadius: BorderRadius.circular(12)),
                     child: Row(children: [
                       Expanded(child: Text('${appText(context, 'Consolidated in', 'میں مجموعی حساب')} $baseCurrency',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 11, fontWeight: FontWeight.w600))),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, fontWeight: FontWeight.w600))),
                       SizedBox(width: 8),
                       loading ? SizedBox(height: 18, width: 18,
                         child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onPrimary, strokeWidth: 2))
                         : Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight,
                             child: Text(money(totalBalance),
-                              style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 20, fontWeight: FontWeight.w900)))),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: Theme.of(context).textTheme.titleLarge?.fontSize, fontWeight: FontWeight.w900)))),
                     ]),
                   ),
                 ],
@@ -712,7 +712,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             ),
             SizedBox(height: 18),
             Text(appText(context, 'Financial Snapshot', 'مالیاتی جائزہ'),
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
+                style: TextStyle(fontSize: Theme.of(context).textTheme.titleMedium?.fontSize, fontWeight: FontWeight.w800,
                     color: Theme.of(context).colorScheme.onSurface)),
             SizedBox(height: 10),
             Container(
@@ -731,7 +731,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                   Expanded(
                     child: Text(appText(context, 'My Assets', 'میرے اثاثے'),
                         style: TextStyle(fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface, fontSize: 13)),
+                            color: Theme.of(context).colorScheme.onSurface, fontSize: Theme.of(context).textTheme.bodyMedium?.fontSize)),
                   ),
                   Flexible(
                     child: FittedBox(
@@ -739,7 +739,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                       child: Text(
                         loading ? '...' : money(currentAssetsPKR),
                         style: TextStyle(fontWeight: FontWeight.w800,
-                            color: Theme.of(context).colorScheme.tertiary, fontSize: 17),
+                            color: Theme.of(context).colorScheme.tertiary, fontSize: Theme.of(context).textTheme.titleMedium?.fontSize),
                       ),
                     ),
                   ),
@@ -785,7 +785,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                   Expanded(
                     child: Text(appText(context, 'Estimated Net Worth', 'تخمینی خالص مالیت'),
                         style: TextStyle(fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface, fontSize: 13)),
+                            color: Theme.of(context).colorScheme.onSurface, fontSize: Theme.of(context).textTheme.bodyMedium?.fontSize)),
                   ),
                   Flexible(
                     child: FittedBox(
@@ -793,7 +793,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                       child: Text(
                         loading ? '...' : money(estimatedNetWorth),
                         style: TextStyle(fontWeight: FontWeight.w800,
-                            color: Theme.of(context).colorScheme.primary, fontSize: 17),
+                            color: Theme.of(context).colorScheme.primary, fontSize: Theme.of(context).textTheme.titleMedium?.fontSize),
                       ),
                     ),
                   ),
@@ -802,7 +802,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             ),
             SizedBox(height: 18),
             Text(appText(context, 'This Month', 'اس ماہ'),
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
+                style: TextStyle(fontSize: Theme.of(context).textTheme.titleMedium?.fontSize, fontWeight: FontWeight.w800,
                     color: Theme.of(context).colorScheme.onSurface)),
             SizedBox(height: 10),
             Row(
@@ -853,12 +853,12 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(appText(context, 'Net Monthly Savings', 'ماہانہ خالص بچت'),
-                            style: TextStyle(fontSize: 12,
+                            style: TextStyle(fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                                 color: Theme.of(context).hintColor,
                                 fontWeight: FontWeight.w600)),
                         SizedBox(height: 3),
                         Text(money(monthlySavings),
-                            style: TextStyle(fontSize: 17,
+                            style: TextStyle(fontSize: Theme.of(context).textTheme.titleMedium?.fontSize,
                                 fontWeight: FontWeight.w800,
                                 color: monthlySavings >= 0
                                     ? Theme.of(context).colorScheme.secondary
@@ -868,7 +868,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                   ),
                   Text(
                     '${savingsRate.toStringAsFixed(1)}%',
-                    style: TextStyle(fontSize: 17,
+                    style: TextStyle(fontSize: Theme.of(context).textTheme.titleMedium?.fontSize,
                         fontWeight: FontWeight.w800,
                         color: Theme.of(context).colorScheme.primary),
                   ),
@@ -880,7 +880,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               children: [
                 Expanded(
                   child: Text(appText(context, 'Budget Alerts', 'بجٹ الرٹس'),
-                      style: TextStyle(fontSize: 17,
+                      style: TextStyle(fontSize: Theme.of(context).textTheme.titleMedium?.fontSize,
                           fontWeight: FontWeight.w800,
                           color: Theme.of(context).colorScheme.onSurface)),
                 ),
@@ -914,7 +914,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(appText(context, 'No budget alerts. Your active budgets are below 50%.', 'کوئی بجٹ الرٹ نہیں۔ آپ کے فعال بجٹ 50 فیصد سے کم ہیں۔'),
-                          style: TextStyle(fontSize: 12,
+                          style: TextStyle(fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                               color: Theme.of(context).hintColor)),
                     ),
                   ],
@@ -954,7 +954,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       children: [
         Expanded(
           child: Text(title, style: TextStyle(
-            fontSize: 17,
+            fontSize: Theme.of(context).textTheme.titleMedium?.fontSize,
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onSurface,
           )),
@@ -966,7 +966,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: Text(actionLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          child: Text(actionLabel, style: TextStyle(fontSize: Theme.of(context).textTheme.bodySmall?.fontSize, fontWeight: FontWeight.w700)),
         ),
       ],
     );
@@ -1000,10 +1000,10 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               children: [
                 Row(children: [
                   Expanded(child: Text(goal.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
+                    style: TextStyle(fontSize: Theme.of(context).textTheme.bodyMedium?.fontSize, fontWeight: FontWeight.w800,
                       color: Theme.of(context).colorScheme.onSurface))),
                   Text('${(progress * 100).toStringAsFixed(0)}%',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
+                    style: TextStyle(fontSize: Theme.of(context).textTheme.bodySmall?.fontSize, fontWeight: FontWeight.w800,
                       color: Theme.of(context).colorScheme.primary)),
                 ]),
                 const SizedBox(height: 6),
@@ -1021,10 +1021,10 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                   Expanded(child: Text(
                     '${money(goal.savedAmount)} / ${money(goal.targetAmount)} $currency',
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700,
+                    style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, fontWeight: FontWeight.w700,
                       color: Theme.of(context).hintColor))),
                   Text(appText(context, 'Saved', 'محفوظ'),
-                    style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
+                    style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, color: Theme.of(context).hintColor)),
                 ]),
               ],
             ),
@@ -1098,18 +1098,18 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
+                      style: TextStyle(fontSize: Theme.of(context).textTheme.bodySmall?.fontSize, fontWeight: FontWeight.w700,
                         color: Theme.of(context).colorScheme.onSurface)),
                     const SizedBox(height: 2),
                     Text('${type.isEmpty ? '' : type[0].toUpperCase() + type.substring(1)}${dateLabel.isEmpty ? '' : ' • $dateLabel'}',
                       maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
+                      style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, color: Theme.of(context).hintColor)),
                   ],
                 )),
                 const SizedBox(width: 8),
                 Flexible(child: Text(amountText, maxLines: 1, overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color))),
+                  style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, fontWeight: FontWeight.w800, color: color))),
               ]),
             ),
             if (entry.key != recentTransactions.length - 1)
@@ -1145,7 +1145,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
         Icon(icon, size: 20, color: Theme.of(context).hintColor),
         const SizedBox(width: 9),
         Expanded(child: Text(message, style: TextStyle(
-          fontSize: 11, color: Theme.of(context).hintColor))),
+          fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, color: Theme.of(context).hintColor))),
       ]),
     );
   }
@@ -1173,7 +1173,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             SizedBox(width: 4),
             Expanded(
               child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10,
+                  style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize,
                       color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
             ),
           ]),
@@ -1186,7 +1186,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                   alignment: Alignment.centerLeft,
                   child: Text(money(value),
                       maxLines: 1,
-                      style: TextStyle(fontSize: 13,
+                      style: TextStyle(fontSize: Theme.of(context).textTheme.bodyMedium?.fontSize,
                           fontWeight: FontWeight.w800, color: color)),
                 ),
         ],
@@ -1229,11 +1229,11 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
             Expanded(
               child: Text(budget.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w800,
-                      fontSize: 12, color: Theme.of(context).colorScheme.onSurface)),
+                      fontSize: Theme.of(context).textTheme.bodySmall?.fontSize, color: Theme.of(context).colorScheme.onSurface)),
             ),
             SizedBox(width: 8),
             Text('${percent.toStringAsFixed(0)}%',
-                style: TextStyle(fontSize: 12,
+                style: TextStyle(fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                     fontWeight: FontWeight.w800, color: color)),
           ]),
           SizedBox(height: 4),
@@ -1250,7 +1250,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
           Row(children: [
             Expanded(
               child: Text(status, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 9,
+                  style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize,
                       fontWeight: FontWeight.w700, color: color)),
             ),
             SizedBox(width: 6),
@@ -1260,7 +1260,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: TextStyle(fontSize: 9, color: Theme.of(context).hintColor),
+                style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, color: Theme.of(context).hintColor),
               ),
             ),
           ]),

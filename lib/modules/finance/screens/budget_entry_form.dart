@@ -108,37 +108,44 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             decoration: _dec('Budget Limit', Icons.currency_exchange),
             validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid budget amount' : null; })),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
-          Expanded(child: DropdownButtonFormField<String>(value: _currency, isExpanded: true,
+          Expanded(child: BottomSheet.validatedDropdownFormField<String>(
+            context: context, value: _currency, isExpanded: true,
             decoration: _dec('Currency', Icons.payments_outlined),
             items: _currencies.map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
             onChanged: (v) { if (v != null) setState(() => _currency = v); })),
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
-          Expanded(child: DropdownButtonFormField<String?>(value: _category, isExpanded: true,
+          Expanded(child: BottomSheet.validatedDropdownFormField<String?>(
+            context: context, value: _category, isExpanded: true,
             decoration: _dec('Category', Icons.category_outlined),
             items: [DropdownMenuItem<String?>(value: null, child: Text(appText(context, 'All Categories', 'تمام زمرے'))),
               ..._categories.map((c) => DropdownMenuItem<String?>(value: c, child: Text(c, overflow: TextOverflow.ellipsis)))],
             onChanged: (v) => setState(() => _category = v))),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
-          Expanded(child: DropdownButtonFormField<String>(value: _period, isExpanded: true,
+          Expanded(child: BottomSheet.validatedDropdownFormField<String>(
+            context: context, value: _period, isExpanded: true,
             decoration: _dec('Budget Period', Icons.calendar_view_month),
             items: ['Daily','Weekly','Monthly','Yearly','Custom'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
             onChanged: (v) { if (v != null) setState(() => _period = v); })),
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
-          Expanded(child: InkWell(onTap: () => _pickDate(true), borderRadius: BorderRadius.circular(12),
-            child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'Start Date', 'آغاز کی تاریخ'), style: const TextStyle(fontWeight: FontWeight.w600))]),
-              const SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(_start), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-            ])))),
+          Expanded(child: TextFormField(
+            key: ValueKey(_start),
+            initialValue: DateFormat('dd MMM yyyy').format(_start),
+            readOnly: true,
+            onTap: () => _pickDate(true),
+            decoration: _dec('Start Date', Icons.calendar_month),
+          )),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
-          Expanded(child: InkWell(onTap: () => _pickDate(false), borderRadius: BorderRadius.circular(12),
-            child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18), const SizedBox(width: 6), Text(appText(context, 'End Date', 'اختتامی تاریخ'), style: const TextStyle(fontWeight: FontWeight.w600))]),
-              const SizedBox(height: 5), Text(DateFormat('dd MMM yyyy').format(_end), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-            ])))),
+          Expanded(child: TextFormField(
+            key: ValueKey(_end),
+            initialValue: DateFormat('dd MMM yyyy').format(_end),
+            readOnly: true,
+            onTap: () => _pickDate(false),
+            decoration: _dec('End Date', Icons.event),
+          )),
         ]),
         if (_savedBudgetId != null) ...[
           const SizedBox(height: BottomSheet.fieldVerticalGap),

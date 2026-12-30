@@ -20,6 +20,7 @@ class AttachmentSection extends StatefulWidget {
   final bool allowAdd;
   final bool showManagementMenu;
   final bool compact;
+  final bool thumbnailGrid;
 
   const AttachmentSection({
     super.key,
@@ -28,6 +29,7 @@ class AttachmentSection extends StatefulWidget {
     this.allowAdd = true,
     this.showManagementMenu = true,
     this.compact = false,
+    this.thumbnailGrid = false,
   });
 
   @override
@@ -399,8 +401,56 @@ class _AttachmentSectionState extends State<AttachmentSection> {
     );
   }
 
+  Widget _buildThumbnailGrid(BuildContext context) {
+    if (_loading || _attachments.isEmpty) return const SizedBox.shrink();
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _attachments.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 1,
+      ),
+      itemBuilder: (context, index) {
+        final attachment = _attachments[index];
+        final isImage = attachment.fileType == 'image';
+        return InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => _openAttachment(attachment),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: isImage
+                  ? Image.file(
+                      File(attachment.filePath),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Center(
+                        child: Icon(Icons.broken_image_outlined,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
+                    )
+                  : Center(
+                      child: Icon(
+                        attachment.fileType == 'pdf'
+                            ? Icons.picture_as_pdf_outlined
+                            : Icons.insert_drive_file_outlined,
+                        size: 30,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.thumbnailGrid) return _buildThumbnailGrid(context);
     if (widget.compact) return _buildCompactAttachments(context);
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),

@@ -1695,18 +1695,39 @@ class TransactionDetailScreen extends StatelessWidget {
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(34),
         build: (_) => [
-          pw.Text('Party Name: $partyName', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
-          pw.SizedBox(height: 5),
-          pw.Text('Statement Date: $statementDate', style: pw.TextStyle(fontSize: 10, color: PdfColor.fromInt(0xFF526568))),
-          pw.SizedBox(height: 16),
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
-              pw.Text('Opening Balance', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
-              pw.Text('$currency 0.00', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
-            ],
+          pw.Container(
+            padding: const pw.EdgeInsets.all(12),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+            ),
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text('Name: $partyName', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+                      pw.SizedBox(height: 6),
+                      pw.Text('Statement Date: $statementDate', style: pw.TextStyle(fontSize: 10, color: PdfColor.fromInt(0xFF526568))),
+                    ],
+                  ),
+                ),
+                pw.SizedBox(width: 12),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    pw.Text('Opening Balance', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+                    pw.SizedBox(height: 4),
+                    pw.Text('$currency 0.00', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF174E46))),
+                  ],
+                ),
+              ],
+            ),
           ),
-          pw.SizedBox(height: 12),
+          pw.SizedBox(height: 16),
           pw.Table(
             columnWidths: const {0: pw.FlexColumnWidth(1.15), 1: pw.FlexColumnWidth(2.5), 2: pw.FlexColumnWidth(1.35)},
             border: pw.TableBorder(

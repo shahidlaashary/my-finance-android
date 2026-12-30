@@ -10,6 +10,7 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -181,6 +182,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             'remaining_amount': loan.remainingAmount,
             'wallet_id': loan.walletId,
             'party_id': loan.partyId,
+            'party_id': loan.partyId,
             'party_name': loan.partyId == null ? '—' : (partyNames[loan.partyId] ?? 'Unknown Party'),
             'loan_type': loan.loanType,
             'lending_date': loan.lendingDate,
@@ -202,6 +204,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               'loan_repayment_entry': true,
               'repayment_id': repayment.id,
               'loan_id': loan.id,
+              'party_id': loan.partyId,
               'party_name': loan.partyId == null ? '—' : (partyNames[loan.partyId] ?? 'Unknown Party'),
               'loan_type': loan.loanType,
               'asset_loan_repayment_entry': loan.isAssetLinked,
@@ -225,6 +228,31 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               'original_amount': repayment.amount,
               'exchange_rate': repayment.exchangeRate,
             });
+          }
+          if (!loan.isAssetLinked && loan.id != null) {
+            final adjustments = await LoansService.getLoanAdjustments(loan.id!);
+            for (final adjustment in adjustments) {
+              final actionType = adjustment['action_type']?.toString().toLowerCase() ?? '';
+              otherRows.add({
+                'id': 'loan_adjustment_${adjustment['id']}',
+                'source_record': true,
+                'loan_adjustment_entry': true,
+                'loan_adjustment_type': actionType,
+                'adjustment_id': adjustment['id'],
+                'loan_id': loan.id,
+                'party_id': loan.partyId,
+                'party_name': loan.partyId == null ? '—' : (partyNames[loan.partyId] ?? 'Unknown Party'),
+                'loan_type': loan.loanType,
+                'type': 'loan',
+                'amount': adjustment['amount'],
+                'wallet_id': adjustment['wallet_id'],
+                'category': actionType == 'increase' ? 'Increase' : 'Interest',
+                'description': actionType == 'increase' ? 'Loan Increase' : 'Loan Interest',
+                'date': adjustment['action_date'],
+                'note': adjustment['notes'],
+                'wallet_currency': loan.currency,
+              });
+            }
           }
         }
       }
@@ -1528,6 +1556,48 @@ class TransactionDetailScreen extends StatelessWidget {
 
   final Map<String, dynamic> transaction;
 
+  Future<void> _shareLoanOnWhatsApp(BuildContext context) async {
+    try {
+      final partyId = (transaction['party_id'] as num?)?.toInt();
+      if (partyId == null || partyId <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Party phone number is not available.', 'Party phone number is not available.'))));
+        return;
+      }
+      final parties = await PartyService.getParties();
+      final matches = parties.where((party) => (party['id'] as num?)?.toInt() == partyId);
+      final party = matches.isEmpty ? null : matches.first;
+      final rawPhone = party?['phone']?.toString().trim() ?? '';
+      var phone = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
+      if (phone.startsWith('0')) phone = '92${phone.substring(1)}';
+      if (phone.isEmpty || phone.length < 8) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Add a valid phone number to this party first.', 'Add a valid phone number to this party first.'))));
+        return;
+      }
+      final action = transaction['loan_adjustment_entry'] == true
+          ? 'Increase'
+          : transaction['loan_repayment_entry'] == true
+              ? (transaction['loan_type'] == 'given' ? 'Receive Repayment' : 'Make Repayment')
+              : (transaction['loan_type'] == 'given' ? 'Loan Given' : 'Loan Taken');
+      final amount = (transaction['amount'] as num?)?.toDouble() ?? 0;
+      final currency = transaction['wallet_currency']?.toString().trim() ?? '';
+      final date = DateTime.tryParse(transaction['date']?.toString() ?? '');
+      final dateText = date == null ? '' : DateFormat('dd MMM yyyy').format(date);
+      final partyName = party?['name']?.toString().trim().isNotEmpty == true ? party!['name'].toString().trim() : (transaction['party_name']?.toString() ?? '');
+      final message = [
+        'Hello $partyName,', '', 'This is a record of the following loan activity:',
+        'Action: $action', 'Amount: $currency ${amount.toStringAsFixed(2)}',
+        if (dateText.isNotEmpty) 'Date: $dateText',
+        if (transaction['loan_id'] != null) 'Loan ID: #${transaction['loan_id']}', '', 'Thank you.',
+      ].join('\n');
+      final uri = Uri.https('wa.me', '/$phone', {'text': message});
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Could not open WhatsApp.', 'Could not open WhatsApp.'))));
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${appText(context, 'Could not open WhatsApp', 'Could not open WhatsApp')}: $error')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final type = transaction['type']?.toString() ?? 'Transaction';
@@ -1539,9 +1609,10 @@ class TransactionDetailScreen extends StatelessWidget {
     final isCommittee = normalized == 'committee';
     final isLoanEntry = transaction['loan_entry'] == true;
     final isLoanRepaymentEntry = transaction['loan_repayment_entry'] == true;
+    final isLoanAdjustmentEntry = transaction['loan_adjustment_entry'] == true;
     final isAssetEntry = transaction['asset_entry'] == true;
     final isAssetLoanRepaymentEntry = transaction['asset_loan_repayment_entry'] == true;
-    final isLoanActivity = isLoanEntry || isLoanRepaymentEntry;
+    final isLoanActivity = isLoanEntry || isLoanRepaymentEntry || isLoanAdjustmentEntry;
     final isCommitteeTransfer = transaction['category']?.toString() == 'Committee Transfer';
     final color = isLoanActivity
         ? Theme.of(context).colorScheme.tertiary
@@ -1578,6 +1649,12 @@ class TransactionDetailScreen extends StatelessWidget {
           isLoanActivity ? 'Loan Transaction Details' : 'Transaction Details',
           isLoanActivity ? 'Loan Transaction Details' : 'Transaction Details')),
         actions: [
+          if (isLoanActivity && (!isLoanAdjustmentEntry || transaction['loan_adjustment_type'] == 'increase'))
+            IconButton(
+              tooltip: appText(context, 'Share on WhatsApp', 'Share on WhatsApp'),
+              icon: const Icon(Icons.chat_rounded),
+              onPressed: () => _shareLoanOnWhatsApp(context),
+            ),
           IconButton(
             tooltip: appText(context, 'Share Receipt', 'Share Receipt'),
             icon: const Icon(Icons.share_rounded),
@@ -1660,6 +1737,13 @@ class TransactionDetailScreen extends StatelessWidget {
               if (transaction['exchange_rate'] is num && (transaction['original_currency']?.toString().toUpperCase() != currency.toUpperCase()))
                 _detailRow(context, 'Applied Rate', '1 ${transaction['original_currency']} = $currency ${((transaction['exchange_rate'] as num).toDouble()).toStringAsFixed(4)}'),
               _detailRow(context, 'Payment Method', transaction['payment_method']?.toString() ?? '—'),
+              _detailRow(context, 'Notes', (transaction['note']?.toString().trim().isNotEmpty ?? false) ? transaction['note'].toString().trim() : '—'),
+            ] else if (isLoanAdjustmentEntry) ...[
+              _detailRow(context, 'Loan ID', '#${transaction['loan_id']}'),
+              _detailRow(context, 'Party', transaction['party_name']?.toString() ?? '—'),
+              _detailRow(context, 'Activity', transaction['loan_adjustment_type'] == 'increase' ? 'Increase' : 'Interest'),
+              _detailRow(context, 'Date', date == null ? (transaction['date']?.toString() ?? '—') : DateFormat('dd MMM yyyy').format(date)),
+              _detailRow(context, 'Amount', '$currency ${amount.toStringAsFixed(2)}'),
               _detailRow(context, 'Notes', (transaction['note']?.toString().trim().isNotEmpty ?? false) ? transaction['note'].toString().trim() : '—'),
             ] else ...[
             _detailRow(context, 'Transaction ID', '#${transaction['id']}'),

@@ -21,7 +21,7 @@ class GeneralPreferences {
   static const _deleteConfirmKey = 'general_delete_confirmation';
   static const _hideBalancesKey = 'general_hide_balances';
   static const _hapticsKey = 'general_haptic_feedback';
-  static const _profileNameKey = 'general_header_name';
+  static const _profileNameKey = 'general_profile_name';
   static const _profilePhotoKey = 'general_profile_photo_path';
 
   Future<String> get profileName async =>

@@ -149,7 +149,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             'wallet_id': loan.walletId,
             'category': loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken',
             'note': loan.notes.trim().isNotEmpty ? loan.notes : (loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken'),
-            'date': loan.lendingDate,
+            'date': loan.createdAt,
             'wallet_currency': loan.currency,
           });
         }

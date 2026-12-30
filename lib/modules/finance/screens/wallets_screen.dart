@@ -103,6 +103,7 @@ class _WalletsPageState extends State<WalletsPage> {
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool hideBalances = false;
+  bool _walletsExpanded = true;
   String numberFormat = '1,234.56';
   Set<int> _hiddenWalletIds = {}; 
   List<int> _walletOrder = [];
@@ -395,16 +396,40 @@ class _WalletsPageState extends State<WalletsPage> {
                   ),
                   child: Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          appText(context, 'Wallets List', 'والٹس کی فہرست'),
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.primary,
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => setState(
+                          () => _walletsExpanded = !_walletsExpanded,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 6,
+                            horizontal: 2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _walletsExpanded
+                                    ? Icons.keyboard_arrow_down_rounded
+                                    : Icons.keyboard_arrow_right_rounded,
+                                size: 23,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                appText(context, 'Wallets', 'والٹس'),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
+                      const Spacer(),
                       TextButton(
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
@@ -438,7 +463,12 @@ class _WalletsPageState extends State<WalletsPage> {
                     ],
                   ),
                 ),
-                wallets.isEmpty
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeInOut,
+                  alignment: Alignment.topCenter,
+                  child: _walletsExpanded
+                      ? (wallets.isEmpty
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: Center(
@@ -589,7 +619,9 @@ class _WalletsPageState extends State<WalletsPage> {
                         ),
                       );
                             },
-                          ),
+                          ),)
+                      : const SizedBox.shrink(),
+                ),
                   ],
                 ),
               ),

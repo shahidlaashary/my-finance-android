@@ -527,6 +527,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       toWalletId = null;
     }
 
+    InputDecoration editFieldDecoration(String label) => InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          constraints: const BoxConstraints(minHeight: 48, maxHeight: 48),
+        );
+
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -548,19 +556,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: InputDecoration(
-                        labelText: appText(context, "Amount", "Amount"),
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: editFieldDecoration(appText(context, "Amount", "Amount")),
                     ),
-                    SizedBox(height: 14),
+                    const SizedBox(height: 10),
                     DropdownButtonFormField<int>(
                       value: walletId,
                       isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: appText(context, "Wallet", "Wallet"),
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: editFieldDecoration(appText(context, "Wallet", "Wallet")),
                       items: wallets.map((wallet) {
                         return DropdownMenuItem<int>(
                           value: wallet['id'] as int,
@@ -579,29 +581,23 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       },
                     ),
                     if (type == 'transfer') ...[
-                      SizedBox(height: 14),
+                      const SizedBox(height: 10),
                       TextField(
                         controller: destinationAmountController,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: InputDecoration(
-                          labelText: appText(
-                            context,
-                            'Received Amount',
-                            'Received Amount',
-                          ),
-                          border: OutlineInputBorder(),
-                        ),
+                        decoration: editFieldDecoration(appText(
+                          context,
+                          'Received Amount',
+                          'Received Amount',
+                        )),
                       ),
-                      SizedBox(height: 14),
+                      const SizedBox(height: 10),
                       DropdownButtonFormField<int>(
                         value: toWalletId,
                         isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: appText(context, "Destination Wallet", "Destination Wallet"),
-                          border: OutlineInputBorder(),
-                        ),
+                        decoration: editFieldDecoration(appText(context, "Destination Wallet", "Destination Wallet")),
                         items: availableDestinations.map((wallet) {
                           return DropdownMenuItem<int>(
                             value: wallet['id'] as int,
@@ -618,7 +614,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       ),
                     ],
                     if (type != 'transfer') ...[
-                      SizedBox(height: 14),
+                      const SizedBox(height: 10),
                       DropdownButtonFormField<String?>(
                         value: categories.any(
                           (c) => c.name == category,
@@ -626,10 +622,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             ? category
                             : null,
                         isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: appText(context, "Category", "Category"),
-                          border: OutlineInputBorder(),
-                        ),
+                        decoration: editFieldDecoration(appText(context, "Category", "Category")),
                         items: [
                           DropdownMenuItem<String?>(
                             value: null,
@@ -651,15 +644,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         },
                       ),
                     ],
+                    const SizedBox(height: 10),
                     TextField(
                       controller: descriptionController,
                       maxLines: 1,
-                      decoration: InputDecoration(
-                        labelText: appText(context, 'Description (Optional)', 'تفصیل (اختیاری)'),
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: editFieldDecoration(appText(context, 'Description', 'تفصیل')),
                     ),
-                    SizedBox(height: 14),
+                    const SizedBox(height: 10),
                     TextField(
                       controller: noteController,
                       maxLines: 2,
@@ -668,7 +659,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         border: OutlineInputBorder(),
                       ),
                     ),
-                    SizedBox(height: 14),
+                    const SizedBox(height: 10),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(appText(context, 'Transaction Date', 'لین دین کی تاریخ')),

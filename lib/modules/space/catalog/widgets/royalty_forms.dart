@@ -455,7 +455,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           ],
           onChanged: (value) => setState(() => _companyLabelSelection = value),
         ),
-      ,
       _fieldRow(
         _dateField(_receivedDate, 'Receiving date'),
         BottomSheet.validatedDropdownFormField<int>(context: context,
@@ -541,7 +540,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
         validator: (v) => v == null ? 'Select a recipient' : null,
       ),
-      ,
       _fieldRow(
         _dateField(_paymentDate, 'Payment date'),
         BottomSheet.validatedDropdownFormField<int>(context: context,

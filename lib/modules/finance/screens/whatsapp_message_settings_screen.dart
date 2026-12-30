@@ -117,7 +117,7 @@ class _WhatsAppMessageSettingsScreenState
               ),
               children: [
                 Text(
-                  appText(context, 'Message Language', 'پیغام کی زبان'),
+                  appText(context, 'Default Language', 'ڈیفالٹ زبان'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),

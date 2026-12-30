@@ -1701,26 +1701,28 @@ class TransactionDetailScreen extends StatelessWidget {
               border: pw.Border.all(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
               borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
             ),
-            child: pw.Row(
-              crossAxisAlignment: pw.CrossAxisAlignment.center,
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            child: pw.Column(
               children: [
-                pw.Expanded(
-                  child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      pw.Text('Name: $partyName', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
-                      pw.SizedBox(height: 6),
-                      pw.Text('Statement Date: $statementDate', style: pw.TextStyle(fontSize: 10, color: PdfColor.fromInt(0xFF526568))),
-                    ],
-                  ),
-                ),
-                pw.SizedBox(width: 12),
-                pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
+                    pw.Expanded(
+                      child: pw.Text('Name: $partyName', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+                    ),
+                    pw.SizedBox(width: 12),
                     pw.Text('Opening Balance', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
-                    pw.SizedBox(height: 4),
+                  ],
+                ),
+                pw.SizedBox(height: 7),
+                pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Expanded(
+                      child: pw.Text('Statement Date: $statementDate', style: pw.TextStyle(fontSize: 10, color: PdfColor.fromInt(0xFF526568))),
+                    ),
+                    pw.SizedBox(width: 12),
                     pw.Text('$currency 0.00', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF174E46))),
                   ],
                 ),

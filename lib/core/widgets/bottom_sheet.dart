@@ -441,7 +441,20 @@ abstract final class BottomSheet {
                     constraints:
                         const BoxConstraints.tightFor(width: 24, height: 24),
                     padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.close_rounded, size: 20),
+                    icon: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ],
               ),

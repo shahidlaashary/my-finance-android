@@ -21,6 +21,7 @@ class AttachmentSection extends StatefulWidget {
   final bool showManagementMenu;
   final bool compact;
   final bool thumbnailGrid;
+  final bool thumbnailCard;
 
   const AttachmentSection({
     super.key,
@@ -30,6 +31,7 @@ class AttachmentSection extends StatefulWidget {
     this.showManagementMenu = true,
     this.compact = false,
     this.thumbnailGrid = false,
+    this.thumbnailCard = false,
   });
 
   @override
@@ -302,43 +304,49 @@ class _AttachmentSectionState extends State<AttachmentSection> {
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      attachment.fileName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(dialogContext).size.width * 0.9,
+            maxHeight: MediaQuery.of(dialogContext).size.height * 0.68,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 4, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        attachment.fileName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () =>
-                        Navigator.pop(dialogContext),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
+                    IconButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Flexible(
-              child: InteractiveViewer(
-                child: Image.file(
-                  File(attachment.filePath),
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) =>
-                      Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(_tr('Image preview is unavailable.')),
+              SizedBox(
+                width: MediaQuery.of(dialogContext).size.width * 0.84,
+                height: MediaQuery.of(dialogContext).size.height * 0.5,
+                child: InteractiveViewer(
+                  child: Image.file(
+                    File(attachment.filePath),
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(_tr('Image preview is unavailable.')),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -403,7 +411,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
 
   Widget _buildThumbnailGrid(BuildContext context) {
     if (_loading || _attachments.isEmpty) return const SizedBox.shrink();
-    return GridView.builder(
+    final grid = GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _attachments.length,
@@ -445,6 +453,36 @@ class _AttachmentSectionState extends State<AttachmentSection> {
           ),
         );
       },
+    );
+
+    if (!widget.thumbnailCard) return grid;
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.attach_file, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 8),
+                Text(
+                  _tr('Attachments'),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+                const Spacer(),
+                Text(
+                  _attachments.length.toString(),
+                  style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            grid,
+          ],
+        ),
+      ),
     );
   }
 

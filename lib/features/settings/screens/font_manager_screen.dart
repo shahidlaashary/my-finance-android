@@ -827,13 +827,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           subtitle: appText(context, "Font storage and library information.", "فونٹ اسٹوریج اور لائبریری کی معلومات۔"),
         ),
         const SizedBox(height: 14),
-        _fontInfoCard(
-          Icons.offline_pin_outlined,
-          'Offline Font Storage',
-          'Imported font files are saved locally on this device.',
-          trailing: const Icon(Icons.check_circle_outline),
-        ),
-        const SizedBox(height: 9),
         _fontInfoCard(Icons.font_download_outlined, 'Imported Fonts', '${_fonts.length} fonts'),
         const SizedBox(height: 9),
         _fontInfoCard(

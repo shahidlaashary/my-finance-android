@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -40,7 +45,7 @@ class AppSettingsScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
         children: [
-          const _YourNameSettingsTile(),
+          const _ProfileSettingsTile(),
           _SettingsInfoTile(
             icon: Icons.tune_rounded,
             title: appText(context, 'App Settings', 'ایپ کی ترتیبات'),
@@ -519,85 +524,199 @@ class _SettingsInfoTile extends StatelessWidget {
 }
 
 
-class _YourNameSettingsTile extends StatefulWidget {
-  const _YourNameSettingsTile();
+class _ProfileSettingsTile extends StatefulWidget {
+  const _ProfileSettingsTile();
+
   @override
-  State<_YourNameSettingsTile> createState() => _YourNameSettingsTileState();
+  State<_ProfileSettingsTile> createState() => _ProfileSettingsTileState();
 }
-class _YourNameSettingsTileState extends State<_YourNameSettingsTile> {
+
+class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
   final _preferences = GeneralPreferences.instance;
+  final _picker = ImagePicker();
+
   Future<void> _changeName() async {
     final controller = TextEditingController(text: await _preferences.yourName);
-    if (!mounted) { controller.dispose(); return; }
+    if (!mounted) {
+      controller.dispose();
+      return;
+    }
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(appText(context, 'Change Your Name', 'اپنا نام تبدیل کریں')),
-        content: TextField(controller: controller, autofocus: true,
+        title: Text(appText(context, 'Edit Profile Name', 'پروفائل کا نام تبدیل کریں')),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(labelText: appText(context, 'Your Name', 'آپ کا نام'), hintText: appText(context, 'Enter your name', 'اپنا نام درج کریں'))),
+          decoration: InputDecoration(
+            labelText: appText(context, 'Your Name', 'آپ کا نام'),
+            hintText: appText(context, 'Enter your name', 'اپنا نام درج کریں'),
+          ),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, 'Save', 'محفوظ کریں'))),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(appText(context, 'Save', 'محفوظ کریں')),
+          ),
         ],
       ),
     );
     if (saved == true) await _preferences.setYourName(controller.text);
     controller.dispose();
   }
+
+  Future<void> _choosePhoto(ImageSource source) async {
+    try {
+      final selected = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1000,
+      );
+      if (selected == null) return;
+      final docs = await getApplicationDocumentsDirectory();
+      final folder = Directory(p.join(docs.path, 'profile'));
+      if (!await folder.exists()) await folder.create(recursive: true);
+      final extension = p.extension(selected.path);
+      final fileName = 'profile_photo_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}';
+      final savedFile = await File(selected.path).copy(p.join(folder.path, fileName));
+      await _preferences.setProfilePhotoPath(savedFile.path);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${appText(context, 'Unable to update profile photo', 'پروفائل تصویر تبدیل نہیں ہو سکی')}: $error')),
+      );
+    }
+  }
+
+  Future<void> _removePhoto() async {
+    await _preferences.setProfilePhotoPath('');
+  }
+
+  Future<void> _showPhotoOptions(bool hasPhoto) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(appText(context, 'Choose from Gallery', 'گیلری سے منتخب کریں')),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _choosePhoto(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: Text(appText(context, 'Take Photo', 'تصویر لیں')),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _choosePhoto(ImageSource.camera);
+              },
+            ),
+            if (hasPhoto)
+              ListTile(
+                leading: Icon(Icons.delete_outline_rounded, color: Theme.of(context).colorScheme.error),
+                title: Text(appText(context, 'Remove Photo', 'تصویر ہٹائیں')),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _removePhoto();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: _preferences.revision,
     builder: (context, _, __) => FutureBuilder<String>(
       future: _preferences.yourName,
-      builder: (context, snapshot) {
-        final name = snapshot.data?.trim() ?? '';
-        final colors = Theme.of(context).colorScheme;
-        return Card(
-          margin: const EdgeInsets.only(bottom: 9),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: _changeName,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-              child: Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(12),
+      builder: (context, nameSnapshot) => FutureBuilder<String>(
+        future: _preferences.profilePhotoPath,
+        builder: (context, photoSnapshot) {
+          final name = nameSnapshot.data?.trim() ?? '';
+          final photoPath = photoSnapshot.data ?? '';
+          final hasPhoto = photoPath.isNotEmpty && File(photoPath).existsSync();
+          final colors = Theme.of(context).colorScheme;
+          return Card(
+            margin: const EdgeInsets.only(bottom: 9),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: _changeName,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                child: Row(
+                  children: [
+                    InkWell(
+                      onTap: () => _showPhotoOptions(hasPhoto),
+                      customBorder: const CircleBorder(),
+                      child: Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: 25,
+                            backgroundColor: colors.primaryContainer,
+                            backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
+                            child: hasPhoto ? null : Icon(
+                              Icons.person_rounded,
+                              size: 27,
+                              color: colors.primary,
+                            ),
+                          ),
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              width: 18,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color: colors.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: colors.surface, width: 1.5),
+                              ),
+                              child: Icon(Icons.camera_alt_rounded, size: 10, color: colors.onPrimary),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Icon(Icons.person_outline_rounded, size: 22, color: colors.primary),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(appText(context, 'Your Name', 'آپ کا نام'),
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 2),
-                        Text(
-                          name.isEmpty ? 'Name not set' : name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                        ),
-                      ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            appText(context, 'Profile', 'پروفائل'),
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            name.isEmpty ? appText(context, 'Name not set', 'نام درج نہیں کیا گیا') : name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.chevron_right_rounded),
-                ],
+                    const SizedBox(width: 8),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
   );
 }

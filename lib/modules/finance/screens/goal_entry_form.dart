@@ -117,7 +117,8 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
             decoration: _dec('Target Amount', Icons.savings_outlined),
             validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid target amount' : null; })),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
-          Expanded(child: DropdownButtonFormField<int?>(value: _walletId, isExpanded: true,
+          Expanded(child: BottomSheet.validatedDropdownFormField<int?>(
+            context: context, value: _walletId, isExpanded: true,
             decoration: _dec('Linked Wallet', Icons.account_balance_wallet_outlined),
             items: [DropdownMenuItem<int?>(value: null, child: Text(appText(context, 'No linked wallet', 'کوئی والٹ منسلک نہیں'))),
               ..._wallets.map((w) => DropdownMenuItem<int?>(value: (w['id'] as num).toInt(), child: Text('${w['name']} (${w['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis)))],
@@ -125,16 +126,27 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
-          Expanded(child: InkWell(onTap: () => _pickDate(true), child: InputDecorator(
+          Expanded(child: TextFormField(
+            key: ValueKey(_start),
+            initialValue: DateFormat('dd MMM yyyy').format(_start),
+            readOnly: true,
+            onTap: () => _pickDate(true),
             decoration: _dec('Start Date', Icons.calendar_today_outlined),
-            child: Text(DateFormat('dd MMM yyyy').format(_start), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))))),
+          )),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
-          Expanded(child: InkWell(onTap: () => _pickDate(false), child: InputDecorator(
+          Expanded(child: TextFormField(
+            key: ValueKey(_targetDate),
+            initialValue: DateFormat('dd MMM yyyy').format(_targetDate),
+            readOnly: true,
+            onTap: () => _pickDate(false),
             decoration: _dec('Target Date', Icons.event_outlined),
-            child: Text(DateFormat('dd MMM yyyy').format(_targetDate), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))))),
+          )),
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
-        TextFormField(controller: _notes, maxLines: 2, decoration: _dec('Notes', Icons.notes_outlined, multiline: true)),
+        BottomSheet.validatedTextFormField(
+          context: context, controller: _notes, maxLines: 2,
+          decoration: _dec('Notes', Icons.notes_outlined, multiline: true),
+        ),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Icon(Icons.attach_file, size: 19), const SizedBox(width: 8), Expanded(child: Text(appText(context, 'Attachments', 'منسلک فائلیں'), style: const TextStyle(fontWeight: FontWeight.w700))), Text('${_attachments.length}')]),

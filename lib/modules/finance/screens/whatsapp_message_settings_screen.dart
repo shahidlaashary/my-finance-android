@@ -116,13 +116,6 @@ class _WhatsAppMessageSettingsScreenState
                 20,
               ),
               children: [
-                Text(
-                  appText(context, 'Default Language', 'ڈیفالٹ زبان'),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(

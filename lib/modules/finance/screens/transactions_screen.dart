@@ -1613,11 +1613,6 @@ class TransactionDetailScreen extends StatelessWidget {
                       '${isIncome ? '+' : isExpense ? '-' : (isAdjustment || isCommitteeTransfer) ? (((transaction['balance_delta'] as num?)?.toDouble() ?? 0) >= 0 ? '+' : '-') : ''} $currency ${(isAdjustment || isCommitteeTransfer ? ((transaction['balance_delta'] as num?)?.toDouble().abs() ?? amount) : amount).toStringAsFixed(2)}',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color),
                     ),
-                    if (isTransfer && toAmount != null) ...[
-                      const SizedBox(height: 2),
-                      Text('Received: ${toAmount.toStringAsFixed(2)}',
-                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                    ],
                   ],
                 ),
               ),

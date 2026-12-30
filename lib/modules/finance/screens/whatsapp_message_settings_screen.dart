@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:flutter/services.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/whatsapp_message_settings_service.dart';
@@ -95,8 +94,8 @@ class _WhatsAppMessageSettingsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(appText(
           context,
-          'Please complete the message and account details.',
-          'براہِ کرم پیغام اور اکاؤنٹ کی تفصیلات مکمل کریں۔',
+          'Please complete the account details.',
+          'براہِ کرم اکاؤنٹ کی تفصیلات مکمل کریں۔',
         ))),
       );
       return;
@@ -321,39 +320,3 @@ class _WhatsAppMessageSettingsScreenState
 
 }
 
-/// Prevents editing or removing the system-provided dynamic placeholders.
-class _ProtectedReminderPlaceholdersFormatter extends TextInputFormatter {
-  const _ProtectedReminderPlaceholdersFormatter();
-
-  static const _placeholders = [
-    '{currency}', '{amount}', '{account_type}', '{account_details}',
-  ];
-
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    final oldText = oldValue.text;
-    final newText = newValue.text;
-    var prefix = 0;
-    final shortestLength = oldText.length < newText.length ? oldText.length : newText.length;
-    while (prefix < shortestLength && oldText.codeUnitAt(prefix) == newText.codeUnitAt(prefix)) {
-      prefix++;
-    }
-    var suffix = 0;
-    while (suffix < oldText.length - prefix && suffix < newText.length - prefix &&
-        oldText.codeUnitAt(oldText.length - suffix - 1) == newText.codeUnitAt(newText.length - suffix - 1)) {
-      suffix++;
-    }
-    final changedStart = prefix;
-    final changedEnd = oldText.length - suffix;
-    final isInsertion = changedStart == changedEnd;
-    for (final placeholder in _placeholders) {
-      for (final match in placeholder.allMatches(oldText)) {
-        final overlaps = isInsertion
-            ? changedStart > match.start && changedStart < match.end
-            : changedStart < match.end && changedEnd > match.start;
-        if (overlaps) return oldValue;
-      }
-    }
-    return newValue;
-  }
-}

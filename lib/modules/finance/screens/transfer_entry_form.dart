@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
@@ -856,6 +857,12 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
               _descriptionField(),
               SizedBox(height: BottomSheet.fieldVerticalGap),
               _notesField(),
+              LocalAttachmentPreviewGrid(
+        images: selectedNoteImages,
+        pdfs: selectedNotePdfs,
+        onRemoveImage: (index) => setState(() => selectedNoteImages.removeAt(index)),
+        onRemovePdf: (index) => setState(() => selectedNotePdfs.removeAt(index)),
+      ),
             ] else ...[
               Row(
                 children: [
@@ -872,6 +879,12 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
               _descriptionField(),
               SizedBox(height: BottomSheet.fieldVerticalGap),
               _notesField(),
+              LocalAttachmentPreviewGrid(
+        images: selectedNoteImages,
+        pdfs: selectedNotePdfs,
+        onRemoveImage: (index) => setState(() => selectedNoteImages.removeAt(index)),
+        onRemovePdf: (index) => setState(() => selectedNotePdfs.removeAt(index)),
+      ),
             ],
             SizedBox(height: 20),
             FilledButton(

@@ -21,15 +21,15 @@ class AppModulesSettingsService {
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
   static const List<AppModuleDefinition> modules = [
-    AppModuleDefinition(id: 'workspace', title: 'Workspace', subtitle: 'Manage agreements and documents in one place', icon: Icons.folder_special_outlined),
-    AppModuleDefinition(id: 'properties_manager', title: 'Properties Manager', subtitle: 'Manage properties, tenants, contracts and documents', icon: Icons.home_work_outlined),
-    AppModuleDefinition(id: 'staff_manager', title: 'Staff Manager', subtitle: 'Manage staff details and related records', icon: Icons.badge_outlined),
-    AppModuleDefinition(id: 'stock_manager', title: 'Stock Manager', subtitle: 'Track inventory, purchases and stock levels', icon: Icons.inventory_2_outlined),
-    AppModuleDefinition(id: 'vehicle_manager', title: 'Vehicle Manager', subtitle: 'Manage your vehicles and related expenses', icon: Icons.directions_car_filled_rounded),
-    AppModuleDefinition(id: 'installment_manager', title: 'Installment Manager', subtitle: 'Track installment plans and payment schedules', icon: Icons.payments_rounded),
+    AppModuleDefinition(id: 'workspace', title: 'Workspace', subtitle: 'Agreements and documents in one place', icon: Icons.folder_special_outlined),
+    AppModuleDefinition(id: 'properties', title: 'Properties', subtitle: 'Properties, tenants, contracts and documents', icon: Icons.home_work_outlined),
+    AppModuleDefinition(id: 'staff', title: 'Staff', subtitle: 'Staff details and related records', icon: Icons.badge_outlined),
+    AppModuleDefinition(id: 'stock', title: 'Stock', subtitle: 'Inventory, purchases and stock levels', icon: Icons.inventory_2_outlined),
+    AppModuleDefinition(id: 'vehicles', title: 'Vehicles', subtitle: 'Your vehicles and related expenses', icon: Icons.directions_car_filled_rounded),
+    AppModuleDefinition(id: 'installments', title: 'Installments', subtitle: 'Installment plans and payment schedules', icon: Icons.payments_rounded),
     AppModuleDefinition(id: 'committee', title: 'Committee', subtitle: 'Manage committee members and contribution records', icon: Icons.groups_2_outlined),
-    AppModuleDefinition(id: 'my_partners', title: 'My Partners', subtitle: 'Manage partners details and shared records', icon: Icons.handshake_outlined),
-    AppModuleDefinition(id: 'manage_parties', title: 'Manage Parties', subtitle: 'Manage your parties and contact records', icon: Icons.people_alt_outlined),
+    AppModuleDefinition(id: 'my_partners', title: 'My Partners', subtitle: 'Partner details and shared records', icon: Icons.handshake_outlined),
+    AppModuleDefinition(id: 'parties', title: 'Parties', subtitle: 'Your parties and contact records', icon: Icons.people_alt_outlined),
   ];
 
   // Fresh preference namespace: previous module selections are not reused.

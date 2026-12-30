@@ -275,22 +275,20 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
               : null,
         ),
       Row(children:[
-        Expanded(child: InkWell(
+        Expanded(child: TextFormField(
+          key: ValueKey(_date),
+          initialValue: DateFormat('dd MMM yyyy').format(_date),
+          readOnly: true,
           onTap: () => _pickDate(false),
-          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-          child: InputDecorator(
-            decoration: _dec(appText(context, 'Lending date', 'قرض دینے کی تاریخ')),
-            child: Text(DateFormat('dd MMM yyyy').format(_date)),
-          ),
+          decoration: _dec(appText(context, 'Lending date', 'قرض دینے کی تاریخ'), icon: Icons.calendar_today_outlined),
         )),
         const SizedBox(width: BottomSheet.fieldHorizontalGap),
-        Expanded(child: InkWell(
+        Expanded(child: TextFormField(
+          key: ValueKey(_due),
+          initialValue: DateFormat('dd MMM yyyy').format(_due),
+          readOnly: true,
           onTap: () => _pickDate(true),
-          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-          child: InputDecorator(
-            decoration: _dec(appText(context, 'Due date', 'واپسی کی آخری تاریخ')),
-            child: Text(DateFormat('dd MMM yyyy').format(_due)),
-          ),
+          decoration: _dec(appText(context, 'Due date', 'واپسی کی آخری تاریخ'), icon: Icons.event_outlined),
         )),
       ]),
       const SizedBox(height: BottomSheet.fieldVerticalGap),

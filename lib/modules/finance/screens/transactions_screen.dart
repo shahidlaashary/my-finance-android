@@ -2186,8 +2186,6 @@ class TransactionDetailScreen extends StatelessWidget {
               ]),
             )),
             pw.SizedBox(height: 14),
-            pw.Divider(color: PdfColor.fromInt(0xFFD9E0E0), thickness: 0.7),
-            pw.SizedBox(height: 5),
             pw.Text(
               'This is a system-generated receipt and does not require a signature.',
               textAlign: pw.TextAlign.center,

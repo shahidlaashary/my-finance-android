@@ -89,7 +89,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               title: deletedFont.name,
               table: 'managed_fonts',
               id: deletedFont.id,
-              record: {'font_json': value, 'font_path': deletedFont.path},
+              record: {'font_name': deletedFont.name, 'file_name': deletedFont.fileName, 'font_json': value, 'font_path': deletedFont.path},
             );
           }
         } catch (_) {
@@ -378,7 +378,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         title: font.name,
         table: 'managed_fonts',
         id: font.id,
-        record: {'font_json': font.toJson(), 'font_path': font.path},
+        record: {'font_name': font.name, 'file_name': font.fileName, 'font_json': font.toJson(), 'font_path': font.path},
       );
       if (!mounted) return;
       setState(() => _fonts.removeWhere((item) => item.id == font.id));

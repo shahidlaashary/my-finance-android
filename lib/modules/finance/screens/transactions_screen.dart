@@ -1274,7 +1274,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                           ? (description.isNotEmpty ? description : 'Income')
                                           : isExpense
                                               ? (description.isNotEmpty ? description : 'Expense')
-                                              : (note.isNotEmpty ? note : 'Transfer');
+                                              : isTransfer
+                                                  ? (description.isNotEmpty ? description : 'Transfer')
+                                                  : (note.isNotEmpty ? note : 'Transfer');
                               final category = item['category']?.toString().trim() ?? '';
                               final currency = item['wallet_currency']?.toString() ?? '';
                               final amount = (item['amount'] as num?)?.toDouble() ?? 0.0;

@@ -8,7 +8,7 @@ import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/whatsapp_message_settings_service.dart';
 
-/// Settings screen for editable WhatsApp payment reminders and payment account details.
+/// Settings screen for bank details, payment QR codes and WhatsApp messages.
 class WhatsAppMessageSettingsScreen extends StatefulWidget {
   const WhatsAppMessageSettingsScreen({super.key});
 
@@ -132,8 +132,8 @@ class _WhatsAppMessageSettingsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(appText(
           context,
-          'WhatsApp message and account details saved.',
-          'واٹس ایپ پیغام اور اکاؤنٹ کی تفصیلات محفوظ ہو گئیں۔',
+          'Payment settings saved successfully.',
+          'ادائیگی کی ترتیبات محفوظ ہو گئیں۔',
         ))),
       );
     } catch (error) {
@@ -179,7 +179,7 @@ class _WhatsAppMessageSettingsScreenState
         title: Align(
           alignment: isUrdu ? Alignment.centerRight : Alignment.centerLeft,
           child: Text(
-            appText(context, 'WhatsApp Message', 'واٹس ایپ پیغام'),
+            appText(context, 'Bank & QR Setup', 'بینک اور کیو آر سیٹ اپ'),
             textDirection: direction,
             textAlign: alignment,
             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -359,7 +359,7 @@ class _WhatsAppMessageSettingsScreenState
                         ? const SizedBox(width: 18, height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.save_outlined),
-                    label: Text(appText(context, 'Save Message', 'پیغام محفوظ کریں')),
+                    label: Text(appText(context, 'Save Settings', 'ترتیبات محفوظ کریں')),
                   ),
                 ),
               ],

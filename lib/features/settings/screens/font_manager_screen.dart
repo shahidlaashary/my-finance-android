@@ -79,6 +79,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           // Ignore a damaged metadata record and keep other fonts available.
         }
       }
+      final failedDeleted = <String>[];
       for (final value in deletedStored) {
         try {
           final deletedFont = _ManagedFont.fromJson(value);
@@ -91,10 +92,14 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               record: {'font_json': value, 'font_path': deletedFont.path},
             );
           }
-        } catch (_) {}
+        } catch (_) {
+          failedDeleted.add(value);
+        }
       }
-      if (deletedStored.isNotEmpty) {
+      if (failedDeleted.isEmpty) {
         await preferences.remove('font_manager_deleted_entries');
+      } else {
+        await preferences.setStringList('font_manager_deleted_entries', failedDeleted);
       }
       if (!mounted) return;
       setState(() {

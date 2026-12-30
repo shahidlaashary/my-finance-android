@@ -275,7 +275,8 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
               ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔')
               : null,
         ),
-      const SizedBox(height: BottomSheet.fieldVerticalGap),
+      if (_walletEnabled)
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children:[
         Expanded(child: TextFormField(
           key: ValueKey(_date),

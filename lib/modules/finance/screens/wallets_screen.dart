@@ -1087,12 +1087,15 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                   }
                                   return null;
                                 },
+                                ),
                               ),
                             ),
                             SizedBox(width: BottomSheet.fieldHorizontalGap),
                             Expanded(
                               flex: 3,
-                              child: BottomSheet.validatedDropdownFormField<String>(
+                              child: SizedBox(
+                                height: BottomSheet.fieldHeight,
+                                child: BottomSheet.validatedDropdownFormField<String>(
                                 context: context,
                                 value: selectedType,
                                 isExpanded: true,
@@ -1119,6 +1122,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                 onChanged: (type) {
                                   if (type != null) setState(() => selectedType = type);
                                 },
+                                ),
                               ),
                             ),
                           ],
@@ -1132,7 +1136,9 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           children: [
                             Expanded(
                               flex: 6,
-                              child: BottomSheet.validatedTextFormField(context: context,
+                              child: SizedBox(
+                                height: BottomSheet.fieldHeight,
+                                child: BottomSheet.validatedTextFormField(context: context,
                                 controller: isEditing
                                     ? currentController
                                     : openingController,
@@ -1181,39 +1187,58 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
 
                       if (selectedType == 'Bank') ...[
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
+                        SizedBox(
+                          height: BottomSheet.fieldHeight,
+                          child: BottomSheet.validatedTextFormField(context: context,
                           controller: accountHolderController,
                           decoration: _fieldDecoration('Account Holder'),
+                          ),
+                        ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
+                        SizedBox(
+                          height: BottomSheet.fieldHeight,
+                          child: BottomSheet.validatedTextFormField(context: context,
                           controller: accountNoIbanController,
                           decoration: _fieldDecoration('Account No / IBAN'),
+                          ),
+                        ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
+                        SizedBox(
+                          height: BottomSheet.fieldHeight,
+                          child: BottomSheet.validatedTextFormField(context: context,
                           controller: swiftBicCodeController,
                           decoration: _fieldDecoration('SWIFT / BIC Code'),
+                          ),
+                        ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
+                        SizedBox(
+                          height: BottomSheet.fieldHeight,
+                          child: BottomSheet.validatedTextFormField(context: context,
                           controller: localBankCodeController,
                           decoration: _fieldDecoration('Local Bank Code'),
+                          ),
+                        ),
                         ),
                       ],
 
                       if (selectedType == 'Custom') ...[
                         SizedBox(height: BottomSheet.fieldVerticalGap),
-                        BottomSheet.validatedTextFormField(context: context,
-                          controller: customTypeController,
-                          decoration: _fieldDecoration('Custom Wallet Type'),
-                          validator: (value) {
-                            if (selectedType == 'Custom' &&
-                                (value == null || value.trim().isEmpty)) {
-                              return 'Custom type required';
-                            }
-                            return null;
-                          },
+                        SizedBox(
+                          height: BottomSheet.fieldHeight,
+                          child: BottomSheet.validatedTextFormField(context: context,
+                            controller: customTypeController,
+                            decoration: _fieldDecoration('Custom Wallet Type'),
+                            validator: (value) {
+                              if (selectedType == 'Custom' &&
+                                  (value == null || value.trim().isEmpty)) {
+                                return 'Custom type required';
+                              }
+                              return null;
+                            },
+                          ),
                         ),
                       ],
 

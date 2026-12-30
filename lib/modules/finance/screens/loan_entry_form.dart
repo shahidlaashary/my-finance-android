@@ -85,8 +85,8 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
           BottomSheet.validatedTextFormField(context: context,controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
-          TextFormField(controller: phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
-          DropdownButtonFormField<String>(value: currency, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
+          BottomSheet.validatedTextFormField(context: context, controller: phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
+          BottomSheet.validatedDropdownFormField<String>(context: context, value: currency, isExpanded: true, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
             items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
         ])),
@@ -235,17 +235,30 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         },
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      TextFormField(
+      BottomSheet.validatedTextFormField(
+        context: context,
         controller: _description,
         maxLines: 1,
         decoration: _dec(appText(context, 'Description', 'تفصیل'), icon: Icons.description_outlined),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں')),
-        value: _walletEnabled,
-        onChanged: (value) => setState(() => _walletEnabled = value),
+      Container(
+        height: BottomSheet.fieldHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
+        ),
+        child: Row(
+          children: [
+            Expanded(child: Text(appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں'))),
+            Switch(
+              value: _walletEnabled,
+              onChanged: (value) => setState(() => _walletEnabled = value),
+            ),
+          ],
+        ),
       ),
       if (_walletEnabled)
         BottomSheet.validatedDropdownFormField<int>(context: context,
@@ -262,9 +275,23 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
               : null,
         ),
       Row(children:[
-        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Lending date', 'قرض دینے کی تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_date)), onTap: () => _pickDate(false))),
+        Expanded(child: InkWell(
+          onTap: () => _pickDate(false),
+          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+          child: InputDecorator(
+            decoration: _dec(appText(context, 'Lending date', 'قرض دینے کی تاریخ')),
+            child: Text(DateFormat('dd MMM yyyy').format(_date)),
+          ),
+        )),
         const SizedBox(width: BottomSheet.fieldHorizontalGap),
-        Expanded(child:ListTile(contentPadding: EdgeInsets.zero, title: Text(appText(context, 'Due date', 'واپسی کی آخری تاریخ')), subtitle: Text(DateFormat('dd MMM yyyy').format(_due)), onTap: () => _pickDate(true))),
+        Expanded(child: InkWell(
+          onTap: () => _pickDate(true),
+          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+          child: InputDecorator(
+            decoration: _dec(appText(context, 'Due date', 'واپسی کی آخری تاریخ')),
+            child: Text(DateFormat('dd MMM yyyy').format(_due)),
+          ),
+        )),
       ]),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       _notesField(),

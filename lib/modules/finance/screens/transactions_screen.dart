@@ -1600,7 +1600,7 @@ class TransactionDetailScreen extends StatelessWidget {
           : transaction['loan_repayment_entry'] == true
               ? (transaction['loan_type'] == 'given' ? 'Receive Repayment' : 'Make Repayment')
               : (transaction['loan_type'] == 'given' ? 'Loan Given' : 'Loan Taken');
-      final amount = (transaction['amount'] as num?)?.toDouble() ?? 0;
+      final amount = ((transaction['original_amount'] as num?)?.toDouble() ?? (transaction['amount'] as num?)?.toDouble() ?? 0);
       final currency = loan.currency.trim().isNotEmpty
           ? loan.currency.trim().toUpperCase()
           : (transaction['wallet_currency']?.toString().trim().toUpperCase() ?? '');
@@ -1646,7 +1646,7 @@ class TransactionDetailScreen extends StatelessWidget {
                     'Date: $dateText',
                     'Loan ID: #$loanId',
                     'Remaining Balance: $remainingText',
-                  ].join('\\n'),
+                  ].join('\n'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     height: 1.5,

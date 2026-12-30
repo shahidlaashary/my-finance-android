@@ -150,7 +150,7 @@ class RecycleBinDetailScreen extends StatelessWidget {
     final expiry = DateTime.tryParse(item['expires_at']?.toString() ?? '');
     String label(String s) => s.split('_').map((p) => p.isEmpty ? p : p[0].toUpperCase()+p.substring(1)).join(' ');
     String val(dynamic v) => v == null ? '—' : v is String && v.isEmpty ? '—' : v is Map || v is List ? jsonEncode(v) : v.toString();
-    final fields = record.entries.where((e) => !e.key.startsWith('_') && e.key != 'id' && e.value != null).toList();
+    final fields = record.entries.where((e) => !e.key.startsWith('_') && e.key != 'id' && e.key != 'font_json' && e.key != 'font_path' && e.value != null).toList();
     return Scaffold(
       appBar: AppBar(title: Text(tr('Deleted Item Details'))),
       body: ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [

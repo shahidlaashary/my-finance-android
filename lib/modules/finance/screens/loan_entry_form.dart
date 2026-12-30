@@ -28,11 +28,11 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   final _notes = TextEditingController();
   final _picker = ImagePicker();
   final List<PlatformFile> _pdfs = [];
+  final List<XFile> _images = [];
   List<Map<String, dynamic>> _wallets = [], _parties = [];
   int? _walletId, _partyId;
   String _type = 'given';
   DateTime _date = DateTime.now(), _due = DateTime.now().add(const Duration(days: 30));
-  XFile? _image;
   bool _loading = true, _saving = false, _walletEnabled = true;
 
   @override
@@ -111,12 +111,14 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     if (picked != null && mounted) setState(() { if (due) { _due = picked; } else { _date = picked; } });
   }
   Future<void> _attachments(String choice) async {
-    if (choice == 'gallery' || choice == 'camera') {
-      final file = await _picker.pickImage(
-        source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
-        imageQuality: 85,
-      );
-      if (file != null && mounted) setState(() => _image = file);
+    if (choice == 'gallery') {
+      final files = await _picker.pickMultiImage(imageQuality: 85);
+      if (files.isNotEmpty && mounted) setState(() => _images.addAll(files));
+      return;
+    }
+    if (choice == 'camera') {
+      final file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 85);
+      if (file != null && mounted) setState(() => _images.add(file));
       return;
     }
     if (choice == 'pdf') {
@@ -141,7 +143,9 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     setState(() => _saving = true);
     try {
       final id = await LoansService.addLoan(LoansModel(partyId: _partyId, loanType: _type, amount: amount, remainingAmount: amount, walletId: _walletEnabled ? _walletId! : 0, currency: currency, lendingDate: DateFormat('yyyy-MM-dd').format(_date), dueDate: DateFormat('yyyy-MM-dd').format(_due), description: _description.text.trim(), notes: _notes.text.trim(), createdAt: DateTime.now().toIso8601String()));
-      if (_image != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: _image!.path, originalFileName: _image!.name);
+      for (final image in _images) {
+         await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: image.path, originalFileName: image.name);
+       }
       for (final f in _pdfs) { if (f.path != null) await AttachmentService.addAttachment(ownerType: AttachmentOwnerTypes.loan, ownerId: id, sourcePath: f.path!, originalFileName: f.name); }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Loan saved successfully.', 'قرض کامیابی سے محفوظ ہو گیا۔'))));
@@ -299,7 +303,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       ]),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       _notesField(),
-      if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+      if (_images.isNotEmpty || _pdfs.isNotEmpty) Text('${'${_images.length} image(s), '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
       const SizedBox(height: 16),
       FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Save Loan', 'قرض محفوظ کریں'))),
     ])));

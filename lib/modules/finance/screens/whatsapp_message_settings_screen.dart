@@ -152,11 +152,40 @@ class _ProtectedReminderPlaceholdersFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    for (final placeholder in _placeholders) {
-      final oldCount = placeholder.allMatches(oldValue.text).length;
-      final newCount = placeholder.allMatches(newValue.text).length;
-      if (oldCount != newCount) return oldValue;
+    final oldText = oldValue.text;
+    final newText = newValue.text;
+
+    // Find the smallest replaced range by comparing the unchanged prefix
+    // and suffix. This also handles multi-character paste and selection edits.
+    var prefix = 0;
+    final shortestLength =
+        oldText.length < newText.length ? oldText.length : newText.length;
+    while (prefix < shortestLength &&
+        oldText.codeUnitAt(prefix) == newText.codeUnitAt(prefix)) {
+      prefix++;
     }
+
+    var suffix = 0;
+    while (suffix < oldText.length - prefix &&
+        suffix < newText.length - prefix &&
+        oldText.codeUnitAt(oldText.length - suffix - 1) ==
+            newText.codeUnitAt(newText.length - suffix - 1)) {
+      suffix++;
+    }
+
+    final changedStart = prefix;
+    final changedEnd = oldText.length - suffix;
+    final isInsertion = changedStart == changedEnd;
+
+    for (final placeholder in _placeholders) {
+      for (final match in placeholder.allMatches(oldText)) {
+        final overlapsPlaceholder = isInsertion
+            ? changedStart > match.start && changedStart < match.end
+            : changedStart < match.end && changedEnd > match.start;
+        if (overlapsPlaceholder) return oldValue;
+      }
+    }
+
     return newValue;
   }
 }

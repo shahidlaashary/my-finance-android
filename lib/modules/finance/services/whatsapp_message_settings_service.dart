@@ -17,7 +17,7 @@ class WhatsAppMessageSettingsService {
   static const String defaultUrduMessage =
       'السلام علیکم،\\n'
       'امید ہے آپ خیریت سے ہوں گے۔\\n'
-      'آپ کی {currency} {amount} کی ادائیگی ابھی باقی ہے۔ براہِ کرم بتا دیں کہ آپ کب تک ادائیگی کر سکیں گے۔\\n\\n'
+      'آپ کی {currency} {amount} کی ادائیگی ابھی باقی ہے۔ براہِ کرم Easypay/Jazzcash: 03XXXXXXXXX پر بھیج دیں۔\\n\\n'
       'شکریہ۔';
 
   /// Keeps embedded English text and numeric placeholders in left-to-right
@@ -28,6 +28,12 @@ class WhatsAppMessageSettingsService {
       result = result.replaceAll(
         '{currency} {amount}',
         '\\u2066{currency} {amount}\\u2069',
+      );
+    }
+    if (!result.contains('\\u2066Easypay/Jazzcash:')) {
+      result = result.replaceAll(
+        'Easypay/Jazzcash: 03XXXXXXXXX',
+        '\\u2066Easypay/Jazzcash: 03XXXXXXXXX\\u2069',
       );
     }
     return result;
@@ -51,13 +57,18 @@ class WhatsAppMessageSettingsService {
     final saved = preferences.getString(key);
     final fallback = isUrdu ? defaultUrduMessage : defaultMessage;
     final message = saved == null || saved.trim().isEmpty ? fallback : saved;
-    return isUrdu ? _applyUrduBidiIsolation(message) : message;
+    final normalized =
+        message.replaceAll('Easypay/Jazzcash no:', 'Easypay/Jazzcash:');
+    return isUrdu ? _applyUrduBidiIsolation(normalized) : normalized;
   }
 
   static Future<void> saveMessage(String message, {String? language}) async {
     final preferences = await SharedPreferences.getInstance();
     final selectedLanguage = language ?? await getSelectedLanguage();
     final key = selectedLanguage == 'ur' ? _urduMessageKey : _messageKey;
-    await preferences.setString(key, message);
+    await preferences.setString(
+      key,
+      message.replaceAll('Easypay/Jazzcash no:', 'Easypay/Jazzcash:'),
+    );
   }
 }

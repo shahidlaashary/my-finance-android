@@ -74,7 +74,8 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
 
   Widget _notesField() {
-    return TextFormField(
+    return BottomSheet.validatedTextFormField(
+      context: context,
       controller: _notes,
       maxLines: 2,
       decoration: _dec('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
@@ -250,39 +251,47 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     return Form(key: _key, child: AppBottomSheetScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       BottomSheet.validatedTextFormField(context: context,controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      SizedBox(
-        height: BottomSheet.fieldHeight,
-        child: BottomSheet.validatedDropdownFormField<String>(
-        context: context,
-        value: _category,
-        isExpanded: true,
-        decoration: _dec('Category'),
-        items: ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis))).toList(),
-        onChanged: (v) { if (v != null) setState(() => _category = v); },
+      Row(children: [
+        Expanded(
+          child: SizedBox(
+            height: BottomSheet.fieldHeight,
+            child: BottomSheet.validatedDropdownFormField<String>(
+              context: context,
+              value: _category,
+              isExpanded: true,
+              decoration: _dec('Category'),
+              items: ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business']
+                  .map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis)))
+                  .toList(),
+              onChanged: (v) { if (v != null) setState(() => _category = v); },
+            ),
+          ),
         ),
-      ),
-      const SizedBox(height: BottomSheet.fieldVerticalGap),
-      SizedBox(
-        height: BottomSheet.fieldHeight,
-        child: BottomSheet.validatedDropdownFormField<String>(
-        context: context,
-        value: _payment,
-        isExpanded: true,
-        decoration: _dec('Payment type'),
-        items: ['Wallet','Loan'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
-        onChanged: (v) {
-          if (v == null) return;
-          if (widget.asset != null &&
-              ((v == 'Loan') != (widget.asset!.paymentType.toLowerCase() == 'loan'))) {
-            return;
-          }
-          setState(() => _payment = v);
-        },
+        const SizedBox(width: BottomSheet.fieldHorizontalGap),
+        Expanded(
+          child: SizedBox(
+            height: BottomSheet.fieldHeight,
+            child: BottomSheet.validatedDropdownFormField<String>(
+              context: context,
+              value: _payment,
+              isExpanded: true,
+              decoration: _dec('Payment type'),
+              items: ['Wallet','Loan'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
+              onChanged: (v) {
+                if (v == null) return;
+                if (widget.asset != null &&
+                    ((v == 'Loan') != (widget.asset!.paymentType.toLowerCase() == 'loan'))) {
+                  return;
+                }
+                setState(() => _payment = v);
+              },
+            ),
+          ),
         ),
-      ),
+      ]),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       if (_payment == 'Loan') ...[
-        BottomSheet.validatedDropdownFormField<String>(context: context,
+        SizedBox(height: BottomSheet.fieldHeight, child: BottomSheet.validatedDropdownFormField<String>(context: context,
           value: _partyId?.toString(),
           isExpanded: true,
           decoration: _dec('Loan party *', icon: Icons.person_outline),
@@ -310,14 +319,14 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
             setState(() => _partyId = int.tryParse(value ?? ''));
           },
           validator: (_) => _payment == 'Loan' && _partyId == null ? 'Select a party.' : null,
-        ),
+        )),
       ] else ...[
         if (_wallets.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(appText(context, 'No wallet available. Add a wallet or choose Loan payment type.', 'کوئی والٹ دستیاب نہیں۔ والٹ شامل کریں یا قرض کی ادائیگی کی قسم منتخب کریں۔')),
           ),
-        BottomSheet.validatedDropdownFormField<int>(context: context,value: _walletId, isExpanded: true, decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined), items: _wallets.map((w) => DropdownMenuItem<int>(value: w['id'] as int, child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setState(() => _walletId = v), validator: (v) => v == null ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔') : null),
+        SizedBox(height: BottomSheet.fieldHeight, child: BottomSheet.validatedDropdownFormField<int>(context: context,value: _walletId, isExpanded: true, decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined), items: _wallets.map((w) => DropdownMenuItem<int>(value: w['id'] as int, child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setState(() => _walletId = v), validator: (v) => v == null ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔') : null)),
       ],
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children:[

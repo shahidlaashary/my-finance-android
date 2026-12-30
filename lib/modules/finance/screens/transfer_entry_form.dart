@@ -224,11 +224,12 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
 
   Widget _buildDateTimeRecurringBox() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      height: BottomSheet.fieldHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: Theme.of(context).dividerColor),
-        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
       ),
       child: Row(
         children: [
@@ -236,7 +237,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
             flex: 1,
             child: InkWell(
               onTap: _pickDate,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Column(
@@ -349,7 +350,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
   }
 
   Widget _walletField() {
-    return DropdownButtonFormField<int>(
+    return BottomSheet.validatedDropdownFormField<int>(
+      context: context,
       value: selectedWalletId,
       isExpanded: true,
       decoration: decoration(
@@ -368,7 +370,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
   }
 
   Widget _destinationWalletField() {
-    return DropdownButtonFormField<int>(
+    return BottomSheet.validatedDropdownFormField<int>(
+      context: context,
       value: selectedDestinationWalletId,
       isExpanded: true,
       decoration: decoration(
@@ -413,7 +416,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
   }
 
   Widget _categoryField() {
-    return DropdownButtonFormField<String>(
+    return BottomSheet.validatedDropdownFormField<String>(
+      context: context,
       value: transactionCategories.any(
         (category) => category['name'] == selectedCategory,
       ) ? selectedCategory : null,
@@ -455,7 +459,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
   }
 
   Widget _descriptionField() {
-    return TextFormField(
+    return BottomSheet.validatedTextFormField(
+      context: context,
       controller: descriptionController,
       maxLines: 1,
       decoration: decoration('Description', icon: Icons.description_outlined),
@@ -463,7 +468,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
   }
 
   Widget _notesField() {
-    return TextFormField(
+    return BottomSheet.validatedTextFormField(
+      context: context,
       controller: noteController,
       maxLines: 2,
       decoration: decoration('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
@@ -821,7 +827,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
               ),
               if (transferFeeEnabled) ...[
                 SizedBox(height: BottomSheet.fieldVerticalGap),
-                TextFormField(
+                BottomSheet.validatedTextFormField(
+                  context: context,
                   controller: transferFeeController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: decoration(
@@ -834,7 +841,8 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                   selectedDestinationWallet != null &&
                   selectedWallet!['currency'] != selectedDestinationWallet!['currency']) ...[
                 SizedBox(height: BottomSheet.fieldVerticalGap),
-                TextFormField(
+                BottomSheet.validatedTextFormField(
+                  context: context,
                   controller: destinationAmountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: decoration(

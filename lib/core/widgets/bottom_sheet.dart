@@ -85,12 +85,25 @@ abstract final class BottomSheet {
     TextInputAction? textInputAction,
     GestureTapCallback? onTap,
     AutovalidateMode autovalidateMode = AutovalidateMode.disabled,
+    double textLeftShift = 0,
   }) {
-    final fieldDecoration = BottomSheet.fieldDecoration(
+    final baseFieldDecoration = BottomSheet.fieldDecoration(
       context,
       decoration,
       multiline: maxLines != null && maxLines > 1,
     );
+    final basePadding = baseFieldDecoration.contentPadding as EdgeInsets? ?? fieldContentPadding;
+    final shift = textLeftShift.clamp(0.0, basePadding.left);
+    final fieldDecoration = shift == 0
+        ? baseFieldDecoration
+        : baseFieldDecoration.copyWith(
+            contentPadding: EdgeInsets.fromLTRB(
+              basePadding.left - shift,
+              basePadding.top,
+              basePadding.right,
+              basePadding.bottom,
+            ),
+          );
     return FormField<String>(
       initialValue: controller.text,
       enabled: enabled,

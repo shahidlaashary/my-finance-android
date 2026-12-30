@@ -1610,7 +1610,7 @@ class TransactionDetailScreen extends StatelessWidget {
       if (choice == null || !context.mounted) return;
 
       final currency = loan.currency.trim().isNotEmpty ? loan.currency.trim().toUpperCase() : 'PKR';
-      final remainingText = '$currency ${loan.remainingAmount.toStringAsFixed(2)}';
+      var remainingText = '$currency ${loan.remainingAmount.toStringAsFixed(2)}';
 
       if (choice == 'reminder') {
         final greetingController = TextEditingController(text: 'Hello');
@@ -1654,27 +1654,86 @@ class TransactionDetailScreen extends StatelessWidget {
 
       final repayments = await LoansService.getRepayments(loanId);
       final adjustments = await LoansService.getLoanAdjustments(loanId);
-      final totalAdjustments = adjustments.fold<double>(
+      final statementDay = DateTime.now();
+      final statementCutoff = DateTime(statementDay.year, statementDay.month, statementDay.day, 23, 59, 59, 999);
+      DateTime parseLoanDate(dynamic value) =>
+          DateTime.tryParse(value?.toString() ?? '') ?? DateTime(1970);
+
+      // loans.amount includes every saved Increase and Interest adjustment.
+      // Subtract all adjustments to recover original principal; only entries
+      // dated on/before the statement date are included in the ledger.
+      final allAdjustmentsTotal = adjustments.fold<double>(
         0,
-        (sum, adjustment) => sum + ((adjustment['amount'] as num?)?.toDouble() ?? 0.0),
+        (sum, adjustment) {
+          final value = (adjustment['amount'] as num?)?.toDouble() ?? 0.0;
+          if (!value.isFinite || value < 0) {
+            throw StateError('Loan statement contains an invalid adjustment amount.');
+          }
+          return sum + value;
+        },
       );
-      final initialLoanAmount = (loan.amount - totalAdjustments).clamp(0.0, loan.amount).toDouble();
-      final rows = <Map<String, dynamic>>[
-        {'date': DateTime.tryParse(loan.lendingDate) ?? DateTime(1970), 'description': loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken', 'amount': initialLoanAmount, 'order': 0},
-        ...repayments.map((r) => <String, dynamic>{
-          'date': DateTime.tryParse(r.repaymentDate) ?? DateTime(1970),
-          'description': loan.loanType == 'given' ? 'Receive Repayment' : 'Make Repayment',
-          'amount': -r.amount, 'order': r.id ?? 0,
-        }),
-        ...adjustments.map((r) => <String, dynamic>{
-          'date': DateTime.tryParse(r['action_date']?.toString() ?? '') ?? DateTime(1970),
-          'description': r['action_type']?.toString() == 'interest' ? 'Interest' : 'Increase',
-          'amount': (r['amount'] as num?)?.toDouble() ?? 0.0, 'order': r['id'] as int? ?? 0,
-        }),
-      ]..sort((x, y) {
+      final originalLoanAmount = loan.amount - allAdjustmentsTotal;
+      if (!loan.amount.isFinite ||
+          !loan.remainingAmount.isFinite ||
+          !originalLoanAmount.isFinite ||
+          originalLoanAmount <= 0) {
+        throw StateError('Loan statement amounts could not be reconciled.');
+      }
+
+      final rows = <Map<String, dynamic>>[];
+      final loanDate = parseLoanDate(loan.lendingDate);
+      if (!loanDate.isAfter(statementCutoff)) {
+        rows.add({
+          'date': loanDate,
+          'description': loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken',
+          'amount': originalLoanAmount,
+          'order': 0,
+        });
+      }
+      for (final repayment in repayments) {
+        final date = parseLoanDate(repayment.repaymentDate);
+        final amount = repayment.amount;
+        if (!amount.isFinite || amount <= 0) {
+          throw StateError('Loan statement contains an invalid repayment amount.');
+        }
+        if (!date.isAfter(statementCutoff)) {
+          rows.add({
+            'date': date,
+            'description': loan.loanType == 'given' ? 'Receive Repayment' : 'Make Repayment',
+            'amount': -amount,
+            'order': repayment.id ?? 0,
+          });
+        }
+      }
+      for (final adjustment in adjustments) {
+        final date = parseLoanDate(adjustment['action_date']);
+        final amount = (adjustment['amount'] as num?)?.toDouble() ?? 0.0;
+        if (!date.isAfter(statementCutoff)) {
+          final actionType = adjustment['action_type']?.toString().toLowerCase();
+          rows.add({
+            'date': date,
+            'description': actionType == 'interest' ? 'Interest' : 'Increase',
+            'amount': amount,
+            'order': adjustment['id'] as int? ?? 0,
+          });
+        }
+      }
+      rows.sort((x, y) {
         final d = (x['date'] as DateTime).compareTo(y['date'] as DateTime);
         return d != 0 ? d : (x['order'] as int).compareTo(y['order'] as int);
       });
+
+      // This is a complete statement from loan origination, so opening is zero.
+      const openingBalance = 0.0;
+      final calculatedRemaining = rows.fold<double>(
+        openingBalance,
+        (balance, row) => balance + (row['amount'] as num).toDouble(),
+      );
+      if (!calculatedRemaining.isFinite || calculatedRemaining < -0.005) {
+        throw StateError('Loan statement balance does not reconcile.');
+      }
+      final remainingAtStatementDate = calculatedRemaining < 0.005 ? 0.0 : calculatedRemaining;
+      remainingText = '$currency ${remainingAtStatementDate.toStringAsFixed(2)}';
 
       pw.Widget cell(String value, {bool header = false, bool right = false}) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 5),
@@ -1689,7 +1748,7 @@ class TransactionDetailScreen extends StatelessWidget {
       );
 
       final partyName = party?['name']?.toString().trim().isNotEmpty == true ? party!['name'].toString().trim() : '—';
-      final statementDate = DateFormat('dd MMM yyyy').format(DateTime.now());
+      final statementDate = DateFormat('dd MMM yyyy').format(statementDay);
       final pdf = pw.Document();
       pdf.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
@@ -1747,7 +1806,7 @@ class TransactionDetailScreen extends StatelessWidget {
                     ),
                     pw.SizedBox(height: 7),
                     pw.Text(
-                      '$currency 0.00',
+                      '$currency ${openingBalance.toStringAsFixed(2)}',
                       style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF174E46)),
                       textAlign: pw.TextAlign.right,
                     ),

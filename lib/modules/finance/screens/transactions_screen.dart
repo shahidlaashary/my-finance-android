@@ -1448,7 +1448,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                                   ),
                                                 ),
                                               )
-                                            else if (isReadOnlySource)
+                                            else if (isSourceRecord)
                                               Padding(
                                                 padding: const EdgeInsets.all(6),
                                                 child: Icon(

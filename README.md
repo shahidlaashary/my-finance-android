@@ -1,75 +1,99 @@
 # My Finance
 
-My Finance is a Flutter application for personal and business finance, with a modular Workspace for documents, music, catalog and rights workflows.
+My Finance is a Flutter-based personal and business finance application. It combines day-to-day financial management with optional business modules and a dedicated Workspace for music, catalog, rights, content identification, documents and agreements.
 
 ## Finance
 
-The main Finance navigation provides:
+The primary Finance area has eight navigation destinations:
 
-- **Home** — financial overview and dashboard.
-- **Assets** — view and manage assets.
-- **Budgets** — create and track budgets.
-- **Goals** — manage savings goals.
-- **Loans** — manage loans and repayment activity.
-- **Stats** — financial statistics and reports.
-- **Txns** — review and manage financial transactions.
+- **Home** — financial dashboard and snapshot.
+- **Assets** — record and manage owned assets.
+- **Budgets** — create and monitor budgets.
+- **Goals** — track savings and financial goals.
+- **Loans** — manage loans, repayments and related activity.
+- **Stats** — review financial statistics and visual reports.
+- **Txns** — view and manage financial transactions.
 - **Wallets** — manage wallets and balances.
-- **+ Add** — open the shared add sheet for **Income**, **Expense**, **Transfer**, **Loan** and **Asset** entries.
+
+The central **+ Add** action opens a tabbed entry sheet for:
+
+- **Income**
+- **Expense**
+- **Transfer**
+- **Loan**
+- **Asset**
+
+Finance also includes supporting workflows for categories, recurring schedules, exchange rates, transaction details, attachments, receipts and reports.
+
+## App Modules
+
+The **App Modules** screen provides access to enabled top-level modules. Its AppBar settings icon opens **Manage Modules**, where optional modules can be enabled or disabled. The module cards and settings list are displayed alphabetically.
+
+The optional modules currently defined in the app are:
+
+- **Committee** — committee members and contribution records.
+- **Installments** — installment plans and payment schedules.
+- **My Partners** — partner details and shared records.
+- **Parties** — centralized party and contact records.
+- **Properties** — properties, tenants, contracts and related records.
+- **Staff** — staff details and related records.
+- **Stock** — inventory, purchases and stock levels.
+- **Vehicles** — vehicle records and related expenses.
+- **Workspace** — agreements and documents in one place, with its additional business and creative work areas.
+
+**Exchange Rates** is also available from the App Modules screen independently of the optional-module switches. **Recycle Bin** is accessed from the main Settings screen.
 
 ## Workspace
 
-Workspace is an optional top-level app module and is enabled by default. It contains six main tabs:
+Workspace is a top-level app module with six tabs:
 
-- **AI Music** — music creation, lyrics, projects, recording and audio-production workflows.
-- **Catalog** — manage Creators, compositions, releases, tracks, royalties, stores and distribution platforms.
-- **C-ID** — Content ID media library and related audio/video identification, fingerprinting, matching and processing workflows.
+- **AI Music** — music creation, lyrics, projects, recording and audio-production tools.
+- **Catalog** — manage artists/creators, compositions, releases, tracks, royalties, stores and distribution platforms.
+- **C-ID** — Content ID media library and audio/video identification workflows, including fingerprinting, matching and processing.
 - **Rights** — manage rights holders, ownership, licenses, claims, territories and rights reports.
 - **Docs** — manage documents and their attachments.
-- **Work** — manage General and E-Stamp agreements, agreement records and related vendor-stamp workflows.
+- **Work** — manage General and E-Stamp agreements and related vendor-stamp records.
 
-Workspace also provides shared search and an Operations Center. Its add menu provides shortcuts to add a document, create an agreement or add a Catalog record.
+Workspace also includes shared search and an Operations Center. Its add actions provide shortcuts for supported document, agreement and Catalog-record workflows.
 
-## Optional App Modules
+## App-wide Features
 
-Open **App Modules** to access enabled modules. Optional modules can be enabled or disabled in **Settings → App Modules**:
+- **Settings** — language, appearance, base currency, backup and restore, security, payment account/QR setup, notifications and reminders, font management and other app preferences.
+- **Backup & Restore** — local data backup and restoration for supported app data.
+- **Recycle Bin** — review supported deleted records, restore them or permanently delete them.
+- **Notifications & Reminders** — local reminders and notification scheduling.
+- **App Lock & Security** — available device security and app-lock options.
+- **Shared UI** — reusable form, bottom-sheet, navigation, attachment and other common components.
 
-- **Workspace** — documents, agreements and music-business workflows. Enabled by default.
-- **Properties Manager** — properties, tenants, contracts and related records.
-- **Staff Manager** — staff details and related records.
-- **Stock Manager** — inventory, purchases and stock levels.
-- **Vehicle Manager** — vehicles and related expenses.
-- **Installment Manager** — installment plans and payment schedules.
-- **Committee** — committee members and contribution records.
-- **My Partners** — partner details and shared records.
-- **Manage Parties** — centralized party and contact records.
+Feature availability can vary by module and platform. Descriptions here identify application areas; they do not imply that every workflow is available on every platform.
 
-**Exchange Rates** and **Recycle Bin** are available from App Modules independently of the optional-module switches.
+## Data Storage
 
-## Shared App Features
+The app uses local databases with separate ownership boundaries:
 
-- Global navigation and shared search.
-- App settings, language and appearance preferences.
-- Local database-backed records and app-managed files.
-- Backup and Restore for app data.
-- Recycle Bin for supported deleted records.
-- Shared create/edit bottom-sheet infrastructure for supported forms.
-- App-wide notifications and security features where supported.
+- **Finance** — `finance.db`.
+- **Workspace** — `workspace.db`, including Workspace documents, agreements, Catalog and Content ID data.
+- **AI Music** — `ai_music.db` for AI Music projects, recordings and generation-related data.
+
+Local preferences and protected values use platform storage services such as Shared Preferences and Flutter Secure Storage. App-managed files and media are stored through the relevant file and attachment services.
+
+Local Backup & Restore is available for supported app data. Complete production cloud synchronization is not currently available.
 
 ## Technology
 
-- **Flutter / Dart** application.
-- **SQLite** local storage using `sqflite`.
-- **Shared Preferences** and **Flutter Secure Storage** for local preferences and protected values.
-- Firebase packages for the app's configured authentication and callable-function integrations.
-- PDF generation, file selection, printing and attachment handling.
-- Audio/video processing and playback packages for media workflows.
-- Android native integration for supported AI Music runtime capabilities.
+- **Flutter / Dart** for the application.
+- **SQLite** through `sqflite` and `sqflite_common_ffi` for local databases.
+- **Shared Preferences** and **Flutter Secure Storage** for preferences and protected local values.
+- Firebase packages for configured authentication and callable-function integrations.
+- PDF generation, printing, file selection, image handling and attachments.
+- Audio/video playback and processing packages for media workflows.
+- Native Android integration for supported AI Music runtime capabilities.
 
 The dependency manifest in [`pubspec.yaml`](pubspec.yaml) is the source of truth for package versions and dependencies.
 
 ## Development
 
-Requirements and platform setup depend on the target platform. For the current development target, install Flutter and the Android toolchain, then run these commands from the repository root:
+Android is the active development and APK-testing target. Install Flutter and the Android toolchain, then run these commands from the repository root:
 
 ```bash
 flutter pub get
@@ -89,7 +113,7 @@ Build a release APK:
 flutter build apk --release --no-tree-shake-icons
 ```
 
-Android is the active development and APK-testing target. Other platform builds and workflows require their own toolchain and validation; a configured CI workflow alone does not establish release readiness.
+Other platform builds and workflows require their own toolchain and validation. A configured CI workflow alone does not establish release readiness.
 
 ## Developer Documentation
 

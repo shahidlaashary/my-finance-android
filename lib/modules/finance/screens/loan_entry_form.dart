@@ -185,7 +185,9 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         onSelectionChanged: (v) => setState(() => _type = v.first),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      BottomSheet.validatedDropdownFormField<String>(context: context,
+      SizedBox(
+        height: BottomSheet.fieldHeight,
+        child: BottomSheet.validatedDropdownFormField<String>(context: context,
         value: _partyId?.toString(),
         isExpanded: true,
         decoration: _dec(appText(context, 'Party *', 'پارٹی *'), icon: Icons.person_outline),
@@ -223,6 +225,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
           });
         },
         validator: (_) => _partyId == null ? appText(context, 'Select a party.', 'پارٹی منتخب کریں۔') : null,
+        ),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       BottomSheet.validatedTextFormField(context: context,

@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// App ki aam preferences ko SharedPreferences mein save aur load karta hai.
@@ -47,16 +45,6 @@ class GeneralPreferences {
       } catch (_) {}
     }
     _notifyChanged();
-  }
-
-  Future<void> saveProfilePhoto(String sourcePath) async {
-    final docs = await getApplicationDocumentsDirectory();
-    final folder = Directory(p.join(docs.path, 'profile'));
-    if (!await folder.exists()) await folder.create(recursive: true);
-    final extension = p.extension(sourcePath);
-    final fileName = 'profile_photo${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}';
-    final saved = await File(sourcePath).copy(p.join(folder.path, fileName));
-    await setProfilePhotoPath(saved.path);
   }
 
   Widget personalizedHeaderTitle(BuildContext context, Widget fallback) =>

@@ -1092,25 +1092,33 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             SizedBox(width: BottomSheet.fieldHorizontalGap),
                             Expanded(
                               flex: 3,
-                              child: SizedBox(
-                                height: BottomSheet.fieldHeight,
-                                child: InkWell(
-                                  key: _walletTypePickerKey,
-                                  borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                                  onTap: saving ? null : _showWalletTypePicker,
-                                  child: InputDecorator(
-                                    decoration: _fieldDecoration('Wallet Type'),
-                                    child: Row(children: [
-                                      Icon(_walletTypeIcons[selectedType] ?? Icons.wallet_outlined,
-                                        size: 19, color: Theme.of(context).colorScheme.primary),
-                                      const SizedBox(width: 7),
-                                      Expanded(child: Text(selectedType,
-                                        maxLines: 1, overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 13))),
-                                      const Icon(Icons.arrow_drop_down_rounded, size: 21),
-                                    ]),
-                                  ),
-                                ),
+                              child: BottomSheet.validatedDropdownFormField<String>(
+                                context: context,
+                                value: selectedType,
+                                isExpanded: true,
+                                enabled: !saving,
+                                decoration: _fieldDecoration('Wallet Type'),
+                                items: walletTypes.map((type) => DropdownMenuItem<String>(
+                                  value: type,
+                                  child: Row(children: [
+                                    Icon(
+                                      _walletTypeIcons[type] ?? Icons.wallet_outlined,
+                                      size: 18,
+                                      color: Theme.of(context).colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: 7),
+                                    Expanded(
+                                      child: Text(
+                                        type,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ]),
+                                )).toList(),
+                                onChanged: (type) {
+                                  if (type != null) setState(() => selectedType = type);
+                                },
                               ),
                             ),
                           ],

@@ -13,6 +13,7 @@ import 'package:my_finance/core/database/database_manager.dart';
 import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 import 'dart:convert';
 import 'dart:io';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -72,6 +73,25 @@ class RecycleBinService {
       limit: 1,
     );
     if (archivedRows.isEmpty) throw Exception('Recycle Bin item not found.');
+    if (archivedRows.first['source_table']?.toString() == 'managed_fonts') {
+      final record = Map<String, dynamic>.from(
+        jsonDecode(archivedRows.first['payload'].toString()) as Map,
+      );
+      final fontJson = record['font_json']?.toString();
+      final fontPath = record['font_path']?.toString();
+      if (fontJson == null || fontPath == null || !await File(fontPath).exists()) {
+        throw Exception('The imported font file is no longer available on this device.');
+      }
+      final preferences = await SharedPreferences.getInstance();
+      final entries = preferences.getStringList('font_manager_entries') ?? [];
+      if (!entries.contains(fontJson)) {
+        entries.add(fontJson);
+        await preferences.setStringList('font_manager_entries', entries);
+      }
+      await db.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
+      AppRefreshController.notifyChanged();
+      return;
+    }
     if (archivedRows.first['source_table']?.toString() == 'space_documents_records') {
       final record = Map<String, dynamic>.from(
         jsonDecode(archivedRows.first['payload'].toString()) as Map,
@@ -128,7 +148,17 @@ class RecycleBinService {
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;
       }
-      if (table == 'assets') {
+      if (table == 'managed_fonts') {
+      final record = Map<String, dynamic>.from(
+        jsonDecode(item['payload'].toString()) as Map,
+      );
+      final fontPath = record['font_path']?.toString();
+      if (fontPath != null) {
+        final file = File(fontPath);
+        if (await file.exists()) await file.delete();
+      }
+    }
+    if (table == 'assets') {
         await AssetsService.restoreArchivedAsset(
           txn,
           record: record,

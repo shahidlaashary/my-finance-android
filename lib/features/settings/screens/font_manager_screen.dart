@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/features/settings/services/font_library_service.dart';
+import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dart';
 
 /// Central entry point for managing fonts used across the app.
 class FontManagerScreen extends StatefulWidget {
@@ -26,7 +27,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   String? _categoryFilter;
   bool _loading = true;
   List<_ManagedFont> _fonts = [];
-  List<_ManagedFont> _deletedFonts = [];
   String? _defaultFontId;
   Map<String, List<String>> _builtInCategories = {};
 
@@ -69,7 +69,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       final builtInCategories = Map<String, List<String>>.fromEntries(categoryEntries);
       final directory = await _fontDirectory;
       final loaded = <_ManagedFont>[];
-      final deleted = <_ManagedFont>[];
       for (final value in stored) {
         try {
           final font = _ManagedFont.fromJson(value);
@@ -82,20 +81,29 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       }
       for (final value in deletedStored) {
         try {
-          final font = _ManagedFont.fromJson(value);
-          if (await File(font.path).exists()) deleted.add(font);
+          final deletedFont = _ManagedFont.fromJson(value);
+          if (await File(deletedFont.path).exists()) {
+            await RecycleBinService.archive(
+              type: 'Font',
+              title: deletedFont.name,
+              table: 'managed_fonts',
+              id: deletedFont.id,
+              record: {'font_json': value, 'font_path': deletedFont.path},
+            );
+          }
         } catch (_) {}
+      }
+      if (deletedStored.isNotEmpty) {
+        await preferences.remove('font_manager_deleted_entries');
       }
       if (!mounted) return;
       setState(() {
         _fonts = loaded;
-        _deletedFonts = deleted;
         _defaultFontId = loaded.any((font) => font.id == defaultFontId) ? defaultFontId : null;
         _builtInCategories = builtInCategories;
         _loading = false;
       });
       if (loaded.length != stored.length) await _saveFonts();
-      if (deleted.length != deletedStored.length) await _saveDeletedFonts();
       // Keep the managed directory ready for future imports.
       await directory.exists();
     } catch (error) {
@@ -103,11 +111,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       setState(() => _loading = false);
       _showMessage('Unable to load fonts: $error');
     }
-  }
-
-  Future<void> _saveDeletedFonts() async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setStringList('font_manager_deleted_entries', _deletedFonts.map((font) => font.toJson()).toList());
   }
 
   Future<void> _saveFonts() async {
@@ -350,8 +353,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(appText(context, "Delete Font?", "فونٹ حذف کریں؟")),
-        content: Text('“${font.name}” will be moved to Recently Deleted. You can restore it later.',
-        ),
+        content: Text('“${font.name}” will be moved to the main Recycle Bin. You can restore it from there.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -365,99 +367,21 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       ),
     );
     if (confirmed != true) return;
-    if (!mounted) return;
-    setState(() {
-      _fonts.removeWhere((item) => item.id == font.id);
-      _deletedFonts = [..._deletedFonts, font];
-    });
-    await _saveFonts();
-    await _saveDeletedFonts();
-    _showMessage('${font.name} ${appText(context, 'moved to Recently Deleted.', 'حال ہی میں حذف شدہ فہرست میں منتقل ہو گیا۔')}');
-  }
-
-  Future<void> _restoreFont(_ManagedFont font) async {
-    await _registerFont(font);
-    if (!mounted) return;
-    setState(() {
-      _deletedFonts.removeWhere((item) => item.id == font.id);
-      _fonts = [..._fonts, font];
-    });
-    await _saveFonts();
-    await _saveDeletedFonts();
-    if (mounted) _showMessage('${font.name} restored to Library.');
-  }
-
-  Future<void> _permanentlyDeleteFont(_ManagedFont font) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(appText(context, "Delete Permanently?", "مستقل طور پر حذف کریں؟")),
-        content: Text('${appText(context, 'This will permanently remove', 'یہ مستقل طور پر حذف کر دے گا')} "${font.name}" ${appText(context, 'and cannot be undone.', 'اور یہ عمل واپس نہیں ہو سکتا۔')}'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "منسوخ کریں"))),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, "Delete Permanently", "مستقل طور پر حذف کریں"))),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
     try {
-      final file = File(font.path);
-      if (await file.exists()) await file.delete();
+      await RecycleBinService.archive(
+        type: 'Font',
+        title: font.name,
+        table: 'managed_fonts',
+        id: font.id,
+        record: {'font_json': font.toJson(), 'font_path': font.path},
+      );
       if (!mounted) return;
-      setState(() => _deletedFonts.removeWhere((item) => item.id == font.id));
-      await _saveDeletedFonts();
-      _showMessage('${font.name} permanently deleted.');
+      setState(() => _fonts.removeWhere((item) => item.id == font.id));
+      await _saveFonts();
+      _showMessage('${font.name} moved to Recycle Bin.');
     } catch (error) {
-      _showMessage('Could not permanently delete font: $error');
+      _showMessage('Could not move font to Recycle Bin: $error');
     }
-  }
-
-  Future<void> _showRecentlyDeleted() async {
-    await BottomSheet.show<void>(
-      title: appText(context, "Recently Deleted", "حال ہی میں حذف شدہ"),
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            
-            if (_deletedFonts.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),
-                child: Text(appText(context, "Recently Deleted is empty.", "حال ہی میں حذف شدہ فہرست خالی ہے۔")),
-              )
-            else
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
-                  children: [
-                    Text(appText(context, "Fonts stay on this device until you permanently delete them.", "فونٹس اس ڈیوائس پر رہیں گے جب تک آپ انہیں مستقل طور پر حذف نہیں کرتے۔")),
-                    const SizedBox(height: BottomSheet.fieldVerticalGap),
-                    ..._deletedFonts.map((font) => Card(
-                      child: ListTile(
-                        title: Text(font.name),
-                        subtitle: Text(font.fileName),
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (value) {
-                            Navigator.pop(sheetContext);
-                            if (value == 'restore') _restoreFont(font);
-                            if (value == 'delete') _permanentlyDeleteFont(font);
-                          },
-                          itemBuilder: (context) => [
-                            PopupMenuItem(value: 'restore', child: Text(appText(context, "Restore", "بحال کریں"))),
-                            PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete Permanently", "مستقل طور پر حذف کریں"))),
-                          ],
-                        ),
-                      ),
-                    )),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
   }
 
   Future<void> _showBuiltInFontDetails(BuiltInFontOption font) async {
@@ -913,14 +837,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           _fonts.any((font) => font.id == _defaultFontId)
               ? _fonts.firstWhere((font) => font.id == _defaultFontId).name
               : 'Not selected',
-        ),
-        const SizedBox(height: 9),
-        _fontInfoCard(
-          Icons.delete_outline_rounded,
-          'Recently Deleted',
-          '${_deletedFonts.length} font${_deletedFonts.length == 1 ? '' : 's'}',
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: _showRecentlyDeleted,
         ),
         const SizedBox(height: 9),
         _fontInfoCard(Icons.storage_outlined, 'Font Storage Used', sizeLabel),

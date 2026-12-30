@@ -2133,7 +2133,7 @@ class TransactionDetailScreen extends StatelessWidget {
           ? (transaction['asset_action'] == 'sale' ? 'Asset Sale' : 'Asset Purchase')
           : isLoanActivity ? (transaction['category']?.toString() ?? type) : type;
       final doc = pw.Document();
-      final pageHeight = 185 + rows.length * 25;
+      final pageHeight = 195 + rows.length * 30;
       doc.addPage(pw.Page(
         pageFormat: PdfPageFormat(595, pageHeight.toDouble(), marginAll: 34),
         build: (pdfContext) => pw.Column(
@@ -2143,7 +2143,7 @@ class TransactionDetailScreen extends StatelessWidget {
               pw.Container(
                 width: 34, height: 34, alignment: pw.Alignment.center,
                 decoration: pw.BoxDecoration(color: PdfColor.fromInt(0xFF17474A), borderRadius: pw.BorderRadius.circular(7)),
-                child: pw.Text('MF', style: pw.TextStyle(color: PdfColors.white, fontSize: 13, fontWeight: pw.FontWeight.bold)),
+                child: pw.Text('MF', style: pw.TextStyle(color: PdfColors.white, fontSize: 17, fontWeight: pw.FontWeight.bold)),
               ),
               pw.SizedBox(width: 10),
               pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -2154,7 +2154,7 @@ class TransactionDetailScreen extends StatelessWidget {
                 padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: pw.BoxDecoration(color: PdfColor.fromInt(0xFFE8F1EE), borderRadius: pw.BorderRadius.circular(10)),
                 child: pw.Text(receiptType.toUpperCase(),
-                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF245E50), fontSize: 8, fontWeight: pw.FontWeight.bold)),
+                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF245E50), fontSize: 10, fontWeight: pw.FontWeight.bold)),
               ),
             ]),
             pw.SizedBox(height: 15),
@@ -2164,26 +2164,26 @@ class TransactionDetailScreen extends StatelessWidget {
               child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
                 pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
                   pw.Expanded(child: pw.Text('Transaction Receipt',
-                    style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 8, letterSpacing: 0.6))),
+                    style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 10, letterSpacing: 0.6))),
                   pw.Text('(Transaction ID: #' + (transaction['id'] ?? transaction['loan_id'] ?? transaction['asset_id'] ?? '—').toString() + ')',
-                    style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 8)),
+                    style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 10)),
                 ]),
                 pw.SizedBox(height: 5),
                 pw.Text(amountSign + currency + ' ' + displayAmount.toStringAsFixed(2),
-                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 21, fontWeight: pw.FontWeight.bold)),
+                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 23, fontWeight: pw.FontWeight.bold)),
               ]),
             ),
             pw.SizedBox(height: 14),
-            pw.Text('Transaction Information', style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 11, fontWeight: pw.FontWeight.bold)),
+            pw.Text('Transaction Information', style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 13, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 5),
             ...rows.map((row) => pw.Container(
               padding: const pw.EdgeInsets.symmetric(vertical: 5),
               decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfColor.fromInt(0xFFEDF0F0), width: 0.6))),
               child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.Expanded(flex: 4, child: pw.Text(row.key, style: pw.TextStyle(color: PdfColor.fromInt(0xFF788789), fontSize: 8.5))),
+                pw.Expanded(flex: 4, child: pw.Text(row.key, style: pw.TextStyle(color: PdfColor.fromInt(0xFF788789), fontSize: 10.5))),
                 pw.SizedBox(width: 10),
                 pw.Expanded(flex: 6, child: pw.Text(row.value, textAlign: pw.TextAlign.right,
-                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF263C3E), fontSize: 8.5, fontWeight: pw.FontWeight.bold))),
+                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF263C3E), fontSize: 10.5, fontWeight: pw.FontWeight.bold))),
               ]),
             )),
           ],

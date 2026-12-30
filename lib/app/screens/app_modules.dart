@@ -62,7 +62,7 @@ class AppModules extends StatelessWidget {
             final enabled = [
               _alwaysAvailable.first,
               ...AppModulesSettingsService.modules.where((m) => snapshot.data![m.id] == true),
-            ];
+            ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
             return ListView.builder(
               padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
               itemCount: enabled.length,

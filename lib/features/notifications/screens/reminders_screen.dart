@@ -5,7 +5,7 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/features/notifications/services/reminder_service.dart';
-import 'package:my_finance/modules/finance/screens/whatsapp_message_settings_screen.dart';
+import 'package:my_finance/modules/finance/screens/whatsapp_message_template_settings_screen.dart';
 
 /// Saved reminders ko list, refresh aur manage karne wali screen.
 class RemindersScreen extends StatefulWidget {
@@ -204,26 +204,26 @@ class _RemindersScreenState extends State<RemindersScreen> {
     _message('Reminder removed.');
   }
 
-  Widget _buildBankQrSetupTile(BuildContext context) {
+  Widget _buildWhatsAppMessageTile(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        leading: const Icon(Icons.qr_code_2_rounded),
+        leading: const Icon(Icons.chat_outlined),
         title: Text(
-          appText(context, 'Bank & QR Setup', 'بینک اور کیو آر سیٹ اپ'),
+          appText(context, 'WhatsApp Message', 'واٹس ایپ پیغام'),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         subtitle: Text(appText(
           context,
-          'Manage payment accounts, QR codes and WhatsApp messages.',
-          'ادائیگی کے اکاؤنٹس، کیو آر کوڈز اور واٹس ایپ پیغامات منظم کریں۔',
+          'Manage your English and Urdu payment reminder messages.',
+          'ادائیگی کی یاددہانی کے انگریزی اور اردو پیغامات منظم کریں۔',
         )),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => const WhatsAppMessageSettingsScreen(),
+              builder: (_) => const WhatsAppMessageTemplateSettingsScreen(),
             ),
           );
         },
@@ -251,7 +251,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   ? ListView(
                       padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 100),
                       children: [
-                      _buildBankQrSetupTile(context),
+                      _buildWhatsAppMessageTile(context),
                       const SizedBox(height: 84),
                       Icon(Icons.notifications_none, size: 58, color: Theme.of(context).hintColor),
                       const SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -264,7 +264,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       itemCount: _items.length + 1,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
-                        if (index == 0) return _buildBankQrSetupTile(context);
+                        if (index == 0) return _buildWhatsAppMessageTile(context);
                         final item = _items[index - 1];
                         final when = DateTime.parse(item['when'] as String).toLocal();
                         final past = !when.isAfter(DateTime.now());

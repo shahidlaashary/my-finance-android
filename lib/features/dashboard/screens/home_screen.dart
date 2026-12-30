@@ -1107,9 +1107,14 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                   ],
                 )),
                 const SizedBox(width: 8),
-                Flexible(child: Text(amountText, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, fontWeight: FontWeight.w800, color: color))),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(amountText, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(fontSize: Theme.of(context).textTheme.labelSmall?.fontSize, fontWeight: FontWeight.w800, color: color)),
+                  ),
+                ),
               ]),
             ),
             if (entry.key != recentTransactions.length - 1)

@@ -303,17 +303,18 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   Widget _dateField(TextEditingController controller, String label, {bool required = true}) {
-    return Padding(
-      padding: EdgeInsets.zero,
+    return SizedBox(
+      height: BottomSheet.fieldHeight,
       child: BottomSheet.validatedTextFormField(context: context,
-          controller: controller,
-          readOnly: true,
-          onTap: () => _pickDate(controller),
-          decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-            labelText: appText(context, label, label),
-            suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20))),
-          validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
+        controller: controller,
+        readOnly: true,
+        onTap: () => _pickDate(controller),
+        decoration: InputDecoration(
+          labelText: appText(context, label, label),
+          suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
         ),
+        validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
+      ),
     );
   }
 
@@ -328,9 +329,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     Widget? suffixIcon, String? helperText,
     String? Function(String?)? validator,
   }) {
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: BottomSheet.validatedTextFormField(context: context,
+    final field = BottomSheet.validatedTextFormField(context: context,
         controller: controller,
         readOnly: readOnly,
         keyboardType: keyboard,
@@ -353,8 +352,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           if (_showValidationErrors || controller == _paymentAmount || controller == _CommissionFee || controller == _gross || controller == _deductions) setState(() {});
         },
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
-      ),
-    );
+      );
+    return lines > 1 || helperText != null
+        ? ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: BottomSheet.fieldHeight),
+            child: field,
+          )
+        : SizedBox(height: BottomSheet.fieldHeight, child: field);
   }
 
   InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
@@ -366,9 +370,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _fieldRow(Widget first, Widget second) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Expanded(child: first),
+      Expanded(
+        child: SizedBox(height: BottomSheet.fieldHeight, child: first),
+      ),
       const SizedBox(width: BottomSheet.fieldHorizontalGap),
-      Expanded(child: second),
+      Expanded(
+        child: SizedBox(height: BottomSheet.fieldHeight, child: second),
+      ),
     ],
   );
 

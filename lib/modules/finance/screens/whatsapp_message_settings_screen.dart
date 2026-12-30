@@ -77,7 +77,10 @@ class _WhatsAppMessageSettingsScreenState
       }
       final scanner = MobileScannerController();
       try {
-        final capture = await scanner.analyzeImage(file.path);
+        final capture = await scanner.analyzeImage(
+          file.path,
+          formats: const [BarcodeFormat.qrCode],
+        );
         final hasQr = capture?.barcodes.any((barcode) =>
               barcode.rawValue != null && barcode.rawValue!.trim().isNotEmpty) ?? false;
         if (!hasQr) {

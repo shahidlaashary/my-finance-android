@@ -437,11 +437,11 @@ abstract final class BottomSheet {
                   IconButton(
                     tooltip: closeTooltip,
                     onPressed: onClose,
-                    visualDensity: VisualDensity.compact,
+                    visualDensity: VisualDensity.standard,
                     constraints:
-                        const BoxConstraints.tightFor(width: 30, height: 30),
+                        const BoxConstraints.tightFor(width: 24, height: 24),
                     padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.close_rounded, size: 24),
+                    icon: const Icon(Icons.close_rounded, size: 20),
                   ),
                 ],
               ),

@@ -2163,9 +2163,9 @@ class TransactionDetailScreen extends StatelessWidget {
               child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
                 pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
                   pw.Expanded(child: pw.Text('Transaction Receipt',
-                    style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 10, letterSpacing: 0.6))),
+                    style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 10.5, letterSpacing: 0.6))),
                   pw.Text('(Transaction ID: #' + (transaction['id'] ?? transaction['loan_id'] ?? transaction['asset_id'] ?? '—').toString() + ')',
-                    style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 10)),
+                    style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 10.5)),
                 ]),
                 pw.SizedBox(height: 5),
                 pw.Text(amountSign + currency + ' ' + displayAmount.toStringAsFixed(2),

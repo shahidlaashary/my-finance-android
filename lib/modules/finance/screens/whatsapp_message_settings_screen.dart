@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/whatsapp_message_settings_service.dart';
@@ -97,6 +98,9 @@ class _WhatsAppMessageSettingsScreenState
                   minLines: 7,
                   maxLines: 12,
                   textCapitalization: TextCapitalization.sentences,
+                  inputFormatters: const [
+                    _ProtectedReminderPlaceholdersFormatter(),
+                  ],
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
                     alignLabelWithHint: true,
@@ -107,7 +111,7 @@ class _WhatsAppMessageSettingsScreenState
                 Text(
                   appText(
                     context,
-                    'The {currency} and {amount} placeholders are filled automatically from the selected loan record when you open the reminder. You can edit the message here or before opening WhatsApp.',
+                    '{currency} and {amount} are read-only placeholders. They are filled automatically from the selected loan record when you open the reminder. You can edit the rest of the message.',
                     '{currency} اور {amount} منتخب کردہ قرض کے ریکارڈ سے خودکار طور پر شامل ہوں گے۔ آپ پیغام یہاں یا واٹس ایپ کھولنے سے پہلے تبدیل کر سکتے ہیں۔',
                   ),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -133,5 +137,26 @@ class _WhatsAppMessageSettingsScreenState
               ],
             ),
     );
+  }
+}
+
+
+/// Prevents users from changing or removing the dynamic loan placeholders.
+class _ProtectedReminderPlaceholdersFormatter extends TextInputFormatter {
+  const _ProtectedReminderPlaceholdersFormatter();
+
+  static const _placeholders = ['{currency}', '{amount}'];
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    for (final placeholder in _placeholders) {
+      final oldCount = placeholder.allMatches(oldValue.text).length;
+      final newCount = placeholder.allMatches(newValue.text).length;
+      if (oldCount != newCount) return oldValue;
+    }
+    return newValue;
   }
 }

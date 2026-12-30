@@ -18,6 +18,7 @@ import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
+import 'package:my_finance/modules/parties/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/recurring_transaction_service.dart';
 import 'package:my_finance/modules/finance/screens/recurring_transactions_screen.dart';
 import 'package:my_finance/shared/widgets/attachment_section.dart';
@@ -106,6 +107,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       // Ye source records read-only hain; wallet transactions editable rehti hain.
       final assetModels = await AssetsService().getAssets();
       final loanModels = await LoansService.getLoans();
+      final loanParties = await PartyService.getParties();
+      final partyNames = <int, String>{
+        for (final party in loanParties)
+          if (party['id'] is num) (party['id'] as num).toInt(): party['name']?.toString() ?? 'Unknown Party',
+      };
       final otherRows = <Map<String, dynamic>>[];
       for (final asset in assetModels) {
         otherRows.add({
@@ -143,12 +149,22 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         if (!isAssetLinked) {
           otherRows.add({
             'id': 'loan_${loan.id}',
+            'loan_id': loan.id,
+            'loan_entry': true,
             'source_record': true,
             'type': 'loan',
             'amount': loan.amount,
+            'remaining_amount': loan.remainingAmount,
             'wallet_id': loan.walletId,
+            'party_id': loan.partyId,
+            'party_name': loan.partyId == null ? '—' : (partyNames[loan.partyId] ?? 'Unknown Party'),
+            'loan_type': loan.loanType,
+            'lending_date': loan.lendingDate,
+            'due_date': loan.dueDate,
+            'status': loan.status,
+            'description': loan.description,
             'category': loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken',
-            'note': loan.notes.trim().isNotEmpty ? loan.notes : (loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken'),
+            'note': loan.notes,
             'date': loan.createdAt,
             'wallet_currency': loan.currency,
           });
@@ -1266,7 +1282,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                    : DateFormat(item['is_scheduled'] == true ? 'dd MMM yyyy' : 'dd MMM yyyy  •  hh:mm a').format(parsedDate);
 
                               final isScheduled = item['is_scheduled'] == true;
-                              final isReadOnlySource = isScheduled || isSourceRecord;
+                              final isLoanEntry = item['loan_entry'] == true;
+                              final isReadOnlySource = isScheduled || (isSourceRecord && !isLoanEntry);
                               return Card(
                                 margin: EdgeInsets.only(
                                   bottom: index == displayRows.length - 1 ? 4 : 9,
@@ -1471,8 +1488,11 @@ class TransactionDetailScreen extends StatelessWidget {
     final isTransfer = normalized == 'transfer';
     final isAdjustment = normalized == 'adjustment';
     final isCommittee = normalized == 'committee';
+    final isLoanEntry = transaction['loan_entry'] == true;
     final isCommitteeTransfer = transaction['category']?.toString() == 'Committee Transfer';
-    final color = isCommittee
+    final color = isLoanEntry
+        ? Theme.of(context).colorScheme.tertiary
+        : isCommittee
         ? Theme.of(context).colorScheme.secondary
         : isAdjustment
         ? Theme.of(context).colorScheme.tertiary
@@ -1481,7 +1501,9 @@ class TransactionDetailScreen extends StatelessWidget {
         : isExpense
             ? Theme.of(context).colorScheme.error
             : Theme.of(context).colorScheme.primary;
-    final icon = isCommittee
+    final icon = isLoanEntry
+        ? Icons.handshake_outlined
+        : isCommittee
         ? Icons.groups_2_outlined
         : isIncome
         ? Icons.south_west_rounded
@@ -1499,7 +1521,9 @@ class TransactionDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(appText(context, 'Transaction Details', 'Transaction Details')),
+        title: Text(appText(context,
+          isLoanEntry ? 'Loan Transaction Details' : 'Transaction Details',
+          isLoanEntry ? 'Loan Transaction Details' : 'Transaction Details')),
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: WalletService.getWallets(),
@@ -1511,7 +1535,32 @@ class TransactionDetailScreen extends StatelessWidget {
           }
 
           final sourceId = transaction['wallet_id'];
+          final lendingDate = DateTime.tryParse(transaction['lending_date']?.toString() ?? '');
+          final dueDate = DateTime.tryParse(transaction['due_date']?.toString() ?? '');
           final details = <Widget>[
+            if (isLoanEntry) ...[
+              _detailRow(context, 'Loan ID', '#${transaction['loan_id']}'),
+              _detailRow(context, 'Party', transaction['party_name']?.toString() ?? '—'),
+              _detailRow(context, 'Loan Type', type),
+              _detailRow(context, 'Created At', date == null
+                  ? (transaction['date']?.toString() ?? '—')
+                  : DateFormat('dd MMM yyyy, hh:mm a').format(date)),
+              _detailRow(context, 'Lending Date', lendingDate == null
+                  ? (transaction['lending_date']?.toString() ?? '—')
+                  : DateFormat('dd MMM yyyy').format(lendingDate)),
+              _detailRow(context, 'Due Date', dueDate == null
+                  ? ((transaction['due_date']?.toString().isNotEmpty ?? false) ? transaction['due_date'].toString() : '—')
+                  : DateFormat('dd MMM yyyy').format(dueDate)),
+              if ((sourceId as num?)?.toInt() != null && (sourceId as num).toInt() > 0)
+                _detailRow(context, 'Wallet', walletName(sourceId)),
+              _detailRow(context, 'Amount', '${currency} ${amount.toStringAsFixed(2)}'),
+              _detailRow(context, 'Remaining Amount', '${currency} ${((transaction['remaining_amount'] as num?)?.toDouble() ?? amount).toStringAsFixed(2)}'),
+              _detailRow(context, 'Status', transaction['status']?.toString() ?? '—'),
+              _detailRow(context, 'Description', description.isEmpty ? '—' : description),
+              _detailRow(context, 'Notes',
+                (transaction['note']?.toString().trim().isNotEmpty ?? false)
+                  ? transaction['note'].toString().trim() : '—'),
+            ] else ...[
             _detailRow(context, 'Transaction ID', '#${transaction['id']}'),
             _detailRow(context, 'Type', type),
             _detailRow(context, 'Date & Time', date == null
@@ -1551,6 +1600,7 @@ class TransactionDetailScreen extends StatelessWidget {
                 '1 ${transaction['foreign_currency']} = $currency ${((transaction['foreign_exchange_rate'] as num).toDouble()).toStringAsFixed(4)}'),
             if (isIncome && (transaction['foreign_rate_source']?.toString().isNotEmpty ?? false))
               _detailRow(context, 'Rate source', transaction['foreign_rate_source'].toString()),
+            ],
           ];
 
           return ListView(
@@ -1579,7 +1629,8 @@ class TransactionDetailScreen extends StatelessWidget {
                       child: Icon(icon, color: color, size: 21),
                     ),
                     const SizedBox(height: 4),
-                    Text(type, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+                    Text(isLoanEntry ? (transaction['category']?.toString() ?? type) : type,
+                      style: TextStyle(color: color, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(
                       '${isIncome ? '+' : isExpense ? '-' : (isAdjustment || isCommitteeTransfer) ? (((transaction['balance_delta'] as num?)?.toDouble() ?? 0) >= 0 ? '+' : '-') : ''} $currency ${(isAdjustment || isCommitteeTransfer ? ((transaction['balance_delta'] as num?)?.toDouble().abs() ?? amount) : amount).toStringAsFixed(2)}',
@@ -1596,14 +1647,24 @@ class TransactionDetailScreen extends StatelessWidget {
                 children: details,
               ),
               const SizedBox(height: 12),
-              AttachmentSection(
-                ownerType: 'transaction',
-                ownerId: transaction['id'] as int,
-                allowAdd: false,
-                showManagementMenu: false,
-                thumbnailGrid: true,
-                thumbnailCard: true,
-              ),
+              if (isLoanEntry)
+                AttachmentSection(
+                  ownerType: AttachmentOwnerTypes.loan,
+                  ownerId: transaction['loan_id'] as int,
+                  allowAdd: false,
+                  showManagementMenu: false,
+                  thumbnailGrid: true,
+                  thumbnailCard: true,
+                )
+              else
+                AttachmentSection(
+                  ownerType: 'transaction',
+                  ownerId: transaction['id'] as int,
+                  allowAdd: false,
+                  showManagementMenu: false,
+                  thumbnailGrid: true,
+                  thumbnailCard: true,
+                ),
               const SizedBox(height: 4),
             ],
           );

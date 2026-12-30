@@ -112,7 +112,7 @@ class _WhatsAppMessageSettingsScreenState
                   appText(
                     context,
                     '{currency} and {amount} are read-only placeholders. They are filled automatically from the selected loan record when you open the reminder. You can edit the rest of the message.',
-                    '{currency} اور {amount} منتخب کردہ قرض کے ریکارڈ سے خودکار طور پر شامل ہوں گے۔ آپ پیغام یہاں یا واٹس ایپ کھولنے سے پہلے تبدیل کر سکتے ہیں۔',
+                    '{currency} اور {amount} صرف پڑھنے کے لیے ہیں۔ یہ منتخب کردہ قرض کے ریکارڈ سے خودکار طور پر شامل ہوں گے۔ آپ باقی پیغام تبدیل کر سکتے ہیں۔',
                   ),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,

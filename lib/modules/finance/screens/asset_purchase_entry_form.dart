@@ -34,7 +34,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   String _category = 'Property', _payment = 'Wallet';
   bool _includeBalance = false, _loading = true, _saving = false;
   DateTime _purchaseDate = DateTime.now();
-  XFile? _image;
+  final List<XFile> _images = [];
 
   @override
   void initState() {
@@ -128,12 +128,14 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     if (d != null && mounted) setState(() => _purchaseDate = d);
   }
   Future<void> _attachments(String choice) async {
-    if (choice == 'gallery' || choice == 'camera') {
-      final file = await _picker.pickImage(
-        source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
-        imageQuality: 85,
-      );
-      if (file != null && mounted) setState(() => _image = file);
+    if (choice == 'gallery') {
+      final files = await _picker.pickMultiImage(imageQuality: 85);
+      if (files.isNotEmpty && mounted) setState(() => _images.addAll(files));
+      return;
+    }
+    if (choice == 'camera') {
+      final file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 85);
+      if (file != null && mounted) setState(() => _images.add(file));
       return;
     }
     if (choice == 'pdf') {
@@ -165,8 +167,8 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         : (_wallet?['currency']?.toString() ?? 'PKR').toUpperCase());
 
     final attachments = <Map<String, String>>[];
-    if (_image != null) {
-      attachments.add({'path': _image!.path, 'name': _image!.name});
+    for (final image in _images) {
+      attachments.add({'path': image.path, 'name': image.name});
     }
     for (final file in _pdfs) {
       if (file.path == null) {
@@ -375,7 +377,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       _notesField(),
-      if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+      if (_images.isNotEmpty || _pdfs.isNotEmpty) Text('${'${_images.length} image(s), '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
       const SizedBox(height: 16),
       Row(children: [
         if (widget.asset != null) ...[

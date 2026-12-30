@@ -247,16 +247,21 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     return Form(key: _key, child: AppBottomSheetScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       BottomSheet.validatedTextFormField(context: context,controller: _name, decoration: _dec('Asset name *', icon: Icons.inventory_2_outlined), validator: (v) => v == null || v.trim().isEmpty ? 'Enter asset name.' : null),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      BottomSheet.validatedDropdownFormField<String>(
+      SizedBox(
+        height: BottomSheet.fieldHeight,
+        child: BottomSheet.validatedDropdownFormField<String>(
         context: context,
         value: _category,
         isExpanded: true,
         decoration: _dec('Category'),
         items: ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis))).toList(),
         onChanged: (v) { if (v != null) setState(() => _category = v); },
+        ),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      BottomSheet.validatedDropdownFormField<String>(
+      SizedBox(
+        height: BottomSheet.fieldHeight,
+        child: BottomSheet.validatedDropdownFormField<String>(
         context: context,
         value: _payment,
         isExpanded: true,
@@ -270,6 +275,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           }
           setState(() => _payment = v);
         },
+        ),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       if (_payment == 'Loan') ...[
@@ -312,9 +318,9 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       ],
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children:[
-        Expanded(child:BottomSheet.validatedTextFormField(context: context,controller: _purchase, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Purchase price *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid purchase price.' : null; })),
+        Expanded(child: SizedBox(height: BottomSheet.fieldHeight, child: BottomSheet.validatedTextFormField(context: context,controller: _purchase, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Purchase price *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid purchase price.' : null; }))),
         const SizedBox(width: BottomSheet.fieldHorizontalGap),
-        Expanded(child:BottomSheet.validatedTextFormField(context: context,controller: _current, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Current value *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n < 0 ? 'Enter a valid current value.' : null; })),
+        Expanded(child: SizedBox(height: BottomSheet.fieldHeight, child: BottomSheet.validatedTextFormField(context: context,controller: _current, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Current value *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n < 0 ? 'Enter a valid current value.' : null; }))),
       ]),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       BottomSheet.validatedTextFormField(
@@ -324,48 +330,49 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         decoration: _dec('Description', icon: Icons.description_outlined),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      Row(children: [
-        Expanded(
-          child: InkWell(
-            onTap: _pickDate,
-            borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-            child: InputDecorator(
-              decoration: _dec('Purchase date'),
-              child: Row(
-                children: [
-                  Expanded(child: Text(DateFormat('dd MMM yyyy').format(_purchaseDate), overflow: TextOverflow.ellipsis)),
-                  const Icon(Icons.calendar_today_outlined, size: 18),
-                ],
-              ),
+      SizedBox(
+        height: BottomSheet.fieldHeight,
+        child: InkWell(
+          onTap: _pickDate,
+          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+          child: InputDecorator(
+            decoration: _dec('Purchase date'),
+            child: Row(
+              children: [
+                Expanded(child: Text(DateFormat('dd MMM yyyy').format(_purchaseDate), overflow: TextOverflow.ellipsis)),
+                const Icon(Icons.calendar_today_outlined, size: 18),
+              ],
             ),
           ),
         ),
-        const SizedBox(width: BottomSheet.fieldHorizontalGap),
-        Expanded(
-          child: SizedBox(
-            height: 48,
-            child: Container(
-              padding: BottomSheet.fieldContentPadding.copyWith(left: 8, right: 4),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                border: Border.all(color: Theme.of(context).colorScheme.outline),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(appText(context, 'Add Asset In Consolidated', 'اثاثہ شامل کریں'), style: TextStyle(fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
-                  ),
-                  Switch(
-                    value: _includeBalance,
-                    onChanged: (v) => setState(() => _includeBalance = v),
-                  ),
-                ],
+      ),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
+      Container(
+        height: BottomSheet.fieldHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                appText(context, 'Add Asset In Consolidated', 'اثاثہ شامل کریں'),
+                style: const TextStyle(fontSize: 13),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
+            Switch(
+              value: _includeBalance,
+              onChanged: (v) => setState(() => _includeBalance = v),
+            ),
+          ],
         ),
-      ]),
+      ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       _notesField(),
       if (_image != null || _pdfs.isNotEmpty) Text('${_image == null ? '' : '1 image, '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),

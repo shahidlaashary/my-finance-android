@@ -1654,8 +1654,13 @@ class TransactionDetailScreen extends StatelessWidget {
 
       final repayments = await LoansService.getRepayments(loanId);
       final adjustments = await LoansService.getLoanAdjustments(loanId);
+      final totalAdjustments = adjustments.fold<double>(
+        0,
+        (sum, adjustment) => sum + ((adjustment['amount'] as num?)?.toDouble() ?? 0.0),
+      );
+      final initialLoanAmount = (loan.amount - totalAdjustments).clamp(0.0, loan.amount).toDouble();
       final rows = <Map<String, dynamic>>[
-        {'date': DateTime.tryParse(loan.lendingDate) ?? DateTime(1970), 'description': loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken', 'amount': loan.amount, 'order': 0},
+        {'date': DateTime.tryParse(loan.lendingDate) ?? DateTime(1970), 'description': loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken', 'amount': initialLoanAmount, 'order': 0},
         ...repayments.map((r) => <String, dynamic>{
           'date': DateTime.tryParse(r.repaymentDate) ?? DateTime(1970),
           'description': loan.loanType == 'given' ? 'Receive Repayment' : 'Make Repayment',

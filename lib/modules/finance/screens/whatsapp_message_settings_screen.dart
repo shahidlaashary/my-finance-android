@@ -101,9 +101,14 @@ class _WhatsAppMessageSettingsScreenState
     final isUrdu = _selectedLanguage == 'ur';
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          appText(context, 'WhatsApp Message', 'واٹس ایپ پیغام'),
-          style: const TextStyle(fontWeight: FontWeight.w800),
+        title: Align(
+          alignment: isUrdu ? Alignment.centerRight : Alignment.centerLeft,
+          child: Text(
+            appText(context, 'WhatsApp Message', 'واٹس ایپ پیغام'),
+            textDirection: isUrdu ? TextDirection.rtl : TextDirection.ltr,
+            textAlign: isUrdu ? TextAlign.right : TextAlign.left,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
         ),
       ),
       body: _loading

@@ -45,7 +45,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
   DateTime selectedDate = DateTime.now();
   String selectedRecurring = 'None';
-  XFile? selectedNoteImage;
+  final List<XFile> selectedNoteImages = [];
   final List<PlatformFile> selectedNotePdfs = [];
 
   bool saving = false;
@@ -496,12 +496,16 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
   Future<void> _pickNoteImage(ImageSource source) async {
     try {
-      final picked = await _imagePicker.pickImage(
-        source: source,
-        imageQuality: 85,
-      );
-      if (picked != null && mounted) {
-        setState(() => selectedNoteImage = picked);
+      if (source == ImageSource.gallery) {
+        final pickedImages = await _imagePicker.pickMultiImage(imageQuality: 85);
+        if (pickedImages.isNotEmpty && mounted) {
+          setState(() => selectedNoteImages.addAll(pickedImages));
+        }
+      } else {
+        final picked = await _imagePicker.pickImage(source: source, imageQuality: 85);
+        if (picked != null && mounted) {
+          setState(() => selectedNoteImages.add(picked));
+        }
       }
     } catch (e) {
       if (!mounted) return;
@@ -630,8 +634,8 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
 
       String? attachmentWarning;
       final selectedAttachments = <({String path, String name})>[];
-      if (selectedNoteImage != null) {
-        selectedAttachments.add((path: selectedNoteImage!.path, name: selectedNoteImage!.name));
+      for (final image in selectedNoteImages) {
+        selectedAttachments.add((path: image.path, name: image.name));
       }
       for (final pdf in selectedNotePdfs) {
         if (pdf.path != null) selectedAttachments.add((path: pdf.path!, name: pdf.name));

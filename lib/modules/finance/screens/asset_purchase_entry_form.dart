@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -377,7 +378,12 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       _notesField(),
-      if (_images.isNotEmpty || _pdfs.isNotEmpty) Text('${'${_images.length} image(s), '}${_pdfs.length} PDF(s)', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+      LocalAttachmentPreviewGrid(
+        images: _images,
+        pdfs: _pdfs,
+        onRemoveImage: (index) => setState(() => _images.removeAt(index)),
+        onRemovePdf: (index) => setState(() => _pdfs.removeAt(index)),
+      ),
       const SizedBox(height: 16),
       Row(children: [
         if (widget.asset != null) ...[

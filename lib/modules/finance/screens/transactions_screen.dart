@@ -1541,7 +1541,7 @@ class TransactionDetailScreen extends StatelessWidget {
             if (isLoanEntry) ...[
               _detailRow(context, 'Loan ID', '#${transaction['loan_id']}'),
               _detailRow(context, 'Party', transaction['party_name']?.toString() ?? '—'),
-              _detailRow(context, 'Loan Type', type),
+              _detailRow(context, 'Loan Type', transaction['category']?.toString() ?? type),
               _detailRow(context, 'Created At', date == null
                   ? (transaction['date']?.toString() ?? '—')
                   : DateFormat('dd MMM yyyy, hh:mm a').format(date)),

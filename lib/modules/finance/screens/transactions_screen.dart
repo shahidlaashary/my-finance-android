@@ -1552,7 +1552,11 @@ class TransactionDetailScreen extends StatelessWidget {
             _detailRow(context, 'Date & Time', date == null
                 ? (transaction['date']?.toString() ?? '—')
                 : DateFormat('dd MMM yyyy, hh:mm a').format(date)),
-            _detailRow(context, 'Wallet', walletName(sourceId)),
+            if (isTransfer) ...[
+              _detailRow(context, 'From Wallet', walletName(sourceId)),
+              _detailRow(context, 'To Wallet', walletName(transaction['to_wallet_id'])),
+            ] else
+              _detailRow(context, 'Wallet', walletName(sourceId)),
             if (isCommitteeTransfer)
               _detailRow(context, 'Transfer link', (transaction['balance_delta'] as num?)?.toDouble() != null &&
                 ((transaction['balance_delta'] as num).toDouble() < 0)

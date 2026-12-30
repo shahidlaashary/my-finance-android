@@ -1264,19 +1264,17 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       : isAdjustment
                                           ? Icons.tune_rounded
                                           : Icons.swap_horiz_rounded;
+                              final description = item['description']?.toString().trim() ?? '';
+                              final note = item['note']?.toString().trim() ?? '';
                               final title = isCommittee
-                                  ? ((item['note']?.toString().trim().isNotEmpty ?? false)
-                                      ? item['note'].toString().trim()
-                                      : 'Committee')
+                                  ? (note.isNotEmpty ? note : 'Committee')
                                   : isAdjustment
                                       ? 'Adjustment'
-                                      : (item['note']?.toString().trim().isNotEmpty ?? false)
-                                      ? item['note'].toString().trim()
                                       : isIncome
-                                          ? 'Income'
+                                          ? (description.isNotEmpty ? description : 'Income')
                                           : isExpense
-                                              ? 'Expense'
-                                              : 'Transfer';
+                                              ? (description.isNotEmpty ? description : 'Expense')
+                                              : (note.isNotEmpty ? note : 'Transfer');
                               final category = item['category']?.toString().trim() ?? '';
                               final currency = item['wallet_currency']?.toString() ?? '';
                               final amount = (item['amount'] as num?)?.toDouble() ?? 0.0;

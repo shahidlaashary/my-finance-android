@@ -692,7 +692,7 @@ class _AppBottomSheetTabbedContentState
     final color = tab.color ?? Theme.of(context).colorScheme.primary;
     final button = InkWell(
       onTap: () => setState(() => selectedIndex = index),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         height: 38,
@@ -701,7 +701,7 @@ class _AppBottomSheetTabbedContentState
           color: selected
               ? color.withValues(alpha: .11)
               : Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: selected ? color : Theme.of(context).colorScheme.outlineVariant,
             width: selected ? 1.4 : 1,

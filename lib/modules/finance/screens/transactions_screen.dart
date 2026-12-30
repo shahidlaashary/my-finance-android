@@ -1584,6 +1584,15 @@ class TransactionDetailScreen extends StatelessWidget {
         return;
       }
       if (!context.mounted) return;
+      final paymentAccount = await WhatsAppMessageSettingsService.getAccountDetails();
+      if (paymentAccount.accountNumber.trim().isEmpty ||
+          (paymentAccount.type == WhatsAppMessageSettingsService.bankAccount &&
+              paymentAccount.bankName.trim().isEmpty)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please add your payment account details in Settings > WhatsApp Message.')),
+        );
+        return;
+      }
       final currency = loan.currency.trim().isNotEmpty ? loan.currency.trim().toUpperCase() : 'PKR';
       final amountText = NumberFormat('#,##0.00').format(loan.remainingAmount);
       final defaultTemplate = await WhatsAppMessageSettingsService.getMessage();

@@ -370,7 +370,7 @@ abstract final class BottomSheet {
         final theme = Theme.of(context);
         return Container(
           key: key,
-          height: 48,
+          height: 44,
           padding: const EdgeInsets.fromLTRB(
             AppPagePadding.defaultHorizontal,
             0,
@@ -379,12 +379,12 @@ abstract final class BottomSheet {
           ),
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: theme.dividerColor, width: 1),
+              bottom: BorderSide(color: theme.dividerColor, width: 1.5),
             ),
           ),
           child: Stack(
             children: [
-              // Keep the drag handle inside the 48px header rather than in
+              // Keep the drag handle inside the 44px header rather than in
               // a separate strip above it. Its 6px top inset matches the
               // sheet's top spacing while the title and close action remain
               // vertically centered.

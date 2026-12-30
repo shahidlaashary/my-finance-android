@@ -1,5 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
@@ -1574,6 +1577,13 @@ class TransactionDetailScreen extends StatelessWidget {
         title: Text(appText(context,
           isLoanActivity ? 'Loan Transaction Details' : 'Transaction Details',
           isLoanActivity ? 'Loan Transaction Details' : 'Transaction Details')),
+        actions: [
+          IconButton(
+            tooltip: appText(context, 'Share Receipt', 'Share Receipt'),
+            icon: const Icon(Icons.share_rounded),
+            onPressed: () => _shareReceipt(context),
+          ),
+        ],
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: WalletService.getWallets(),
@@ -1780,6 +1790,158 @@ class TransactionDetailScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _shareReceipt(BuildContext context) async {
+    try {
+      final wallets = await WalletService.getWallets();
+      String walletName(dynamic id) {
+        final match = wallets.where((wallet) => wallet['id'] == id);
+        return match.isEmpty ? 'Wallet #' + id.toString() : match.first['name'].toString();
+      }
+
+      final type = transaction['type']?.toString() ?? 'Transaction';
+      final isIncome = type.toLowerCase() == 'income';
+      final isExpense = type.toLowerCase() == 'expense';
+      final isTransfer = type.toLowerCase() == 'transfer';
+      final isLoan = transaction['loan_entry'] == true;
+      final isRepayment = transaction['loan_repayment_entry'] == true;
+      final isAsset = transaction['asset_entry'] == true;
+      final isAssetRepayment = transaction['asset_loan_repayment_entry'] == true;
+      final isLoanActivity = isLoan || isRepayment;
+      final currency = transaction['wallet_currency']?.toString() ?? '';
+      final amount = (transaction['amount'] as num?)?.toDouble() ?? 0;
+      final date = DateTime.tryParse(transaction['date']?.toString() ?? '');
+      final category = transaction['category']?.toString().trim() ?? '';
+      final description = transaction['description']?.toString().trim() ?? '';
+      final rows = <MapEntry<String, String>>[];
+      void add(String label, dynamic value) {
+        final text = value?.toString().trim() ?? '';
+        rows.add(MapEntry(label, text.isEmpty ? '—' : text));
+      }
+      String dateText(DateTime? value, {bool time = true}) {
+        if (value == null) return '—';
+        return DateFormat(time ? 'dd MMM yyyy, hh:mm a' : 'dd MMM yyyy').format(value);
+      }
+
+      if (isAsset) {
+        add('Asset ID', '#' + transaction['asset_id'].toString());
+        add('Asset', transaction['asset_name']);
+        add('Activity', transaction['asset_action'] == 'sale' ? 'Asset Sale' : 'Asset Purchase');
+        add('Date & Time', dateText(date));
+        add('Category', category);
+        add('Payment Type', transaction['payment_type']);
+        if (transaction['party_name'] != null) add('Party', transaction['party_name']);
+        if (transaction['wallet_id'] != null) add('Wallet', walletName(transaction['wallet_id']));
+        add(transaction['asset_action'] == 'sale' ? 'Sale Amount' : 'Purchase Amount', currency + ' ' + amount.toStringAsFixed(2));
+        add('Description', transaction['asset_description']);
+        add('Notes', transaction['asset_notes']);
+      } else if (isLoan) {
+        add('Loan ID', '#' + transaction['loan_id'].toString());
+        add('Party', transaction['party_name']);
+        add('Loan Type', category);
+        add('Created At', dateText(date));
+        add('Lending Date', dateText(DateTime.tryParse(transaction['lending_date']?.toString() ?? ''), time: false));
+        add('Due Date', dateText(DateTime.tryParse(transaction['due_date']?.toString() ?? ''), time: false));
+        if (transaction['wallet_id'] != null) add('Wallet', walletName(transaction['wallet_id']));
+        add('Amount', currency + ' ' + amount.toStringAsFixed(2));
+        add('Remaining Amount', currency + ' ' + (((transaction['remaining_amount'] as num?)?.toDouble() ?? amount).toStringAsFixed(2)));
+        add('Status', transaction['status']);
+        add('Description', description);
+        add('Notes', transaction['note']);
+      } else if (isRepayment) {
+        add('Loan ID', '#' + transaction['loan_id'].toString());
+        add('Party', transaction['party_name']);
+        if (isAssetRepayment) add('Asset', transaction['asset_name']);
+        add('Loan Type', category);
+        add('Date & Time', dateText(date));
+        add('Repayment Date', dateText(DateTime.tryParse(transaction['repayment_date']?.toString() ?? ''), time: false));
+        add('Wallet', walletName(transaction['wallet_id']));
+        add('Amount', currency + ' ' + amount.toStringAsFixed(2));
+        if (transaction['original_amount'] is num) add('Loan Currency Amount', transaction['original_currency'].toString() + ' ' + (transaction['original_amount'] as num).toDouble().toStringAsFixed(2));
+        if (transaction['exchange_rate'] is num) add('Applied Rate', transaction['exchange_rate'].toString());
+        add('Payment Method', transaction['payment_method']);
+        add('Notes', transaction['note']);
+      } else {
+        add('Transaction ID', '#' + transaction['id'].toString());
+        add('Type', type);
+        add('Date & Time', dateText(date));
+        if (isTransfer) {
+          add('From Wallet', walletName(transaction['wallet_id']));
+          add('To Wallet', walletName(transaction['to_wallet_id']));
+        } else {
+          add('Wallet', walletName(transaction['wallet_id']));
+        }
+        add('Category', category.isEmpty ? (isTransfer ? 'Transfer' : 'No category') : category);
+        add('Description', description);
+        add('Notes', transaction['note']);
+        if (transaction['original_amount'] is num) add('Original loan amount', transaction['original_currency'].toString() + ' ' + (transaction['original_amount'] as num).toDouble().toStringAsFixed(2));
+        if (isIncome && transaction['foreign_amount'] is num) add('Foreign amount', transaction['foreign_currency'].toString() + ' ' + (transaction['foreign_amount'] as num).toDouble().toStringAsFixed(2));
+        if (isIncome && transaction['foreign_exchange_rate'] is num) add('Foreign exchange rate', transaction['foreign_exchange_rate'].toString());
+        if (isIncome && transaction['foreign_rate_source'] != null) add('Rate source', transaction['foreign_rate_source']);
+      }
+
+      final doc = pw.Document();
+      final pageHeight = 185 + rows.length * 25;
+      doc.addPage(pw.Page(
+        pageFormat: PdfPageFormat(595, pageHeight.toDouble(), marginAll: 34),
+        build: (pdfContext) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
+            pw.Row(children: [
+              pw.Container(
+                width: 34, height: 34, alignment: pw.Alignment.center,
+                decoration: pw.BoxDecoration(color: PdfColor.fromInt(0xFF17474A), borderRadius: pw.BorderRadius.circular(7)),
+                child: pw.Text('MF', style: pw.TextStyle(color: PdfColors.white, fontSize: 13, fontWeight: pw.FontWeight.bold)),
+              ),
+              pw.SizedBox(width: 10),
+              pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                pw.Text('MY FINANCE', style: pw.TextStyle(color: PdfColor.fromInt(0xFF17474A), fontSize: 15, fontWeight: pw.FontWeight.bold)),
+                pw.Text('TRANSACTION RECORD', style: pw.TextStyle(color: PdfColor.fromInt(0xFF788789), fontSize: 7)),
+              ])),
+              pw.Container(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: pw.BoxDecoration(color: PdfColor.fromInt(0xFFE8F1EE), borderRadius: pw.BorderRadius.circular(10)),
+                child: pw.Text((isLoanActivity ? (transaction['category']?.toString() ?? type) : type).toUpperCase(),
+                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF245E50), fontSize: 8, fontWeight: pw.FontWeight.bold)),
+              ),
+            ]),
+            pw.SizedBox(height: 15),
+            pw.Container(
+              padding: const pw.EdgeInsets.all(13),
+              decoration: pw.BoxDecoration(color: PdfColor.fromInt(0xFFF1F5F4), borderRadius: pw.BorderRadius.circular(8)),
+              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                pw.Text('TRANSACTION RECEIPT', style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 8, letterSpacing: 0.6)),
+                pw.SizedBox(height: 5),
+                pw.Text((isIncome ? '+ ' : isExpense ? '- ' : '') + currency + ' ' + amount.toStringAsFixed(2),
+                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 21, fontWeight: pw.FontWeight.bold)),
+                pw.SizedBox(height: 3),
+                pw.Text('Transaction ID: #' + (transaction['id'] ?? transaction['loan_id'] ?? transaction['asset_id'] ?? '—').toString(),
+                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF647776), fontSize: 8)),
+              ]),
+            ),
+            pw.SizedBox(height: 14),
+            pw.Text('Transaction Information', style: pw.TextStyle(color: PdfColor.fromInt(0xFF173F43), fontSize: 11, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 5),
+            ...rows.map((row) => pw.Container(
+              padding: const pw.EdgeInsets.symmetric(vertical: 5),
+              decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfColor.fromInt(0xFFEDF0F0), width: 0.6))),
+              child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                pw.Expanded(flex: 4, child: pw.Text(row.key, style: pw.TextStyle(color: PdfColor.fromInt(0xFF788789), fontSize: 8.5))),
+                pw.SizedBox(width: 10),
+                pw.Expanded(flex: 6, child: pw.Text(row.value, textAlign: pw.TextAlign.right,
+                  style: pw.TextStyle(color: PdfColor.fromInt(0xFF263C3E), fontSize: 8.5, fontWeight: pw.FontWeight.bold))),
+              ]),
+            )),
+          ],
+        ),
+      ));
+      final receiptId = (transaction['id'] ?? transaction['loan_id'] ?? transaction['asset_id'] ?? 'entry').toString();
+      await Printing.sharePdf(bytes: await doc.save(), filename: 'transaction_receipt_' + receiptId + '.pdf');
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unable to share receipt: ' + error.toString())));
+    }
   }
 
   Widget _detailSection(

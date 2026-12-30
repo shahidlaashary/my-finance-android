@@ -1859,6 +1859,15 @@ class TransactionDetailScreen extends StatelessWidget {
                   thumbnailGrid: true,
                   thumbnailCard: true,
                 )
+              else if (isLoanAdjustmentEntry)
+                AttachmentSection(
+                  ownerType: AttachmentOwnerTypes.loan,
+                  ownerId: transaction['loan_id'] as int,
+                  allowAdd: false,
+                  showManagementMenu: false,
+                  thumbnailGrid: true,
+                  thumbnailCard: true,
+                )
               else
                 AttachmentSection(
                   ownerType: 'transaction',

@@ -1639,7 +1639,14 @@ class TransactionDetailScreen extends StatelessWidget {
           if (proceed != true || !context.mounted) return;
           final greeting = greetingController.text.trim();
           final body = messageController.text.trim();
-          final message = [if (greeting.isNotEmpty) greeting, if (body.isNotEmpty) body].join('\n');
+          final composedMessage = [
+            if (greeting.isNotEmpty) greeting,
+            if (body.isNotEmpty) body,
+          ].join('\n');
+          // Convert literal escaped newlines from old/saved content to real line breaks.
+          final message = composedMessage
+              .replaceAll(r'\r\n', '\n')
+              .replaceAll(r'\n', '\n');
           final uri = Uri.https('wa.me', '/$phone', {'text': message});
           final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
           if (!launched && context.mounted) {

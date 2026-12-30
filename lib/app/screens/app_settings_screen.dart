@@ -19,7 +19,6 @@ import 'package:my_finance/features/settings/screens/font_manager_screen.dart';
 import 'package:my_finance/features/recycle_bin/screens/recycle_bin_screen.dart';
 import 'package:my_finance/features/notifications/screens/reminders_screen.dart';
 import 'package:my_finance/app/screens/about_hub_screen.dart';
-import 'package:my_finance/modules/finance/screens/whatsapp_automation_screen.dart';
 
 /// App appearance, security aur general settings tak rasai dene wali screen.
 /// Entry point for app-wide preferences, security, appearance and data tools.
@@ -107,15 +106,6 @@ class AppSettingsScreen extends StatelessWidget {
             onTap: () => _openScreen(
               context,
               const FontManagerScreen(),
-            ),
-          ),
-          _SettingsInfoTile(
-            icon: Icons.chat_rounded,
-            title: appText(context, 'WhatsApp Messages', 'واٹس ایپ پیغامات'),
-            subtitle: appText(context, 'Compose and send messages manually on WhatsApp', 'واٹس ایپ پر پیغامات خود تیار کریں اور بھیجیں'),
-            onTap: () => _openScreen(
-              context,
-              const WhatsAppAutomationScreen(),
             ),
           ),
           _SettingsInfoTile(

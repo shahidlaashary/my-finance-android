@@ -408,7 +408,7 @@ abstract final class BottomSheet {
                 child: Center(
                   child: Container(
                     width: 32,
-                    height: 4,
+                    height: 3,
                     decoration: BoxDecoration(
                       color: theme.colorScheme.onSurfaceVariant
                           .withValues(alpha: 0.4),

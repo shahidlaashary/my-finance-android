@@ -8,7 +8,7 @@ import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/whatsapp_message_settings_service.dart';
 
-/// Settings screen for bank details, payment QR codes and WhatsApp messages.
+/// Settings screen for payment account details and QR codes.
 class WhatsAppMessageSettingsScreen extends StatefulWidget {
   const WhatsAppMessageSettingsScreen({super.key});
 
@@ -19,7 +19,6 @@ class WhatsAppMessageSettingsScreen extends StatefulWidget {
 
 class _WhatsAppMessageSettingsScreenState
     extends State<WhatsAppMessageSettingsScreen> {
-  final TextEditingController _messageController = TextEditingController();
   final TextEditingController _bankNameController = TextEditingController();
   final TextEditingController _accountNumberController = TextEditingController();
   bool _loading = true;
@@ -38,13 +37,11 @@ class _WhatsAppMessageSettingsScreenState
 
   Future<void> _loadSettings() async {
     final language = await WhatsAppMessageSettingsService.getSelectedLanguage();
-    final message = await WhatsAppMessageSettingsService.getTemplate(language: language);
     final account = await WhatsAppMessageSettingsService.getAccountDetails();
     final qrType = await WhatsAppMessageSettingsService.getPaymentQrType();
     final qrImage = await WhatsAppMessageSettingsService.getPaymentQrImage();
     if (!mounted) return;
     _selectedLanguage = language;
-    _messageController.text = message;
     _accountType = account.type;
     _bankNameController.text = account.bankName;
     _accountNumberController.text = account.accountNumber;
@@ -53,16 +50,6 @@ class _WhatsAppMessageSettingsScreenState
     setState(() => _loading = false);
   }
 
-  Future<void> _selectLanguage(String language) async {
-    if (_selectedLanguage == language || _saving) return;
-    setState(() => _loading = true);
-    await WhatsAppMessageSettingsService.setSelectedLanguage(language);
-    final message = await WhatsAppMessageSettingsService.getTemplate(language: language);
-    if (!mounted) return;
-    _selectedLanguage = language;
-    _messageController.text = message;
-    setState(() => _loading = false);
-  }
 
   Future<void> _pickPaymentQr() async {
     try {
@@ -100,11 +87,10 @@ class _WhatsAppMessageSettingsScreenState
   }
 
   Future<void> _saveSettings() async {
-    final message = _messageController.text.trim();
     final bankName = _bankNameController.text.trim();
     final accountNumber = _accountNumberController.text.trim();
     final isUrdu = _selectedLanguage == 'ur';
-    if (message.isEmpty || accountNumber.isEmpty ||
+    if (accountNumber.isEmpty ||
         (_accountType == WhatsAppMessageSettingsService.bankAccount && bankName.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(appText(
@@ -118,7 +104,6 @@ class _WhatsAppMessageSettingsScreenState
 
     setState(() => _saving = true);
     try {
-      await WhatsAppMessageSettingsService.saveMessage(message, language: _selectedLanguage);
       await WhatsAppMessageSettingsService.saveAccountDetails(
         type: _accountType,
         bankName: bankName,
@@ -132,8 +117,8 @@ class _WhatsAppMessageSettingsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(appText(
           context,
-          'Payment settings saved successfully.',
-          'ادائیگی کی ترتیبات محفوظ ہو گئیں۔',
+          'Bank and QR settings saved successfully.',
+          'بینک اور کیو آر کی ترتیبات محفوظ ہو گئیں۔',
         ))),
       );
     } catch (error) {
@@ -148,7 +133,6 @@ class _WhatsAppMessageSettingsScreenState
 
   @override
   void dispose() {
-    _messageController.dispose();
     _bankNameController.dispose();
     _accountNumberController.dispose();
     super.dispose();
@@ -194,39 +178,6 @@ class _WhatsAppMessageSettingsScreenState
                 AppPagePadding.defaultHorizontal, 20,
               ),
               children: [
-                Row(children: [
-                  Expanded(child: _languageButton(label: 'English', language: 'en')),
-                  const SizedBox(width: 8),
-                  Expanded(child: _languageButton(label: 'اردو', language: 'ur')),
-                ]),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _messageController,
-                  minLines: 7,
-                  maxLines: 12,
-                  textDirection: direction,
-                  textAlign: alignment,
-                  textCapitalization: TextCapitalization.sentences,
-                  inputFormatters: const [_ProtectedReminderPlaceholdersFormatter()],
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    alignLabelWithHint: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  appText(
-                    context,
-                    'Currency, amount and account placeholders are filled automatically and cannot be edited. You can change the rest of the message.',
-                    'کرنسی، رقم اور اکاؤنٹ کی جگہ خودکار طور پر پُر ہوگی اور ان میں ترمیم نہیں کی جا سکتی۔ باقی پیغام تبدیل کیا جا سکتا ہے۔',
-                  ),
-                  textDirection: direction,
-                  textAlign: alignment,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    height: 1.4,
-                  ),
-                ),
                 const SizedBox(height: 22),
                 Text(
                   appText(context, 'Account Details', 'اکاؤنٹ کی تفصیلات'),
@@ -367,21 +318,7 @@ class _WhatsAppMessageSettingsScreenState
     );
   }
 
-  Widget _languageButton({required String label, required String language}) {
-    final selected = _selectedLanguage == language;
-    final colorScheme = Theme.of(context).colorScheme;
-    return OutlinedButton(
-      onPressed: _loading || _saving ? null : () => _selectLanguage(language),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: selected ? colorScheme.primaryContainer : Colors.transparent,
-        foregroundColor: selected ? colorScheme.onPrimaryContainer : colorScheme.onSurface,
-        side: BorderSide(color: selected ? colorScheme.primary : colorScheme.outlineVariant),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-      child: Text(label, style: TextStyle(fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
-    );
-  }
+
 }
 
 /// Prevents editing or removing the system-provided dynamic placeholders.

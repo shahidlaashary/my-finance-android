@@ -7,7 +7,6 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
-import 'package:my_finance/app/screens/app_modules_settings_screen.dart';
 import 'package:my_finance/core/theme/appearance_settings_service.dart';
 import 'package:my_finance/features/backup_restore/screens/backup_restore_screen.dart';
 import 'package:my_finance/features/security/screens/app_lock_screen.dart';
@@ -54,12 +53,6 @@ class AppSettingsScreen extends StatelessWidget {
               context,
               const GeneralAppPreferencesScreen(),
             ),
-          ),
-          _SettingsInfoTile(
-            icon: Icons.dashboard_customize_outlined,
-            title: appText(context, 'App Modules', 'ایپ ماڈیولز'),
-            subtitle: appText(context, 'Turn optional app modules on or off', 'اختیاری ایپ ماڈیولز آن یا آف کریں'),
-            onTap: () => _openScreen(context, const AppModulesSettingsScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.palette_outlined,

@@ -38,11 +38,13 @@ class _AppModulesSettingsScreenState extends State<AppModulesSettingsScreen> {
         builder: (context, snapshot) {
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           final values = snapshot.data!;
+          final modules = [...AppModulesSettingsService.modules]
+            ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
           return ListView.builder(
             padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
-            itemCount: AppModulesSettingsService.modules.length,
+            itemCount: modules.length,
             itemBuilder: (context, index) {
-              final module = AppModulesSettingsService.modules[index];
+              final module = modules[index];
               final enabled = values[module.id] ?? false;
               return Card(
                 margin: const EdgeInsets.only(bottom: 9),

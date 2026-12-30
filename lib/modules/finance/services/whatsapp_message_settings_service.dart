@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stores reminder templates and the account details included in payment reminders.
@@ -10,6 +13,11 @@ class WhatsAppMessageSettingsService {
   static const String _accountTypeKey = 'whatsapp_payment_account_type';
   static const String _bankNameKey = 'whatsapp_payment_bank_name';
   static const String _accountNumberKey = 'whatsapp_payment_account_number';
+  static const String _paymentQrTypeKey = 'whatsapp_payment_qr_type';
+  static const String _paymentQrImageKey = 'whatsapp_payment_qr_image';
+
+  static const String raastP2pQr = 'raast_p2p';
+  static const String bankSpecificQr = 'bank_specific';
 
   static const String bankAccount = 'bank_account';
   static const String easypaisa = 'easypaisa';
@@ -113,6 +121,42 @@ class WhatsAppMessageSettingsService {
       bankName: preferences.getString(_bankNameKey) ?? '',
       accountNumber: preferences.getString(_accountNumberKey) ?? '',
     );
+  }
+
+  static Future<String> getPaymentQrType() async {
+    final preferences = await SharedPreferences.getInstance();
+    final type = preferences.getString(_paymentQrTypeKey);
+    return type == bankSpecificQr ? bankSpecificQr : raastP2pQr;
+  }
+
+  static Future<Uint8List?> getPaymentQrImage() async {
+    final preferences = await SharedPreferences.getInstance();
+    final encoded = preferences.getString(_paymentQrImageKey);
+    if (encoded == null || encoded.isEmpty) return null;
+    try {
+      return base64Decode(encoded);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static Future<void> savePaymentQr({
+    required String type,
+    required Uint8List? imageBytes,
+  }) async {
+    if (![raastP2pQr, bankSpecificQr].contains(type)) {
+      throw ArgumentError.value(type, 'type', 'Unsupported payment QR type');
+    }
+    if (imageBytes != null && imageBytes.lengthInBytes > 2 * 1024 * 1024) {
+      throw ArgumentError('QR image must be 2 MB or smaller.');
+    }
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_paymentQrTypeKey, type);
+    if (imageBytes == null) {
+      await preferences.remove(_paymentQrImageKey);
+    } else {
+      await preferences.setString(_paymentQrImageKey, base64Encode(imageBytes));
+    }
   }
 
   static Future<void> saveAccountDetails({

@@ -1694,6 +1694,21 @@ class TransactionDetailScreen extends StatelessWidget {
       pdf.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(34),
+        footer: (_) => pw.Container(
+          margin: const pw.EdgeInsets.only(top: 12),
+          padding: const pw.EdgeInsets.only(top: 6),
+          decoration: pw.BoxDecoration(
+            border: pw.Border(top: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7)),
+          ),
+          child: pw.Align(
+            alignment: pw.Alignment.center,
+            child: pw.Text(
+              'This is a system-generated loan statement and does not require a signature.',
+              style: pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF718082)),
+              textAlign: pw.TextAlign.center,
+            ),
+          ),
+        ),
         build: (_) => [
           pw.Container(
             padding: const pw.EdgeInsets.all(12),

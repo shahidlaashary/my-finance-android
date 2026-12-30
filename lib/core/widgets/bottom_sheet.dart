@@ -392,7 +392,7 @@ abstract final class BottomSheet {
           ),
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: theme.dividerColor, width: 1.5),
+              bottom: BorderSide(color: theme.dividerColor, width: 1.25),
             ),
           ),
           child: Stack(

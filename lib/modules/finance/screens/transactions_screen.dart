@@ -1563,7 +1563,7 @@ class TransactionDetailScreen extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Party phone number is not available.', 'Party phone number is not available.'))));
         return;
       }
-      final parties = await PartyService.getParties();
+      final parties = await PartyService.getParties(includeArchived: true);
       final matches = parties.where((party) => (party['id'] as num?)?.toInt() == partyId);
       final party = matches.isEmpty ? null : matches.first;
       final rawPhone = party?['phone']?.toString().trim() ?? '';

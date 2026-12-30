@@ -1,6 +1,7 @@
-import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stores reminder templates and the account details included in payment reminders.
@@ -131,13 +132,11 @@ class WhatsAppMessageSettingsService {
 
   static Future<Uint8List?> getPaymentQrImage() async {
     final preferences = await SharedPreferences.getInstance();
-    final encoded = preferences.getString(_paymentQrImageKey);
-    if (encoded == null || encoded.isEmpty) return null;
-    try {
-      return base64Decode(encoded);
-    } on FormatException {
-      return null;
-    }
+    final savedPath = preferences.getString(_paymentQrImageKey);
+    if (savedPath == null || savedPath.isEmpty) return null;
+    final file = File(savedPath);
+    if (!await file.exists()) return null;
+    return file.readAsBytes();
   }
 
   static Future<void> savePaymentQr({
@@ -152,10 +151,18 @@ class WhatsAppMessageSettingsService {
     }
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(_paymentQrTypeKey, type);
+    final oldPath = preferences.getString(_paymentQrImageKey);
     if (imageBytes == null) {
       await preferences.remove(_paymentQrImageKey);
+      if (oldPath != null && oldPath.isNotEmpty) {
+        final oldFile = File(oldPath);
+        if (await oldFile.exists()) await oldFile.delete();
+      }
     } else {
-      await preferences.setString(_paymentQrImageKey, base64Encode(imageBytes));
+      final directory = await getApplicationSupportDirectory();
+      final file = File('${directory.path}/payment_qr_image');
+      await file.writeAsBytes(imageBytes, flush: true);
+      await preferences.setString(_paymentQrImageKey, file.path);
     }
   }
 

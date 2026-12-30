@@ -23,6 +23,7 @@ import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
+import 'package:my_finance/modules/finance/services/whatsapp_message_settings_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/recurring_transaction_service.dart';
 import 'package:my_finance/modules/finance/screens/recurring_transactions_screen.dart';
@@ -1613,47 +1614,58 @@ class TransactionDetailScreen extends StatelessWidget {
       var remainingText = '$currency ${loan.remainingAmount.toStringAsFixed(2)}';
 
       if (choice == 'reminder') {
-        final greetingController = TextEditingController(text: 'Hello');
-        final messageController = TextEditingController(
-          text: 'I hope you are doing well. This is a friendly reminder regarding your pending loan payment of $remainingText. Please let me know when you can make the payment.',
-        );
+        final amountText = NumberFormat('#,##0.00').format(loan.remainingAmount);
+        final defaultTemplate = await WhatsAppMessageSettingsService.getMessage();
+        final initialMessage = defaultTemplate
+            .replaceAll('{currency}', currency)
+            .replaceAll('{amount}', amountText);
+        final messageController = TextEditingController(text: initialMessage);
         try {
           final proceed = await showDialog<bool>(
             context: context,
             builder: (dialogContext) => AlertDialog(
               title: const Text('Payment Reminder'),
-              content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                TextField(controller: greetingController, textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Greeting', border: OutlineInputBorder())),
-                const SizedBox(height: 12),
-                TextField(controller: messageController, minLines: 3, maxLines: 5,
+              content: SingleChildScrollView(
+                child: TextField(
+                  controller: messageController,
+                  minLines: 5,
+                  maxLines: 9,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Message', border: OutlineInputBorder())),
-              ])),
+                  decoration: const InputDecoration(
+                    labelText: 'Message',
+                    alignLabelWithHint: true,
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-                FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continue')),
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('Continue'),
+                ),
               ],
             ),
           );
           if (proceed != true || !context.mounted) return;
-          final greeting = greetingController.text.trim();
-          final body = messageController.text.trim();
-          final composedMessage = [
-            if (greeting.isNotEmpty) greeting,
-            if (body.isNotEmpty) body,
-          ].join('\n');
-          // Convert literal escaped newlines from old/saved content to real line breaks.
-          final message = composedMessage
-              .replaceAll(r'\r\n', '\n')
-              .replaceAll(r'\n', '\n');
+          final message = messageController.text.trim();
+          if (message.isEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Enter a reminder message.')),
+            );
+            return;
+          }
           final uri = Uri.https('wa.me', '/$phone', {'text': message});
           final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
           if (!launched && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open WhatsApp.')));
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Could not open WhatsApp.')),
+            );
           }
         } finally {
-          greetingController.dispose();
           messageController.dispose();
         }
         return;

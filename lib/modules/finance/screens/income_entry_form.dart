@@ -474,11 +474,10 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
         ),
       ),
       hint: Text(appText(context, 'Select Category', 'زمرہ منتخب کریں')),
-      items: transactionCategories.map((category) {
-        final iconCode = category['icon'] as int;
-        return DropdownMenuItem<String>(
-          value: category['name'] as String,
-          child: Transform.translate(
+      selectedItemBuilder: (context) {
+        return transactionCategories.map((category) {
+          final iconCode = category['icon'] as int;
+          return Transform.translate(
             offset: const Offset(-8, 0),
             child: Row(
               children: [
@@ -487,7 +486,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                   size: 19,
                   color: Theme.of(context).colorScheme.primary,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     category['name'] as String,
@@ -496,6 +495,28 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                 ),
               ],
             ),
+          );
+        }).toList();
+      },
+      items: transactionCategories.map((category) {
+        final iconCode = category['icon'] as int;
+        return DropdownMenuItem<String>(
+          value: category['name'] as String,
+          child: Row(
+            children: [
+              Icon(
+                FinanceIconResolver.fromCodePoint(iconCode),
+                size: 19,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  category['name'] as String,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         );
       }).toList(),

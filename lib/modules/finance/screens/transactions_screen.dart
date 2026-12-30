@@ -1568,8 +1568,13 @@ class TransactionDetailScreen extends StatelessWidget {
       final party = matches.isEmpty ? null : matches.first;
       final rawPhone = party?['phone']?.toString().trim() ?? '';
       var phone = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
-      if (phone.startsWith('0')) phone = '92${phone.substring(1)}';
-      if (phone.isEmpty || phone.length < 8) {
+      // Pakistan ke local mobile numbers ko WhatsApp ke international format mein convert karein.
+      if (phone.startsWith('0')) {
+        phone = '92${phone.substring(1)}';
+      } else if (phone.length == 10 && phone.startsWith('3')) {
+        phone = '92$phone';
+      }
+      if (phone.length < 10 || phone.length > 15) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'Add a valid phone number to this party first.', 'Add a valid phone number to this party first.'))));
         return;
       }

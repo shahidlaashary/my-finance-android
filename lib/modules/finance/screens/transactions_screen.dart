@@ -112,11 +112,23 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         for (final party in loanParties)
           if (party['id'] is num) (party['id'] as num).toInt(): party['name']?.toString() ?? 'Unknown Party',
       };
+      final assetNames = <int, String>{
+        for (final asset in assetModels)
+          if (asset.id != null) asset.id!: asset.name,
+      };
       final otherRows = <Map<String, dynamic>>[];
       for (final asset in assetModels) {
         otherRows.add({
           'id': 'asset_purchase_${asset.id}',
           'source_record': true,
+          'asset_entry': true,
+          'asset_action': 'purchase',
+          'asset_id': asset.id,
+          'asset_name': asset.name,
+          'asset_description': asset.description,
+          'asset_notes': asset.notes,
+          'party_id': asset.partyId,
+          'party_name': asset.partyId == null ? null : (partyNames[asset.partyId] ?? 'Unknown Party'),
           'type': 'asset',
           'amount': asset.purchasePrice,
           'wallet_id': asset.walletId,
@@ -130,6 +142,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           otherRows.add({
             'id': 'asset_sale_${asset.id}',
             'source_record': true,
+            'asset_entry': true,
+            'asset_action': 'sale',
+            'asset_id': asset.id,
+            'asset_name': asset.name,
+            'asset_description': asset.description,
+            'asset_notes': asset.notes,
+            'party_id': asset.salePartyId,
+            'party_name': asset.salePartyId == null ? null : (partyNames[asset.salePartyId] ?? 'Unknown Party'),
             'type': 'asset',
             'amount': asset.saleWalletAmount ?? asset.salePrice,
             'wallet_id': asset.saleWalletId ?? asset.walletId,
@@ -180,6 +200,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               'loan_id': loan.id,
               'party_name': loan.partyId == null ? '—' : (partyNames[loan.partyId] ?? 'Unknown Party'),
               'loan_type': loan.loanType,
+              'asset_loan_repayment_entry': loan.isAssetLinked,
+              'asset_name': loan.isAssetLinked && loan.sourceId != null
+                  ? (assetNames[loan.sourceId!] ?? 'Asset')
+                  : null,
               'type': 'loan',
               // Wallet history mein exact saved wallet-side snapshot use karein.
               // Loan/Asset Details repayment.amount ko loan currency mein hi use karte hain.
@@ -1293,7 +1317,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               final isScheduled = item['is_scheduled'] == true;
                               final isLoanEntry = item['loan_entry'] == true;
                               final isLoanRepaymentEntry = item['loan_repayment_entry'] == true;
-                              final isReadOnlySource = isScheduled || (isSourceRecord && !isLoanEntry && !isLoanRepaymentEntry);
+                              final isAssetEntry = item['asset_entry'] == true;
+                              final isAssetLoanRepaymentEntry = item['asset_loan_repayment_entry'] == true;
+                              final isReadOnlySource = isScheduled ||
+                                  (isSourceRecord && !isLoanEntry && !isLoanRepaymentEntry &&
+                                      !isAssetEntry && !isAssetLoanRepaymentEntry);
                               return Card(
                                 margin: EdgeInsets.only(
                                   bottom: index == displayRows.length - 1 ? 4 : 9,
@@ -1420,7 +1448,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                                   ),
                                                 ),
                                               )
-                                            else if (isSourceRecord)
+                                            else if (isReadOnlySource)
                                               Padding(
                                                 padding: const EdgeInsets.all(6),
                                                 child: Icon(
@@ -1500,6 +1528,8 @@ class TransactionDetailScreen extends StatelessWidget {
     final isCommittee = normalized == 'committee';
     final isLoanEntry = transaction['loan_entry'] == true;
     final isLoanRepaymentEntry = transaction['loan_repayment_entry'] == true;
+    final isAssetEntry = transaction['asset_entry'] == true;
+    final isAssetLoanRepaymentEntry = transaction['asset_loan_repayment_entry'] == true;
     final isLoanActivity = isLoanEntry || isLoanRepaymentEntry;
     final isCommitteeTransfer = transaction['category']?.toString() == 'Committee Transfer';
     final color = isLoanActivity
@@ -1550,7 +1580,28 @@ class TransactionDetailScreen extends StatelessWidget {
           final lendingDate = DateTime.tryParse(transaction['lending_date']?.toString() ?? '');
           final dueDate = DateTime.tryParse(transaction['due_date']?.toString() ?? '');
           final details = <Widget>[
-            if (isLoanEntry) ...[
+            if (isAssetEntry) ...[
+              _detailRow(context, 'Asset ID', '#${transaction['asset_id']}'),
+              _detailRow(context, 'Asset', transaction['asset_name']?.toString() ?? '—'),
+              _detailRow(context, 'Activity', transaction['asset_action'] == 'sale' ? 'Asset Sale' : 'Asset Purchase'),
+              _detailRow(context, 'Date & Time', date == null
+                  ? (transaction['date']?.toString() ?? '—')
+                  : DateFormat('dd MMM yyyy, hh:mm a').format(date)),
+              _detailRow(context, 'Category', category.isEmpty ? '—' : category),
+              _detailRow(context, 'Payment Type', transaction['payment_type']?.toString() ?? '—'),
+              if ((transaction['party_name']?.toString().isNotEmpty ?? false))
+                _detailRow(context, 'Party', transaction['party_name'].toString()),
+              if ((sourceId as num?)?.toInt() != null && (sourceId as num).toInt() > 0)
+                _detailRow(context, 'Wallet', walletName(sourceId)),
+              _detailRow(context, transaction['asset_action'] == 'sale' ? 'Sale Amount' : 'Purchase Amount',
+                  '${currency} ${amount.toStringAsFixed(2)}'),
+              _detailRow(context, 'Description',
+                  (transaction['asset_description']?.toString().trim().isNotEmpty ?? false)
+                      ? transaction['asset_description'].toString().trim() : '—'),
+              _detailRow(context, 'Notes',
+                  (transaction['asset_notes']?.toString().trim().isNotEmpty ?? false)
+                      ? transaction['asset_notes'].toString().trim() : '—'),
+            ] else if (isLoanEntry) ...[
               _detailRow(context, 'Loan ID', '#${transaction['loan_id']}'),
               _detailRow(context, 'Party', transaction['party_name']?.toString() ?? '—'),
               _detailRow(context, 'Loan Type', transaction['category']?.toString() ?? type),
@@ -1575,6 +1626,8 @@ class TransactionDetailScreen extends StatelessWidget {
             ] else if (isLoanRepaymentEntry) ...[
               _detailRow(context, 'Loan ID', '#${transaction['loan_id']}'),
               _detailRow(context, 'Party', transaction['party_name']?.toString() ?? '—'),
+              if (isAssetLoanRepaymentEntry)
+                _detailRow(context, 'Asset', transaction['asset_name']?.toString() ?? 'Asset'),
               _detailRow(context, 'Loan Type', transaction['category']?.toString() ?? 'Loan'),
               _detailRow(context, 'Date & Time', date == null
                   ? (transaction['date']?.toString() ?? '—')
@@ -1677,7 +1730,16 @@ class TransactionDetailScreen extends StatelessWidget {
                 children: details,
               ),
               const SizedBox(height: 12),
-              if (isLoanEntry)
+              if (isAssetEntry)
+                AttachmentSection(
+                  ownerType: AttachmentOwnerTypes.asset,
+                  ownerId: transaction['asset_id'] as int,
+                  allowAdd: false,
+                  showManagementMenu: false,
+                  thumbnailGrid: true,
+                  thumbnailCard: true,
+                )
+              else if (isLoanEntry)
                 AttachmentSection(
                   ownerType: AttachmentOwnerTypes.loan,
                   ownerId: transaction['loan_id'] as int,

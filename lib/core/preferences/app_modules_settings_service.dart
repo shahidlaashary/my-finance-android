@@ -27,7 +27,7 @@ class AppModulesSettingsService {
     AppModuleDefinition(id: 'stock', title: 'Stock', subtitle: 'Inventory, purchases and stock levels', icon: Icons.inventory_2_outlined),
     AppModuleDefinition(id: 'vehicles', title: 'Vehicles', subtitle: 'Your vehicles and related expenses', icon: Icons.directions_car_filled_rounded),
     AppModuleDefinition(id: 'installments', title: 'Installments', subtitle: 'Installment plans and payment schedules', icon: Icons.payments_rounded),
-    AppModuleDefinition(id: 'committee', title: 'Committee', subtitle: 'Manage committee members and contribution records', icon: Icons.groups_2_outlined),
+    AppModuleDefinition(id: 'committee', title: 'Committee', subtitle: 'Committee members and contribution records', icon: Icons.groups_2_outlined),
     AppModuleDefinition(id: 'my_partners', title: 'My Partners', subtitle: 'Partner details and shared records', icon: Icons.handshake_outlined),
     AppModuleDefinition(id: 'parties', title: 'Parties', subtitle: 'Your parties and contact records', icon: Icons.people_alt_outlined),
   ];

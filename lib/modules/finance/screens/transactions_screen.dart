@@ -562,7 +562,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     DropdownButtonFormField<int>(
                       value: walletId,
                       isExpanded: true,
-                      decoration: editFieldDecoration(appText(context, "Wallet", "Wallet")),
+                      decoration: editFieldDecoration(
+                        type == 'transfer'
+                            ? appText(context, "From Wallet", "From Wallet")
+                            : appText(context, "Wallet", "Wallet"),
+                      ),
                       items: wallets.map((wallet) {
                         return DropdownMenuItem<int>(
                           value: wallet['id'] as int,
@@ -631,8 +635,22 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           ...categories.map((category) {
                             return DropdownMenuItem<String?>(
                               value: category.name,
-                              child: Text(
-                                '${category.icon} ${category.name}',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    FinanceIconResolver.fromCodePoint(
+                                      int.tryParse(category.icon) ?? 0,
+                                    ),
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      category.name,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
                             );
                           }),

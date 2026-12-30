@@ -103,8 +103,8 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
         content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
           BottomSheet.validatedTextFormField(context: context,controller: name, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Party name *', 'پارٹی کا نام *'))), validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter party name.', 'پارٹی کا نام درج کریں۔') : null),
-          TextFormField(controller: phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
-          DropdownButtonFormField<String>(value: currency, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
+          BottomSheet.validatedTextFormField(context: context, controller: phone, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Phone', 'فون'))), keyboardType: TextInputType.phone),
+          BottomSheet.validatedDropdownFormField<String>(context: context, value: currency, isExpanded: true, decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, 'Currency', 'کرنسی'))),
             items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) { if (v != null) setDialogState(() => currency = v); }),
         ])),
@@ -317,7 +317,8 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         Expanded(child:BottomSheet.validatedTextFormField(context: context,controller: _current, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Current value *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n < 0 ? 'Enter a valid current value.' : null; })),
       ]),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      TextFormField(
+      BottomSheet.validatedTextFormField(
+        context: context,
         controller: _description,
         maxLines: 1,
         decoration: _dec('Description', icon: Icons.description_outlined),
@@ -327,7 +328,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         Expanded(
           child: InkWell(
             onTap: _pickDate,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
             child: InputDecorator(
               decoration: _dec('Purchase date'),
               child: Row(
@@ -344,11 +345,11 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           child: SizedBox(
             height: 48,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: BottomSheet.fieldContentPadding.copyWith(left: 8, right: 4),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                border: Border.all(color: Theme.of(context).colorScheme.outline),
               ),
               child: Row(
                 children: [

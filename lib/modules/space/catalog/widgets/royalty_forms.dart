@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
@@ -507,6 +508,12 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                   ),
                 ],
               ),
+      ),
+      LocalAttachmentPreviewGrid(
+        files: _statementPath == null
+            ? const []
+            : [{'path': _statementPath!, 'name': _statementPath!.split(RegExp(r'[/\\\\]')).last}],
+        onRemoveFile: (_) => setState(() => _statementPath = null),
       ),
     ];
   }

@@ -281,6 +281,18 @@ class BackupRestoreService {
         await _validateSqliteDatabase(destinationDatabase);
         await _validateSqliteDatabase(destinationAiMusicDatabase);
         await _validateSqliteDatabase(workspaceDatabaseFile);
+        await _verifyDatabaseFileReferences(
+          destinationDatabase,
+          label: 'Finance',
+        );
+        await _verifyDatabaseFileReferences(
+          destinationAiMusicDatabase,
+          label: 'AI Music',
+        );
+        await _verifyDatabaseFileReferences(
+          File(p.join(documents.path, 'workspace', 'workspace.db')),
+          label: 'Workspace',
+        );
         await _verifyDirectoryMatches(
           appDocumentsSource, documents,
           label: 'Documents',
@@ -353,6 +365,65 @@ class BackupRestoreService {
       if (await staging.exists()) await staging.delete(recursive: true);
     }
   }
+
+  /// Checks persisted local file references in every restored SQLite database.
+  /// Remote URLs and content-provider URIs are intentionally excluded because
+  /// they are not files owned by this app's backup.
+  Future<void> _verifyDatabaseFileReferences(
+    File databaseFile, {
+    required String label,
+  }) async {
+    Database? database;
+    final missing = <String>[];
+    try {
+      database = await openDatabase(databaseFile.path, readOnly: true);
+      final tables = await database.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name NOT LIKE 'sqlite_%'",
+      );
+      for (final tableRow in tables) {
+        final tableName = tableRow['name']?.toString();
+        if (tableName == null || tableName.isEmpty) continue;
+        final columns = await database.rawQuery(
+          'PRAGMA table_info(${_quoteSqlIdentifier(tableName)})',
+        );
+        final pathColumns = columns
+            .map((column) => column['name']?.toString() ?? '')
+            .where((name) => name.toLowerCase().contains('path'))
+            .toList();
+        for (final columnName in pathColumns) {
+          final rows = await database.query(
+            tableName,
+            columns: [columnName],
+          );
+          for (final row in rows) {
+            final rawPath = row[columnName]?.toString().trim() ?? '';
+            if (rawPath.isEmpty) continue;
+            final uri = Uri.tryParse(rawPath);
+            if (uri != null && uri.hasScheme) continue;
+            if (!p.isAbsolute(rawPath)) continue;
+            if (!await File(rawPath).exists()) {
+              missing.add('$tableName.$columnName');
+              if (missing.length >= 20) break;
+            }
+          }
+          if (missing.length >= 20) break;
+        }
+        if (missing.length >= 20) break;
+      }
+    } finally {
+      await database?.close();
+    }
+    if (missing.isNotEmpty) {
+      throw StateError(
+        '$label restore verification found missing linked files: '
+        '${missing.join(', ')}.',
+      );
+    }
+  }
+
+  String _quoteSqlIdentifier(String value) =>
+      '"${value.replaceAll('"', '""')}"';
 
   Future<void> _verifyDirectoryMatches(
     Directory source,

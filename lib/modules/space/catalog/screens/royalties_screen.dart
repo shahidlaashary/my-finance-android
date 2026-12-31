@@ -27,7 +27,6 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
-import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 
 extension RoyaltyCrud on CatalogSectionState {

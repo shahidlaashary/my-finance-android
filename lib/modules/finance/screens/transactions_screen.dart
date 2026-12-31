@@ -1579,34 +1579,88 @@ class TransactionDetailScreen extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add a valid phone number to this party first.')));
         return;
       }
+
       final loan = await LoansService.getLoanById(loanId);
       if (loan == null) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Loan record could not be found.')));
         return;
       }
       if (!context.mounted) return;
-      final paymentAccount = await BankQrSetupService.getAccountDetails();
-      if (paymentAccount.accountNumber.trim().isEmpty ||
-          (paymentAccount.type == BankQrSetupService.bankAccount &&
-              paymentAccount.bankName.trim().isEmpty)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please add your payment account details in Settings > Bank & QR Setup.')),
+
+      final isRepayment = transaction['loan_repayment_entry'] == true;
+      final isIncrease = transaction['loan_adjustment_entry'] == true &&
+          transaction['loan_adjustment_type']?.toString().toLowerCase() == 'increase';
+      final templateType = isRepayment
+          ? WhatsAppMessageSettingsService.repayment
+          : WhatsAppMessageSettingsService.loan;
+      final language = await WhatsAppMessageSettingsService.getSelectedLanguage();
+      final isUrdu = language == 'ur';
+      final currency = loan.currency.trim().isNotEmpty
+          ? loan.currency.trim().toUpperCase()
+          : 'PKR';
+
+      final double messageAmount;
+      final DateTime? messageDate;
+      String action;
+      if (isRepayment) {
+        final originalAmount = transaction['original_amount'];
+        messageAmount = originalAmount is num
+            ? originalAmount.toDouble()
+            : ((transaction['amount'] as num?)?.toDouble() ?? 0);
+        messageDate = DateTime.tryParse(
+          transaction['repayment_date']?.toString() ??
+              transaction['date']?.toString() ?? '',
         );
-        return;
+        action = loan.loanType == 'given'
+            ? (isUrdu
+                ? 'آپ کی طرف سے کی گئی ادائیگی موصول ہو گئی ہے۔'
+                : 'Your repayment has been received.')
+            : (isUrdu
+                ? 'آپ کو قرض کی واپسی کی ادائیگی کر دی گئی ہے۔'
+                : 'Your loan repayment has been made.');
+      } else {
+        messageAmount = ((transaction['amount'] as num?)?.toDouble() ?? loan.amount);
+        messageDate = DateTime.tryParse(
+          (isIncrease ? transaction['date'] : loan.lendingDate)?.toString() ?? '',
+        );
+        if (isIncrease) {
+          action = isUrdu
+              ? 'آپ کے قرض میں اضافی رقم کا اضافہ کیا گیا ہے۔'
+              : 'An additional amount has been added to your loan.';
+        } else if (loan.loanType == 'given') {
+          action = isUrdu
+              ? 'آپ کو قرض کی رقم فراہم کی گئی ہے۔'
+              : 'A loan amount has been given to you.';
+        } else {
+          action = isUrdu
+              ? 'آپ سے قرض کی رقم لی گئی ہے۔'
+              : 'A loan amount has been taken from you.';
+        }
       }
-      final currency = loan.currency.trim().isNotEmpty ? loan.currency.trim().toUpperCase() : 'PKR';
-      final amountText = NumberFormat('#,##0.00').format(loan.remainingAmount);
-      final defaultTemplate = await WhatsAppMessageSettingsService.getMessage();
-      final message = defaultTemplate
+
+      final dateText = messageDate == null
+          ? '—'
+          : DateFormat('dd MMM yyyy').format(messageDate);
+      final amountText = NumberFormat('#,##0.00').format(messageAmount);
+      final remainingText = NumberFormat('#,##0.00').format(loan.remainingAmount);
+      final template = await WhatsAppMessageSettingsService.getTemplate(
+        language: language,
+        type: templateType,
+      );
+      final message = template
+          .replaceAll('{action}', action)
+          .replaceAll('{date}', dateText)
           .replaceAll('{currency}', currency)
           .replaceAll('{amount}', amountText)
+          .replaceAll('{remaining_balance}', remainingText)
           .trim();
       if (message.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Payment reminder message is empty.')),
+          const SnackBar(content: Text('WhatsApp message is empty.')),
         );
         return;
       }
+
       final uri = Uri.https('wa.me', '/$phone', {'text': message});
       final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!launched && context.mounted) {

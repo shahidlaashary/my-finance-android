@@ -126,8 +126,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           .firstWhere((id) => savedDefaults.containsKey('$id'),
               orElse: () => _eStampVendors.isEmpty ? -1 : _eStampVendors.first['id'] as int);
       if (_selectedVendorId! <= 0) _selectedVendorId = null;
-          ? []
-          : await VendorStampService.instance.getVendorStamps(vendorId: _selectedVendorId);
       _config['visible'] ??=
           _config.remove('vendorStampVisible') ??
           _config.remove('vendorStampEnabled') ?? true;

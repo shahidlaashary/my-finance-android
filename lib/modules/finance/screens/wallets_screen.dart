@@ -395,7 +395,7 @@ class _WalletsPageState extends State<WalletsPage> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppPagePadding.defaultHorizontal, 12,
+                    AppPagePadding.defaultHorizontal, 6,
                     AppPagePadding.defaultHorizontal, 0,
                   ),
                   child: Row(

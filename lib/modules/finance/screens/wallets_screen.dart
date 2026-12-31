@@ -1612,14 +1612,20 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ),
                     ),
                   ),
-                  Switch.adaptive(
-                    value: showEdit,
+                  SizedBox(
+                    height: 26,
+                    child: Transform.scale(
+                      scale: 0.66,
+                      child: Switch.adaptive(
+                        value: showEdit,
                     activeTrackColor: Theme.of(context).colorScheme.primary,
-                    onChanged: (value) => setDialogState(() => showEdit = value),
+                        onChanged: (value) => setDialogState(() => showEdit = value),
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+
               Row(
                 children: [
                   Expanded(
@@ -1632,14 +1638,20 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ),
                     ),
                   ),
-                  Switch.adaptive(
-                    value: showDelete,
+                  SizedBox(
+                    height: 26,
+                    child: Transform.scale(
+                      scale: 0.66,
+                      child: Switch.adaptive(
+                        value: showDelete,
                     activeTrackColor: Theme.of(context).colorScheme.primary,
-                    onChanged: (value) => setDialogState(() => showDelete = value),
+                        onChanged: (value) => setDialogState(() => showDelete = value),
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+
               Row(
                 children: [
                   Expanded(
@@ -1652,14 +1664,20 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ),
                     ),
                   ),
-                  Switch.adaptive(
-                    value: showHide,
+                  SizedBox(
+                    height: 26,
+                    child: Transform.scale(
+                      scale: 0.66,
+                      child: Switch.adaptive(
+                        value: showHide,
                     activeTrackColor: Theme.of(context).colorScheme.primary,
-                    onChanged: (value) => setDialogState(() => showHide = value),
+                        onChanged: (value) => setDialogState(() => showHide = value),
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+
               Row(
                 children: [
                   Expanded(
@@ -1672,10 +1690,16 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ),
                     ),
                   ),
-                  Switch.adaptive(
-                    value: showArchive,
+                  SizedBox(
+                    height: 26,
+                    child: Transform.scale(
+                      scale: 0.66,
+                      child: Switch.adaptive(
+                        value: showArchive,
                     activeTrackColor: Theme.of(context).colorScheme.primary,
-                    onChanged: (value) => setDialogState(() => showArchive = value),
+                        onChanged: (value) => setDialogState(() => showArchive = value),
+                      ),
+                    ),
                   ),
                 ],
               ),

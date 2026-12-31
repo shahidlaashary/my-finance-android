@@ -5,7 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
-import 'package:my_finance/modules/finance/services/whatsapp_message_settings_service.dart';
+import 'package:my_finance/modules/finance/services/bank_qr_setup_service.dart';
 
 /// Settings screen for payment account details and QR codes.
 class WhatsAppMessageSettingsScreen extends StatefulWidget {
@@ -22,8 +22,7 @@ class _WhatsAppMessageSettingsScreenState
   final TextEditingController _accountNumberController = TextEditingController();
   bool _loading = true;
   bool _saving = false;
-  String _selectedLanguage = WhatsAppMessageSettingsService.defaultLanguage;
-  String _accountType = WhatsAppMessageSettingsService.bankAccount;
+  String _accountType = BankQrSetupService.bankAccount;
   String _paymentQrType = WhatsAppMessageSettingsService.raastP2pQr;
   Uint8List? _paymentQrImage;
   final ImagePicker _imagePicker = ImagePicker();
@@ -35,12 +34,10 @@ class _WhatsAppMessageSettingsScreenState
   }
 
   Future<void> _loadSettings() async {
-    final language = await WhatsAppMessageSettingsService.getSelectedLanguage();
     final account = await WhatsAppMessageSettingsService.getAccountDetails();
     final qrType = await WhatsAppMessageSettingsService.getPaymentQrType();
     final qrImage = await WhatsAppMessageSettingsService.getPaymentQrImage();
     if (!mounted) return;
-    _selectedLanguage = language;
     _accountType = account.type;
     _bankNameController.text = account.bankName;
     _accountNumberController.text = account.accountNumber;
@@ -138,8 +135,6 @@ class _WhatsAppMessageSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
-    // This screen's layout follows the app's UI direction, not the
-    // WhatsApp reminder-template language selected elsewhere.
     final isUrdu = Directionality.of(context) == TextDirection.rtl;
     final direction = isUrdu ? TextDirection.rtl : TextDirection.ltr;
     final alignment = isUrdu ? TextAlign.right : TextAlign.left;

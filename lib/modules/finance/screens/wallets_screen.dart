@@ -3,6 +3,10 @@ import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
+import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/finance/utils/finance_icon_resolver.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -658,6 +662,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   late final TextEditingController accountNoIbanController;
   late final TextEditingController swiftBicCodeController;
   late final TextEditingController localBankCodeController;
+  late final TextEditingController notesController;
+  final ImagePicker _imagePicker = ImagePicker();
+  final List<XFile> selectedNoteImages = [];
+  final List<PlatformFile> selectedNotePdfs = [];
 
   late String selectedType;
   late String selectedCurrency;
@@ -692,6 +700,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     accountNoIbanController = TextEditingController(text: wallet?['account_no_iban'] as String? ?? '');
     swiftBicCodeController = TextEditingController(text: wallet?['swift_bic_code'] as String? ?? '');
     localBankCodeController = TextEditingController(text: wallet?['local_bank_code'] as String? ?? '');
+    notesController = TextEditingController(text: wallet?['notes'] as String? ?? '');
 
     selectedType = wallet?['type'] as String? ?? 'Cash';
     selectedCurrency = wallet?['currency'] as String? ?? 'PKR';
@@ -728,6 +737,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     accountNoIbanController.dispose();
     swiftBicCodeController.dispose();
     localBankCodeController.dispose();
+    notesController.dispose();
     super.dispose();
   }
 
@@ -750,6 +760,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     setState(() => saving = true);
 
     try {
+      final int walletId;
       if (isEditing) {
         await WalletService.updateWallet(
           id: widget.wallet!['id'] as int,
@@ -764,11 +775,13 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
           accountNoIban: accountNoIbanController.text.trim().isEmpty ? null : accountNoIbanController.text.trim(),
           swiftBicCode: swiftBicCodeController.text.trim().isEmpty ? null : swiftBicCodeController.text.trim(),
           localBankCode: localBankCodeController.text.trim().isEmpty ? null : localBankCodeController.text.trim(),
+          notes: notesController.text.trim(),
           iconCode: selectedIcon,
           excludeTotal: excludeTotal,
         );
+        walletId = widget.wallet!['id'] as int;
       } else {
-        await WalletService.addWallet(
+        walletId = await WalletService.addWallet(
           name: nameController.text,
           type: selectedType,
           customType: selectedType == 'Custom'
@@ -780,15 +793,42 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
           accountNoIban: accountNoIbanController.text.trim().isEmpty ? null : accountNoIbanController.text.trim(),
           swiftBicCode: swiftBicCodeController.text.trim().isEmpty ? null : swiftBicCodeController.text.trim(),
           localBankCode: localBankCodeController.text.trim().isEmpty ? null : localBankCodeController.text.trim(),
+          notes: notesController.text.trim(),
           iconCode: selectedIcon,
           excludeTotal: excludeTotal,
         );
+      }
+
+      String? attachmentWarning;
+      final selectedAttachments = <({String path, String name})>[];
+      for (final image in selectedNoteImages) {
+        selectedAttachments.add((path: image.path, name: image.name));
+      }
+      for (final pdf in selectedNotePdfs) {
+        if (pdf.path != null) selectedAttachments.add((path: pdf.path!, name: pdf.name));
+      }
+      for (final attachment in selectedAttachments) {
+        try {
+          await AttachmentService.addAttachment(
+            ownerType: AttachmentOwnerTypes.wallet,
+            ownerId: walletId,
+            sourcePath: attachment.path,
+            originalFileName: attachment.name,
+          );
+        } catch (e) {
+          attachmentWarning ??= e.toString().replaceFirst('Exception: ', '');
+        }
       }
 
       if (await GeneralPreferences.instance.hapticFeedback) {
         await HapticFeedback.selectionClick();
       }
       if (!mounted) return;
+      if (attachmentWarning != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Wallet saved, but an attachment could not be added: $attachmentWarning')),
+        );
+      }
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -845,6 +885,73 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       (centerX / screen.width) * 2 - 1,
       (centerY / screen.height) * 2 - 1,
     );
+  }
+
+  Widget _notesField() {
+    return TextFormField(
+      controller: notesController,
+      maxLines: 2,
+      decoration: _fieldDecoration('Notes', icon: Icons.notes_rounded).copyWith(
+        alignLabelWithHint: true,
+        suffixIcon: PopupMenuButton<String>(
+          tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
+          icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
+          onSelected: (value) {
+            if (value == 'camera') {
+              _pickNoteImage(ImageSource.camera);
+            } else if (value == 'gallery') {
+              _pickNoteImage(ImageSource.gallery);
+            } else if (value == 'pdf') {
+              _pickNotePdfs();
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'کیمرہ'))),
+            PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
+            PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickNoteImage(ImageSource source) async {
+    try {
+      if (source == ImageSource.gallery) {
+        final pickedImages = await _imagePicker.pickMultiImage(imageQuality: 85);
+        if (pickedImages.isNotEmpty && mounted) {
+          setState(() => selectedNoteImages.addAll(pickedImages));
+        }
+      } else {
+        final picked = await _imagePicker.pickImage(source: source, imageQuality: 85);
+        if (picked != null && mounted) {
+          setState(() => selectedNoteImages.add(picked));
+        }
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${appText(context, 'Image could not be selected', 'تصویر منتخب نہیں ہو سکی')}: $e')),
+      );
+    }
+  }
+
+  Future<void> _pickNotePdfs() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        allowMultiple: true,
+      );
+      if (result != null && mounted) {
+        setState(() => selectedNotePdfs.addAll(result.files.where((file) => file.path != null)));
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${appText(context, 'PDF could not be selected', 'PDF منتخب نہیں ہو سکی')}: $e')),
+      );
+    }
   }
 
   Future<void> _showWalletIconPicker() async {
@@ -1313,6 +1420,14 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ),
                       ),
 
+                      SizedBox(height: BottomSheet.fieldVerticalGap),
+                      _notesField(),
+                      LocalAttachmentPreviewGrid(
+                        images: selectedNoteImages,
+                        pdfs: selectedNotePdfs,
+                        onRemoveImage: (index) => setState(() => selectedNoteImages.removeAt(index)),
+                        onRemovePdf: (index) => setState(() => selectedNotePdfs.removeAt(index)),
+                      ),
                       SizedBox(height: BottomSheet.fieldVerticalGap),
                       // Label aur standard toggle aik hi seedhi line mein.
                       Row(

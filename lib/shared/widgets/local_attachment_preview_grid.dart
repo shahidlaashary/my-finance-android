@@ -93,30 +93,31 @@ class LocalAttachmentPreviewGrid extends StatelessWidget {
                                 ],
                               ),
                       ),
-                      Positioned(
-                        top: 4,
-                        right: 4,
-                        child: Material(
-                          color: Colors.black54,
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: () {
-                              if (isGenericFiles) {
-                                onRemoveFile?.call(index);
-                              } else if (isImage) {
-                                onRemoveImage?.call(imageIndex);
-                              } else {
-                                onRemovePdf?.call(pdfIndex);
-                              }
-                            },
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Icon(Icons.close, size: 14, color: Colors.white),
+                      if (isGenericFiles ? onRemoveFile != null : (isImage ? onRemoveImage != null : onRemovePdf != null))
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: Material(
+                            color: Colors.black54,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () {
+                                if (isGenericFiles) {
+                                  onRemoveFile?.call(index);
+                                } else if (isImage) {
+                                  onRemoveImage?.call(imageIndex);
+                                } else {
+                                  onRemovePdf?.call(pdfIndex);
+                                }
+                              },
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Icon(Icons.close, size: 14, color: Colors.white),
+                              ),
                             ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 );

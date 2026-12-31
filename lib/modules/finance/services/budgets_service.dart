@@ -13,35 +13,10 @@ class BudgetsService {
   }
 
   static Future<void> _createTables(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS budgets (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        category TEXT,
-        limit_amount REAL NOT NULL,
-        spent_amount REAL NOT NULL DEFAULT 0,
-        period TEXT NOT NULL DEFAULT 'Monthly',
-        start_date TEXT NOT NULL,
-        end_date TEXT NOT NULL,
-        currency TEXT NOT NULL DEFAULT 'PKR',
-        is_active INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS budget_notes (
-        budget_id INTEGER PRIMARY KEY,
-        notes TEXT NOT NULL DEFAULT ''
-      )
-    ''');
-    await db.execute('''
-      CREATE INDEX IF NOT EXISTS idx_budgets_active
-      ON budgets(is_active)
-    ''');
-    await db.execute('''
-      CREATE INDEX IF NOT EXISTS idx_budgets_dates
-      ON budgets(start_date, end_date)
-    ''');
+    
+    
+    
+    
   }
   static void _validateBudget(BudgetsModel budget) {
     if (budget.name.trim().isEmpty) {

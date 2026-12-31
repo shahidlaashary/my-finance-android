@@ -388,7 +388,7 @@ abstract final class BottomSheet {
           padding: const EdgeInsets.fromLTRB(
             AppPagePadding.defaultHorizontal,
             0,
-            8,
+            4,
             0,
           ),
           decoration: BoxDecoration(

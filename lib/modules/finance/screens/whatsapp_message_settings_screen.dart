@@ -151,6 +151,22 @@ class _WhatsAppMessageSettingsScreenState
         value: BankQrSetupService.jazzCash,
         child: Text('JazzCash'),
       ),
+      const DropdownMenuItem(
+        value: BankQrSetupService.payPal,
+        child: Text('PayPal'),
+      ),
+      const DropdownMenuItem(
+        value: BankQrSetupService.wise,
+        child: Text('Wise'),
+      ),
+      const DropdownMenuItem(
+        value: BankQrSetupService.payoneer,
+        child: Text('Payoneer'),
+      ),
+      const DropdownMenuItem(
+        value: BankQrSetupService.worldFirst,
+        child: Text('WorldFirst'),
+      ),
     ];
 
     return Scaffold(
@@ -203,9 +219,16 @@ class _WhatsAppMessageSettingsScreenState
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.left,
                   decoration: InputDecoration(
-                    labelText: _accountType == BankQrSetupService.bankAccount
-                        ? appText(context, 'Account Number / IBAN', 'اکاؤنٹ نمبر / آئی بین')
-                        : appText(context, 'Account Number', 'اکاؤنٹ نمبر'),
+                    labelText: [
+                      BankQrSetupService.payPal,
+                      BankQrSetupService.wise,
+                      BankQrSetupService.payoneer,
+                      BankQrSetupService.worldFirst,
+                    ].contains(_accountType)
+                        ? appText(context, 'Account ID / Email', 'اکاؤنٹ آئی ڈی / ای میل')
+                        : _accountType == BankQrSetupService.bankAccount
+                            ? appText(context, 'Account Number / IBAN', 'اکاؤنٹ نمبر / آئی بین')
+                            : appText(context, 'Account Number', 'اکاؤنٹ نمبر'),
                     border: const OutlineInputBorder(),
                   ),
                 ),

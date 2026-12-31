@@ -280,16 +280,6 @@ class RecycleBinService {
     if (rows.isEmpty) return;
     final item = rows.first;
     final table = item['source_table']?.toString() ?? '';
-    final sourceId = int.tryParse(item['source_id']?.toString() ?? '');
-    final ownerTypes = <String, String>{
-      'transactions':'transaction', 'assets':'asset', 'loans':'loan',
-      'goals':'goal', 'loan_repayments':'repayment', 'space_documents_records':'document',
-    };
-    String? ownerType = ownerTypes[table];
-    if (table.startsWith('vehicle_manager_data_v1:')) {
-      final key = table.substring('vehicle_manager_data_v1:'.length);
-      ownerType = key == 'vehicles' ? 'vehicle' : key == 'fuel_logs' ? 'vehicle_fuel' : key == 'expenses' ? 'vehicle_expense' : null;
-    }
     if (table == 'managed_fonts') {
       final record = Map<String, dynamic>.from(
         jsonDecode(item['payload'].toString()) as Map,

@@ -30,7 +30,6 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
       if (mounted) setState(() {});
     });
   }
-  @override
   /// App data change hone par Recycle Bin ki list refresh karta hai.
   void _onAppDataChanged() { if (mounted) _load(); }
   void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _countdownTimer?.cancel(); super.dispose(); }

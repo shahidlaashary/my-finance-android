@@ -19,7 +19,6 @@ class _AppLockScreenState extends State<AppLockScreen> {
   bool _hasPin = false;
   int _timeout = 0;
   bool _biometricEnabled = false;
-  List<BiometricType> _availableBiometrics = [];
   bool _saving = false;
 
   @override
@@ -36,7 +35,6 @@ class _AppLockScreenState extends State<AppLockScreen> {
         AppLockService.hasPin(),
         AppLockService.autoLockSeconds(),
         AppLockService.isBiometricEnabled(),
-        AppLockService.availableBiometrics(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -44,7 +42,6 @@ class _AppLockScreenState extends State<AppLockScreen> {
         _hasPin = values[1] as bool;
         _timeout = values[2] as int;
         _biometricEnabled = values[3] as bool;
-        _availableBiometrics = values[4] as List<BiometricType>;
         _loading = false;
       });
     } catch (error) {

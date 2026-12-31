@@ -109,7 +109,7 @@ class BackupRestoreService {
         }
       }
       final encoded = ZipEncoder().encode(archive);
-      if (encoded == null || encoded.isEmpty) {
+      if (encoded.isEmpty) {
         throw StateError('Backup archive could not be created.');
       }
       return Uint8List.fromList(encoded);
@@ -165,12 +165,7 @@ class BackupRestoreService {
         final target = File(p.join(staging.path, normalized));
         if (entry.isFile) {
           await target.parent.create(recursive: true);
-          final content = entry.content;
-          if (content is List<int>) {
-            await target.writeAsBytes(content, flush: true);
-          } else {
-            throw const FormatException('Backup contains an unreadable file.');
-          }
+          await target.writeAsBytes(entry.content, flush: true);
         }
       }
 
@@ -303,7 +298,7 @@ class BackupRestoreService {
         preferencesUpdated = true;
         await _restorePreferences(
           _remapPreferencePaths(
-            Map<String, Object?>.from(savedPreferences as Map),
+            Map<String, Object?>.from(savedPreferences),
             savedRoots: savedRoots,
             currentRoots: currentRoots,
           ),

@@ -156,12 +156,12 @@ class _WhatsAppMessageSettingsScreenState
         child: Text('PayPal'),
       ),
       const DropdownMenuItem(
-        value: BankQrSetupService.wise,
-        child: Text('Wise'),
-      ),
-      const DropdownMenuItem(
         value: BankQrSetupService.payoneer,
         child: Text('Payoneer'),
+      ),
+      const DropdownMenuItem(
+        value: BankQrSetupService.wise,
+        child: Text('Wise'),
       ),
       const DropdownMenuItem(
         value: BankQrSetupService.worldFirst,

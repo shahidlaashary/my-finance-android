@@ -470,7 +470,7 @@ class _WalletsPageState extends State<WalletsPage> {
                 SizedBox(
                   width: double.infinity,
                   child: AnimatedSize(
-                    duration: const Duration(milliseconds: 450),
+                    duration: const Duration(milliseconds: 650),
                     curve: Curves.easeInOutCubic,
                     alignment: Alignment.topCenter,
                     child: _walletsExpanded

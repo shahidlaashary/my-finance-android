@@ -545,7 +545,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Future<void> editTransaction(
     Map<String, dynamic> item,
   ) async {
-    final wallets = await WalletService.getWallets();
+    final wallets = await WalletService.getWallets(includeArchived: true);
 
     if (!mounted) return;
 
@@ -2031,7 +2031,7 @@ class TransactionDetailScreen extends StatelessWidget {
         ],
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: WalletService.getWallets(),
+        future: WalletService.getWallets(includeArchived: true),
         builder: (context, snapshot) {
           final wallets = snapshot.data ?? const <Map<String, dynamic>>[];
           String walletName(dynamic id) {
@@ -2255,7 +2255,7 @@ class TransactionDetailScreen extends StatelessWidget {
 
   Future<void> _shareReceipt(BuildContext context) async {
     try {
-      final wallets = await WalletService.getWallets();
+      final wallets = await WalletService.getWallets(includeArchived: true);
       String walletName(dynamic id) {
         final match = wallets.where((wallet) => wallet['id'] == id);
         return match.isEmpty ? 'Wallet #' + id.toString() : match.first['name'].toString();

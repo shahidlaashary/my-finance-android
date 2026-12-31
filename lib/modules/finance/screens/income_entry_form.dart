@@ -305,7 +305,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                           child: Text(
                             DateFormat(_dateFormat).format(selectedDate),
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                       ],
@@ -337,7 +337,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                           child: Text(
                             DateFormat('h:mm a').format(selectedDate),
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                       ],
@@ -370,7 +370,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                             selectedRecurring,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                       ],

@@ -195,18 +195,32 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     await Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: 'catalog:Royalty Records'),
-        builder: (_) => Scaffold(
-          appBar: SpaceAppBar(
-            title: Text(appText(context, 'Royalty Records', 'Royalty Records')),
-            actions: [
-              IconButton(
-                tooltip: searchOpen ? appText(context, 'Close search', 'Close search') : appText(context, 'Search Royalty Records', 'Search Royalty Records'),
-                icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
-                onPressed: toggleSearch,
+        builder: (_) => DefaultTabController(
+          length: 2,
+          initialIndex: royaltyRecordsTab == 'paid' ? 1 : 0,
+          child: Scaffold(
+            appBar: SpaceAppBar(
+              title: Text(appText(context, 'Royalty Records', 'Royalty Records')),
+              actions: [
+                IconButton(
+                  tooltip: searchOpen ? appText(context, 'Close search', 'Close search') : appText(context, 'Search Royalty Records', 'Search Royalty Records'),
+                  icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
+                  onPressed: toggleSearch,
+                ),
+              ],
+              bottom: TabBar(
+                labelColor: Theme.of(context).colorScheme.primary,
+                unselectedLabelColor: Theme.of(context).hintColor,
+                indicatorColor: Theme.of(context).colorScheme.primary,
+                onTap: (index) => updateView(() => royaltyRecordsTab = index == 0 ? 'received' : 'paid'),
+                tabs: const [
+                  Tab(text: 'Royalties Received'),
+                  Tab(text: 'Royalties Paid'),
+                ],
               ),
-            ],
+            ),
+            body: buildCatalogPage('Royalty Records'),
           ),
-          body: buildCatalogPage('Royalty Records'),
         ),
       ),
     );

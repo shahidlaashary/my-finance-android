@@ -229,6 +229,10 @@ class BackupRestoreService {
           hadDatabase = true;
         }
         await stagedDatabase.copy(destinationDatabase.path);
+        // Restore ke baad backup DB par bhi current central Finance schema
+        // ensure karein; optional modules kholne ki zaroorat nahi hogi.
+        await FinanceDB.instance.init();
+        await FinanceDB.instance.ensureSchema();
 
         if (await previousAiMusicDatabase.exists()) await previousAiMusicDatabase.delete();
         if (await destinationAiMusicDatabase.exists()) {
@@ -292,6 +296,10 @@ class BackupRestoreService {
           } catch (_) {}
         }
       } catch (_) {
+        // Database connection band karke hi failed restore file replace karein.
+        try {
+          await FinanceDB.instance.close();
+        } catch (_) {}
         if (await destinationDatabase.exists()) await destinationDatabase.delete();
         if (hadDatabase && await previousDatabase.exists()) {
           await previousDatabase.rename(destinationDatabase.path);

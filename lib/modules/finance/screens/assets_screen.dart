@@ -54,7 +54,7 @@ class AssetsScreenState extends State<AssetsScreen> {
   bool _refreshPending = false;
   bool _hideBalances = false;
   bool _showSold = false;
-  String? _selectedCategory;
+  String? _selectedAssetType;
 
   final NumberFormat _numberFormat =
       NumberFormat('#,##0.00');
@@ -268,9 +268,9 @@ class AssetsScreenState extends State<AssetsScreen> {
     return createdParty;
   }
 
-  List<AssetsModel> get _visibleAssets => _selectedCategory == null
+  List<AssetsModel> get _visibleAssets => _selectedAssetType == null
       ? _assets
-      : _assets.where((asset) => asset.category.trim().toLowerCase() == _selectedCategory!.toLowerCase()).toList();
+      : _assets.where((asset) => asset.category.trim().toLowerCase() == _selectedAssetType!.toLowerCase()).toList();
 
   List<String> get _availableCurrencies {
     final currencies = <String>{
@@ -482,7 +482,7 @@ class AssetsScreenState extends State<AssetsScreen> {
     final saleProgress = saleLoan == null || saleLoan.amount <= 0
         ? 0.0
         : (saleLoan.repaidAmount / saleLoan.amount).clamp(0.0, 1.0).toDouble();
-    final categoryIcon = <String, IconData>{
+    final assetTypeIcon = <String, IconData>{
       'Property': Icons.home_work_outlined,
       'Vehicles': Icons.directions_car_outlined,
       'Gold': Icons.diamond_outlined,
@@ -569,14 +569,14 @@ class AssetsScreenState extends State<AssetsScreen> {
                   color: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(categoryIcon, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 21),
+                child: Icon(assetTypeIcon, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 21),
               ),
               const SizedBox(width: 8),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                 const SizedBox(height: 3),
-                Text('${asset.category} • ${asset.paymentType.toUpperCase()} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
+                Text('Asset Type: ${asset.category} • ${asset.paymentType.toUpperCase()} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 10.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ])),
@@ -744,7 +744,7 @@ class AssetsScreenState extends State<AssetsScreen> {
     final currentTotal = _currentValues[primaryCurrency] ?? 0;
     final purchaseTotal = _purchaseValues[primaryCurrency] ?? 0;
     final unrealized = currentTotal - purchaseTotal;
-    final categoryItems = <Map<String, dynamic>>[
+    final assetTypeItems = <Map<String, dynamic>>[
       {'name': 'Business', 'icon': Icons.storefront_outlined},
       {'name': 'Electronics', 'icon': Icons.devices_other_outlined},
       {'name': 'Gold', 'icon': Icons.diamond_outlined},
@@ -809,18 +809,18 @@ class AssetsScreenState extends State<AssetsScreen> {
                   SizedBox(height: 10),
                   SizedBox(height: 10),
                   GridView.builder(
-                    itemCount: categoryItems.length,
+                    itemCount: assetTypeItems.length,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 4, crossAxisSpacing: 7, mainAxisSpacing: 7, childAspectRatio: 1.70),
                     itemBuilder: (context, index) {
-                      final item = categoryItems[index];
+                      final item = assetTypeItems[index];
                       return InkWell(
                         borderRadius: BorderRadius.circular(14),
-                        onTap: () => setState(() => _selectedCategory = _selectedCategory == item['name'] ? null : item['name'] as String),
+                        onTap: () => setState(() => _selectedAssetType = _selectedAssetType == item['name'] ? null : item['name'] as String),
                         child: Container(
-                          decoration: BoxDecoration(color: _selectedCategory == item['name'] ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: _selectedCategory == item['name'] ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant, width: _selectedCategory == item['name'] ? 1.5 : 1)),
+                          decoration: BoxDecoration(color: _selectedAssetType == item['name'] ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: _selectedAssetType == item['name'] ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant, width: _selectedAssetType == item['name'] ? 1.5 : 1)),
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Icon(item['icon'] as IconData, color: Theme.of(context).colorScheme.primary, size: 19),
                             SizedBox(height: 2),
@@ -841,7 +841,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                           children: [
                             Flexible(
                               child: Text(
-                                _selectedCategory == null ? 'My Assets' : '${_selectedCategory!} Assets',
+                                _selectedAssetType == null ? 'My Assets' : '${_selectedAssetType!} Assets',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
@@ -902,7 +902,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                     Column(children: [
                       Icon(Icons.inventory_2_outlined, size: 48, color: Theme.of(context).colorScheme.primary),
                       SizedBox(height: 10),
-                      Text(_selectedCategory == null ? appText(context, 'No assets added yet.', 'ابھی کوئی اثاثہ شامل نہیں کیا گیا۔') : '${appText(context, 'No', 'نہیں')} ${_selectedCategory!} ${appText(context, 'assets found.', 'اثاثے ملے۔')}', style: TextStyle(fontWeight: FontWeight.w700)),
+                      Text(_selectedAssetType == null ? appText(context, 'No assets added yet.', 'ابھی کوئی اثاثہ شامل نہیں کیا گیا۔') : '${appText(context, 'No', 'نہیں')} ${_selectedAssetType!} ${appText(context, 'assets found.', 'اثاثے ملے۔')}', style: TextStyle(fontWeight: FontWeight.w700)),
                     ])
                   else
                     ..._visibleAssets.asMap().entries.map((entry) =>
@@ -1051,7 +1051,7 @@ class AssetDetailsScreen extends StatelessWidget {
                     Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 17, fontWeight: FontWeight.w800)),
                     Text(
-                      '${asset.category}${asset.paymentType.toLowerCase() == 'loan' ? ' • ${_partyName(asset.partyId)}' : ''} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
+                      'Asset Type: ${asset.category}${asset.paymentType.toLowerCase() == 'loan' ? ' • ${_partyName(asset.partyId)}' : ''} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 11),
                     ),

@@ -1,46 +1,106 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/finance/services/bank_qr_setup_service.dart';
 
-/// Stores reminder templates and the account details included in payment reminders.
+/// Stores the editable WhatsApp templates used by loan and repayment actions.
 class WhatsAppMessageSettingsService {
   WhatsAppMessageSettingsService._();
+
+  static const String reminder = 'reminder';
+  static const String loan = 'loan';
+  static const String repayment = 'repayment';
 
   static const String _messageKey = 'whatsapp_payment_reminder_message';
   static const String _urduMessageKey = 'whatsapp_payment_reminder_message_urdu';
   static const String _languageKey = 'whatsapp_payment_reminder_language';
 
+  static const String _loanMessageKey = 'whatsapp_loan_message';
+  static const String _loanUrduMessageKey = 'whatsapp_loan_message_urdu';
+  static const String _repaymentMessageKey = 'whatsapp_repayment_message';
+  static const String _repaymentUrduMessageKey = 'whatsapp_repayment_message_urdu';
 
   static const String defaultLanguage = 'en';
 
   static const String defaultMessage =
-      'Hello\n\n'
-      'I hope you are doing well. This is a friendly reminder regarding your pending loan payment of {currency} {amount}. Kindly make the payment to the following account as soon as possible.\n\n'
-      'Account Type: {account_type}\n'
-      'Account Details: {account_details}\n\n'
+      'Hello\\n\\n'
+      'I hope you are doing well. This is a friendly reminder regarding your pending loan payment of {currency} {amount}. Kindly make the payment to the following account as soon as possible.\\n\\n'
+      'Account Type: {account_type}\\n'
+      'Account Details: {account_details}\\n\\n'
       'Thank you.';
 
   static const String defaultUrduMessage =
-      'السلام علیکم،\n\n'
-      'امید ہے آپ خیریت سے ہوں گے۔ یہ آپ کی {currency} {amount} کی بقایا قرض کی ادائیگی کے حوالے سے ایک یاد دہانی ہے۔ براہِ کرم جلد از جلد درج ذیل اکاؤنٹ میں ادائیگی کر دیں۔\n\n'
-      'اکاؤنٹ کی قسم: {account_type}\n'
-      'اکاؤنٹ کی تفصیلات: {account_details}\n\n'
+      'السلام علیکم،\\n\\n'
+      'امید ہے آپ خیریت سے ہوں گے۔ یہ آپ کی {currency} {amount} کی بقایا قرض کی ادائیگی کے حوالے سے ایک یاد دہانی ہے۔ براہِ کرم جلد از جلد درج ذیل اکاؤنٹ میں ادائیگی کر دیں۔\\n\\n'
+      'اکاؤنٹ کی قسم: {account_type}\\n'
+      'اکاؤنٹ کی تفصیلات: {account_details}\\n\\n'
+      'شکریہ۔';
+
+  static const String defaultLoanMessage =
+      'Hello,\\n\\n'
+      '{action}\\n\\n'
+      'Loan Details:\\n'
+      'Date: {date}\\n'
+      'Amount: {currency} {amount}\\n'
+      'Remaining Balance: {currency} {remaining_balance}\\n\\n'
+      'Thank you.';
+
+  static const String defaultLoanUrduMessage =
+      'السلام علیکم،\\n\\n'
+      '{action}\\n\\n'
+      'قرض کی تفصیلات:\\n'
+      'تاریخ: {date}\\n'
+      'رقم: {currency} {amount}\\n'
+      'باقی رقم: {currency} {remaining_balance}\\n\\n'
+      'شکریہ۔';
+
+  static const String defaultRepaymentMessage =
+      'Hello,\\n\\n'
+      '{action}\\n\\n'
+      'Repayment Details:\\n'
+      'Date: {date}\\n'
+      'Repayment Amount: {currency} {amount}\\n'
+      'Remaining Balance: {currency} {remaining_balance}\\n\\n'
+      'Thank you.';
+
+  static const String defaultRepaymentUrduMessage =
+      'السلام علیکم،\\n\\n'
+      '{action}\\n\\n'
+      'واپسی کی تفصیلات:\\n'
+      'تاریخ: {date}\\n'
+      'واپس کی گئی رقم: {currency} {amount}\\n'
+      'باقی رقم: {currency} {remaining_balance}\\n\\n'
       'شکریہ۔';
 
   static String _applyUrduBidiIsolation(String message) {
     var result = message;
-    result = result.replaceAll(
+    for (final placeholder in [
       '{currency} {amount}',
-      '\u2066{currency} {amount}\u2069',
-    );
-    result = result.replaceAll(
+      '{currency} {remaining_balance}',
       '{account_type}',
-      '\u2066{account_type}\u2069',
-    );
-    result = result.replaceAll(
       '{account_details}',
-      '\u2066{account_details}\u2069',
-    );
+      '{action}',
+      '{date}',
+    ]) {
+      result = result.replaceAll(placeholder, '\\u2066$placeholder\\u2069');
+    }
     return result;
+  }
+
+  static String _keyFor(String type, String language) {
+    final urdu = language == 'ur';
+    return switch (type) {
+      loan => urdu ? _loanUrduMessageKey : _loanMessageKey,
+      repayment => urdu ? _repaymentUrduMessageKey : _repaymentMessageKey,
+      _ => urdu ? _urduMessageKey : _messageKey,
+    };
+  }
+
+  static String _defaultFor(String type, String language) {
+    final urdu = language == 'ur';
+    return switch (type) {
+      loan => urdu ? defaultLoanUrduMessage : defaultLoanMessage,
+      repayment => urdu ? defaultRepaymentUrduMessage : defaultRepaymentMessage,
+      _ => urdu ? defaultUrduMessage : defaultMessage,
+    };
   }
 
   static Future<String> getSelectedLanguage() async {
@@ -53,19 +113,22 @@ class WhatsAppMessageSettingsService {
     await preferences.setString(_languageKey, language == 'ur' ? 'ur' : 'en');
   }
 
-  static Future<String> getTemplate({String? language}) async {
+  static Future<String> getTemplate({
+    String? language,
+    String type = reminder,
+  }) async {
     final preferences = await SharedPreferences.getInstance();
     final selectedLanguage = language ?? await getSelectedLanguage();
-    final isUrdu = selectedLanguage == 'ur';
-    final saved = preferences.getString(isUrdu ? _urduMessageKey : _messageKey);
-    final fallback = isUrdu ? defaultUrduMessage : defaultMessage;
-    final message = saved == null || saved.trim().isEmpty ? fallback : saved;
-    return isUrdu ? _applyUrduBidiIsolation(message) : message;
+    final saved = preferences.getString(_keyFor(type, selectedLanguage));
+    final message = saved == null || saved.trim().isEmpty
+        ? _defaultFor(type, selectedLanguage)
+        : saved;
+    return selectedLanguage == 'ur' ? _applyUrduBidiIsolation(message) : message;
   }
 
-  /// Returns a ready-to-use message with account placeholders filled in.
+  /// Existing payment reminder message, with the saved account details filled in.
   static Future<String> getMessage({String? language}) async {
-    final template = await getTemplate(language: language);
+    final template = await getTemplate(language: language, type: reminder);
     final account = await BankQrSetupService.getAccountDetails();
     final isUrdu = (language ?? await getSelectedLanguage()) == 'ur';
     final accountTypeLabel = switch (account.type) {
@@ -76,25 +139,26 @@ class WhatsAppMessageSettingsService {
     };
     final details = account.type == BankQrSetupService.bankAccount
         ? (isUrdu
-            ? 'بینک کا نام: ${account.bankName}\nاکاؤنٹ نمبر / آئی بین: ${account.accountNumber}'
-            : 'Bank Name: ${account.bankName}\nAccount Number / IBAN: ${account.accountNumber}')
+            ? 'بینک کا نام: ${account.bankName}\\nاکاؤنٹ نمبر / آئی بین: ${account.accountNumber}'
+            : 'Bank Name: ${account.bankName}\\nAccount Number / IBAN: ${account.accountNumber}')
         : account.accountNumber;
     var message = template
         .replaceAll('{account_type}', accountTypeLabel)
         .replaceAll('{account_details}', details);
-    // Older saved templates predate account placeholders; still include the saved
-    // payment destination rather than silently sending an incomplete reminder.
     if (!template.contains('{account_details}')) {
-      message = '${message.trim()}\n\n${isUrdu ? 'اکاؤنٹ کی قسم' : 'Account Type'}: $accountTypeLabel\n'
+      message = '${message.trim()}\\n\\n${isUrdu ? 'اکاؤنٹ کی قسم' : 'Account Type'}: $accountTypeLabel\\n'
           '${isUrdu ? 'اکاؤنٹ کی تفصیلات' : 'Account Details'}: $details';
     }
     return message;
   }
 
-  static Future<void> saveMessage(String message, {String? language}) async {
+  static Future<void> saveMessage(
+    String message, {
+    String? language,
+    String type = reminder,
+  }) async {
     final preferences = await SharedPreferences.getInstance();
     final selectedLanguage = language ?? await getSelectedLanguage();
-    final key = selectedLanguage == 'ur' ? _urduMessageKey : _messageKey;
-    await preferences.setString(key, message);
+    await preferences.setString(_keyFor(type, selectedLanguage), message);
   }
 }

@@ -418,26 +418,12 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       Row(
         children: [
           Expanded(
-            child: SizedBox(
-              height: BottomSheet.fieldHeight,
-              child: InkWell(
-                onTap: _pickDate,
-                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                child: InputDecorator(
-                  decoration: BottomSheet.fieldDecoration(context, _dec('Purchase date')),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          DateFormat('dd MMM yyyy').format(_purchaseDate),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const Icon(Icons.calendar_today_outlined, size: 18),
-                    ],
-                  ),
-                ),
-              ),
+            child: TextFormField(
+              key: ValueKey(_purchaseDate),
+              initialValue: DateFormat('dd MMM yyyy').format(_purchaseDate),
+              readOnly: true,
+              onTap: _pickDate,
+              decoration: _dec('Purchase date', icon: Icons.calendar_today_outlined),
             ),
           ),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),

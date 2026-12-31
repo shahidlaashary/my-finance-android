@@ -131,27 +131,35 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
-          Expanded(child: TextFormField(
-            key: ValueKey(_start),
-            initialValue: DateFormat('dd MMM yyyy').format(_start),
-            readOnly: true,
-            onTap: () => _pickDate(true),
-            decoration: _dec('Start Date', Icons.calendar_month).copyWith(
-              constraints: const BoxConstraints.tightFor(height: 56),
-              floatingLabelBehavior: FloatingLabelBehavior.always,
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _pickDate(true),
+              child: InputDecorator(
+                decoration: _dec('Start Date', Icons.calendar_month),
+                isEmpty: false,
+                child: Text(
+                  DateFormat('dd MMM yyyy').format(_start),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
             ),
-          )),
+          ),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
-          Expanded(child: TextFormField(
-            key: ValueKey(_end),
-            initialValue: DateFormat('dd MMM yyyy').format(_end),
-            readOnly: true,
-            onTap: () => _pickDate(false),
-            decoration: _dec('End Date', Icons.event).copyWith(
-              constraints: const BoxConstraints.tightFor(height: 56),
-              floatingLabelBehavior: FloatingLabelBehavior.always,
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _pickDate(false),
+              child: InputDecorator(
+                decoration: _dec('End Date', Icons.event),
+                isEmpty: false,
+                child: Text(
+                  DateFormat('dd MMM yyyy').format(_end),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
             ),
-          )),
+          ),
         ]),
         if (_savedBudgetId != null) ...[
           const SizedBox(height: BottomSheet.fieldVerticalGap),

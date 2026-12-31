@@ -89,8 +89,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
 
   Future<void> _openForm([Map<String, Object?>? record]) async {
     await showAgreementFormSheet(context, record: record);
-    if (!mounted) return;
-    refreshAgreements();
+    // saveAgreement publishes the data refresh after each persisted stage.
   }
 
 
@@ -2542,13 +2541,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (id == null) throw StateError('Unable to generate unique E-Stamp identifiers.');
 
       var failures = 0;
-      for (final file in _selectedAttachments) {
+      if (_selectedAttachments.isNotEmpty) {
         try {
-          await AttachmentService.addAttachment(
-            ownerType: AttachmentOwnerTypes.agreement, ownerId: id,
-            sourcePath: file['path']!, originalFileName: file['name'],
+          final attachmentResult = await AttachmentService.addAttachments(
+            ownerType: AttachmentOwnerTypes.agreement,
+            ownerId: id,
+            sources: _selectedAttachments,
+            notify: false,
           );
-        } catch (_) { failures++; }
+          failures = attachmentResult.failedCount;
+        } catch (_) {
+          failures = _selectedAttachments.length;
+        }
       }
       if (!mounted) return;
       if (!_stageTwo) {

@@ -66,7 +66,7 @@ class _AssetGraphScreenState extends State<AssetGraphScreen> {
     if (_error != null && _entries.isEmpty) return _ErrorPage(title: appText(context, 'Assets Analytics', 'Assets Analytics'), message: _error!);
     final data = _entries.map((a) => _Entry(
       name: a.name, currency: a.currency, amount: a.isSold ? (a.salePrice ?? 0) : a.currentValue,
-      base: a.purchasePrice, status: a.isSold ? 'Sold' : 'Active', type: a.category,
+      base: a.purchasePrice, status: a.isSold ? 'Sold' : 'Active', type: a.assetType,
     )).toList();
     return _Dashboard(title: appText(context, 'Assets Analytics', 'Assets Analytics'), subtitle: appText(context, 'Portfolio overview and asset performance', 'Portfolio overview and asset performance'),
       icon: Icons.account_balance_rounded, entries: data, hide: widget.hideBalances, assets: true);

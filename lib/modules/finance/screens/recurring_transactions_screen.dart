@@ -946,21 +946,53 @@ class _RecurringTransactionDialogState
             ]),
             SizedBox(height: BottomSheet.fieldVerticalGap),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              height: BottomSheet.fieldHeight,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(13),
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
-              child: SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: Text(appText(context, 'Transfer Fee', 'Transfer Fee'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                subtitle: Text(appText(context, 'Add an optional fee to this recurring transfer', 'Add an optional fee to this recurring transfer'), style: TextStyle(fontSize: 11)),
-                value: _transferFeeEnabled,
-                onChanged: _saving ? null : (value) => setState(() {
-                  _transferFeeEnabled = value;
-                  if (!value) _transferFeeController.clear();
-                }),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          appText(context, 'Transfer Fee', 'منتقلی کی فیس'),
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 0),
+                        Text(
+                          appText(context, 'Add fee (Optional)', 'فیس شامل کریں (اختیاری)'),
+                          style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Transform.scale(
+                    scale: 0.8,
+                    child: Switch.adaptive(
+                      value: _transferFeeEnabled,
+                      activeColor: Theme.of(context).colorScheme.primary,
+                      activeTrackColor: Theme.of(context).colorScheme.primary,
+                      activeThumbColor: Colors.white,
+                      onChanged: _saving ? null : (value) => setState(() {
+                        _transferFeeEnabled = value;
+                        if (!value) _transferFeeController.clear();
+                      }),
+                    ),
+                  ),
+                ],
               ),
             ),
             if (_transferFeeEnabled) ...[

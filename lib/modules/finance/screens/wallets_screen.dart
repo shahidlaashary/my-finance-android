@@ -106,8 +106,6 @@ class _WalletsPageState extends State<WalletsPage> {
   bool hideBalances = false;
   bool _walletsExpanded = true;
   String numberFormat = '1,234.56';
-  Set<int> _hiddenWalletIds = {}; 
-  List<int> _walletOrder = [];
 
   @override
   void initState() {
@@ -186,8 +184,6 @@ class _WalletsPageState extends State<WalletsPage> {
         wallets = result;
         _walletTotalsByCurrency = totals;
         _baseCurrency = baseCurrency;
-        _hiddenWalletIds = hidden;
-        _walletOrder = order;
         hideBalances = hide;
         numberFormat = format;
         loading = false;
@@ -674,7 +670,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
 
   bool saving = false;
   final GlobalKey _currencyPickerKey = GlobalKey();
-  final GlobalKey _walletTypePickerKey = GlobalKey();
   final GlobalKey _walletIconPickerKey = GlobalKey();
 
   bool get isEditing => widget.wallet != null;

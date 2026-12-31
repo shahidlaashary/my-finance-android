@@ -15,6 +15,7 @@ class CategoryService {
   CategoryService._();
 
   static const _incomeAdditionsVersionKey = 'income_category_additions_v2';
+  static const _expenseAdditionsVersionKey = 'expense_category_additions_v1';
 
   static List<Map<String, dynamic>> _additionalIncomeCategories() => [
     {'name': 'ABC Digital', 'icon': Icons.music_note_outlined.codePoint},
@@ -37,6 +38,25 @@ class CategoryService {
     {'name': 'Stocks', 'icon': Icons.trending_up_outlined.codePoint},
     {'name': 'The Orchard Music', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Trading', 'icon': Icons.trending_up_outlined.codePoint},
+  ];
+
+  static List<Map<String, dynamic>> _additionalExpenseCategories() => [
+    {'name': 'ATM / Bank Fee', 'icon': Icons.account_balance_outlined.codePoint},
+    {'name': 'Accommodation', 'icon': Icons.hotel_outlined.codePoint},
+    {'name': 'Electronics', 'icon': Icons.devices_outlined.codePoint},
+    {'name': 'Friends', 'icon': Icons.people_outline.codePoint},
+    {'name': 'Fuel / Maintenance', 'icon': Icons.local_gas_station_outlined.codePoint},
+    {'name': 'Groceries', 'icon': Icons.local_grocery_store_outlined.codePoint},
+    {'name': 'Household', 'icon': Icons.chair_outlined.codePoint},
+    {'name': 'Installment', 'icon': Icons.payment_outlined.codePoint},
+    {'name': 'Investment', 'icon': Icons.trending_up_outlined.codePoint},
+    {'name': 'Loss', 'icon': Icons.trending_down_outlined.codePoint},
+    {'name': 'Loan / Rent', 'icon': Icons.payments_outlined.codePoint},
+    {'name': 'Misc', 'icon': Icons.more_horiz_rounded.codePoint},
+    {'name': 'Move Out', 'icon': Icons.outbox_outlined.codePoint},
+    {'name': 'Office', 'icon': Icons.business_outlined.codePoint},
+    {'name': 'Tax', 'icon': Icons.request_quote_outlined.codePoint},
+    {'name': 'LAW / Police', 'icon': Icons.gavel_outlined.codePoint},
   ];
 
   static List<Map<String, dynamic>> _defaultCategories(String type) {
@@ -66,6 +86,7 @@ class CategoryService {
       {'name': 'Entertainment', 'icon': Icons.movie_outlined.codePoint},
       {'name': 'Charity', 'icon': Icons.volunteer_activism_outlined.codePoint},
       {'name': 'Other Expense', 'icon': Icons.more_horiz_rounded.codePoint},
+      ..._additionalExpenseCategories(),
     ];
     final categories = (type == 'Income' ? income : expense)
         .map((item) => Map<String, dynamic>.from(item))
@@ -132,32 +153,37 @@ class CategoryService {
             .map((item) => Map<String, dynamic>.from(item))
             .toList();
 
-        if (normalizedType == 'Income') {
-          final versionRows = await db.query(
-            'app_settings',
-            columns: ['setting_value'],
-            where: 'setting_key = ?',
-            whereArgs: [_incomeAdditionsVersionKey],
-            limit: 1,
-          );
-          if (versionRows.isEmpty ||
-              versionRows.first['setting_value']?.toString() != '2') {
-            final existingNames = categories
-                .map((item) => (item['name'] ?? '').toString().toLowerCase())
-                .toSet();
-            for (final addition in _additionalIncomeCategories()) {
-              final name = addition['name'].toString();
-              if (existingNames.add(name.toLowerCase())) {
-                categories.add(Map<String, dynamic>.from(addition));
-              }
+        final additionsVersionKey = normalizedType == 'Income'
+            ? _incomeAdditionsVersionKey
+            : _expenseAdditionsVersionKey;
+        final additionsVersion = normalizedType == 'Income' ? '2' : '1';
+        final versionRows = await db.query(
+          'app_settings',
+          columns: ['setting_value'],
+          where: 'setting_key = ?',
+          whereArgs: [additionsVersionKey],
+          limit: 1,
+        );
+        if (versionRows.isEmpty ||
+            versionRows.first['setting_value']?.toString() != additionsVersion) {
+          final existingNames = categories
+              .map((item) => (item['name'] ?? '').toString().toLowerCase())
+              .toSet();
+          final additions = normalizedType == 'Income'
+              ? _additionalIncomeCategories()
+              : _additionalExpenseCategories();
+          for (final addition in additions) {
+            final name = addition['name'].toString();
+            if (existingNames.add(name.toLowerCase())) {
+              categories.add(Map<String, dynamic>.from(addition));
             }
-            await _saveMaps(key, categories);
-            await db.insert(
-              'app_settings',
-              {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '1'},
-              conflictAlgorithm: ConflictAlgorithm.replace,
-            );
           }
+          await _saveMaps(key, categories);
+          await db.insert(
+            'app_settings',
+            {'setting_key': additionsVersionKey, 'setting_value': additionsVersion},
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
         }
         categories.sort((a, b) => (a['name'] ?? '').toString().toLowerCase()
             .compareTo((b['name'] ?? '').toString().toLowerCase()));

@@ -274,6 +274,27 @@ class BackupRestoreService {
         await _copyDirectory(managedMediaSource, managedMediaDestination);
 
         await MySpaceService.instance.restoreFromFullBackup(staging);
+
+        // Verify the restored databases and every backed-up file tree before
+        // deleting the rollback copies. A mismatch fails restore and triggers
+        // the existing rollback path.
+        await _validateSqliteDatabase(destinationDatabase);
+        await _validateSqliteDatabase(destinationAiMusicDatabase);
+        await _validateSqliteDatabase(workspaceDatabaseFile);
+        await _verifyDirectoryMatches(
+          appDocumentsSource, documents,
+          label: 'Documents',
+        );
+        await _verifyDirectoryMatches(
+          appSupportSource, support,
+          label: 'App support',
+          excludedTopLevel: const {'databases', 'automatic_backups', 'studio'},
+        );
+        await _verifyDirectoryMatches(
+          managedMediaSource, managedMediaDestination,
+          label: 'Managed media',
+        );
+
         // Cleanup is best-effort only: a cleanup failure must never roll back
         // already-restored Workspace data after its own atomic replacement.
         for (final oldPath in [
@@ -330,6 +351,49 @@ class BackupRestoreService {
       }
     } finally {
       if (await staging.exists()) await staging.delete(recursive: true);
+    }
+  }
+
+  Future<void> _verifyDirectoryMatches(
+    Directory source,
+    Directory destination, {
+    required String label,
+    Set<String> excludedTopLevel = const {},
+  }) async {
+    if (!await source.exists() || !await destination.exists()) {
+      throw StateError('$label restore verification failed: directory is missing.');
+    }
+
+    final expected = <String, int>{};
+    final actual = <String, int>{};
+
+    Future<void> collect(Directory root, Map<String, int> files) async {
+      await for (final entity in root.list(recursive: true, followLinks: false)) {
+        final relative = p.relative(entity.path, from: root.path);
+        if (excludedTopLevel.contains(p.split(relative).first)) continue;
+        if (entity is File) {
+          files[relative.replaceAll('\\\\', '/')] = await entity.length();
+        }
+      }
+    }
+
+    await collect(source, expected);
+    await collect(destination, actual);
+
+    if (expected.length != actual.length) {
+      throw StateError(
+        '$label restore verification failed: expected ${expected.length} files, '
+        'found ${actual.length}.',
+      );
+    }
+
+    for (final entry in expected.entries) {
+      final actualLength = actual[entry.key];
+      if (actualLength == null || actualLength != entry.value) {
+        throw StateError(
+          '$label restore verification failed for ${entry.key}.',
+        );
+      }
     }
   }
 

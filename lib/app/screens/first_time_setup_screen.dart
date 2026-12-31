@@ -213,21 +213,36 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
       await WalletService.ensureDefaultWallets(
         currency: _currency,
         defaults: [
-          {
-            'name': 'Bank',
-            'type': 'Bank',
-            'icon_code': Icons.account_balance_outlined.codePoint,
-          },
-          {
-            'name': 'Cash',
-            'type': 'Cash',
-            'icon_code': Icons.payments_outlined.codePoint,
-          },
-          {
-            'name': 'Digital Wallet',
-            'type': 'Digital Wallet',
-            'icon_code': Icons.account_balance_wallet_outlined.codePoint,
-          },
+          // Bank wallets
+          {'name': 'Allied Bank', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Askari Bank', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Bank Alfalah', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Bank Al Habib', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Bank of Punjab', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'MCB Bank', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'MCB Islamic Bank', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Meezan Bank', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Standard Chartered Bank', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'United Bank Limited', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Mobilink Microfinance Bank', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Fasset', 'type': 'Bank', 'currency': 'USD', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'iVestor', 'type': 'Bank', 'currency': 'AED', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Mashreq Bank', 'type': 'Bank', 'currency': 'AED', 'icon_code': Icons.account_balance_outlined.codePoint},
+          {'name': 'Raqami Islamic Bank', 'type': 'Bank', 'currency': 'PKR', 'icon_code': Icons.account_balance_outlined.codePoint},
+
+          // Cash wallets
+          {'name': 'Cash (PKR)', 'type': 'Cash', 'currency': 'PKR', 'icon_code': Icons.payments_outlined.codePoint},
+          {'name': 'Cash (AED)', 'type': 'Cash', 'currency': 'AED', 'icon_code': Icons.payments_outlined.codePoint},
+          {'name': 'Cash (SAR)', 'type': 'Cash', 'currency': 'SAR', 'icon_code': Icons.payments_outlined.codePoint},
+          {'name': 'Khuda Bakhsh', 'type': 'Cash', 'currency': 'PKR', 'icon_code': Icons.payments_outlined.codePoint},
+          {'name': 'Kashif Lashari', 'type': 'Cash', 'currency': 'PKR', 'icon_code': Icons.payments_outlined.codePoint},
+          {'name': 'Saima Laashary', 'type': 'Cash', 'currency': 'PKR', 'icon_code': Icons.payments_outlined.codePoint},
+
+          // Digital wallets (the existing Wallet Type dropdown option)
+          {'name': 'Easypaisa', 'type': 'Digital Wallet', 'currency': 'PKR', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
+          {'name': 'JazzCash', 'type': 'Digital Wallet', 'currency': 'PKR', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
+          {'name': 'NayaPay', 'type': 'Digital Wallet', 'currency': 'PKR', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
+          {'name': 'SadaPay', 'type': 'Digital Wallet', 'currency': 'PKR', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
         ],
       );
 

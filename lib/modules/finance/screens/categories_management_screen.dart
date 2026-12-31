@@ -375,9 +375,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                             text: category['name'] as String,
                                             style: TextStyle(fontWeight: FontWeight.w600),
                                           ),
-                                          TextSpan(
-                                            text: ' (' + ((category['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive') + ')',
-                                          ),
                                         ],
                                       ),
                                       maxLines: 1,

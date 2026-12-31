@@ -571,7 +571,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                 SizedBox(
                   height: 26,
                   child: Transform.scale(
-                    scale: 0.66,
+                    scale: 0.8,
                     child: Switch.adaptive(
                       value: foreignIncomeEnabled,
                       activeColor: scheme.primary,

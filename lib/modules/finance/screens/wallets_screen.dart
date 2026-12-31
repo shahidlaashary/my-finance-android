@@ -893,6 +893,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   Widget _notesField() {
     return TextFormField(
       controller: notesController,
+      enabled: !saving,
       maxLines: 2,
       decoration: _fieldDecoration('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
         alignLabelWithHint: true,
@@ -1350,6 +1351,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           child: BottomSheet.validatedTextFormField(
                             context: context,
                             controller: accountHolderController,
+                            enabled: !saving,
                             decoration: _baseFieldDecoration('Account Holder'),
                           ),
                         ),
@@ -1359,6 +1361,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           child: BottomSheet.validatedTextFormField(
                             context: context,
                             controller: accountNoIbanController,
+                            enabled: !saving,
                             decoration: _baseFieldDecoration('Account No / IBAN'),
                           ),
                         ),
@@ -1368,6 +1371,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           child: BottomSheet.validatedTextFormField(
                             context: context,
                             controller: swiftBicCodeController,
+                            enabled: !saving,
                             decoration: _baseFieldDecoration('SWIFT / BIC Code'),
                           ),
                         ),
@@ -1377,6 +1381,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           child: BottomSheet.validatedTextFormField(
                             context: context,
                             controller: localBankCodeController,
+                            enabled: !saving,
                             decoration: _baseFieldDecoration('Local Bank Code'),
                           ),
                         ),
@@ -1388,6 +1393,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           height: BottomSheet.fieldHeight,
                           child: BottomSheet.validatedTextFormField(context: context,
                             controller: customTypeController,
+                            enabled: !saving,
                             decoration: _baseFieldDecoration('Custom Wallet Type'),
                             validator: (value) {
                               if (selectedType == 'Custom' &&

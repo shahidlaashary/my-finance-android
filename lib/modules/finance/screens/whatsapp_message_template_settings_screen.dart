@@ -16,8 +16,15 @@ class _WhatsAppMessageTemplateSettingsScreenState
     extends State<WhatsAppMessageTemplateSettingsScreen> {
   final _controller = TextEditingController();
   String _language = WhatsAppMessageSettingsService.defaultLanguage;
+  String _templateType = WhatsAppMessageSettingsService.reminder;
   bool _loading = true;
   bool _saving = false;
+
+  String get _templateTitle => switch (_templateType) {
+    WhatsAppMessageSettingsService.loan => appText(context, 'Loan Message', 'قرض کا پیغام'),
+    WhatsAppMessageSettingsService.repayment => appText(context, 'Repayment Message', 'واپسی کا پیغام'),
+    _ => appText(context, 'Reminder Message', 'یاددہانی کا پیغام'),
+  };
 
   @override
   void initState() {
@@ -27,9 +34,25 @@ class _WhatsAppMessageTemplateSettingsScreenState
 
   Future<void> _load() async {
     final language = await WhatsAppMessageSettingsService.getSelectedLanguage();
-    final message = await WhatsAppMessageSettingsService.getTemplate(language: language);
+    final message = await WhatsAppMessageSettingsService.getTemplate(
+      language: language,
+      type: _templateType,
+    );
     if (!mounted) return;
     _language = language;
+    _controller.text = message;
+    setState(() => _loading = false);
+  }
+
+  Future<void> _selectTemplate(String type) async {
+    if (_saving || _loading || type == _templateType) return;
+    setState(() => _loading = true);
+    final message = await WhatsAppMessageSettingsService.getTemplate(
+      language: _language,
+      type: type,
+    );
+    if (!mounted) return;
+    _templateType = type;
     _controller.text = message;
     setState(() => _loading = false);
   }
@@ -37,8 +60,10 @@ class _WhatsAppMessageTemplateSettingsScreenState
   Future<void> _selectLanguage(String language) async {
     if (_saving || _loading || language == _language) return;
     setState(() => _loading = true);
-    await WhatsAppMessageSettingsService.setSelectedLanguage(language);
-    final message = await WhatsAppMessageSettingsService.getTemplate(language: language);
+    final message = await WhatsAppMessageSettingsService.getTemplate(
+      language: language,
+      type: _templateType,
+    );
     if (!mounted) return;
     _language = language;
     _controller.text = message;
@@ -55,7 +80,11 @@ class _WhatsAppMessageTemplateSettingsScreenState
     }
     setState(() => _saving = true);
     try {
-      await WhatsAppMessageSettingsService.saveMessage(message, language: _language);
+      await WhatsAppMessageSettingsService.saveMessage(
+        message,
+        language: _language,
+        type: _templateType,
+      );
       await WhatsAppMessageSettingsService.setSelectedLanguage(_language);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -93,6 +122,32 @@ class _WhatsAppMessageTemplateSettingsScreenState
                 AppPagePadding.defaultHorizontal, 20,
               ),
               children: [
+                Text(appText(context, 'Message Type', 'پیغام کی قسم'),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  value: _templateType,
+                  isExpanded: true,
+                  decoration: const InputDecoration(border: OutlineInputBorder()),
+                  items: [
+                    DropdownMenuItem(
+                      value: WhatsAppMessageSettingsService.reminder,
+                      child: Text(appText(context, 'Reminder Message', 'یاددہانی کا پیغام')),
+                    ),
+                    DropdownMenuItem(
+                      value: WhatsAppMessageSettingsService.loan,
+                      child: Text(appText(context, 'Loan Message', 'قرض کا پیغام')),
+                    ),
+                    DropdownMenuItem(
+                      value: WhatsAppMessageSettingsService.repayment,
+                      child: Text(appText(context, 'Repayment Message', 'واپسی کا پیغام')),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) _selectTemplate(value);
+                  },
+                ),
+                const SizedBox(height: 16),
                 Text(appText(context, 'Default Language', 'ڈیفالٹ زبان'),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
@@ -102,6 +157,9 @@ class _WhatsAppMessageTemplateSettingsScreenState
                   Expanded(child: _languageButton('اردو', 'ur')),
                 ]),
                 const SizedBox(height: 16),
+                Text(_templateTitle,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
                 TextField(
                   controller: _controller,
                   minLines: 7,
@@ -109,14 +167,18 @@ class _WhatsAppMessageTemplateSettingsScreenState
                   textDirection: direction,
                   textAlign: alignment,
                   textCapitalization: TextCapitalization.sentences,
-                  inputFormatters: const [_ProtectedReminderPlaceholdersFormatter()],
+                  inputFormatters: const [_ProtectedMessagePlaceholdersFormatter()],
                   decoration: const InputDecoration(border: OutlineInputBorder(), alignLabelWithHint: true),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   appText(context,
-                    'Currency, amount and account placeholders are filled automatically and cannot be edited. You can change the rest of the message.',
-                    'کرنسی، رقم اور اکاؤنٹ کی جگہ خودکار طور پر پُر ہوگی اور ان میں ترمیم نہیں کی جا سکتی۔ باقی پیغام تبدیل کیا جا سکتا ہے۔'),
+                    _templateType == WhatsAppMessageSettingsService.reminder
+                      ? 'Currency, amount and account placeholders are filled automatically and cannot be edited.'
+                      : 'Action, date, currency, amount and remaining balance placeholders are filled automatically and cannot be edited.',
+                    _templateType == WhatsAppMessageSettingsService.reminder
+                      ? 'کرنسی، رقم اور اکاؤنٹ کی جگہ خودکار طور پر پُر ہوگی اور ان میں ترمیم نہیں کی جا سکتی۔'
+                      : 'ایکشن، تاریخ، کرنسی، رقم اور باقی بیلنس خودکار طور پر پُر ہوں گے اور ان میں ترمیم نہیں کی جا سکتی۔'),
                   textDirection: direction,
                   textAlign: alignment,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -155,9 +217,13 @@ class _WhatsAppMessageTemplateSettingsScreenState
   }
 }
 
-class _ProtectedReminderPlaceholdersFormatter extends TextInputFormatter {
-  const _ProtectedReminderPlaceholdersFormatter();
-  static const _placeholders = ['{currency}', '{amount}', '{account_type}', '{account_details}'];
+class _ProtectedMessagePlaceholdersFormatter extends TextInputFormatter {
+  const _ProtectedMessagePlaceholdersFormatter();
+
+  static const _placeholders = [
+    '{currency}', '{amount}', '{account_type}', '{account_details}',
+    '{action}', '{date}', '{remaining_balance}',
+  ];
 
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {

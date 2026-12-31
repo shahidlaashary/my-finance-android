@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalog_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/processing_cancelled_exception.dart';
-import 'package:my_finance/modules/space/content_id/domain/entities/fingerprint.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'package:my_finance/modules/space/content_id/engines/audio_fingerprint/audio_fingerprint_contracts.dart';
 import 'package:my_finance/modules/space/content_id/engines/audio_fingerprint/audio_fingerprint_engine.dart';

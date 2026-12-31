@@ -3,7 +3,6 @@ import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 
-import 'package:my_finance/core/localization/app_text.dart';
 /// Date, number, wallet selection aur privacy jaisi general preferences ki screen.
 class GeneralAppPreferencesScreen extends StatefulWidget {
   const GeneralAppPreferencesScreen({super.key});

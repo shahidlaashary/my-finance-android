@@ -6,8 +6,6 @@ import 'package:my_finance/modules/space/catalog/services/catalog_database_schem
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/repositories/sqlite_media_repository.dart';
-import 'package:my_finance/modules/space/content_id/infrastructure/repositories/sqlite_fingerprint_repository.dart';
-import 'package:my_finance/modules/space/content_id/domain/entities/fingerprint.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 import 'dart:io';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';

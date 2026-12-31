@@ -137,6 +137,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             readOnly: true,
             onTap: () => _pickDate(true),
             decoration: _dec('Start Date', Icons.calendar_month).copyWith(
+              constraints: const BoxConstraints.tightFor(height: 56),
               floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
           )),
@@ -147,6 +148,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             readOnly: true,
             onTap: () => _pickDate(false),
             decoration: _dec('End Date', Icons.event).copyWith(
+              constraints: const BoxConstraints.tightFor(height: 56),
               floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
           )),

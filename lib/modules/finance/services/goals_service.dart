@@ -14,36 +14,9 @@ class GoalsService {
   }
 
   static Future<void> _createTables(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS goals (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        target_amount REAL NOT NULL,
-        saved_amount REAL NOT NULL DEFAULT 0,
-        start_date TEXT,
-        target_date TEXT,
-        wallet_id INTEGER,
-        notes TEXT NOT NULL DEFAULT '',
-        is_completed INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS goal_contributions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        goal_id INTEGER NOT NULL,
-        wallet_id INTEGER NOT NULL,
-        amount REAL NOT NULL,
-        type TEXT NOT NULL DEFAULT 'contribution',
-        date TEXT NOT NULL,
-        note TEXT NOT NULL DEFAULT '',
-        created_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE INDEX IF NOT EXISTS idx_goal_contributions_goal
-      ON goal_contributions(goal_id)
-    ''');
+    
+    
+    
   }
   static Future<Map<String, dynamic>> _getWallet(
     Transaction txn,
@@ -124,20 +97,7 @@ class GoalsService {
     final db = await _database;
     // Isi database connection par goals table ensure karein; database version
     // change ya existing records ki migration ki zaroorat nahi.
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS goals (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        target_amount REAL NOT NULL,
-        saved_amount REAL NOT NULL DEFAULT 0,
-        start_date TEXT,
-        target_date TEXT,
-        wallet_id INTEGER,
-        notes TEXT NOT NULL DEFAULT '',
-        is_completed INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL
-      )
-    ''');
+    
     final rows = await db.query(
       'goals',
       where: includeCompleted ? null : 'is_completed = 0',
@@ -466,17 +426,8 @@ class GoalsService {
     required Map<String, dynamic> record,
     required List<Map<String, dynamic>> history,
   }) async {
-    await txn.execute('''CREATE TABLE IF NOT EXISTS goals (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
-      target_amount REAL NOT NULL, saved_amount REAL NOT NULL DEFAULT 0,
-      start_date TEXT, target_date TEXT, wallet_id INTEGER,
-      notes TEXT NOT NULL DEFAULT '', is_completed INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL)''');
-    await txn.execute('''CREATE TABLE IF NOT EXISTS goal_contributions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, goal_id INTEGER NOT NULL,
-      wallet_id INTEGER NOT NULL, amount REAL NOT NULL,
-      type TEXT NOT NULL DEFAULT 'contribution', date TEXT NOT NULL,
-      note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)''');
+    
+    
 
     for (final entry in history) {
       final walletId = (entry['wallet_id'] as num).toInt();

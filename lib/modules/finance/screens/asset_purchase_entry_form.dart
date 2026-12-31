@@ -474,9 +474,9 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
                         const SizedBox(height: 0),
                         Text(
                           appText(context, 'Consolidated', 'مجموعی بیلنس میں'),
-                          style: TextStyle(
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
                             fontSize: 12,
-                            color: Theme.of(context).hintColor,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

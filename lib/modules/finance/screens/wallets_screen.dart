@@ -1305,7 +1305,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                 onTap: () => _selectZeroAmountOnTap(
                                   isEditing ? currentController : openingController,
                                 ),
-                                decoration: _fieldDecoration(
+                                decoration: _baseFieldDecoration(
                                   isEditing ? 'Current Balance' : 'Opening Balance',
                                 ),
                                 validator: (value) {
@@ -1328,6 +1328,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                 borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
                                 onTap: saving ? null : _showWalletIconPicker,
                                 child: InputDecorator(
+                                  isEmpty: false,
                                   decoration: _fieldDecoration('Wallet Icon'),
                                   child: Row(children: [
                                     Icon(FinanceIconResolver.fromCodePoint(selectedIcon), size: 19,
@@ -1411,6 +1412,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
                           onTap: saving ? null : _showWalletCurrencyPicker,
                           child: InputDecorator(
+                            isEmpty: false,
                             decoration: _fieldDecoration('Currency'),
                             child: Row(children: [
                               Text(_walletCurrencyFlags[selectedCurrency] ?? '🌐',

@@ -1,4 +1,5 @@
 import 'package:my_finance/modules/vehicles/services/vehicle_service.dart';
+import 'package:my_finance/modules/properties/services/properties_service.dart';
 import 'package:my_finance/modules/staff/services/staff_service.dart';
 import 'package:my_finance/modules/stock/services/stock_service.dart';
 import 'package:my_finance/modules/finance/services/recurring_transaction_service.dart';
@@ -109,6 +110,30 @@ class RecycleBinService {
       final record = Map<String, dynamic>.from(
         jsonDecode(item['payload'].toString()) as Map,
       );
+      if (table.startsWith('properties_')) {
+        final relatedRaw = item['related_payload']?.toString() ?? '[]';
+        final related = (jsonDecode(relatedRaw) as List)
+            .whereType<Map>()
+            .map((entry) => Map<String, dynamic>.from(entry))
+            .toList();
+        final duplicate = await txn.query(table, columns: ['id'],
+          where: 'id = ?', whereArgs: [record['id']], limit: 1);
+        if (duplicate.isNotEmpty) throw Exception('This Properties record already exists.');
+        await txn.insert(table, record);
+        for (final snapshot in related) {
+          final child = Map<String, dynamic>.from(snapshot);
+          final childTable = child.remove('_related_table')?.toString();
+          if (childTable == null || !{
+            'properties_owner_links', 'properties_documents', 'properties_maintenance',
+            'properties_contracts', 'properties_rent_schedules', 'properties_rent_payments',
+          }.contains(childTable)) {
+            throw Exception('Unsupported Properties related record.');
+          }
+          await txn.insert(childTable, child);
+        }
+        await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
+        return;
+      }
       if (table == 'loan_parties') {
         await PartyService.restoreArchivedParty(txn, record);
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -484,7 +485,12 @@ class BackupRestoreService {
             .where((name) => name.toLowerCase().contains('path'))
             .toList();
         for (final columnName in pathColumns) {
-          final rows = await database.query(tableName, columns: [columnName]);
+          final quotedTable = _quoteSqlIdentifier(tableName);
+          final quotedColumn = _quoteSqlIdentifier(columnName);
+          final rows = await database.rawQuery(
+            'SELECT DISTINCT $quotedColumn FROM $quotedTable '
+            'WHERE $quotedColumn IS NOT NULL',
+          );
           for (final row in rows) {
             final rawPath = row[columnName]?.toString() ?? '';
             if (rawPath.isEmpty) continue;
@@ -494,11 +500,10 @@ class BackupRestoreService {
               currentRoots: currentRoots,
             );
             if (remapped == rawPath) continue;
-            await database.update(
-              tableName,
-              {columnName: remapped},
-              where: '${_quoteSqlIdentifier(columnName)} = ?',
-              whereArgs: [rawPath],
+            await database.rawUpdate(
+              'UPDATE $quotedTable SET $quotedColumn = ? '
+              'WHERE $quotedColumn = ?',
+              [remapped, rawPath],
             );
           }
         }
@@ -535,9 +540,10 @@ class BackupRestoreService {
             .where((name) => name.toLowerCase().contains('path'))
             .toList();
         for (final columnName in pathColumns) {
-          final rows = await database.query(
-            tableName,
-            columns: [columnName],
+          final quotedTable = _quoteSqlIdentifier(tableName);
+          final quotedColumn = _quoteSqlIdentifier(columnName);
+          final rows = await database.rawQuery(
+            'SELECT $quotedColumn FROM $quotedTable WHERE $quotedColumn IS NOT NULL',
           );
           for (final row in rows) {
             final rawPath = row[columnName]?.toString().trim() ?? '';
@@ -550,7 +556,7 @@ class BackupRestoreService {
                 normalizedPath == root || p.isWithin(root, normalizedPath));
             if (!isAppOwned) continue;
             if (!await File(normalizedPath).exists()) {
-              missing.add('$tableName.$columnName');
+              missing.add('$tableName.$columnName -> $normalizedPath');
               if (missing.length >= 20) break;
             }
           }
@@ -610,6 +616,15 @@ class BackupRestoreService {
       if (actualLength == null || actualLength != entry.value) {
         throw StateError(
           '$label restore verification failed for ${entry.key}.',
+        );
+      }
+      final sourceFile = File(p.join(source.path, entry.key));
+      final restoredFile = File(p.join(destination.path, entry.key));
+      final sourceHash = await sha256.bind(sourceFile.openRead()).first;
+      final restoredHash = await sha256.bind(restoredFile.openRead()).first;
+      if (sourceHash != restoredHash) {
+        throw StateError(
+          '$label restore verification checksum mismatch for ${entry.key}.',
         );
       }
     }

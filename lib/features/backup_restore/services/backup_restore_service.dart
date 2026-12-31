@@ -457,8 +457,8 @@ class BackupRestoreService {
   ) async {
     final actualPaths = <String>{};
     await for (final entity in root.list(recursive: true, followLinks: false)) {
-      if (entity is! File || p.basename(entity.path) == 'manifest.json') continue;
-      final relative = p.relative(entity.path, from: root.path).replaceAll('\\\\', '/');
+      if (entity is! File || entity.path == p.join(root.path, 'manifest.json')) continue;
+      final relative = p.relative(entity.path, from: root.path).replaceAll(p.separator, '/');
       actualPaths.add(relative);
     }
     if (actualPaths.length != expected.length ||

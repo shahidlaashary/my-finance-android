@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -3212,13 +3213,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ),
         ],
         _field(_notes, 'Notes', lines: 2),
-        if (_selectedAttachments.isNotEmpty) ..._selectedAttachments.asMap().entries.map((entry) => ListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.insert_drive_file_outlined),
-          title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis),
-          trailing: IconButton(icon: const Icon(Icons.close_rounded, size: 18),
-            onPressed: () => setState(() => _selectedAttachments.removeAt(entry.key))),
-        )),
+        LocalAttachmentPreviewGrid(
+          files: _selectedAttachments,
+          onRemoveFile: (index) => setState(() => _selectedAttachments.removeAt(index)),
+        ),
         ],
         ..._customFieldsForStage(_stageTwo ? 'Stage 2' : 'Stage 1'),
         const SizedBox(height: BottomSheet.fieldVerticalGap),

@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -8,7 +11,7 @@ import 'package:my_finance/modules/finance/models/budgets_model.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
-import 'package:my_finance/shared/widgets/attachment_section.dart';
+import 'package:my_finance/core/files/attachment_service.dart';
 
 /// Budget create form hosted inside the shared app bottom sheet.
 class BudgetEntryForm extends StatefulWidget {
@@ -21,6 +24,8 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
   final _key = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _amount = TextEditingController();
+  final _notes = TextEditingController();
+  final List<Map<String, String>> _pendingAttachments = [];
   List<String> _currencies = ['PKR'];
   List<String> _categories = [];
   String? _category;
@@ -29,13 +34,12 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
   DateTime _start = DateTime(DateTime.now().year, DateTime.now().month, 1);
   DateTime _end = DateTime(DateTime.now().year, DateTime.now().month + 1, 0);
   bool _loading = true, _saving = false;
-  int? _savedBudgetId;
 
   @override
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
   void _onAppDataChanged() { if (mounted) _load(preserveSelections: true); }
   @override
-  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _name.dispose(); _amount.dispose(); super.dispose(); }
+  void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _name.dispose(); _amount.dispose(); _notes.dispose(); super.dispose(); }
 
   Future<void> _load({bool preserveSelections = false}) async {
     final previousCategory = _category;
@@ -74,6 +78,31 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
     });
   }
 
+  Future<void> _addPendingAttachment(String path, String name) async {
+    if (!File(path).existsSync()) return;
+    if (mounted) setState(() => _pendingAttachments.add({'path': path, 'name': name}));
+  }
+
+  Future<void> _pickBudgetAttachment(String type) async {
+    if (type == 'camera' || type == 'gallery') {
+      final photo = await ImagePicker().pickImage(
+        source: type == 'camera' ? ImageSource.camera : ImageSource.gallery,
+        imageQuality: 85,
+      );
+      if (photo != null) await _addPendingAttachment(photo.path, photo.name);
+      return;
+    }
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+      allowMultiple: true,
+    );
+    if (result == null) return;
+    for (final file in result.files) {
+      if (file.path != null) await _addPendingAttachment(file.path!, file.name);
+    }
+  }
+
   Future<void> _save() async {
     if (!_key.currentState!.validate() || _end.isBefore(_start)) {
       if (_end.isBefore(_start)) _message('End date cannot be before start date.');
@@ -85,9 +114,26 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         name: _name.text.trim(), category: _category,
         limitAmount: double.parse(_amount.text), period: _period,
         startDate: _start, endDate: _end, currency: _currency,
-        createdAt: DateTime.now(),
+        notes: _notes.text.trim(), createdAt: DateTime.now(),
       ));
-      if (mounted) setState(() { _savedBudgetId = id; _saving = false; });
+      var failedAttachments = 0;
+      for (final attachment in _pendingAttachments) {
+        try {
+          await AttachmentService.addAttachment(
+            ownerType: 'budget',
+            ownerId: id,
+            sourcePath: attachment['path']!,
+            originalFileName: attachment['name'],
+          );
+        } catch (_) {
+          failedAttachments++;
+        }
+      }
+      if (!mounted) return;
+      if (failedAttachments > 0) {
+        _message('$failedAttachments attachment(s) could not be saved.');
+      }
+      Navigator.pop(context, true);
     } catch (e) {
       if (mounted) { _message('Error: $e'); setState(() => _saving = false); }
     }
@@ -161,18 +207,35 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             ),
           ),
         ]),
-        if (_savedBudgetId != null) ...[
-          const SizedBox(height: BottomSheet.fieldVerticalGap),
-          AttachmentSection(ownerType: 'budget', ownerId: _savedBudgetId!),
-          const SizedBox(height: BottomSheet.fieldVerticalGap),
-          FilledButton(onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: Text(appText(context, 'Done', 'مکمل'))),
-        ] else ...[
-          const SizedBox(height: 16),
-          FilledButton(onPressed: _saving ? null : _save,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Create Budget', 'بجٹ بنائیں'))),
-        ],
+        const SizedBox(height: BottomSheet.fieldVerticalGap),
+        TextFormField(
+          controller: _notes,
+          maxLines: 2,
+          decoration: _dec('Notes (optional)', Icons.notes_outlined).copyWith(
+            suffixIcon: PopupMenuButton<String>(
+              tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
+              icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
+              onSelected: _pickBudgetAttachment,
+              itemBuilder: (context) => [
+                PopupMenuItem(value: 'camera', child: Text(appText(context, 'Camera', 'کیمرہ'))),
+                PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
+                PopupMenuItem(value: 'pdf', child: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
+              ],
+            ),
+          ),
+        ),
+        if (_pendingAttachments.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              '${_pendingAttachments.length} attachment(s) selected',
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
+          ),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _saving ? null : _save,
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Create Budget', 'بجٹ بنائیں'))),
       ]),
     ));
   }

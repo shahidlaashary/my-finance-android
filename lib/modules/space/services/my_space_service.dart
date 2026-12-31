@@ -358,7 +358,10 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     return rows;
   }
 
-  Future<int> saveAgreement(Map<String, Object?> record) async {
+  Future<int> saveAgreement(
+    Map<String, Object?> record, {
+    bool notify = true,
+  }) async {
     const table = 'work_agreements';
     final db = await database;
     final now = DateTime.now().toIso8601String();
@@ -440,7 +443,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         }
         return newId;
       });
-      AppRefreshController.notifyChanged();
+      if (notify) AppRefreshController.notifyChanged();
       return newId;
     } else {
       await db.transaction((txn) async {
@@ -484,7 +487,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         }
         return id;
       });
-      AppRefreshController.notifyChanged();
+      if (notify) AppRefreshController.notifyChanged();
       return id;
     }
   }

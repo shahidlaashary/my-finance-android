@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -234,10 +235,10 @@ class _AssetLoanRepaymentEntryFormState extends State<AssetLoanRepaymentEntryFor
           OutlinedButton.icon(onPressed: () => _pickImage(ImageSource.gallery), icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'گیلری'))),
           OutlinedButton.icon(onPressed: _pickPdfs, icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(appText(context, 'PDF', 'PDF'))),
         ]),
-        if (_attachments.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          ..._attachments.asMap().entries.map((e) => ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(e.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis), trailing: IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _attachments.removeAt(e.key))))),
-        ],
+        LocalAttachmentPreviewGrid(
+          files: _attachments,
+          onRemoveFile: (index) => setState(() => _attachments.removeAt(index)),
+        ),
       ])))),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),

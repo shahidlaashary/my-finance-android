@@ -14,13 +14,14 @@ import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 class CategoryService {
   CategoryService._();
 
-  static const _incomeAdditionsVersionKey = 'income_category_additions_v1';
+  static const _incomeAdditionsVersionKey = 'income_category_additions_v2';
 
   static List<Map<String, dynamic>> _additionalIncomeCategories() => [
     {'name': 'ABC Digital', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'ASCAP', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Believe Music', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Broadcast Music Inc', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'Distrokid', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Euphoria Media', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'E-Commerce', 'icon': Icons.shopping_bag_outlined.codePoint},
     {'name': 'Crypto / Forex', 'icon': Icons.currency_exchange_outlined.codePoint},
@@ -32,6 +33,7 @@ class CategoryService {
     {'name': 'Onerpm', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Move In', 'icon': Icons.move_to_inbox_outlined.codePoint},
     {'name': 'Route Note', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'Royalties', 'icon': Icons.payments_outlined.codePoint},
     {'name': 'Stocks', 'icon': Icons.trending_up_outlined.codePoint},
     {'name': 'The Orchard Music', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Trading', 'icon': Icons.trending_up_outlined.codePoint},
@@ -115,7 +117,7 @@ class CategoryService {
       if (normalizedType == 'Income') {
         await db.insert(
           'app_settings',
-          {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '1'},
+          {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '2'},
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
@@ -139,7 +141,7 @@ class CategoryService {
             limit: 1,
           );
           if (versionRows.isEmpty ||
-              versionRows.first['setting_value']?.toString() != '1') {
+              versionRows.first['setting_value']?.toString() != '2') {
             final existingNames = categories
                 .map((item) => (item['name'] ?? '').toString().toLowerCase())
                 .toSet();

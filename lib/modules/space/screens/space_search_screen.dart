@@ -47,7 +47,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
   };
   static const _categories = [
     'All', 'Personal', 'Vehicle', 'Education', 'Property',
-    'Financial', 'Bills & Receipts', 'Business', 'Other',
+    'Financial', 'Bills & Receipts', 'Business', 'Book', 'Other',
   ];
   static const _documentStatusOptions = ['All', 'Favorites', 'Expiring Soon', 'Expired'];
 
@@ -90,6 +90,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         for (final document in documents) {
           final searchable = [
             document.title, document.documentNumber, document.category, document.notes,
+            ...document.categoryDetails.values,
             document.issueDate?.toIso8601String() ?? '',
             document.expiryDate?.toIso8601String() ?? '',
           ].join(' ');

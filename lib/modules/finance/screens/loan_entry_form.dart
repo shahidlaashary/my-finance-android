@@ -260,9 +260,12 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         child: Row(
           children: [
             Expanded(child: Text(appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں'))),
-            Switch(
-              value: _walletEnabled,
-              onChanged: (value) => setState(() => _walletEnabled = value),
+            Transform.scale(
+              scale: 0.8,
+              child: Switch(
+                value: _walletEnabled,
+                onChanged: (value) => setState(() => _walletEnabled = value),
+              ),
             ),
           ],
         ),

@@ -1239,6 +1239,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       minLines: 1,
                       decoration: _baseFieldDecoration(
                         isEditing ? 'Current Balance' : 'Opening Balance',
+                        icon: Icons.account_balance_wallet_outlined,
                       ),
                       validator: (value) {
                         final amount = double.tryParse(value?.trim() ?? '');

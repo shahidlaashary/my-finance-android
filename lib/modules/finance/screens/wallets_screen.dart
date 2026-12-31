@@ -1529,6 +1529,8 @@ class WalletManagementPage extends StatefulWidget {
 class _WalletManagementPageState extends State<WalletManagementPage> with SingleTickerProviderStateMixin {
   List<Map<String, dynamic>> _active = [];
   List<Map<String, dynamic>> _hidden = [];
+  List<Map<String, dynamic>> _archived = [];
+  Set<int> _hiddenWalletIds = {};
   bool _loading = true;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
@@ -1538,7 +1540,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 2, vsync: this);
+    _tabs = TabController(length: 3, vsync: this);
     AppRefreshController.revision.addListener(_onAppDataChanged);
     _load();
   }
@@ -1568,7 +1570,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     if (!mounted) return;
     if (showLoading) setState(() { _loading = true; _loadError = null; });
     try {
-      final all = List<Map<String, dynamic>>.from(await WalletService.getWallets());
+      final all = List<Map<String, dynamic>>.from(await WalletService.getWallets(includeArchived: true));
       final values = await WalletService.getWalletDisplaySettings();
       List<int> hidden = [], order = [];
       try { hidden = (jsonDecode(values['hidden_wallet_ids'] ?? '[]') as List).map((e)=>(e as num).toInt()).toList(); } catch (_) {}
@@ -1581,8 +1583,10 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       });
       if (!mounted) return;
       setState(() {
-        _active = all.where((w)=>!hidden.contains((w['id'] as num).toInt())).toList();
-        _hidden = all.where((w)=>hidden.contains((w['id'] as num).toInt())).toList();
+        _hiddenWalletIds = hidden.toSet();
+        _active = all.where((w)=>(w['is_archived'] as num? ?? 0).toInt() == 0 && !hidden.contains((w['id'] as num).toInt())).toList();
+        _hidden = all.where((w)=>(w['is_archived'] as num? ?? 0).toInt() == 0 && hidden.contains((w['id'] as num).toInt())).toList();
+        _archived = all.where((w)=>(w['is_archived'] as num? ?? 0).toInt() == 1).toList();
         _loading = false;
         _loadError = null;
       });
@@ -1600,9 +1604,25 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
 
   Future<void> _setWalletHidden(Map<String,dynamic> wallet, bool hidden) async {
     final id=(wallet['id'] as num).toInt();
-    final ids=_hidden.map((w)=>(w['id'] as num).toInt()).toList();
+    final values = await WalletService.getWalletDisplaySettings();
+    List<int> ids = [];
+    try { ids = (jsonDecode(values['hidden_wallet_ids'] ?? '[]') as List).map((e)=>(e as num).toInt()).toList(); } catch (_) {}
     if (hidden) { if(!ids.contains(id)) ids.add(id); } else { ids.remove(id); }
     await _saveIds('hidden_wallet_ids', ids);
+    await _load(showLoading: false);
+  }
+
+  Future<void> _setWalletArchived(Map<String,dynamic> wallet, bool archived) async {
+    final id = (wallet['id'] as num).toInt();
+    await WalletService.setWalletArchived(id, archived);
+    if (!archived) {
+      final values = await WalletService.getWalletDisplaySettings();
+      List<int> ids = [];
+      try { ids = (jsonDecode(values['hidden_wallet_ids'] ?? '[]') as List).map((e)=>(e as num).toInt()).toList(); } catch (_) {}
+      ids.remove(id);
+      await _saveIds('hidden_wallet_ids', ids);
+      _tabs.animateTo(0);
+    }
     await _load(showLoading: false);
   }
 
@@ -1627,7 +1647,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     catch(e) { if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString().replaceFirst('Exception: ','')))); }
   }
 
-  Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool isLast = false}) {
+  Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool archived = false, bool isLast = false}) {
     final icon=FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt());
     return Card(margin:EdgeInsets.only(top:2,bottom:isLast?4:2),child:ListTile(
       dense: true,
@@ -1655,6 +1675,12 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           visualDensity: VisualDensity.compact,
           onPressed: () => _setWalletHidden(w, !hidden),
           icon: Icon(hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+        ),
+        IconButton(
+          tooltip: archived ? 'Unarchive Wallet' : 'Archive Wallet',
+          visualDensity: VisualDensity.compact,
+          onPressed: () => _setWalletArchived(w, !archived),
+          icon: Icon(archived ? Icons.unarchive_outlined : Icons.archive_outlined),
         ),
       ]),
     ));
@@ -1699,6 +1725,19 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         .toList());
   }
 
+  Widget _archivedList() {
+    if (_archived.isEmpty) return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Center(child: Text(appText(context,'No archived wallets','کوئی آرکائیو والٹ موجود نہیں'))),
+    );
+    return ListView(padding: const EdgeInsets.only(top:8,bottom:16),
+      children: _archived.asMap().entries.map((entry) {
+        final wallet = entry.value;
+        final id = (wallet['id'] as num).toInt();
+        return _walletTile(wallet, hidden: _hiddenWalletIds.contains(id), archived: true, isLast: entry.key == _archived.length - 1);
+      }).toList());
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar:AppBar(
@@ -1713,6 +1752,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         tabs:[
           Tab(text:'Active Wallets (${_active.length})'),
           Tab(text:'Hidden Wallets (${_hidden.length})'),
+          Tab(text:'Archived (${_archived.length})'),
         ],
       ),
     ),
@@ -1724,6 +1764,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
               Text('${appText(context, 'Wallets could not be loaded:', 'والٹس لوڈ نہیں ہو سکے:')} $_loadError',textAlign:TextAlign.center),
               const SizedBox(height: BottomSheet.fieldVerticalGap),FilledButton(onPressed:_load,child:Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),
             ])))
-        : TabBarView(controller:_tabs,children:[_activeList(),_hiddenList()]),
+        : TabBarView(controller:_tabs,children:[_activeList(),_hiddenList(),_archivedList()]),
   );
 }

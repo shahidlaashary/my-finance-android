@@ -1013,18 +1013,26 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                         await widget.service.updateDocument(model);
                                         id = document.id!;
                                       }
-                                      final attachmentResult =
-                                          await AttachmentService.addAttachments(
-                                        ownerType: AttachmentOwnerTypes.document,
-                                        ownerId: id,
-                                        sources: selectedFiles,
-                                        notify: false,
-                                      );
+                                      var failedFiles = 0;
+                                      if (selectedFiles.isNotEmpty) {
+                                        try {
+                                          final attachmentResult =
+                                              await AttachmentService.addAttachments(
+                                            ownerType: AttachmentOwnerTypes.document,
+                                            ownerId: id,
+                                            sources: selectedFiles,
+                                            notify: false,
+                                          );
+                                          failedFiles = attachmentResult.failedCount;
+                                        } catch (_) {
+                                          failedFiles = selectedFiles.length;
+                                        }
+                                      }
                                       if (!context.mounted) return;
                                       Navigator.pop(context);
-                                      widget.onMessage(attachmentResult.failedCount == 0
+                                      widget.onMessage(failedFiles == 0
                                           ? (document == null ? 'Document saved successfully.' : 'Document updated successfully.')
-                                          : 'Document saved, but ${attachmentResult.failedCount} file(s) could not be attached.');
+                                          : 'Document saved, but $failedFiles file(s) could not be attached.');
                                     } catch (error) {
                                       widget.onMessage('Save error: $error');
                                     }

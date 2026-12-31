@@ -97,17 +97,4 @@ class WhatsAppMessageSettingsService {
     final key = selectedLanguage == 'ur' ? _urduMessageKey : _messageKey;
     await preferences.setString(key, message);
   }
-
-
-
-class BankPaymentAccountDetails {
-  const WhatsAppPaymentAccountDetails({
-    required this.type,
-    required this.bankName,
-    required this.accountNumber,
-  });
-
-  final String type;
-  final String bankName;
-  final String accountNumber;
 }

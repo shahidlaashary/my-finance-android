@@ -467,11 +467,13 @@ class _WalletsPageState extends State<WalletsPage> {
                     ],
                   ),
                 ),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeInOut,
-                  alignment: Alignment.topCenter,
-                  child: _walletsExpanded
+                SizedBox(
+                  width: double.infinity,
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeInOut,
+                    alignment: Alignment.topCenter,
+                    child: _walletsExpanded
                       ? wallets.isEmpty
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16),
@@ -625,6 +627,7 @@ class _WalletsPageState extends State<WalletsPage> {
                             },
                           )
                       : const SizedBox.shrink(),
+                  ),
                 ),
                   ],
                 ),

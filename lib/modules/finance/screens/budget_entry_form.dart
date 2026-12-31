@@ -197,22 +197,30 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(
-            child: TextFormField(
-              key: ValueKey(_start),
-              initialValue: DateFormat('dd MMM yyyy').format(_start),
-              readOnly: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
               onTap: () => _pickDate(true),
-              decoration: _dec('Start Date', Icons.calendar_month),
+              child: InputDecorator(
+                decoration: _dec('Start Date', Icons.calendar_today_outlined),
+                child: Text(
+                  DateFormat('dd MMM yyyy').format(_start),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
           Expanded(
-            child: TextFormField(
-              key: ValueKey(_end),
-              initialValue: DateFormat('dd MMM yyyy').format(_end),
-              readOnly: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
               onTap: () => _pickDate(false),
-              decoration: _dec('End Date', Icons.event),
+              child: InputDecorator(
+                decoration: _dec('End Date', Icons.event_outlined),
+                child: Text(
+                  DateFormat('dd MMM yyyy').format(_end),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
             ),
           ),
         ]),

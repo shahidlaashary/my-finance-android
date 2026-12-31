@@ -23,7 +23,7 @@ class _WhatsAppMessageSettingsScreenState
   bool _loading = true;
   bool _saving = false;
   String _accountType = BankQrSetupService.bankAccount;
-  String _paymentQrType = WhatsAppMessageSettingsService.raastP2pQr;
+  String _paymentQrType = BankQrSetupService.raastP2pQr;
   Uint8List? _paymentQrImage;
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -34,9 +34,9 @@ class _WhatsAppMessageSettingsScreenState
   }
 
   Future<void> _loadSettings() async {
-    final account = await WhatsAppMessageSettingsService.getAccountDetails();
-    final qrType = await WhatsAppMessageSettingsService.getPaymentQrType();
-    final qrImage = await WhatsAppMessageSettingsService.getPaymentQrImage();
+    final account = await BankQrSetupService.getAccountDetails();
+    final qrType = await BankQrSetupService.getPaymentQrType();
+    final qrImage = await BankQrSetupService.getPaymentQrImage();
     if (!mounted) return;
     _accountType = account.type;
     _bankNameController.text = account.bankName;
@@ -86,7 +86,7 @@ class _WhatsAppMessageSettingsScreenState
     final bankName = _bankNameController.text.trim();
     final accountNumber = _accountNumberController.text.trim();
     if (accountNumber.isEmpty ||
-        (_accountType == WhatsAppMessageSettingsService.bankAccount && bankName.isEmpty)) {
+        (_accountType == BankQrSetupService.bankAccount && bankName.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(appText(
           context,
@@ -99,12 +99,12 @@ class _WhatsAppMessageSettingsScreenState
 
     setState(() => _saving = true);
     try {
-      await WhatsAppMessageSettingsService.saveAccountDetails(
+      await BankQrSetupService.saveAccountDetails(
         type: _accountType,
         bankName: bankName,
         accountNumber: accountNumber,
       );
-      await WhatsAppMessageSettingsService.savePaymentQr(
+      await BankQrSetupService.savePaymentQr(
         type: _paymentQrType,
         imageBytes: _paymentQrImage,
       );
@@ -140,15 +140,15 @@ class _WhatsAppMessageSettingsScreenState
     final alignment = isUrdu ? TextAlign.right : TextAlign.left;
     final accountTypes = [
       DropdownMenuItem(
-        value: WhatsAppMessageSettingsService.bankAccount,
+        value: BankQrSetupService.bankAccount,
         child: Text(appText(context, 'Bank Account', 'بینک اکاؤنٹ')),
       ),
       const DropdownMenuItem(
-        value: WhatsAppMessageSettingsService.easypaisa,
+        value: BankQrSetupService.easypaisa,
         child: Text('Easypaisa'),
       ),
       const DropdownMenuItem(
-        value: WhatsAppMessageSettingsService.jazzCash,
+        value: BankQrSetupService.jazzCash,
         child: Text('JazzCash'),
       ),
     ];
@@ -192,7 +192,7 @@ class _WhatsAppMessageSettingsScreenState
                     if (value != null) setState(() => _accountType = value);
                   },
                 ),
-                if (_accountType == WhatsAppMessageSettingsService.bankAccount) ...[
+                if (_accountType == BankQrSetupService.bankAccount) ...[
                   const SizedBox(height: 10),
                   TextField(
                     controller: _bankNameController,
@@ -211,7 +211,7 @@ class _WhatsAppMessageSettingsScreenState
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.left,
                   decoration: InputDecoration(
-                    labelText: _accountType == WhatsAppMessageSettingsService.bankAccount
+                    labelText: _accountType == BankQrSetupService.bankAccount
                         ? appText(context, 'Account Number / IBAN', 'اکاؤنٹ نمبر / آئی بین')
                         : appText(context, 'Account Number', 'اکاؤنٹ نمبر'),
                     border: const OutlineInputBorder(),
@@ -233,11 +233,11 @@ class _WhatsAppMessageSettingsScreenState
                   ),
                   items: [
                     DropdownMenuItem(
-                      value: WhatsAppMessageSettingsService.raastP2pQr,
+                      value: BankQrSetupService.raastP2pQr,
                       child: const Text('Raast P2P'),
                     ),
                     DropdownMenuItem(
-                      value: WhatsAppMessageSettingsService.bankSpecificQr,
+                      value: BankQrSetupService.bankSpecificQr,
                       child: Text(appText(context, 'Bank-specific QR', 'بینک کا مخصوص کیو آر')),
                     ),
                   ],

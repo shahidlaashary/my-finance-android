@@ -84,8 +84,14 @@ class WalletService {
       for (final wallet in defaults) {
         final name = wallet['name']?.toString().trim() ?? '';
         final type = wallet['type']?.toString() ?? '';
+        final walletCurrency =
+            wallet['currency']?.toString().trim().toUpperCase() ??
+            normalizedCurrency;
         final iconCode = wallet['icon_code'];
-        if (name.isEmpty || type.isEmpty || iconCode is! int) {
+        if (name.isEmpty ||
+            type.isEmpty ||
+            walletCurrency.isEmpty ||
+            iconCode is! int) {
           throw ArgumentError('Default wallet data is incomplete.');
         }
         final existing = await txn.query(
@@ -100,7 +106,7 @@ class WalletService {
           'name': name,
           'type': type,
           'custom_type': null,
-          'currency': normalizedCurrency,
+          'currency': walletCurrency,
           'balance': 0.0,
           'opening_balance': 0.0,
           'account_no_iban': null,

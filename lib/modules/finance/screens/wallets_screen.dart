@@ -1538,6 +1538,10 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   String? _loadError;
+  bool _showEditAction = true;
+  bool _showDeleteAction = true;
+  bool _showHideAction = true;
+  bool _showArchiveAction = true;
   late final TabController _tabs;
 
   @override
@@ -1545,7 +1549,88 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     super.initState();
     _tabs = TabController(length: 3, vsync: this);
     AppRefreshController.revision.addListener(_onAppDataChanged);
+    _loadActionSettings();
     _load();
+  }
+
+  Future<void> _loadActionSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _showEditAction = prefs.getBool('manage_wallets_show_edit') ?? true;
+      _showDeleteAction = prefs.getBool('manage_wallets_show_delete') ?? true;
+      _showHideAction = prefs.getBool('manage_wallets_show_hide') ?? true;
+      _showArchiveAction = prefs.getBool('manage_wallets_show_archive') ?? true;
+    });
+  }
+
+  Future<void> _showActionControls() async {
+    var showEdit = _showEditAction;
+    var showDelete = _showDeleteAction;
+    var showHide = _showHideAction;
+    var showArchive = _showArchiveAction;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(appText(context, 'Wallet Actions', 'والٹ کے ایکشنز')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(appText(context, 'Edit', 'ترمیم')),
+                value: showEdit,
+                onChanged: (value) => setDialogState(() => showEdit = value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(appText(context, 'Delete', 'حذف')),
+                value: showDelete,
+                onChanged: (value) => setDialogState(() => showDelete = value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(appText(context, 'Hide', 'پوشیدہ کریں')),
+                value: showHide,
+                onChanged: (value) => setDialogState(() => showHide = value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(appText(context, 'Archive', 'آرکائیو')),
+                value: showArchive,
+                onChanged: (value) => setDialogState(() => showArchive = value),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(appText(context, 'Save', 'محفوظ کریں')),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (saved != true || !mounted) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('manage_wallets_show_edit', showEdit);
+    await prefs.setBool('manage_wallets_show_delete', showDelete);
+    await prefs.setBool('manage_wallets_show_hide', showHide);
+    await prefs.setBool('manage_wallets_show_archive', showArchive);
+    if (!mounted) return;
+    setState(() {
+      _showEditAction = showEdit;
+      _showDeleteAction = showDelete;
+      _showHideAction = showHide;
+      _showArchiveAction = showArchive;
+    });
   }
 
   void _onAppDataChanged() { if (mounted) _refreshInBackground(); }
@@ -1668,30 +1753,34 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         ],
       ),
       trailing: Row(mainAxisSize:MainAxisSize.min,children:[
-        IconButton(
-          tooltip: appText(context, 'Edit Wallet', 'والٹ میں ترمیم کریں'),
-          visualDensity: VisualDensity.compact,
-          onPressed: () => _edit(w),
-          icon: const Icon(Icons.edit_outlined),
-        ),
-        IconButton(
-          tooltip: appText(context, 'Delete Wallet', 'والٹ حذف کریں'),
-          visualDensity: VisualDensity.compact,
-          onPressed: () => _delete(w),
-          icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-        ),
-        IconButton(
-          tooltip: hidden ? 'Unhide Wallet' : 'Hide Wallet',
-          visualDensity: VisualDensity.compact,
-          onPressed: () => _setWalletHidden(w, !hidden),
-          icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-        ),
-        IconButton(
-          tooltip: archived ? 'Unarchive Wallet' : 'Archive Wallet',
-          visualDensity: VisualDensity.compact,
-          onPressed: () => _setWalletArchived(w, !archived),
-          icon: Icon(archived ? Icons.unarchive_outlined : Icons.archive_outlined),
-        ),
+        if (_showEditAction)
+          IconButton(
+            tooltip: appText(context, 'Edit Wallet', 'والٹ میں ترمیم کریں'),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _edit(w),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        if (_showDeleteAction)
+          IconButton(
+            tooltip: appText(context, 'Delete Wallet', 'والٹ حذف کریں'),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _delete(w),
+            icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+          ),
+        if (_showHideAction)
+          IconButton(
+            tooltip: hidden ? 'Unhide Wallet' : 'Hide Wallet',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _setWalletHidden(w, !hidden),
+            icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+          ),
+        if (_showArchiveAction)
+          IconButton(
+            tooltip: archived ? 'Unarchive Wallet' : 'Archive Wallet',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _setWalletArchived(w, !archived),
+            icon: Icon(archived ? Icons.unarchive_outlined : Icons.archive_outlined),
+          ),
       ]),
     ));
   }
@@ -1760,6 +1849,13 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       title:Text(appText(context,'Manage Wallets','والٹس کا انتظام')),
       backgroundColor:Theme.of(context).colorScheme.surface,
       foregroundColor:Theme.of(context).colorScheme.onSurface,
+      actions: [
+        IconButton(
+          tooltip: appText(context, 'Wallet action controls', 'والٹ ایکشنز کی ترتیبات'),
+          onPressed: _showActionControls,
+          icon: const Icon(Icons.tune_rounded),
+        ),
+      ],
       bottom:TabBar(
         controller:_tabs,
         labelColor:Theme.of(context).colorScheme.primary,

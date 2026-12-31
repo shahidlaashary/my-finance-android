@@ -64,59 +64,15 @@ class AssetsService {
   }
 
   Future<void> _createTables(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS assets (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        category TEXT NOT NULL DEFAULT 'Other',
-        purchase_price REAL NOT NULL,
-        current_value REAL NOT NULL,
-        purchase_date TEXT NOT NULL,
-        wallet_id INTEGER NOT NULL,
-        payment_type TEXT NOT NULL DEFAULT 'Wallet',
-        party_id INTEGER,
-        currency TEXT NOT NULL DEFAULT 'PKR',
-        linked_loan_id INTEGER,
-        description TEXT NOT NULL DEFAULT '',
-        notes TEXT NOT NULL DEFAULT '',
-        is_sold INTEGER NOT NULL DEFAULT 0,
-        include_in_consolidated_balance INTEGER NOT NULL DEFAULT 0,
-        sale_date TEXT,
-        sale_price REAL,
-        sale_wallet_id INTEGER,
-        sale_wallet_amount REAL,
-        sale_wallet_currency TEXT NOT NULL DEFAULT 'PKR',
-        sale_exchange_rate REAL NOT NULL DEFAULT 1,
-        sale_is_manual_rate INTEGER NOT NULL DEFAULT 0,
-        sale_rate_source TEXT NOT NULL DEFAULT 'Unknown',
-        sale_base_currency_at_time TEXT,
-        sale_base_exchange_rate REAL,
-        sale_base_converted_amount REAL,
-        sale_base_rate_source TEXT,
-        purchase_base_currency_at_time TEXT,
-        purchase_base_exchange_rate REAL,
-        purchase_base_converted_amount REAL,
-        purchase_base_rate_source TEXT,
-        sale_payment_type TEXT NOT NULL DEFAULT 'Wallet',
-        sale_party_id INTEGER,
-        sale_linked_loan_id INTEGER,
-        created_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE INDEX IF NOT EXISTS idx_assets_account
-      ON assets(wallet_id)
-    ''');
-    await db.execute('''
-      CREATE INDEX IF NOT EXISTS idx_assets_sold
-      ON assets(is_sold)
-    ''');
+    
+    
+    
   }
   Future<void> _ensureTables(Database db) async {
     await _createTables(db);
     // Asset ke linked loans LoansService manage karta hai; uska schema bhi wahi initialize kare.
     await LoansService.ensureTables(db);
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_assets_linked_loan ON assets(linked_loan_id, sale_linked_loan_id)');
+    
   }
   Future<Map<String, dynamic>> _getWallet(
     Transaction txn,
@@ -1092,12 +1048,7 @@ class AssetsService {
     required Map<String, dynamic> record,
     String? relatedPayload,
   }) async {
-        await txn.execute('''CREATE TABLE IF NOT EXISTS assets (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
-          category TEXT NOT NULL DEFAULT 'Other', purchase_price REAL NOT NULL,
-          current_value REAL NOT NULL, purchase_date TEXT NOT NULL, wallet_id INTEGER NOT NULL,
-          description TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', is_sold INTEGER NOT NULL DEFAULT 0,
-          sale_date TEXT, sale_price REAL, sale_wallet_id INTEGER, created_at TEXT NOT NULL)''');
+        
         final isLoanPurchase =
             (record['payment_type']?.toString().toLowerCase() ?? 'wallet') == 'loan';
         final isLoanSale = (record['is_sold'] as num?)?.toInt() == 1 &&

@@ -1008,9 +1008,9 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                     try {
                                       int id;
                                       if (document == null) {
-                                        id = await widget.service.addDocument(model);
+                                        id = await widget.service.addDocument(model, notify: false);
                                       } else {
-                                        await widget.service.updateDocument(model);
+                                        await widget.service.updateDocument(model, notify: false);
                                         id = document.id!;
                                       }
                                       var failedFiles = 0;
@@ -1029,6 +1029,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                         }
                                       }
                                       if (!context.mounted) return;
+                                      AppRefreshController.notifyChanged();
                                       Navigator.pop(context);
                                       widget.onMessage(failedFiles == 0
                                           ? (document == null ? 'Document saved successfully.' : 'Document updated successfully.')

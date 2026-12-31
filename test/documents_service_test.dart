@@ -92,6 +92,35 @@ void main() {
     expect(favorites.single.title, 'Favorite Doc');
   });
 
+  test('filters expiring and expired Book documents in the database query', () async {
+    final today = DateTime.now();
+    final startOfToday = DateTime(today.year, today.month, today.day);
+
+    await service.addDocument(document(
+      title: 'Book expiring soon',
+      category: 'Book',
+      expiryDate: startOfToday.add(const Duration(days: 10)),
+    ));
+    await service.addDocument(document(
+      title: 'Expired document',
+      expiryDate: startOfToday.subtract(const Duration(days: 1)),
+    ));
+    await service.addDocument(document(
+      title: 'Far future document',
+      expiryDate: startOfToday.add(const Duration(days: 45)),
+    ));
+    await service.addDocument(document(title: 'No expiry document'));
+
+    final expiring = await service.getDocuments(filter: 'Expiring Soon');
+    expect(expiring.map((item) => item.title), ['Book expiring soon']);
+
+    final expired = await service.getDocuments(filter: 'Expired');
+    expect(expired.map((item) => item.title), ['Expired document']);
+
+    final books = await service.getDocuments(category: 'Book');
+    expect(books.map((item) => item.title), ['Book expiring soon']);
+  });
+
   test('rejects updates without an ID and reports missing records', () async {
     await expectLater(service.updateDocument(document()), throwsArgumentError);
     await expectLater(

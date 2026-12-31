@@ -225,61 +225,58 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   ]),
                   SizedBox(height: BottomSheet.fieldVerticalGap),
                   Row(children: [
-                    Expanded(child: InkWell(
-                      borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                      onTap: () async {
-                        final v = await showDatePicker(context: context, initialDate: startDate, firstDate: DateTime(2000), lastDate: DateTime(2100));
-                        if (v != null) setSheetState(() { startDate = v; if (endDate.isBefore(startDate)) endDate = startDate; });
-                      },
-                      child: Container(
-                        height: BottomSheet.fieldHeight,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Theme.of(context).colorScheme.outline, width: 1),
-                          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                        onTap: () async {
+                          final v = await showDatePicker(
+                            context: context,
+                            initialDate: startDate,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2100),
+                          );
+                          if (v != null) {
+                            setSheetState(() {
+                              startDate = v;
+                              if (endDate.isBefore(startDate)) endDate = startDate;
+                            });
+                          }
+                        },
+                        child: InputDecorator(
+                          decoration: decoration('Start Date', Icons.calendar_month_outlined),
+                          child: Text(
+                            DateFormat('dd MMM yyyy').format(startDate),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
                         ),
-                        child: Row(children: [
-                          Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary, size: 18),
-                          SizedBox(width: 8),
-                          Expanded(child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(appText(context, "Start Date", "آغاز کی تاریخ"), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                              Text(DateFormat('dd MMM yyyy').format(startDate), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.primary)),
-                            ],
-                          )),
-                        ]),
                       ),
-                    )),
+                    ),
                     SizedBox(width: BottomSheet.fieldHorizontalGap),
-                    Expanded(child: InkWell(
-                      borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                      onTap: () async {
-                        final v = await showDatePicker(context: context, initialDate: endDate, firstDate: startDate, lastDate: DateTime(2100));
-                        if (v != null) setSheetState(() => endDate = v);
-                      },
-                      child: Container(
-                        height: BottomSheet.fieldHeight,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Theme.of(context).colorScheme.outline, width: 1),
-                          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                        onTap: () async {
+                          final v = await showDatePicker(
+                            context: context,
+                            initialDate: endDate,
+                            firstDate: startDate,
+                            lastDate: DateTime(2100),
+                          );
+                          if (v != null) setSheetState(() => endDate = v);
+                        },
+                        child: InputDecorator(
+                          decoration: decoration('End Date', Icons.event_outlined),
+                          child: Text(
+                            DateFormat('dd MMM yyyy').format(endDate),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
                         ),
-                        child: Row(children: [
-                          Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 18),
-                          SizedBox(width: 8),
-                          Expanded(child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(appText(context, "End Date", "اختتامی تاریخ"), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                              Text(DateFormat('dd MMM yyyy').format(endDate), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.primary)),
-                            ],
-                          )),
-                        ]),
                       ),
-                    )),
+                    ),
                   ]),
                   const SizedBox(height: BottomSheet.fieldVerticalGap),
                   TextFormField(

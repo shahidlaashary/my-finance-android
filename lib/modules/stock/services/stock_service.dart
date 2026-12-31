@@ -54,17 +54,9 @@ class StockService {
   /// Stock ke tables aur movement lookup index ensure karta hai.
   static Future<void> _ensureTables() async {
     final db=DatabaseManager.instance.database;
-    await db.execute('''CREATE TABLE IF NOT EXISTS stock_items(
-      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sku TEXT NOT NULL DEFAULT '',
-      category TEXT NOT NULL DEFAULT 'General', unit TEXT NOT NULL DEFAULT 'pcs',
-      quantity REAL NOT NULL DEFAULT 0, low_stock_at REAL NOT NULL DEFAULT 0,
-      purchase_price REAL NOT NULL DEFAULT 0, sale_price REAL NOT NULL DEFAULT 0,
-      notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)''');
-    await db.execute('''CREATE TABLE IF NOT EXISTS stock_movements(
-      id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, type TEXT NOT NULL,
-      quantity REAL NOT NULL, unit_price REAL NOT NULL DEFAULT 0, movement_date TEXT NOT NULL,
-      note TEXT NOT NULL DEFAULT '', FOREIGN KEY(item_id) REFERENCES stock_items(id))''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_stock_movements_item ON stock_movements(item_id, movement_date DESC)');
+    
+    
+    
   }
   /// Tamam stock items ko naam ke mutabiq load karta hai.
   static Future<List<StockItem>> getItems() async {

@@ -108,7 +108,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     final result = await WalletService.getWallets();
     final categories = isTransfer
         ? <Map<String, dynamic>>[]
-        : await CategoryService.getCategoryMaps('Income');
+        : await CategoryService.getActiveCategoryMaps('Income');
     final rates = await CurrencyService.getExchangeRates();
     final pairs = await CurrencyService.getManualCurrencyPairs();
     final currencySet = <String>{

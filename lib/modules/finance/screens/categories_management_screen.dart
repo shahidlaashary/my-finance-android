@@ -368,14 +368,21 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: Text(
-                                      category['name'] as String,
+                                    child: Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: category['name'] as String,
+                                            style: TextStyle(fontWeight: FontWeight.w600),
+                                          ),
+                                          TextSpan(
+                                            text: ' (' + ((category['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive') + ')',
+                                          ),
+                                        ],
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        color: Theme.of(context).colorScheme.onSurface,
-                                      ),
+                                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                     ),
                                   ),
                                   SizedBox(

@@ -219,7 +219,6 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
         document: document,
         categories: _categories,
         service: _service,
-        onSaved: _loadDocuments,
         onMessage: _message,
       ),
     );
@@ -622,14 +621,12 @@ class _DocumentFormSheet extends StatefulWidget {
     required this.document,
     required this.categories,
     required this.service,
-    required this.onSaved,
     required this.onMessage,
   });
 
   final SpaceDocumentModel? document;
   final List<String> categories;
   final DocumentsService service;
-  final Future<void> Function() onSaved;
   final ValueChanged<String> onMessage;
 
   @override
@@ -1016,25 +1013,18 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                                         await widget.service.updateDocument(model);
                                         id = document.id!;
                                       }
-                                      var failedFiles = 0;
-                                      for (final file in selectedFiles) {
-                                        try {
-                                          await AttachmentService.addAttachment(
-                                            ownerType: AttachmentOwnerTypes.document,
-                                            ownerId: id,
-                                            sourcePath: file['path']!,
-                                            originalFileName: file['name'],
-                                          );
-                                        } catch (_) {
-                                          failedFiles++;
-                                        }
-                                      }
+                                      final attachmentResult =
+                                          await AttachmentService.addAttachments(
+                                        ownerType: AttachmentOwnerTypes.document,
+                                        ownerId: id,
+                                        sources: selectedFiles,
+                                        notify: false,
+                                      );
                                       if (!context.mounted) return;
                                       Navigator.pop(context);
-                                      await widget.onSaved();
-                                      widget.onMessage(failedFiles == 0
+                                      widget.onMessage(attachmentResult.failedCount == 0
                                           ? (document == null ? 'Document saved successfully.' : 'Document updated successfully.')
-                                          : 'Document saved, but $failedFiles file(s) could not be attached.');
+                                          : 'Document saved, but ${attachmentResult.failedCount} file(s) could not be attached.');
                                     } catch (error) {
                                       widget.onMessage('Save error: $error');
                                     }

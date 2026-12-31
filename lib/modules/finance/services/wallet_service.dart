@@ -7,7 +7,6 @@ import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/finance/services/recurring_transaction_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
-import 'package:my_finance/modules/committee/services/committee_service.dart';
 import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 
 /// Wallet data operations manage karta hai aur application ka shared

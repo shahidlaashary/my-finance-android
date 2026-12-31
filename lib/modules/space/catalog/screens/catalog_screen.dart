@@ -1,10 +1,5 @@
-import 'dart:convert';
-import 'dart:io';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_identifier_controls_screen.dart';
@@ -23,14 +18,12 @@ import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
-import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/space/catalog/widgets/royalty_forms.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
-import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 

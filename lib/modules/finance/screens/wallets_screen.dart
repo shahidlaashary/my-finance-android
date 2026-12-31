@@ -1182,36 +1182,36 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                 SizedBox(width: BottomSheet.fieldHorizontalGap),
                 Expanded(
                   flex: 3,
-                  child: SizedBox(
-                    height: BottomSheet.fieldHeight,
-                    child: DropdownButtonFormField<String>(
-                      value: selectedType,
-                      isExpanded: true,
-                      decoration: _fieldDecoration('Wallet Type'),
-                      items: walletTypes.map((type) => DropdownMenuItem<String>(
-                        value: type,
-                        child: Row(children: [
-                          Icon(
-                            _walletTypeIcons[type] ?? Icons.wallet_outlined,
-                            size: 18,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(width: 7),
-                          Expanded(
-                            child: Text(
-                              type,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ]),
-                      )).toList(),
-                      onChanged: saving
-                          ? null
-                          : (type) {
-                              if (type != null) setState(() => selectedType = type);
-                            },
+                  child: DropdownButtonFormField<String>(
+                    value: selectedType,
+                    isExpanded: true,
+                    decoration: _fieldDecoration(
+                      'Wallet Type',
+                      icon: Icons.account_balance_wallet_outlined,
                     ),
+                    items: walletTypes.map((type) => DropdownMenuItem<String>(
+                      value: type,
+                      child: Row(children: [
+                        Icon(
+                          _walletTypeIcons[type] ?? Icons.wallet_outlined,
+                          size: 18,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(
+                            type,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ]),
+                    )).toList(),
+                    onChanged: saving
+                        ? null
+                        : (type) {
+                            if (type != null) setState(() => selectedType = type);
+                          },
                   ),
                 ),
               ],
@@ -1253,24 +1253,30 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                 SizedBox(width: BottomSheet.fieldHorizontalGap),
                 Expanded(
                   flex: 3,
-                  child: SizedBox(
-                    height: BottomSheet.fieldHeight,
-                    child: InkWell(
-                      key: _walletIconPickerKey,
-                      borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                      onTap: saving ? null : _showWalletIconPicker,
-                      child: InputDecorator(
-                        isEmpty: false,
-                        decoration: _fieldDecoration('Wallet Icon'),
-                        child: Row(children: [
-                          Icon(
-                            FinanceIconResolver.fromCodePoint(selectedIcon),
-                            size: 19,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const Spacer(),
-                          const Icon(Icons.arrow_drop_down_rounded, size: 21),
-                        ]),
+                  child: InkWell(
+                    key: _walletIconPickerKey,
+                    borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                    onTap: saving ? null : _showWalletIconPicker,
+                    child: InputDecorator(
+                      isEmpty: false,
+                      decoration: _fieldDecoration(
+                        'Wallet Icon',
+                        icon: Icons.widgets_outlined,
+                      ),
+                      child: SizedBox(
+                        height: BottomSheet.fieldHeight - 2 * BottomSheet.fieldContentPadding.vertical,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Icon(
+                              FinanceIconResolver.fromCodePoint(selectedIcon),
+                              size: 19,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const Spacer(),
+                            const Icon(Icons.arrow_drop_down_rounded, size: 21),
+                          ],
+                        ),
                       ),
                     ),
                   ),

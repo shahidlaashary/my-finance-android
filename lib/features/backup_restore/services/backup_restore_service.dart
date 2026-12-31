@@ -273,7 +273,6 @@ class BackupRestoreService {
         }
         await _copyDirectory(managedMediaSource, managedMediaDestination);
 
-        await MySpaceService.instance.restoreFromFullBackup(staging);
 
         // Verify the restored databases and every backed-up file tree before
         // deleting the rollback copies. A mismatch fails restore and triggers
@@ -306,6 +305,10 @@ class BackupRestoreService {
           managedMediaSource, managedMediaDestination,
           label: 'Managed media',
         );
+
+        // Restore Workspace last: its own staged replacement verifies and
+        // rolls back atomically, after all other restore checks have passed.
+        await MySpaceService.instance.restoreFromFullBackup(staging);
 
         // Cleanup is best-effort only: a cleanup failure must never roll back
         // already-restored Workspace data after its own atomic replacement.

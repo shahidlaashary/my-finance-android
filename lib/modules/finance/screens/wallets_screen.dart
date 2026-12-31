@@ -1598,29 +1598,84 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(appText(context, 'Edit', 'ترمیم')),
-                value: showEdit,
-                onChanged: (value) => setDialogState(() => showEdit = value),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      appText(context, 'Edit', 'ترمیم'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  Switch.adaptive(
+                    value: showEdit,
+                    activeTrackColor: Theme.of(context).colorScheme.primary,
+                    onChanged: (value) => setDialogState(() => showEdit = value),
+                  ),
+                ],
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(appText(context, 'Delete', 'حذف')),
-                value: showDelete,
-                onChanged: (value) => setDialogState(() => showDelete = value),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      appText(context, 'Delete', 'حذف'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  Switch.adaptive(
+                    value: showDelete,
+                    activeTrackColor: Theme.of(context).colorScheme.primary,
+                    onChanged: (value) => setDialogState(() => showDelete = value),
+                  ),
+                ],
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(appText(context, 'Hide', 'پوشیدہ کریں')),
-                value: showHide,
-                onChanged: (value) => setDialogState(() => showHide = value),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      appText(context, 'Hide', 'پوشیدہ کریں'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  Switch.adaptive(
+                    value: showHide,
+                    activeTrackColor: Theme.of(context).colorScheme.primary,
+                    onChanged: (value) => setDialogState(() => showHide = value),
+                  ),
+                ],
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(appText(context, 'Archive', 'آرکائیو')),
-                value: showArchive,
-                onChanged: (value) => setDialogState(() => showArchive = value),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      appText(context, 'Archive', 'آرکائیو'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  Switch.adaptive(
+                    value: showArchive,
+                    activeTrackColor: Theme.of(context).colorScheme.primary,
+                    onChanged: (value) => setDialogState(() => showArchive = value),
+                  ),
+                ],
               ),
             ],
           ),

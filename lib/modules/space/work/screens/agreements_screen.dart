@@ -89,7 +89,8 @@ class AgreementsScreenState extends State<AgreementsScreen> {
 
   Future<void> _openForm([Map<String, Object?>? record]) async {
     await showAgreementFormSheet(context, record: record);
-    // saveAgreement publishes the data refresh after each persisted stage.
+    if (!mounted) return;
+    refreshAgreements();
   }
 
 
@@ -2508,7 +2509,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ...vendorSnapshot,
         'e_stamp_id': _isEStampFormat ? _stampId : null,
         'barcode_value': _isEStampFormat ? _stampBarcodeValue : null,
-      });
+      }, notify: false);
 
       int? savedId;
       for (var attempt = 0; attempt < 8; attempt++) {

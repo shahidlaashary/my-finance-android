@@ -267,7 +267,7 @@ class _WhatsAppMessageSettingsScreenState
                     ],
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   appText(
                     context,

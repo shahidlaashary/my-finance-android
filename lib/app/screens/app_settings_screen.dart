@@ -651,15 +651,26 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
                       customBorder: const CircleBorder(),
                       child: Stack(
                         children: [
-                          CircleAvatar(
-                            radius: 25,
-                            backgroundColor: colors.primaryContainer,
-                            backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
-                            child: hasPhoto ? null : Icon(
-                              Icons.person_rounded,
-                              size: 27,
-                              color: colors.primary,
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: colors.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
                             ),
+                            clipBehavior: Clip.antiAlias,
+                            child: hasPhoto
+                                ? Image.file(
+                                    File(photoPath),
+                                    fit: BoxFit.cover,
+                                    width: 42,
+                                    height: 42,
+                                  )
+                                : Icon(
+                                    Icons.person_rounded,
+                                    size: 22,
+                                    color: colors.primary,
+                                  ),
                           ),
                           Positioned(
                             right: 0,

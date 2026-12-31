@@ -201,7 +201,10 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
               borderRadius: BorderRadius.circular(12),
               onTap: () => _pickDate(true),
               child: InputDecorator(
-                decoration: _dec('Start Date', Icons.calendar_today_outlined),
+                isEmpty: false,
+                decoration: _dec('Start Date', Icons.calendar_today_outlined).copyWith(
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                ),
                 child: Text(
                   DateFormat('dd MMM yyyy').format(_start),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -215,7 +218,10 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
               borderRadius: BorderRadius.circular(12),
               onTap: () => _pickDate(false),
               child: InputDecorator(
-                decoration: _dec('End Date', Icons.event_outlined),
+                isEmpty: false,
+                decoration: _dec('End Date', Icons.event_outlined).copyWith(
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                ),
                 child: Text(
                   DateFormat('dd MMM yyyy').format(_end),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),

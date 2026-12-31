@@ -1710,11 +1710,11 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           w,
           hidden:false,
           isLast:index==_active.length-1,
-          leading:Row(mainAxisSize:MainAxisSize.min,children:[
-            ReorderableDragStartListener(index:index,child:Icon(Icons.reorder_rounded,color:Theme.of(context).hintColor,size:18)),
-            const SizedBox(width:8),
-            Icon(FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt()),color:Theme.of(context).colorScheme.primary,size:21),
-          ]),
+          leading:SizedBox(width:40,child:Row(mainAxisSize:MainAxisSize.min,children:[
+            ReorderableDragStartListener(index:index,child:Icon(Icons.reorder_rounded,color:Theme.of(context).hintColor,size:16)),
+            const SizedBox(width:4),
+            Icon(FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt()),color:Theme.of(context).colorScheme.primary,size:20),
+          ])),
         ));
       },
     );

@@ -157,14 +157,6 @@ void main() {
     final id = await wallet('USD', 'USD', 100);
     await setRate('USD', 280);
     final db = DatabaseManager.instance.database;
-    await db.execute('''
-      CREATE TABLE committee_entries (
-        id INTEGER PRIMARY KEY,
-        wallet_id INTEGER NOT NULL,
-        wallet_amount REAL NOT NULL,
-        wallet_currency TEXT NOT NULL
-      )
-    ''');
     await db.insert('transactions', {
       'type': 'Transfer',
       'amount': 20.0,
@@ -179,10 +171,16 @@ void main() {
       'created_at': DateTime(2026, 11, 1).toIso8601String(),
     });
     await db.insert('committee_entries', {
-      'id': 1,
-      'wallet_id': id,
+      'committee_id': 1,
+      'member_id': 1,
+      'entry_type': 'Contribution',
+      'amount': 20.0,
       'wallet_amount': 20.0,
+      'committee_currency': 'USD',
       'wallet_currency': 'USD',
+      'wallet_id': id,
+      'entry_date': DateTime(2026, 11, 1).toIso8601String(),
+      'created_at': DateTime(2026, 11, 1).toIso8601String(),
     });
 
     await FinanceDB.instance.updateWallet(

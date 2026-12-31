@@ -24,7 +24,7 @@ class BackupRestoreService {
 
   static final instance = BackupRestoreService._();
 
-  static const _backupFormatVersion = 1;
+  static const _backupFormatVersion = 2;
   static const _databaseFileName = 'finance.db';
   static const _aiMusicDatabaseFileName = AiMusicDatabaseManager.databaseName;
 
@@ -79,10 +79,17 @@ class BackupRestoreService {
 
       await MySpaceService.instance.copyIntoFullBackup(work);
 
+      final workspaceRoot = await MySpaceService.instance.spaceDirectory;
       final manifest = {
         'format': 'my_finance_full_backup',
         'format_version': _backupFormatVersion,
         'created_at': DateTime.now().toIso8601String(),
+        'storage_roots': {
+          'documents': documents.absolute.path,
+          'support': support.absolute.path,
+          'managed_media': managedMedia.absolute.path,
+          'workspace': workspaceRoot.absolute.path,
+        },
         'contents': [
           _databaseFileName, _aiMusicDatabaseFileName,
           'workspace', 'managed_media', 'app_documents', 'app_support', 'preferences.json',
@@ -194,6 +201,18 @@ class BackupRestoreService {
       if (savedPreferences is! Map) {
         throw const FormatException('Backup preferences are invalid.');
       }
+      final savedRootsValue = manifest['storage_roots'];
+      if (savedRootsValue is! Map) {
+        throw const FormatException('Backup storage paths are missing.');
+      }
+      final savedRoots = <String, String>{};
+      for (final key in const ['documents', 'support', 'managed_media', 'workspace']) {
+        final value = savedRootsValue[key]?.toString().trim() ?? '';
+        if (value.isEmpty || !p.isAbsolute(value)) {
+          throw FormatException('Backup storage path is invalid: $key.');
+        }
+        savedRoots[key] = p.normalize(value);
+      }
 
       final databaseDirectory = Directory(await getDatabasesPath());
       await databaseDirectory.create(recursive: true);
@@ -210,6 +229,12 @@ class BackupRestoreService {
       final previousSupportData = Directory(p.join(staging.path, 'support_restore_previous'));
       final previousPreferences = await _readPreferences();
       final managedMediaDestination = await StorageManager().rootDirectory;
+      final currentRoots = <String, String>{
+        'documents': p.normalize(documents.absolute.path),
+        'support': p.normalize(support.absolute.path),
+        'managed_media': p.normalize(managedMediaDestination.absolute.path),
+        'workspace': p.normalize(p.join(documents.path, 'workspace')),
+      };
       final previousManagedMedia = Directory('${managedMediaDestination.path}_restore_previous');
 
       await FinanceDB.instance.close();
@@ -261,7 +286,11 @@ class BackupRestoreService {
 
         preferencesUpdated = true;
         await _restorePreferences(
-          Map<String, Object?>.from(savedPreferences as Map),
+          _remapPreferencePaths(
+            Map<String, Object?>.from(savedPreferences as Map),
+            savedRoots: savedRoots,
+            currentRoots: currentRoots,
+          ),
         );
 
         if (await previousManagedMedia.exists()) {
@@ -274,6 +303,24 @@ class BackupRestoreService {
         await _copyDirectory(managedMediaSource, managedMediaDestination);
 
 
+        // Rewrite absolute local paths from the source device to this
+        // installation before checking that the restored files are reachable.
+        await _remapDatabaseFileReferences(
+          destinationDatabase,
+          savedRoots: savedRoots,
+          currentRoots: currentRoots,
+        );
+        await _remapDatabaseFileReferences(
+          destinationAiMusicDatabase,
+          savedRoots: savedRoots,
+          currentRoots: currentRoots,
+        );
+        await _remapDatabaseFileReferences(
+          File(p.join(documents.path, 'workspace', 'workspace.db')),
+          savedRoots: savedRoots,
+          currentRoots: currentRoots,
+        );
+
         // Verify the restored databases and every backed-up file tree before
         // deleting the rollback copies. A mismatch fails restore and triggers
         // the existing rollback path.
@@ -283,14 +330,17 @@ class BackupRestoreService {
         await _verifyDatabaseFileReferences(
           destinationDatabase,
           label: 'Finance',
+          validRoots: currentRoots.values.toList(),
         );
         await _verifyDatabaseFileReferences(
           destinationAiMusicDatabase,
           label: 'AI Music',
+          validRoots: currentRoots.values.toList(),
         );
         await _verifyDatabaseFileReferences(
           File(p.join(documents.path, 'workspace', 'workspace.db')),
           label: 'Workspace',
+          validRoots: currentRoots.values.toList(),
         );
         await _verifyDirectoryMatches(
           appDocumentsSource, documents,
@@ -369,12 +419,102 @@ class BackupRestoreService {
     }
   }
 
+  Map<String, Object?> _remapPreferencePaths(
+    Map<String, Object?> values, {
+    required Map<String, String> savedRoots,
+    required Map<String, String> currentRoots,
+  }) {
+    Object? remap(Object? value) {
+      if (value is String) {
+        return _remapStoredPath(
+          value,
+          savedRoots: savedRoots,
+          currentRoots: currentRoots,
+        );
+      }
+      if (value is List) return value.map(remap).toList();
+      if (value is Map) {
+        return value.map((key, item) => MapEntry(key.toString(), remap(item)));
+      }
+      return value;
+    }
+
+    return values.map((key, value) => MapEntry(key, remap(value)));
+  }
+
+  String _remapStoredPath(
+    String rawPath, {
+    required Map<String, String> savedRoots,
+    required Map<String, String> currentRoots,
+  }) {
+    final value = rawPath.trim();
+    if (value.isEmpty || !p.isAbsolute(value)) return rawPath;
+    final normalized = p.normalize(value);
+    final mappings = savedRoots.keys.toList()
+      ..sort((a, b) => savedRoots[b]!.length.compareTo(savedRoots[a]!.length));
+    for (final key in mappings) {
+      final oldRoot = savedRoots[key]!;
+      if (normalized != oldRoot && !p.isWithin(oldRoot, normalized)) continue;
+      final relative = normalized == oldRoot ? '' : p.relative(normalized, from: oldRoot);
+      return relative.isEmpty ? currentRoots[key]! : p.join(currentRoots[key]!, relative);
+    }
+    return rawPath;
+  }
+
+  Future<void> _remapDatabaseFileReferences(
+    File databaseFile, {
+    required Map<String, String> savedRoots,
+    required Map<String, String> currentRoots,
+  }) async {
+    Database? database;
+    try {
+      database = await openDatabase(databaseFile.path);
+      final tables = await database.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name NOT LIKE 'sqlite_%'",
+      );
+      for (final tableRow in tables) {
+        final tableName = tableRow['name']?.toString();
+        if (tableName == null || tableName.isEmpty) continue;
+        final columns = await database.rawQuery(
+          'PRAGMA table_info(${_quoteSqlIdentifier(tableName)})',
+        );
+        final pathColumns = columns
+            .map((column) => column['name']?.toString() ?? '')
+            .where((name) => name.toLowerCase().contains('path'))
+            .toList();
+        for (final columnName in pathColumns) {
+          final rows = await database.query(tableName, columns: [columnName]);
+          for (final row in rows) {
+            final rawPath = row[columnName]?.toString() ?? '';
+            if (rawPath.isEmpty) continue;
+            final remapped = _remapStoredPath(
+              rawPath,
+              savedRoots: savedRoots,
+              currentRoots: currentRoots,
+            );
+            if (remapped == rawPath) continue;
+            await database.update(
+              tableName,
+              {columnName: remapped},
+              where: '${_quoteSqlIdentifier(columnName)} = ?',
+              whereArgs: [rawPath],
+            );
+          }
+        }
+      }
+    } finally {
+      await database?.close();
+    }
+  }
+
   /// Checks persisted local file references in every restored SQLite database.
   /// Remote URLs and content-provider URIs are intentionally excluded because
   /// they are not files owned by this app's backup.
   Future<void> _verifyDatabaseFileReferences(
     File databaseFile, {
     required String label,
+    required List<String> validRoots,
   }) async {
     Database? database;
     final missing = <String>[];
@@ -405,7 +545,11 @@ class BackupRestoreService {
             final uri = Uri.tryParse(rawPath);
             if (uri != null && uri.hasScheme) continue;
             if (!p.isAbsolute(rawPath)) continue;
-            if (!await File(rawPath).exists()) {
+            final normalizedPath = p.normalize(rawPath);
+            final isAppOwned = validRoots.any((root) =>
+                normalizedPath == root || p.isWithin(root, normalizedPath));
+            if (!isAppOwned) continue;
+            if (!await File(normalizedPath).exists()) {
               missing.add('$tableName.$columnName');
               if (missing.length >= 20) break;
             }

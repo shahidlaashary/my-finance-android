@@ -233,9 +233,25 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             ),
           ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: _saving ? null : _save,
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, 'Create Budget', 'بجٹ بنائیں'))),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: _saving ? null : () => Navigator.pop(context, false),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
+            ),
+          ),
+          const SizedBox(width: BottomSheet.fieldHorizontalGap),
+          Expanded(
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              child: _saving
+                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(appText(context, 'Create Budget', 'بجٹ بنائیں')),
+            ),
+          ),
+        ]),
       ]),
     ));
   }

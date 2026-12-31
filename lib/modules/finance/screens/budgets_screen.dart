@@ -306,7 +306,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     onRemovePdf: (index) => setSheetState(() => pendingPdfs.removeAt(index)),
                   ),
                   if (budget?.id != null)
-                    AttachmentSection(ownerType: 'budget', ownerId: budget!.id!),
+                    AttachmentSection(
+                      ownerType: 'budget',
+                      ownerId: budget!.id!,
+                      allowAdd: false,
+                      thumbnailGrid: true,
+                      thumbnailCard: true,
+                    ),
                   SizedBox(height: BottomSheet.fieldVerticalGap),
                   Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: BottomSheet.fieldHorizontalGap),
                     Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Update Budget', 'بجٹ اپ ڈیٹ کریں')),

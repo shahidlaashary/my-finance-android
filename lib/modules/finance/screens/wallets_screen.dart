@@ -1455,7 +1455,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           ),
                           SizedBox(width: BottomSheet.fieldHorizontalGap),
                           Expanded(
-                            flex: 2,
                             child: FilledButton(
                               onPressed: saving ? null : saveWallet,
                               style: FilledButton.styleFrom(

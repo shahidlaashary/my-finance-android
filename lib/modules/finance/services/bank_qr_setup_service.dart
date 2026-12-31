@@ -20,11 +20,25 @@ class BankQrSetupService {
   static const String bankAccount = 'bank_account';
   static const String easypaisa = 'easypaisa';
   static const String jazzCash = 'jazzcash';
+  static const String payPal = 'paypal';
+  static const String wise = 'wise';
+  static const String payoneer = 'payoneer';
+  static const String worldFirst = 'worldfirst';
+
+  static const List<String> _supportedAccountTypes = [
+    bankAccount,
+    easypaisa,
+    jazzCash,
+    payPal,
+    wise,
+    payoneer,
+    worldFirst,
+  ];
 
   static Future<BankPaymentAccountDetails> getAccountDetails() async {
     final preferences = await SharedPreferences.getInstance();
     final storedType = preferences.getString(_accountTypeKey);
-    final type = [bankAccount, easypaisa, jazzCash].contains(storedType)
+    final type = _supportedAccountTypes.contains(storedType)
         ? storedType!
         : bankAccount;
     return BankPaymentAccountDetails(
@@ -39,7 +53,7 @@ class BankQrSetupService {
     required String bankName,
     required String accountNumber,
   }) async {
-    if (![bankAccount, easypaisa, jazzCash].contains(type)) {
+    if (!_supportedAccountTypes.contains(type)) {
       throw ArgumentError.value(type, 'type', 'Unsupported account type');
     }
     final preferences = await SharedPreferences.getInstance();

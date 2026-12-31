@@ -10,19 +10,9 @@ class StaffService {
   /// Staff, salary aur attendance ke liye zaroori tables tayyar karta hai.
   static Future<void> ensureTables() async {
     final db = DatabaseManager.instance.database;
-    await db.execute('''CREATE TABLE IF NOT EXISTS staff (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
-      phone TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT '',
-      salary REAL NOT NULL DEFAULT 0, joined_at TEXT NOT NULL,
-      notes TEXT NOT NULL DEFAULT '')''');
-    await db.execute('''CREATE TABLE IF NOT EXISTS staff_salaries (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, staff_id INTEGER NOT NULL,
-      amount REAL NOT NULL, wallet_id INTEGER NOT NULL, paid_at TEXT NOT NULL,
-      note TEXT NOT NULL DEFAULT '', transaction_id INTEGER)''');
-    await db.execute('''CREATE TABLE IF NOT EXISTS staff_attendance (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, staff_id INTEGER NOT NULL,
-      attendance_date TEXT NOT NULL, status TEXT NOT NULL,
-      note TEXT NOT NULL DEFAULT '', UNIQUE(staff_id, attendance_date))''');
+    
+    
+    
   }
 
   /// Tamam staff members ko naam ke mutabiq hasil karta hai.

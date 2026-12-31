@@ -1208,21 +1208,22 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 12),
-      child: Form(
-                key: formKey,
-                // Sheet ko scroll karne ke bajaye keyboard khulne par upar le jana.
-                child: AppBottomSheetScrollView(
-                  primary: false,
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  physics: const ClampingScrollPhysics(),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: BottomSheet.fieldVerticalGap),
+    return Form(
+      key: formKey,
+      child: AppBottomSheetScrollView(
+        primary: false,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        physics: const ClampingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppPagePadding.defaultHorizontal,
+          8,
+          AppPagePadding.defaultHorizontal,
+          16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
 
                       // Wallet Name + Wallet Type: select type before showing type-specific fields.
                       Row(
@@ -1526,9 +1527,8 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ],
                       ),
                       SizedBox(height: 4),
-                    ],
-                  ),
-                ),
+          ],
+        ),
       ),
     );
   }

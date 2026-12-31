@@ -72,7 +72,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => InputDecoration(
+  InputDecoration _dec(String label, {IconData? icon}) => InputDecoration(
     labelText: appText(context, label, label),
     prefixIcon: icon == null ? null : Icon(icon),
   );
@@ -82,7 +82,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       context: context,
       controller: _notes,
       maxLines: 2,
-      decoration: _dec('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
+      decoration: _dec('Notes', icon: Icons.notes_rounded).copyWith(
         suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),

@@ -1757,10 +1757,18 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
 
   Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool archived = false, bool isLast = false, Widget? leading}) {
     final icon=FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt());
-    return Card(margin:EdgeInsets.only(top:6,bottom:isLast?4:6),child:ListTile(
+    return Card(
+      margin: EdgeInsets.only(top: 6, bottom: isLast ? 4 : 6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45),
+        ),
+      ),
+      child: ListTile(
       dense: true,
-      visualDensity: const VisualDensity(horizontal: -2, vertical: -3),
-      minVerticalPadding: 2,
+      visualDensity: const VisualDensity(horizontal: -2, vertical: -1),
+      minVerticalPadding: 4,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
       leading: leading ?? Icon(icon,color:Theme.of(context).colorScheme.primary,size:21),
       title: Column(

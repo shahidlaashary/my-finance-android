@@ -454,6 +454,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
               key: ValueKey(_purchaseDate),
               initialValue: DateFormat('dd MMM yyyy').format(_purchaseDate),
               readOnly: true,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               onTap: _pickDate,
               decoration: _dec('Purchase date', icon: Icons.calendar_today_outlined),
             ),

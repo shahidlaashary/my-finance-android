@@ -13,6 +13,7 @@ class WalletModel {
   final String? localBankCode;
   final int iconCode;
   final bool excludeTotal;
+  final bool isArchived;
   final String createdAt;
 
   const WalletModel({
@@ -29,6 +30,7 @@ class WalletModel {
     this.localBankCode,
     required this.iconCode,
     this.excludeTotal = false,
+    this.isArchived = false,
     required this.createdAt,
   });
 
@@ -47,6 +49,7 @@ class WalletModel {
     localBankCode: map['local_bank_code']?.toString(),
     iconCode: (map['icon_code'] as num?)?.toInt() ?? 0,
     excludeTotal: (map['exclude_total'] as num?)?.toInt() == 1,
+    isArchived: (map['is_archived'] as num?)?.toInt() == 1,
     createdAt: (map['created_at'] ?? '').toString(),
   );
 
@@ -65,6 +68,7 @@ class WalletModel {
     'local_bank_code': localBankCode,
     'icon_code': iconCode,
     'exclude_total': excludeTotal ? 1 : 0,
+    'is_archived': isArchived ? 1 : 0,
     'created_at': createdAt,
   };
 }

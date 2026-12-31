@@ -95,7 +95,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
     final result = await WalletService.getWallets();
     final categories = isTransfer
         ? <Map<String, dynamic>>[]
-        : await CategoryService.getCategoryMaps('Expense');
+        : await CategoryService.getActiveCategoryMaps('Expense');
 
     if (!mounted) return;
 

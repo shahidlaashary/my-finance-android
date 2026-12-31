@@ -173,13 +173,6 @@ class _WhatsAppMessageSettingsScreenState
                 AppPagePadding.defaultHorizontal, 20,
               ),
               children: [
-                Text(
-                  appText(context, 'Account Details', 'اکاؤنٹ کی تفصیلات'),
-                  textDirection: direction,
-                  textAlign: alignment,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   value: _accountType,
                   decoration: InputDecoration(

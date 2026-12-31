@@ -1659,7 +1659,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
       leading: leading ?? Icon(icon,color:Theme.of(context).colorScheme.primary,size:21),
       title: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

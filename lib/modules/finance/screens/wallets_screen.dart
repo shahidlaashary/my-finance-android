@@ -1785,6 +1785,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           IconButton(
             tooltip: appText(context, 'Edit Wallet', 'والٹ میں ترمیم کریں'),
             visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             onPressed: () => _edit(w),
             icon: const Icon(Icons.edit_outlined),
           ),
@@ -1792,6 +1793,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           IconButton(
             tooltip: appText(context, 'Delete Wallet', 'والٹ حذف کریں'),
             visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             onPressed: () => _delete(w),
             icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
           ),
@@ -1799,6 +1801,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           IconButton(
             tooltip: hidden ? 'Unhide Wallet' : 'Hide Wallet',
             visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             onPressed: () => _setWalletHidden(w, !hidden),
             icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined),
           ),
@@ -1806,6 +1809,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           IconButton(
             tooltip: archived ? 'Unarchive Wallet' : 'Archive Wallet',
             visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             onPressed: () => _setWalletArchived(w, !archived),
             icon: Icon(archived ? Icons.unarchive_outlined : Icons.archive_outlined),
           ),

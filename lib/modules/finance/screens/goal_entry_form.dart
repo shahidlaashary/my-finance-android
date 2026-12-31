@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'dart:io';
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -158,13 +159,10 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
             OutlinedButton.icon(onPressed: () => _pickAttachments('gallery'), icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'گیلری'))),
             OutlinedButton.icon(onPressed: () => _pickAttachments('pdf'), icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
           ]),
-          if (_attachments.isNotEmpty) ...[
-            const Divider(height: 18),
-            ..._attachments.asMap().entries.map((entry) => ListTile(dense: true, contentPadding: EdgeInsets.zero,
-              leading: Icon(entry.value['name']!.toLowerCase().endsWith('.pdf') ? Icons.picture_as_pdf_outlined : Icons.image_outlined),
-              title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: IconButton(icon: const Icon(Icons.close_rounded, size: 19), onPressed: () => setState(() => _attachments.removeAt(entry.key))))),
-          ],
+          LocalAttachmentPreviewGrid(
+            files: _attachments,
+            onRemoveFile: (index) => setState(() => _attachments.removeAt(index)),
+          ),
         ]))),
         const SizedBox(height: 16),
         FilledButton(onPressed: _saving ? null : _save, style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

@@ -178,7 +178,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     body: FutureBuilder<List<Map<String, Object?>>>(
       future: _templates,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {

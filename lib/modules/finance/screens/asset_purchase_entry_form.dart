@@ -380,38 +380,55 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           Expanded(
             child: Container(
               height: BottomSheet.fieldHeight,
-              padding: BottomSheet.fieldContentPadding,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1,
+                  color: Theme.of(context).colorScheme.outlineVariant,
                 ),
               ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: Text(
-                      appText(context, 'Add Asset In\nConsolidated', 'اثاثہ شامل کریں'),
-                      style: const TextStyle(fontSize: 13),
-                      maxLines: 2,
-                      softWrap: true,
-                      overflow: TextOverflow.ellipsis,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          appText(context, 'Add Asset In', 'اثاثہ شامل کریں'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 0),
+                        Text(
+                          appText(context, 'Consolidated', 'مجموعی بیلنس میں'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context).hintColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(
-                    height: 26,
-                    child: Transform.scale(
-                      scale: 0.66,
-                      child: Switch.adaptive(
-                        value: _includeBalance,
-                        activeColor: Theme.of(context).colorScheme.primary,
-                        activeTrackColor: Theme.of(context).colorScheme.primary,
-                        activeThumbColor: Colors.white,
-                        onChanged: (v) =>
-                            setState(() => _includeBalance = v),
-                      ),
+                  Transform.scale(
+                    scale: 0.8,
+                    child: Switch.adaptive(
+                      value: _includeBalance,
+                      activeColor: Theme.of(context).colorScheme.primary,
+                      activeTrackColor: Theme.of(context).colorScheme.primary,
+                      activeThumbColor: Colors.white,
+                      onChanged: (v) =>
+                          setState(() => _includeBalance = v),
                     ),
                   ),
                 ],

@@ -378,7 +378,7 @@ CREATE TABLE IF NOT EXISTS recurring_transactions (
 CREATE TABLE IF NOT EXISTS assets (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
-        category TEXT NOT NULL DEFAULT 'Other',
+        asset_type TEXT NOT NULL DEFAULT 'Other',
         purchase_price REAL NOT NULL,
         current_value REAL NOT NULL,
         purchase_date TEXT NOT NULL,

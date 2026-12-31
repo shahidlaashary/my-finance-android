@@ -104,6 +104,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
   final _service = DocumentsService.instance;
   List<SpaceDocumentModel> _documents = [];
   bool _loading = true;
+  int _loadGeneration = 0;
   String _category = 'All';
   String _statusFilter = 'All';
 
@@ -130,18 +131,19 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
   }
 
   Future<void> _loadDocuments() async {
+    final generation = ++_loadGeneration;
     try {
       final items = await _service.getDocuments(
         category: _category,
         filter: _statusFilter,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _documents = items;
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() => _loading = false);
       _message('Documents load nahi ho sake: $error');
     }
@@ -225,8 +227,8 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
   }
 
   Future<void> _toggleFavorite(SpaceDocumentModel document) async {
+    // The service publishes one shared refresh after the database update.
     await _service.toggleFavorite(document);
-    await _loadDocuments();
   }
 
   Future<void> _deleteDocument(SpaceDocumentModel document) async {
@@ -255,7 +257,6 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
         ownerId: document.id!,
       );
       await _service.deleteDocument(document.id!);
-      await _loadDocuments();
       _message('Document deleted.');
     } catch (error) {
       _message('Delete error: $error');
@@ -273,7 +274,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
           },
         ),
       ),
-    ).then((_) => _loadDocuments());
+    );
   }
 
   IconData _filterOptionIcon(String option) {

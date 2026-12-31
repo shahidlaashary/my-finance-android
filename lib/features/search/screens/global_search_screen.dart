@@ -274,7 +274,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             type: 'Assets',
             title: item.name,
             subtitle:
-                '${appText(context, 'Asset', 'اثاثہ')}  ·  Asset Type: ${item.assetType}${item.isSold ? '  ·  ${appText(context, 'Sold', 'فروخت شدہ')}' : ''}',
+                '${appText(context, 'Asset', 'اثاثہ')}  ·  Asset Type: ${item.category}${item.isSold ? '  ·  ${appText(context, 'Sold', 'فروخت شدہ')}' : ''}',
             icon: Icons.real_estate_agent_outlined,
             data: data,
           );
@@ -287,7 +287,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             'id': item.id,
             'name': item.name,
             'sku': item.sku,
-            'category': item.assetType,
+            'category': item.category,
             'unit': item.unit,
             'quantity': item.quantity,
             'low_stock_at': item.lowStockAt,
@@ -300,7 +300,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             query: query,
             type: 'Stock',
             title: item.name,
-            subtitle: '${appText(context, 'Stock', 'اسٹاک')}  ·  ${item.assetType}  ·  ${appText(context, 'Qty', 'مقدار')} ${item.quantity} ${item.unit}',
+            subtitle: '${appText(context, 'Stock', 'اسٹاک')}  ·  ${item.category}  ·  ${appText(context, 'Qty', 'مقدار')} ${item.quantity} ${item.unit}',
             icon: Icons.inventory_2_outlined,
             data: data,
           );

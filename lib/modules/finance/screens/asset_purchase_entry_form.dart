@@ -302,7 +302,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
               context: context,
               value: _assetType,
               isExpanded: true,
-              decoration: _dec('Asset Type'),
+              decoration: _dec('Asset Type', icon: Icons.category_outlined),
               items: AssetType.options
                   .map((type) => DropdownMenuItem(
                     value: type.value,
@@ -321,8 +321,18 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
               context: context,
               value: _payment,
               isExpanded: true,
-              decoration: _dec('Payment type'),
-              items: ['Wallet','Loan'].map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v)))).toList(),
+              decoration: _dec('Payment type', icon: Icons.payments_outlined),
+              items: ['Wallet', 'Loan']
+                  .map(
+                    (value) => DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(
+                        appText(context, value, value),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
               onChanged: (v) {
                 if (v == null) return;
                 if (widget.asset != null &&

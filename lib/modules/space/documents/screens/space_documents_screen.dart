@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
@@ -958,19 +959,10 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
                               ),
                             ),
                           ),
-                          if (selectedFiles.isNotEmpty) ...[
-                            SizedBox(height: 6),
-                            ...selectedFiles.asMap().entries.map((entry) => ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(Icons.insert_drive_file_outlined, color: Theme.of(context).colorScheme.primary),
-                              title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis),
-                              trailing: IconButton(
-                                icon: Icon(Icons.close_rounded, size: 19),
-                                onPressed: () => setState(() => selectedFiles.removeAt(entry.key)),
-                              ),
-                            )),
-                          ],
+                          LocalAttachmentPreviewGrid(
+                            files: selectedFiles,
+                            onRemoveFile: (index) => setState(() => selectedFiles.removeAt(index)),
+                          ),
                           SizedBox(height: 16),
                           Row(
                             children: [

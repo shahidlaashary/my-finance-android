@@ -894,7 +894,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     return TextFormField(
       controller: notesController,
       maxLines: 2,
-      decoration: _fieldDecoration('Notes', icon: Icons.notes_rounded).copyWith(
+      decoration: _fieldDecoration('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
         alignLabelWithHint: true,
         suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
@@ -1185,11 +1185,23 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     if (picked != null && mounted) setState(() => selectedCurrency = picked);
   }
 
-  InputDecoration _fieldDecoration(String label, {IconData? icon}) {
-    return BottomSheet.fieldDecoration(context, InputDecoration(
+  InputDecoration _baseFieldDecoration(String label, {IconData? icon}) {
+    return InputDecoration(
       labelText: label,
       prefixIcon: icon == null ? null : Icon(icon, size: 19),
-    ));
+    );
+  }
+
+  InputDecoration _fieldDecoration(
+    String label, {
+    IconData? icon,
+    bool multiline = false,
+  }) {
+    return BottomSheet.fieldDecoration(
+      context,
+      _baseFieldDecoration(label, icon: icon),
+      multiline: multiline,
+    );
   }
 
 
@@ -1222,7 +1234,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                               child: BottomSheet.validatedTextFormField(
                                 context: context,
                                 controller: nameController,
-                                decoration: _fieldDecoration(
+                                decoration: _baseFieldDecoration(
                                   'Wallet Name',
                                   icon: Icons.account_balance_wallet_outlined,
                                 ),
@@ -1240,33 +1252,33 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                               flex: 3,
                               child: SizedBox(
                                 height: BottomSheet.fieldHeight,
-                                child: BottomSheet.validatedDropdownFormField<String>(
-                                context: context,
-                                value: selectedType,
-                                isExpanded: true,
-                                enabled: !saving,
-                                decoration: _fieldDecoration('Wallet Type'),
-                                items: walletTypes.map((type) => DropdownMenuItem<String>(
-                                  value: type,
-                                  child: Row(children: [
-                                    Icon(
-                                      _walletTypeIcons[type] ?? Icons.wallet_outlined,
-                                      size: 18,
-                                      color: Theme.of(context).colorScheme.primary,
-                                    ),
-                                    const SizedBox(width: 7),
-                                    Expanded(
-                                      child: Text(
-                                        type,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                child: DropdownButtonFormField<String>(
+                                  value: selectedType,
+                                  isExpanded: true,
+                                  decoration: _fieldDecoration('Wallet Type'),
+                                  items: walletTypes.map((type) => DropdownMenuItem<String>(
+                                    value: type,
+                                    child: Row(children: [
+                                      Icon(
+                                        _walletTypeIcons[type] ?? Icons.wallet_outlined,
+                                        size: 18,
+                                        color: Theme.of(context).colorScheme.primary,
                                       ),
-                                    ),
-                                  ]),
-                                )).toList(),
-                                onChanged: (type) {
-                                  if (type != null) setState(() => selectedType = type);
-                                },
+                                      const SizedBox(width: 7),
+                                      Expanded(
+                                        child: Text(
+                                          type,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ]),
+                                  )).toList(),
+                                  onChanged: saving
+                                      ? null
+                                      : (type) {
+                                          if (type != null) setState(() => selectedType = type);
+                                        },
                                 ),
                               ),
                             ),
@@ -1337,7 +1349,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           child: BottomSheet.validatedTextFormField(
                             context: context,
                             controller: accountHolderController,
-                            decoration: _fieldDecoration('Account Holder'),
+                            decoration: _baseFieldDecoration('Account Holder'),
                           ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -1346,7 +1358,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           child: BottomSheet.validatedTextFormField(
                             context: context,
                             controller: accountNoIbanController,
-                            decoration: _fieldDecoration('Account No / IBAN'),
+                            decoration: _baseFieldDecoration('Account No / IBAN'),
                           ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -1355,7 +1367,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           child: BottomSheet.validatedTextFormField(
                             context: context,
                             controller: swiftBicCodeController,
-                            decoration: _fieldDecoration('SWIFT / BIC Code'),
+                            decoration: _baseFieldDecoration('SWIFT / BIC Code'),
                           ),
                         ),
                         SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -1364,7 +1376,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           child: BottomSheet.validatedTextFormField(
                             context: context,
                             controller: localBankCodeController,
-                            decoration: _fieldDecoration('Local Bank Code'),
+                            decoration: _baseFieldDecoration('Local Bank Code'),
                           ),
                         ),
                       ],
@@ -1375,7 +1387,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           height: BottomSheet.fieldHeight,
                           child: BottomSheet.validatedTextFormField(context: context,
                             controller: customTypeController,
-                            decoration: _fieldDecoration('Custom Wallet Type'),
+                            decoration: _baseFieldDecoration('Custom Wallet Type'),
                             validator: (value) {
                               if (selectedType == 'Custom' &&
                                   (value == null || value.trim().isEmpty)) {

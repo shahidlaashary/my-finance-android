@@ -491,7 +491,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       text: DateTime.now().toIso8601String().split('T').first,
     );
     String? selectedReason;
-    var saving = false;
     try {
       final result = await showDialog<bool>(
         context: context,
@@ -556,11 +555,11 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             ),
             actions: [
               TextButton(
-                onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
+                onPressed: () => Navigator.pop(dialogContext, false),
                 child: Text(_agreementUiText(appText(context, "Cancel", "Cancel"), 'منسوخ کریں')),
               ),
               FilledButton.icon(
-                onPressed: saving || dateController.text.trim().isEmpty || selectedReason == null
+                onPressed: dateController.text.trim().isEmpty || selectedReason == null
                     ? null
                     : () => Navigator.pop(dialogContext, true),
                 icon: const Icon(Icons.block_outlined),
@@ -2633,7 +2632,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'reason': _reason.text,
         'id': _stampId,
         'barcode_value': _stampBarcodeValue,
-        'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
+        'type': _stampType.text, 'amount': _stampAmount.text,
         'applicant': _stampApplicant.text, 'cnic': _stampCnic.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
         'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text,
         'amount_words': _stampAmountWords.text, 'vendor': _stampVendor.text,

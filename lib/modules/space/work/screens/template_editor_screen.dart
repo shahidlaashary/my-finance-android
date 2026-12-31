@@ -425,7 +425,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final output = StringBuffer();
     var offset = 0;
     for (final operation in _document.document.toDelta().toJson()) {
-      if (operation is! Map || !operation.containsKey('insert')) continue;
+      if (!operation.containsKey('insert')) continue;
       final insert = operation['insert'];
       final operationLength = insert is String ? insert.length : 1;
       final overlapStart = start > offset ? start : offset;
@@ -600,7 +600,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     collectTokens(plain);
     var emptyTables = 0;
     for (final operation in _document.document.toDelta().toJson()) {
-      if (operation is! Map) continue;
+      
       final insert = operation['insert'];
       if (insert is! Map || insert['agreementTemplate'] == null) continue;
       try {

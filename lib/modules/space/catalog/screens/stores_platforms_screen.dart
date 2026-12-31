@@ -23,8 +23,6 @@ extension PlatformCrud on CatalogSectionState {
 
   Future<void> savePlatformEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
-    final rawNotes = (data['notes'] as String? ?? '').trim();
-    final notes = rawNotes.isEmpty ? null : rawNotes;
     final editing = existing != null;
     await service.savePlatform(
             id: editing ? existing['id'].toString() : null,

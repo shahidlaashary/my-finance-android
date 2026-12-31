@@ -96,7 +96,7 @@ void main() {
         createdAt: DateTime(2026, 11, 1).toIso8601String(),
       ),
     );
-    final repaymentId = await LoansService.addRepayment(
+    await LoansService.addRepayment(
       RepaymentModel(
         loanId: loanId,
         amount: 100,

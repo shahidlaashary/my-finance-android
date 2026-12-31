@@ -43,8 +43,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       _vendorStampService.getVendorStamps(),
     ]).then((results) {
       if (!mounted) return;
-      final vendors = results[0] as List<Map<String, Object?>>;
-      final stamps = results[1] as List<Map<String, Object?>>;
+      final vendors = results[0];
+      final stamps = results[1];
       final selectedStillExists =
           vendors.any((vendor) => vendor['id'] == _selectedVendorId);
       setState(() {

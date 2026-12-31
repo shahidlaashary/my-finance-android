@@ -9,7 +9,6 @@ import 'package:printing/printing.dart';
 import 'package:my_finance/features/settings/services/font_library_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_mode_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_pdf_service.dart';
-import 'package:my_finance/modules/space/work/services/vendor_stamp_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 class AgreementModesScreen extends StatelessWidget {

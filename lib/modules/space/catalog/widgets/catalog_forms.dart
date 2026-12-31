@@ -374,7 +374,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     _releaseId = v['releaseId']?.toString();
     _mediaFileId = v['mediaFileId']?.toString();
     _labelId = v['labelId']?.toString();
-    _companyId = v['companyId']?.toString();
     _distributorId = v['distributorId']?.toString();
     final selectedPlatforms = v['platformIds'];
     if (selectedPlatforms is Iterable) {

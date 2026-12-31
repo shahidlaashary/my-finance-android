@@ -93,7 +93,8 @@ class _RightsHolderScreenState extends State<RightsHolderScreen> {
       body: FutureBuilder<List<Map<String, Object?>>>(
         future: _records,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          // Keep existing records/empty state visible during background refresh.
+          if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) return const Center(child: CircularProgressIndicator());
           if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(appText(context, 'Records could not be loaded.', 'ریکارڈ لوڈ نہیں ہو سکے۔')),
             TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: Text(appText(context, 'Retry', 'دوبارہ کوشش کریں'))),

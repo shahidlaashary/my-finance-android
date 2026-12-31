@@ -25,7 +25,7 @@ class BackupRestoreService {
 
   static final instance = BackupRestoreService._();
 
-  static const _backupFormatVersion = 3;
+  static const _backupFormatVersion = 1;
   static const _databaseFileName = 'finance.db';
   static const _aiMusicDatabaseFileName = AiMusicDatabaseManager.databaseName;
 

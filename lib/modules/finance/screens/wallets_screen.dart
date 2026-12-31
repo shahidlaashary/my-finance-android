@@ -247,8 +247,7 @@ class _WalletsPageState extends State<WalletsPage> {
 
     try {
       await WalletService.deleteWallet(wallet['id'] as int);
-      if (await GeneralPreferences.instance.hapticFeedback) {
-        await HapticFeedback.selectionClick();
+      if (await GeneralPreferences.instance.hapticFeedback) {        await HapticFeedback.selectionClick();
       }
       await loadWallets(showLoading: false);
     } catch (e) {
@@ -497,8 +496,7 @@ class _WalletsPageState extends State<WalletsPage> {
                               mainAxisSpacing: 10,
                               childAspectRatio: 1.88,
                             ),
-                            itemCount: wallets.length,
-                            itemBuilder: (context, index) {
+                            itemCount: wallets.length,                            itemBuilder: (context, index) {
                       final wallet = wallets[index];
                       final balance = (wallet['balance'] as num).toDouble();
                       final currency = wallet['currency'] as String;
@@ -748,7 +746,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       );
     }
   }
-
   Future<void> saveWallet() async {
     if (!formKey.currentState!.validate()) return;
 
@@ -997,8 +994,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     color: selected
                         ? theme.colorScheme.primary
                         : theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
+                  ),                ),
               );
             }).toList(),
           ),
@@ -1239,7 +1235,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       minLines: 1,
                       decoration: _baseFieldDecoration(
                         isEditing ? 'Current Balance' : 'Opening Balance',
-                        icon: Icons.account_balance_wallet_outlined,
+                        icon: Icons.payments_outlined,
                       ),
                       validator: (value) {
                         final amount = double.tryParse(value?.trim() ?? '');
@@ -1247,8 +1243,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           return 'Enter valid amount';
                         }
                         return null;
-                      },
-                    ),
+                      },                    ),
                   ),
                 ),
                 SizedBox(width: BottomSheet.fieldHorizontalGap),
@@ -1499,7 +1494,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
 
 // ============================================================
 
-
 // ============================================================
 // Wallet management: ordering, archive/restore and delete
 // ============================================================
@@ -1747,8 +1741,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   }
 
   String _money(Map<String,dynamic> w) {
-    if (widget.hideBalances) return '${w['currency']} ******';
-    final locale = widget.numberFormat == '1.234,56' ? 'de_DE' : 'en_US';
+    if (widget.hideBalances) return '${w['currency']} ******';    final locale = widget.numberFormat == '1.234,56' ? 'de_DE' : 'en_US';
     return "${w['currency']} ${NumberFormat('#,##0.00', locale).format((w['balance'] as num).toDouble())}";
   }
 
@@ -1997,8 +1990,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         controller:_tabs,
         labelColor:Theme.of(context).colorScheme.primary,
         unselectedLabelColor:Theme.of(context).hintColor,
-        indicatorColor:Theme.of(context).colorScheme.primary,
-        tabs:[
+        indicatorColor:Theme.of(context).colorScheme.primary,        tabs:[
           Tab(text:'Active (${_active.length})'),
           Tab(text:'Hidden (${_hidden.length})'),
           Tab(text:'Archived (${_archived.length})'),

@@ -1674,7 +1674,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           tooltip: hidden ? 'Unhide Wallet' : 'Hide Wallet',
           visualDensity: VisualDensity.compact,
           onPressed: () => _setWalletHidden(w, !hidden),
-          icon: Icon(hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+          icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined),
         ),
         IconButton(
           tooltip: archived ? 'Unarchive Wallet' : 'Archive Wallet',

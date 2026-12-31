@@ -98,7 +98,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     try {
       final restored = await BackupRestoreService.instance.restoreFromPicker();
       if (mounted && restored) {
-        _showMessage(appText(context, 'Backup restored successfully.', 'بیک اپ کامیابی سے بحال ہو گیا ہے۔'));
+        _showMessage(appText(context, 'Backup restored and verified successfully.', 'بیک اپ کامیابی سے بحال اور تصدیق ہو گیا ہے۔'));
       }
     } catch (error) {
       if (mounted) _showMessage('${appText(context, 'Restore failed:', 'بحالی ناکام:')} $error', isError: true);

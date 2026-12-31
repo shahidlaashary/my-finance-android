@@ -138,7 +138,9 @@ class _WhatsAppMessageSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
-    final isUrdu = _selectedLanguage == 'ur';
+    // This screen's layout follows the app's UI direction, not the
+    // WhatsApp reminder-template language selected elsewhere.
+    final isUrdu = Directionality.of(context) == TextDirection.rtl;
     final direction = isUrdu ? TextDirection.rtl : TextDirection.ltr;
     final alignment = isUrdu ? TextAlign.right : TextAlign.left;
     final accountTypes = [

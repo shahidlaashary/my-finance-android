@@ -86,7 +86,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
     final weekStart = await GeneralPreferences.instance.weekStart;
     final savedDate = prefs.getString('general_last_transaction_date');
     final result = await WalletService.getWallets();
-    final categories = await CategoryService.getCategoryMaps('Expense');
+    final categories = await CategoryService.getActiveCategoryMaps('Expense');
 
     if (!mounted) return;
 

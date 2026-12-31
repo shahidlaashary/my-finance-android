@@ -43,8 +43,14 @@ abstract final class BottomSheet {
     InputDecoration decoration, {
     bool multiline = false,
   }) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final mutedStyle = (theme.inputDecorationTheme.labelStyle ?? const TextStyle()).copyWith(color: theme.hintColor);
+    final mutedHintStyle = (theme.inputDecorationTheme.hintStyle ?? const TextStyle()).copyWith(color: theme.hintColor);
     return decoration.copyWith(
+      labelStyle: (decoration.labelStyle ?? mutedStyle).copyWith(color: theme.hintColor),
+      floatingLabelStyle: (decoration.floatingLabelStyle ?? mutedStyle).copyWith(color: theme.hintColor),
+      hintStyle: (decoration.hintStyle ?? mutedHintStyle).copyWith(color: theme.hintColor),
       constraints: multiline ? fieldMultilineConstraints : fieldConstraints,
       isDense: true,
       contentPadding: fieldContentPadding,
@@ -139,7 +145,7 @@ abstract final class BottomSheet {
           autofocus: autofocus,
           readOnly: readOnly,
           obscureText: obscureText,
-          style: style,
+          style: style ?? Theme.of(context).textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
           textInputAction: textInputAction,
           onTap: onTap,
           decoration: effectiveDecoration,
@@ -205,6 +211,7 @@ abstract final class BottomSheet {
           } : null,
           menuMaxHeight: menuMaxHeight,
           borderRadius: borderRadius,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
           decoration: effectiveDecoration,
           hint: hasError
               ? Text(errorText, style: Theme.of(context).inputDecorationTheme.hintStyle)

@@ -254,7 +254,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                           child: Text(
                             DateFormat(_dateFormat).format(selectedDate),
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                       ],
@@ -286,7 +286,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                           child: Text(
                             DateFormat('h:mm a').format(selectedDate),
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                       ],
@@ -319,7 +319,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
                             selectedRecurring,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                       ],

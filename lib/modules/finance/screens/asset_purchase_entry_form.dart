@@ -351,18 +351,31 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           value: _partyId?.toString(),
           isExpanded: true,
           decoration: _dec('Loan party *', icon: Icons.person_outline),
-          hint: Text(_parties.isEmpty ? appText(context, 'Create Party', 'پارٹی بنائیں') : appText(context, 'Select Party', 'پارٹی منتخب کریں')),
+          hint: Text(
+            _parties.isEmpty
+                ? appText(context, 'Create Party', 'پارٹی بنائیں')
+                : appText(context, 'Select Party', 'پارٹی منتخب کریں'),
+            overflow: TextOverflow.ellipsis,
+          ),
           items: [
             ..._parties.map((p) => DropdownMenuItem<String>(
               value: (p['id'] as num).toInt().toString(),
-              child: Text(p['name'].toString()),
+              child: Text(
+                p['name'].toString(),
+                overflow: TextOverflow.ellipsis,
+              ),
             )),
             DropdownMenuItem<String>(
               value: '__create_party__',
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.person_add_alt_1, size: 18),
                 SizedBox(width: 8),
-                Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
+                Flexible(
+                  child: Text(
+                    appText(context, 'Create Party', 'پارٹی بنائیں'),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ]),
             ),
           ],

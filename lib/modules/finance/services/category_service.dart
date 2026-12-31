@@ -187,7 +187,7 @@ class CategoryService {
         }
         categories.sort((a, b) => (a['name'] ?? '').toString().toLowerCase()
             .compareTo((b['name'] ?? '').toString().toLowerCase()));
-        if (normalizedType == 'Income') await _saveMaps(key, categories);
+        await _saveMaps(key, categories);
         return categories;
       }
     } catch (_) {

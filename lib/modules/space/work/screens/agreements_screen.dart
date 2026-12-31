@@ -40,15 +40,17 @@ String _agreementUiText(String english, String urdu) =>
         : english;
 
 /// Shared Add/Edit Agreement bottom sheet used by both Workspace and Work.
-Future<void> showAgreementFormSheet(
+Future<bool?> showAgreementFormSheet(
   BuildContext context, {
   Map<String, Object?>? record,
 }) async {
-  await BottomSheet.show<void>(
-      context: context,
-      title: appText(context, 'Agreement', 'معاہدہ'),
+  final saved = await BottomSheet.show<bool>(
+    context: context,
+    title: appText(context, 'Agreement', 'معاہدہ'),
     builder: (_) => AgreementFormScreen(record: record),
-    );
+  );
+  if (saved == true) AppRefreshController.notifyChanged();
+  return saved;
 }
 
 /// Workspace agreement list and create/edit entry point for General and E-Stamp documents.
@@ -89,8 +91,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
 
   Future<void> _openForm([Map<String, Object?>? record]) async {
     await showAgreementFormSheet(context, record: record);
-    if (!mounted) return;
-    refreshAgreements();
   }
 
 

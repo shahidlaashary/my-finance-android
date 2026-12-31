@@ -63,9 +63,9 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  InputDecoration _dec(String label, IconData icon) => BottomSheet.fieldDecoration(context, InputDecoration(
+  InputDecoration _dec(String label, IconData icon, {bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(
     labelText: label, prefixIcon: Icon(icon, size: 19),
-  ));
+  ), multiline: multiline);
 
   Future<void> _pickDate(bool start) async {
     final picked = await showDatePicker(
@@ -211,7 +211,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         TextFormField(
           controller: _notes,
           maxLines: 2,
-          decoration: _dec('Notes (optional)', Icons.notes_outlined).copyWith(
+          decoration: _dec('Notes (optional)', Icons.notes_outlined, multiline: true).copyWith(
             suffixIcon: PopupMenuButton<String>(
               tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
               icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),

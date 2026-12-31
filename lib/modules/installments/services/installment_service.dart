@@ -11,24 +11,8 @@ import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 class InstallmentService {
   static Future<Database> get _db async {
     final db = DatabaseManager.instance.database;
-    await db.execute("""
-      CREATE TABLE IF NOT EXISTS installment_contracts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, direction TEXT NOT NULL,
-        item_name TEXT NOT NULL, party_name TEXT NOT NULL, phone TEXT,
-        total_amount REAL NOT NULL, paid_amount REAL NOT NULL DEFAULT 0,
-        wallet_id INTEGER NOT NULL, installment_amount REAL NOT NULL,
-        frequency TEXT NOT NULL DEFAULT 'Monthly', start_date TEXT NOT NULL,
-        notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'active',
-        created_at TEXT NOT NULL
-      )
-    """);
-    await db.execute("""
-      CREATE TABLE IF NOT EXISTS installment_payments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, contract_id INTEGER NOT NULL,
-        amount REAL NOT NULL, payment_date TEXT NOT NULL,
-        note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
-      )
-    """);
+    
+    
     return db;
   }
 
@@ -167,18 +151,8 @@ class InstallmentService {
     required Map<String, dynamic> record,
     String? relatedPayload,
   }) async {
-        await txn.execute("""CREATE TABLE IF NOT EXISTS installment_contracts (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, direction TEXT NOT NULL,
-          item_name TEXT NOT NULL, party_name TEXT NOT NULL, phone TEXT,
-          total_amount REAL NOT NULL, paid_amount REAL NOT NULL DEFAULT 0,
-          wallet_id INTEGER NOT NULL, installment_amount REAL NOT NULL,
-          frequency TEXT NOT NULL DEFAULT 'Monthly', start_date TEXT NOT NULL,
-          notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'active',
-          created_at TEXT NOT NULL)""");
-        await txn.execute("""CREATE TABLE IF NOT EXISTS installment_payments (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, contract_id INTEGER NOT NULL,
-          amount REAL NOT NULL, payment_date TEXT NOT NULL,
-          note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)""");
+        
+        
         final relatedRaw = relatedPayload ?? '[]';
         final related = (jsonDecode(relatedRaw) as List)
             .whereType<Map>().map((e) => Map<String,dynamic>.from(e)).toList();

@@ -424,7 +424,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
                     ),
                   ),
                   Transform.scale(
-                    scale: 0.8,
+                    scale: 0.66,
                     child: Switch.adaptive(
                       value: _includeBalance,
                       activeColor: Theme.of(context).colorScheme.primary,

@@ -21,7 +21,6 @@ class _AppLockGateState extends State<AppLockGate>
   bool _checkingPin = false;
   bool _checkingBiometric = false;
   bool _biometricEnabled = false;
-  bool _showPin = false;
   String? _error;
   DateTime? _pausedAt;
   final TextEditingController _pinController = TextEditingController();
@@ -60,7 +59,6 @@ class _AppLockGateState extends State<AppLockGate>
           _error = null;
         } else if (initial || !wasEnabled) {
           _locked = true;
-          _showPin = false;
           _pinController.clear();
           _error = null;
         }
@@ -113,7 +111,6 @@ class _AppLockGateState extends State<AppLockGate>
           DateTime.now().difference(pausedAt).inSeconds >= seconds) {
         setState(() {
           _locked = true;
-          _showPin = false;
           _pinController.clear();
           _error = null;
         });
@@ -131,7 +128,6 @@ class _AppLockGateState extends State<AppLockGate>
       if (!mounted) return;
       setState(() {
         _locked = true;
-        _showPin = false;
         _pinController.clear();
         _error = 'Auto-lock security check failed. The app remains locked; retry your PIN.';
       });

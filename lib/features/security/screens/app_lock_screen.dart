@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
-import 'package:local_auth/local_auth.dart';
 
 import 'package:my_finance/core/security/app_lock_service.dart';
 
@@ -19,7 +18,6 @@ class _AppLockScreenState extends State<AppLockScreen> {
   bool _hasPin = false;
   int _timeout = 0;
   bool _biometricEnabled = false;
-  List<BiometricType> _availableBiometrics = [];
   bool _saving = false;
 
   @override
@@ -211,16 +209,6 @@ class _AppLockScreenState extends State<AppLockScreen> {
     setState(() => _saving = true);
     try {
       if (value) {
-        // Refresh the enrolled methods in case the user changed device
-        // biometrics since this settings page was opened.
-        final available = await AppLockService.availableBiometrics();
-        if (!mounted) return;
-        setState(() => _availableBiometrics = available);
-
-        // Some Android versions do not report face biometrics through the
-        // enrollment-list API. Let the secure system prompt be the final
-        // check instead of blocking those devices based on an empty list.
-
         // Verify that the system prompt can actually authenticate before
         // saving the combined biometric-unlock preference.
         final authenticated = await AppLockService.authenticateBiometric();

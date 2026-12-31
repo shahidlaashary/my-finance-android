@@ -506,11 +506,11 @@ extension RoyaltiesRead on CatalogSectionState {
                 children: [
                   Expanded(child: reportFilter('Record type', royaltyReportType,
                       const ['All', 'Received', 'Paid'],
-                      (v) => setState(() => royaltyReportType = v ?? 'All'))),
+                      (v) => updateView(() => royaltyReportType = v ?? 'All'))),
                   const SizedBox(width: 6),
                   Expanded(child: reportFilter('Currency', royaltyReportCurrency,
                       ['All', ...currencies],
-                      (v) => setState(() => royaltyReportCurrency = v ?? 'All'))),
+                      (v) => updateView(() => royaltyReportCurrency = v ?? 'All'))),
                   const SizedBox(width: 6),
                   Expanded(child: reportFilter('Period', royaltyReportPeriod,
                       const ['All time', '30 days', '90 days', '12 months', 'Custom'],
@@ -531,13 +531,13 @@ extension RoyaltiesRead on CatalogSectionState {
                             : null,
                       );
                       if (range == null || !mounted) return;
-                      setState(() {
+                      updateView(() {
                         royaltyReportPeriod = 'Custom';
                         royaltyReportStartDate = range.start;
                         royaltyReportEndDate = range.end;
                       });
                     } else {
-                      setState(() => royaltyReportPeriod = v);
+                      updateView(() => royaltyReportPeriod = v);
                     }
                   })),
                 ],

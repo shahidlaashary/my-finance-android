@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/attachment_section.dart';
 import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -638,6 +639,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 pdfFileName: 'Agreement_Preview.pdf',
               ),
             ),
+            if ((row['id'] as num?)?.toInt() != null)
+              AttachmentSection(
+                ownerType: AttachmentOwnerTypes.agreement,
+                ownerId: (row['id'] as num).toInt(),
+                allowAdd: false,
+                thumbnailGrid: true,
+                thumbnailCard: true,
+              ),
           ],
         ),
     );

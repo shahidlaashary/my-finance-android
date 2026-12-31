@@ -971,7 +971,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         }
         final sourceHash = await sha256.bind(entity.openRead()).first;
         final copiedHash = await sha256.bind(copied.openRead()).first;
-        if (sourceHash != copiedHash) {
+        if (sourceHash.toString() != copiedHash.toString()) {
           throw FileSystemException('Workspace restore checksum mismatch', copied.path);
         }
         verifiedFiles++;

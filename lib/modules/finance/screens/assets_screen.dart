@@ -278,11 +278,6 @@ class AssetsScreenState extends State<AssetsScreen> {
     return result;
   }
 
-    if (Navigator.of(sheetContext).canPop()) {
-      Navigator.of(sheetContext).pop();
-    }
-  }
-
   Future<void> _showAssetDialog({
     required AssetsModel asset,
   }) async {

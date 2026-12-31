@@ -65,9 +65,12 @@ class CategoryService {
       {'name': 'Charity', 'icon': Icons.volunteer_activism_outlined.codePoint},
       {'name': 'Other Expense', 'icon': Icons.more_horiz_rounded.codePoint},
     ];
-    return (type == 'Income' ? income : expense)
+    final categories = (type == 'Income' ? income : expense)
         .map((item) => Map<String, dynamic>.from(item))
         .toList();
+    categories.sort((a, b) => (a['name'] ?? '').toString().toLowerCase()
+        .compareTo((b['name'] ?? '').toString().toLowerCase()));
+    return categories;
   }
 
   static Future<void> _saveMaps(
@@ -154,6 +157,9 @@ class CategoryService {
             );
           }
         }
+        categories.sort((a, b) => (a['name'] ?? '').toString().toLowerCase()
+            .compareTo((b['name'] ?? '').toString().toLowerCase()));
+        if (normalizedType == 'Income') await _saveMaps(key, categories);
         return categories;
       }
     } catch (_) {

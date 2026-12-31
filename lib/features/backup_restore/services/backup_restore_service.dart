@@ -316,7 +316,7 @@ class BackupRestoreService {
           currentRoots: currentRoots,
         );
         await _remapDatabaseFileReferences(
-          File(p.join(documents.path, 'workspace', 'workspace.db')),
+          workspaceDatabaseFile,
           savedRoots: savedRoots,
           currentRoots: currentRoots,
         );
@@ -338,7 +338,7 @@ class BackupRestoreService {
           validRoots: currentRoots.values.toList(),
         );
         await _verifyDatabaseFileReferences(
-          File(p.join(documents.path, 'workspace', 'workspace.db')),
+          workspaceDatabaseFile,
           label: 'Workspace',
           validRoots: currentRoots.values.toList(),
         );

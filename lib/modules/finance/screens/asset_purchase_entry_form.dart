@@ -390,10 +390,10 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
                 children: [
                   Expanded(
                     child: Text(
-                      appText(context, 'Add Asset In Consolidated', 'اثاثہ شامل کریں'),
+                      appText(context, 'Add Asset In\nConsolidated', 'اثاثہ شامل کریں'),
                       style: const TextStyle(fontSize: 13),
-                      maxLines: 1,
-                      softWrap: false,
+                      maxLines: 2,
+                      softWrap: true,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

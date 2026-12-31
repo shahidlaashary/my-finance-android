@@ -21,6 +21,7 @@ class _AppLockGateState extends State<AppLockGate>
   bool _checkingPin = false;
   bool _checkingBiometric = false;
   bool _biometricEnabled = false;
+  bool _showPin = false;
   String? _error;
   DateTime? _pausedAt;
   final TextEditingController _pinController = TextEditingController();

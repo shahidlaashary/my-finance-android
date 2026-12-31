@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
+import 'package:local_auth/local_auth.dart';
 
 import 'package:my_finance/core/security/app_lock_service.dart';
 
@@ -18,6 +19,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
   bool _hasPin = false;
   int _timeout = 0;
   bool _biometricEnabled = false;
+  List<BiometricType> _availableBiometrics = [];
   bool _saving = false;
 
   @override

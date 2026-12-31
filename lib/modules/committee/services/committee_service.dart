@@ -33,27 +33,12 @@ class CommitteeService {
 
   static Future<void> _ensureSchema() async {
     final db = DatabaseManager.instance.database;
-    await db.execute('''CREATE TABLE IF NOT EXISTS committees (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
-      frequency TEXT NOT NULL, installment_amount REAL NOT NULL,
-      member_count INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'PKR', start_date TEXT NOT NULL,
-      first_due_date TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Upcoming',
-      created_at TEXT NOT NULL)''');
-    await db.execute('''CREATE TABLE IF NOT EXISTS committee_members (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, committee_id INTEGER NOT NULL,
-      name TEXT NOT NULL, phone TEXT, turn_no INTEGER NOT NULL,
-      created_at TEXT NOT NULL)''');
-    await db.execute('''CREATE TABLE IF NOT EXISTS committee_entries (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, committee_id INTEGER NOT NULL,
-      member_id INTEGER NOT NULL, entry_type TEXT NOT NULL,
-      amount REAL NOT NULL, wallet_amount REAL NOT NULL DEFAULT 0,
-      committee_currency TEXT NOT NULL DEFAULT 'PKR', wallet_currency TEXT NOT NULL DEFAULT '',
-      payment_method TEXT NOT NULL DEFAULT 'None', wallet_id INTEGER NOT NULL DEFAULT -1,
-      transaction_id INTEGER, entry_date TEXT NOT NULL,
-      note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)''');
+    
+    
+    
 
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_committee_members_committee ON committee_members(committee_id, turn_no)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_committee_entries_committee ON committee_entries(committee_id, entry_date DESC)');
+    
+    
   }
 
 
@@ -326,22 +311,9 @@ class CommitteeService {
     required Map<String, dynamic> record,
     String? relatedPayload,
   }) async {
-        await txn.execute("""CREATE TABLE IF NOT EXISTS committees (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
-          frequency TEXT NOT NULL, installment_amount REAL NOT NULL,
-          member_count INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'PKR',
-          start_date TEXT NOT NULL, first_due_date TEXT NOT NULL,
-          status TEXT NOT NULL DEFAULT 'Upcoming', created_at TEXT NOT NULL)""");
-        await txn.execute("""CREATE TABLE IF NOT EXISTS committee_members (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, committee_id INTEGER NOT NULL,
-          name TEXT NOT NULL, phone TEXT, turn_no INTEGER NOT NULL, created_at TEXT NOT NULL)""");
-        await txn.execute("""CREATE TABLE IF NOT EXISTS committee_entries (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, committee_id INTEGER NOT NULL,
-          member_id INTEGER NOT NULL, entry_type TEXT NOT NULL, amount REAL NOT NULL,
-          wallet_amount REAL NOT NULL DEFAULT 0, committee_currency TEXT NOT NULL DEFAULT 'PKR',
-          wallet_currency TEXT NOT NULL DEFAULT '', payment_method TEXT NOT NULL DEFAULT 'None',
-          wallet_id INTEGER NOT NULL DEFAULT -1, transaction_id INTEGER,
-          entry_date TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)""");
+        
+        
+        
         final duplicate = await txn.query('committees', columns: ['id'],
           where: 'id=?', whereArgs: [record['id']], limit: 1);
         if (duplicate.isNotEmpty) throw Exception('This committee already exists.');

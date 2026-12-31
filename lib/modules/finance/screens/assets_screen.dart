@@ -278,7 +278,6 @@ class AssetsScreenState extends State<AssetsScreen> {
     return result;
   }
 
-  void _closeAssetForm(BuildContext sheetContext) {
     if (Navigator.of(sheetContext).canPop()) {
       Navigator.of(sheetContext).pop();
     }
@@ -291,7 +290,7 @@ class AssetsScreenState extends State<AssetsScreen> {
 
     final saved = await BottomSheet.show<bool>(
       context: context,
-      title: asset == null ? appText(context, 'Add Asset', 'اثاثہ شامل کریں') : appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'),
+      title: appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'),
       builder: (_) => AssetPurchaseEntryForm(asset: asset),
     );
 
@@ -638,7 +637,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               progressSection(
                 title: appText(context, 'Credit Purchase Progress', 'ادھار خریداری کی پیش رفت'),
                 completedLabel: 'Paid',
-                completed: purchaseLoan!.repaidAmount,
+                completed: purchaseLoan.repaidAmount,
                 total: purchaseLoan.amount,
                 remaining: purchaseLoan.remainingAmount,
                 progress: purchaseProgress,
@@ -650,7 +649,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               progressSection(
                 title: appText(context, 'Credit Sale Recovery', 'ادھار فروخت کی وصولی'),
                 completedLabel: 'Received',
-                completed: saleLoan!.repaidAmount,
+                completed: saleLoan.repaidAmount,
                 total: saleLoan.amount,
                 remaining: saleLoan.remainingAmount,
                 progress: saleProgress,

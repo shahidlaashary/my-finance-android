@@ -59,8 +59,6 @@ extension ArtistCrud on CatalogSectionState {
           final legal = (data['legal'] as String? ?? '').trim();
           final phone = (data['phone'] as String? ?? '').trim();
           final address = (data['address'] as String? ?? '').trim();
-          final email = (data['email'] as String? ?? '').trim();
-          final spotify = (data['spotifyProfile'] as String? ?? '').trim();
           final youtube = (data['youtubeChannel'] as String? ?? '').trim();
           final roleDetails = data['artistRoleDetails'] is Map
               ? Map<String, Object?>.from(data['artistRoleDetails'] as Map)
@@ -143,7 +141,6 @@ Future<void> showArtist(Map<String,Object?> artist) async {
       final value = roleDetails[entry.key]?.toString().trim() ?? '';
       if (value.isNotEmpty) details.add((entry.value, entry.key));
     }
-    final photoPath = artist['photo_path']?.toString();
     BottomSheet.show<void>(
       title: artist['display_name'].toString(),
       context: context,

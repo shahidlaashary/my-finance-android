@@ -348,7 +348,6 @@ class _TemplatePreviewEmbedBuilder extends quill.EmbedBuilder {
       jsonDecode(embedContext.node.value.data) as Map,
     );
     if (payload['kind'] == 'conditional') {
-      final label = payload['label']?.toString() ?? 'Selected field';
       final content = payload['content']?.toString() ?? '';
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),

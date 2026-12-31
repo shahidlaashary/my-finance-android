@@ -32,7 +32,7 @@ class CommitteeService {
   }
 
   static Future<void> _ensureSchema() async {
-    final db = DatabaseManager.instance.database;
+    DatabaseManager.instance.database;
     
     
     

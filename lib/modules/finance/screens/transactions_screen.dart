@@ -183,7 +183,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             'remaining_amount': loan.remainingAmount,
             'wallet_id': loan.walletId,
             'party_id': loan.partyId,
-            'party_id': loan.partyId,
             'party_name': loan.partyId == null ? '—' : (partyNames[loan.partyId] ?? 'Unknown Party'),
             'loan_type': loan.loanType,
             'lending_date': loan.lendingDate,
@@ -2002,7 +2001,6 @@ class TransactionDetailScreen extends StatelessWidget {
                 ? Icons.tune_rounded
                 : Icons.swap_horiz_rounded;
     final amount = (transaction['amount'] as num?)?.toDouble() ?? 0;
-    final toAmount = (transaction['to_amount'] as num?)?.toDouble();
     final currency = transaction['wallet_currency']?.toString() ?? '';
     final date = DateTime.tryParse(transaction['date']?.toString() ?? '');
     final description = transaction['description']?.toString().trim() ?? '';

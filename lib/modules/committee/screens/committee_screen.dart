@@ -267,9 +267,9 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
       final current=currentCommittees.where((item)=>(item['id'] as num).toInt()==id);
       if(current.isNotEmpty) committeeData=Map<String,dynamic>.from(current.first);
       if(mounted)setState((){
-        members=values[0] as List<Map<String,dynamic>>;
-        entries=values[1] as List<Map<String,dynamic>>;
-        wallets=values[2] as List<Map<String,dynamic>>;
+        members=values[0];
+        entries=values[1];
+        wallets=values[2];
         loading=false;
       });
     }catch(e){if(mounted)setState(()=>loading=false);_msg(e.toString());}

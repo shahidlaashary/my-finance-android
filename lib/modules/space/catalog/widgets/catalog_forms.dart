@@ -131,7 +131,6 @@ class _CatalogFormsState extends State<CatalogForms> {
   String? _releaseId;
   String? _mediaFileId;
   String? _labelId;
-  String? _companyId;
   String? _publisherId;
   String? _labelCompanyId;
   String? _distributorId;
@@ -1339,7 +1338,6 @@ class _CatalogFormsState extends State<CatalogForms> {
               const artworkSize =
                   BottomSheet.fieldHeight * 3 +
                   BottomSheet.fieldVerticalGap * 2;
-              final inputPadding = BottomSheet.fieldContentPadding;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

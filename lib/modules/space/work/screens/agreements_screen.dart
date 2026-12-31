@@ -2980,7 +2980,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 return LayoutBuilder(builder: (context, constraints) => CompactDropdownButtonFormField<int>(
                   value: selectedExists ? _stampVendorCityId : null,
                   decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, "Vendor Information", "Vendor Information"),)),
-                  hint: Text(snapshot.connectionState == ConnectionState.waiting ? 'Loading vendors...' : 'Select vendor'),
+                  hint: Text(snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData ? 'Loading vendors...' : 'Select vendor'),
                   items: vendors.map((row) => DropdownMenuItem<int>(
                     value: row['id'] as int,
                     child: Text('${row['vendor_name']} • ${row['city']}', overflow: TextOverflow.ellipsis),

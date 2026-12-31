@@ -39,9 +39,13 @@ class AppBootstrapService {
       // temporary/previous files left by older test builds. The old prefix
       // filter did not match finance.db or ai_music.db.
       for (final databaseName in const ['finance.db', 'ai_music.db']) {
-        final databaseFile = File(p.join(databaseDirectory.path, databaseName));
-        if (await databaseFile.exists()) {
-          await databaseFile.delete();
+        for (final suffix in const ['', '-wal', '-shm', '-journal']) {
+          final databaseFile = File(
+            p.join(databaseDirectory.path, '$databaseName$suffix'),
+          );
+          if (await databaseFile.exists()) {
+            await databaseFile.delete();
+          }
         }
       }
 

@@ -174,18 +174,24 @@ class DocumentsService {
         .toList();
   }
 
-  Future<int> addDocument(SpaceDocumentModel document) async {
+  Future<int> addDocument(
+    SpaceDocumentModel document, {
+    bool notify = true,
+  }) async {
     final db = await _db;
     final id = document.id ?? DateTime.now().microsecondsSinceEpoch;
     await db.transaction((txn) async {
       await txn.insert(_table, document.copyWith(id: id).toMap());
       await _writeCategoryDetails(txn, id, document.categoryDetails);
     });
-    AppRefreshController.notifyChanged();
+    if (notify) AppRefreshController.notifyChanged();
     return id;
   }
 
-  Future<void> updateDocument(SpaceDocumentModel document) async {
+  Future<void> updateDocument(
+    SpaceDocumentModel document, {
+    bool notify = true,
+  }) async {
     if (document.id == null) throw ArgumentError('Document ID is required.');
     final db = await _db;
     await db.transaction((txn) async {
@@ -196,7 +202,7 @@ class DocumentsService {
       if (changed == 0) throw StateError('Document not found.');
       await _writeCategoryDetails(txn, document.id!, document.categoryDetails);
     });
-    AppRefreshController.notifyChanged();
+    if (notify) AppRefreshController.notifyChanged();
   }
 
   Future<void> _writeCategoryDetails(

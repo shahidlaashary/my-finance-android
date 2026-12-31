@@ -264,7 +264,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
               context: context,
               value: _category,
               isExpanded: true,
-              decoration: _dec('Category'),
+              decoration: _dec('Asset Type'),
               items: ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business']
                   .map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis)))
                   .toList(),

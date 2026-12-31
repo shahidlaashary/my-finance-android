@@ -12,47 +12,10 @@ class MyPartnersService {
 
   Future<void> _ensureTables() async {
     final db = DatabaseManager.instance.database;
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS partners (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        type TEXT NOT NULL CHECK(type IN ('Business', 'Personal')),
-        phone TEXT,
-        notes TEXT NOT NULL DEFAULT '',
-        profit_share REAL NOT NULL DEFAULT 50,
-        opening_balance REAL NOT NULL DEFAULT 0,
-        is_active INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS partners_wallet_links (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        partner_id INTEGER NOT NULL,
-        wallet_id INTEGER NOT NULL,
-        created_at TEXT NOT NULL,
-        UNIQUE(partner_id, wallet_id),
-        FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE,
-        FOREIGN KEY(wallet_id) REFERENCES wallets(id) ON DELETE CASCADE
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS partners_transactions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        partner_id INTEGER NOT NULL,
-        wallet_id INTEGER,
-        type TEXT NOT NULL,
-        amount REAL NOT NULL,
-        balance_delta REAL NOT NULL DEFAULT 0,
-        category TEXT NOT NULL DEFAULT '',
-        note TEXT NOT NULL DEFAULT '',
-        date TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        FOREIGN KEY(partner_id) REFERENCES partners(id),
-        FOREIGN KEY(wallet_id) REFERENCES wallets(id)
-      )
-    ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_partners_tx_partner_date ON partners_transactions(partner_id, date DESC)');
+    
+    
+    
+    
     // Repair legacy ledger rows created with the old reversed sign mapping.
     // Transfer entries are intentionally excluded because their signs are already correct.
     await db.execute("""
@@ -291,21 +254,9 @@ class MyPartnersService {
     required Map<String, dynamic> record,
     String? relatedPayload,
   }) async {
-        await txn.execute("""CREATE TABLE IF NOT EXISTS partners (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
-          type TEXT NOT NULL CHECK(type IN ('Business','Personal')),
-          phone TEXT, notes TEXT NOT NULL DEFAULT '', profit_share REAL NOT NULL DEFAULT 50,
-          opening_balance REAL NOT NULL DEFAULT 0, is_active INTEGER NOT NULL DEFAULT 1,
-          created_at TEXT NOT NULL)""");
-        await txn.execute("""CREATE TABLE IF NOT EXISTS partners_wallet_links (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, partner_id INTEGER NOT NULL,
-          wallet_id INTEGER NOT NULL, created_at TEXT NOT NULL,
-          UNIQUE(partner_id,wallet_id))""");
-        await txn.execute("""CREATE TABLE IF NOT EXISTS partners_transactions (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, partner_id INTEGER NOT NULL,
-          wallet_id INTEGER, type TEXT NOT NULL, amount REAL NOT NULL,
-          balance_delta REAL NOT NULL DEFAULT 0, category TEXT NOT NULL DEFAULT '',
-          note TEXT NOT NULL DEFAULT '', date TEXT NOT NULL, created_at TEXT NOT NULL)""");
+        
+        
+        
         final duplicate = await txn.query('partners', columns: ['id'],
           where: 'id=?', whereArgs: [record['id']], limit: 1);
         if (duplicate.isNotEmpty) throw Exception('This partner already exists.');

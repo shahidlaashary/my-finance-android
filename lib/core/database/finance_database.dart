@@ -19,16 +19,24 @@ class FinanceDB {
     await DatabaseManager.instance.initialize(onCreate: _createDatabase);
   }
 
+  /// Existing/restored Finance database mein tamam central tables aur indexes
+  /// safely ensure karta hai. IF NOT EXISTS aur idempotent seed inserts ki wajah
+  /// se pehle se mojood records/settings overwrite nahi hotin.
+  Future<void> ensureSchema() async {
+    final db = DatabaseManager.instance.database;
+    await db.transaction((txn) => _createDatabase(txn, 1));
+  }
+
   // Database band karke restore ke baad dobara kholne ke liye.
   Future<void> close() => DatabaseManager.instance.close();
 
   // Restore ke baad naya database connection shuru karta hai.
   Future<void> reopen() => init();
 
-  Future<void> _createDatabase(Database db, int version) async {
+  Future<void> _createDatabase(DatabaseExecutor db, int version) async {
     // Wallets ka table.
     await db.execute('''
-      CREATE TABLE wallets (
+      CREATE TABLE IF NOT EXISTS wallets (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         type TEXT NOT NULL,
@@ -50,7 +58,7 @@ class FinanceDB {
     // to_amount aur exchange_rate cross-currency transfers ke liye hain.
     // balance_delta manual balance adjustment ke liye hai.
     await db.execute('''
-      CREATE TABLE transactions (
+      CREATE TABLE IF NOT EXISTS transactions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         type TEXT NOT NULL,
         amount REAL NOT NULL,
@@ -82,7 +90,7 @@ class FinanceDB {
 
     // Har currency ke aik unit ki selected app Base Currency mein qeemat.
     await db.execute('''
-      CREATE TABLE exchange_rates (
+      CREATE TABLE IF NOT EXISTS exchange_rates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         currency TEXT NOT NULL UNIQUE,
         rate REAL NOT NULL,
@@ -92,7 +100,7 @@ class FinanceDB {
 
     // Manual rates independent currency pairs hain; automatic refresh inhein touch nahi karta.
     await db.execute('''
-      CREATE TABLE manual_currency_pairs (
+      CREATE TABLE IF NOT EXISTS manual_currency_pairs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         from_currency TEXT NOT NULL,
         to_currency TEXT NOT NULL,
@@ -107,7 +115,7 @@ class FinanceDB {
     ''');
 
     await db.execute('''
-      CREATE TABLE app_settings (
+      CREATE TABLE IF NOT EXISTS app_settings (
         setting_key TEXT PRIMARY KEY,
         setting_value TEXT
       )
@@ -118,17 +126,17 @@ class FinanceDB {
       'currency': 'PKR',
       'rate': 1.0,
       'updated_at': DateTime.now().toIso8601String(),
-    });
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
     // App ki bunyadi currency ki setting.
     await db.insert('app_settings', {
       'setting_key': 'main_currency',
       'setting_value': 'PKR',
-    });
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
     // Property Manager module ka schema bhi isi shared database mein rehta hai.
     await db.execute('''
-      CREATE TABLE properties (
+      CREATE TABLE IF NOT EXISTS properties (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         type TEXT NOT NULL DEFAULT 'House',
@@ -144,7 +152,7 @@ class FinanceDB {
       )
     ''');
     await db.execute('''
-      CREATE TABLE properties_tenants (
+      CREATE TABLE IF NOT EXISTS properties_tenants (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         phone TEXT NOT NULL DEFAULT '',
@@ -155,7 +163,7 @@ class FinanceDB {
       )
     ''');
     await db.execute('''
-      CREATE TABLE properties_contracts (
+      CREATE TABLE IF NOT EXISTS properties_contracts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         property_id INTEGER NOT NULL,
         tenant_id INTEGER NOT NULL,
@@ -171,7 +179,7 @@ class FinanceDB {
       )
     ''');
     await db.execute('''
-      CREATE TABLE properties_documents (
+      CREATE TABLE IF NOT EXISTS properties_documents (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         property_id INTEGER NOT NULL,
         title TEXT NOT NULL,
@@ -181,12 +189,12 @@ class FinanceDB {
         created_at TEXT NOT NULL
       )
     ''');
-    await db.execute('CREATE INDEX idx_properties_contracts_property ON properties_contracts(property_id)');
-    await db.execute('CREATE INDEX idx_properties_contracts_tenant ON properties_contracts(tenant_id)');
-    await db.execute('CREATE INDEX idx_properties_documents_property ON properties_documents(property_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_contracts_property ON properties_contracts(property_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_contracts_tenant ON properties_contracts(tenant_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_documents_property ON properties_documents(property_id)');
 
     await db.execute('''
-      CREATE TABLE properties_owners (
+      CREATE TABLE IF NOT EXISTS properties_owners (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         phone TEXT NOT NULL DEFAULT '',
@@ -198,7 +206,7 @@ class FinanceDB {
       )
     ''');
     await db.execute('''
-      CREATE TABLE properties_owner_links (
+      CREATE TABLE IF NOT EXISTS properties_owner_links (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         property_id INTEGER NOT NULL,
         owner_id INTEGER NOT NULL,
@@ -208,7 +216,7 @@ class FinanceDB {
       )
     ''');
     await db.execute('''
-      CREATE TABLE properties_rent_schedules (
+      CREATE TABLE IF NOT EXISTS properties_rent_schedules (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         contract_id INTEGER NOT NULL,
         amount REAL NOT NULL,
@@ -222,7 +230,7 @@ class FinanceDB {
       )
     ''');
     await db.execute('''
-      CREATE TABLE properties_rent_payments (
+      CREATE TABLE IF NOT EXISTS properties_rent_payments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         contract_id INTEGER NOT NULL,
         schedule_id INTEGER,
@@ -237,15 +245,15 @@ class FinanceDB {
         created_at TEXT NOT NULL
       )
     ''');
-    await db.execute('CREATE INDEX idx_properties_owner_links_property ON properties_owner_links(property_id)');
-    await db.execute('CREATE INDEX idx_properties_owner_links_owner ON properties_owner_links(owner_id)');
-    await db.execute('CREATE INDEX idx_properties_rent_schedules_contract ON properties_rent_schedules(contract_id)');
-    await db.execute('CREATE INDEX idx_properties_rent_payments_contract ON properties_rent_payments(contract_id)');
-    await db.execute('CREATE INDEX idx_properties_rent_payments_due ON properties_rent_payments(due_date, status)');
-    await db.execute('CREATE UNIQUE INDEX idx_properties_rent_schedule_due_unique ON properties_rent_payments(schedule_id, due_date)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_owner_links_property ON properties_owner_links(property_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_owner_links_owner ON properties_owner_links(owner_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_rent_schedules_contract ON properties_rent_schedules(contract_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_rent_payments_contract ON properties_rent_payments(contract_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_rent_payments_due ON properties_rent_payments(due_date, status)');
+    await db.execute('CREATE UNIQUE INDEX IF NOT EXISTS idx_properties_rent_schedule_due_unique ON properties_rent_payments(schedule_id, due_date)');
 
     await db.execute('''
-      CREATE TABLE properties_maintenance (
+      CREATE TABLE IF NOT EXISTS properties_maintenance (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         property_id INTEGER NOT NULL,
         title TEXT NOT NULL,
@@ -262,8 +270,8 @@ class FinanceDB {
         created_at TEXT NOT NULL
       )
     ''');
-    await db.execute('CREATE INDEX idx_properties_maintenance_property ON properties_maintenance(property_id)');
-    await db.execute('CREATE INDEX idx_properties_maintenance_status_due ON properties_maintenance(status, due_date)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_maintenance_property ON properties_maintenance(property_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_properties_maintenance_status_due ON properties_maintenance(status, due_date)');
 
 
     // Optional Finance modules and shared Finance infrastructure.

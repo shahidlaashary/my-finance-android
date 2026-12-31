@@ -51,7 +51,9 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
     body: FutureBuilder<RightsReportSummary>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        // Preserve the last report while a refresh is running to avoid
+        // flashing the loading state over the report or empty sections.
+        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {

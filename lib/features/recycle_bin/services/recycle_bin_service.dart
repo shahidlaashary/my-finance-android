@@ -305,6 +305,30 @@ class RecycleBinService {
     if (rows.isEmpty) return;
     final item = rows.first;
     final table = item['source_table']?.toString() ?? '';
+    if (table.startsWith('properties_')) {
+      final snapshots = <Map<String, dynamic>>[];
+      snapshots.add(Map<String, dynamic>.from(
+        jsonDecode(item['payload'].toString()) as Map,
+      ));
+      final raw = item['related_payload']?.toString();
+      if (raw != null && raw.isNotEmpty) {
+        snapshots.addAll((jsonDecode(raw) as List)
+            .whereType<Map>()
+            .map((entry) => Map<String, dynamic>.from(entry)));
+      }
+      for (final snapshot in snapshots) {
+        final relatedTable = snapshot['_related_table']?.toString() ?? table;
+        final filePath = relatedTable == 'properties_documents'
+            ? snapshot['file_path']?.toString()
+            : relatedTable == 'properties_maintenance'
+                ? snapshot['photo_path']?.toString()
+                : null;
+        if (filePath != null && filePath.isNotEmpty) {
+          final file = File(filePath);
+          if (await file.exists()) await file.delete();
+        }
+      }
+    }
     if (table == 'managed_fonts') {
       final record = Map<String, dynamic>.from(
         jsonDecode(item['payload'].toString()) as Map,

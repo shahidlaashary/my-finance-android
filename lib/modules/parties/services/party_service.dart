@@ -15,7 +15,7 @@ import 'package:my_finance/modules/finance/services/loans_service.dart';
 class PartyService {
   /// Shared party table create karta hai; is table ki single ownership PartyService ke paas hai.
   static Future<void> ensureTables() async {
-    final db = DatabaseManager.instance.database;
+    DatabaseManager.instance.database;
     
   }
 

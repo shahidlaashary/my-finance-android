@@ -53,7 +53,7 @@ class StockService {
 
   /// Stock ke tables aur movement lookup index ensure karta hai.
   static Future<void> _ensureTables() async {
-    final db=DatabaseManager.instance.database;
+    DatabaseManager.instance.database;
     
     
     

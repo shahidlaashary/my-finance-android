@@ -38,7 +38,6 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
 
   @override
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
-  @override
   void _onAppDataChanged() { if (mounted) _load(preserveSelections: true); }
   void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _amount.dispose(); _description.dispose(); _notes.dispose(); super.dispose(); }
 

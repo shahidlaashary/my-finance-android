@@ -34,10 +34,10 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
       _routingService.deliveryAttempts(),
     ]);
     if (mounted) setState(() {
-      _rows = results[0] as List<Map<String, Object?>>;
-      _releases = results[1] as List<Map<String, Object?>>;
-      _deliveryRows = results[2] as List<Map<String, Object?>>;
-      _attemptRows = results[3] as List<Map<String, Object?>>;
+      _rows = results[0];
+      _releases = results[1];
+      _deliveryRows = results[2];
+      _attemptRows = results[3];
       _loading = false;
     });
   }

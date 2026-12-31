@@ -9,7 +9,7 @@ import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 class StaffService {
   /// Staff, salary aur attendance ke liye zaroori tables tayyar karta hai.
   static Future<void> ensureTables() async {
-    final db = DatabaseManager.instance.database;
+    DatabaseManager.instance.database;
     
     
     

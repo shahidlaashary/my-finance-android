@@ -1850,7 +1850,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       dense: true,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -1),
       minVerticalPadding: 6,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+      contentPadding: const EdgeInsets.only(left: 12, right: 0, top: 0, bottom: 0),
       leading: leading ?? Icon(icon,color:Theme.of(context).colorScheme.primary,size:21),
       title: Column(
         mainAxisSize: MainAxisSize.max,

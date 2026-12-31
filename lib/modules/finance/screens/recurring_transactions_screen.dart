@@ -1040,5 +1040,5 @@ class _RecurringTransactionDialogState
           SizedBox(width: 12),
           Expanded(child: FilledButton(onPressed: _saving ? null : _save, style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: _saving ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existing == null ? appText(context, 'Save Schedule', 'Save Schedule') : appText(context, 'Update Schedule', 'Update Schedule')))),
         ])),
-      ]);;
+      ]);
   }}

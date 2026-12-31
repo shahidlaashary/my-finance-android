@@ -71,7 +71,7 @@ extension ReleaseCrud on CatalogSectionState {
             }
           }
           if (editing) {
-            await service.updateRelease(id: existing!['id'].toString(), title: name,
+            await service.updateRelease(id: existing['id'].toString(), title: name,
               releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
               upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
               distributorId: distributorId, notes: notes, artworkPath: artworkPath,

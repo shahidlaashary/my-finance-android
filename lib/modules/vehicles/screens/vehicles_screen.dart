@@ -81,11 +81,11 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       if (!mounted) return;
       setState(() {
         _hideBalances = hideBalances;
-        _vehicles = values[0] as List<Map<String, dynamic>>;
-        _fuel = values[1] as List<Map<String, dynamic>>;
-        _expenses = values[2] as List<Map<String, dynamic>>;
-        _reminders = values[3] as List<Map<String, dynamic>>;
-        _wallets = values[4] as List<Map<String, dynamic>>;
+        _vehicles = values[0];
+        _fuel = values[1];
+        _expenses = values[2];
+        _reminders = values[3];
+        _wallets = values[4];
         _loading = false;
       });
     } catch (e) {
@@ -866,7 +866,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var fullTank=true, unit='L', category=_expenseCategories.first;
     Widget gap([double h=BottomSheet.fieldVerticalGap])=>SizedBox(height:h);
     Widget date(String label,DateTime value,void Function(DateTime) set,BuildContext c)=>InkWell(onTap:()async{final d=await showDatePicker(context:c,initialDate:value,firstDate:DateTime(1950),lastDate:DateTime(2100));if(d!=null)set(d);},child:InputDecorator(decoration:_decoration(label,Icons.calendar_month),child:Text(DateFormat('dd MMM yyyy').format(value))));
-    String heading()=>switch(tab){'Vehicle'=>'Add Vehicle','Fuel'=>'Add Fuel Entry','Expense'=>'Add Vehicle Expense','Reminder'=>'Add Service Reminder',_=>'Add'};
     Widget form(BuildContext c,StateSetter upd){
       if(tab=='Vehicle')return Form(key:keys[tab],child:Column(children:[
         BottomSheet.validatedTextFormField(context: context,controller:cs[0],decoration:_decoration('Vehicle Name',Icons.directions_car_outlined),validator:(v)=>(v??'').trim().isEmpty?'Enter vehicle name':null),
@@ -937,7 +936,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           }),
           const SizedBox(height: BottomSheet.fieldVerticalGap),form(ctx,setSheet),const SizedBox(height: BottomSheet.fieldVerticalGap),
           Row(children:[Expanded(child:OutlinedButton(onPressed:()=>Navigator.pop(sheet),child:Text(appText(context, 'Cancel', 'منسوخ کریں')))),const SizedBox(width: BottomSheet.fieldHorizontalGap),Expanded(child:ElevatedButton.icon(onPressed:_saving?null:()=>saveTab(setSheet,sheet),icon:const Icon(Icons.check_rounded),label:Text(appText(context, tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder', tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder')),style:ElevatedButton.styleFrom(backgroundColor:_green,foregroundColor:Theme.of(ctx).colorScheme.onPrimary,padding:const EdgeInsets.symmetric(vertical:13))))])
-        ])));;
+        ])));
       }));
     }finally{for(final ctrl in cs)ctrl.dispose();}
   }

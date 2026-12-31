@@ -297,7 +297,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           _message(goal == null ? appText(context, 'Savings goal created.', 'بچت کا ہدف بنا دیا گیا۔') : appText(context, 'Savings goal updated.', 'بچت کا ہدف اپ ڈیٹ ہو گیا۔'));
                         } catch (e) { _message('Error: $e'); }
                       }))]),
-                ]))));;
+                ]))));
       }),
     );
     nameController.dispose(); targetController.dispose(); notesController.dispose();

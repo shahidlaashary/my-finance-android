@@ -32,7 +32,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   final List<PlatformFile> _pdfs = [];
   List<Map<String, dynamic>> _wallets = [], _parties = [];
   int? _walletId, _partyId;
-  String _category = 'Property', _payment = 'Wallet';
+  String _assetType = 'Property', _payment = 'Wallet';
   bool _includeBalance = false, _loading = true, _saving = false;
   DateTime _purchaseDate = DateTime.now();
   final List<XFile> _images = [];
@@ -49,7 +49,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       _notes.text = asset.notes;
       _walletId = asset.walletId;
       _partyId = asset.partyId;
-      _category = asset.category;
+      _assetType = asset.assetType;
       _payment = asset.paymentType.toLowerCase() == 'loan' ? 'Loan' : 'Wallet';
       _includeBalance = asset.includeInConsolidatedBalance;
       _purchaseDate = asset.purchaseDate;
@@ -190,7 +190,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       final model = AssetsModel(
           id: widget.asset?.id,
           name: _name.text.trim(),
-          category: _category,
+          assetType: _assetType,
           purchasePrice: purchase,
           currentValue: current,
           purchaseDate: _purchaseDate,
@@ -262,13 +262,13 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
             height: BottomSheet.fieldHeight,
             child: BottomSheet.validatedDropdownFormField<String>(
               context: context,
-              value: _category,
+              value: _assetType,
               isExpanded: true,
               decoration: _dec('Asset Type'),
               items: ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business']
                   .map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis)))
                   .toList(),
-              onChanged: (v) { if (v != null) setState(() => _category = v); },
+              onChanged: (v) { if (v != null) setState(() => _assetType = v); },
             ),
           ),
         ),

@@ -954,6 +954,25 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
           await entity.copy(targetPath);
         }
       }
+
+      // Verify the complete staged Workspace payload before swapping the live
+      // directory. A failed copy leaves the existing Workspace untouched.
+      var expectedFiles = 0;
+      var verifiedFiles = 0;
+      await for (final entity in source.list(recursive: true, followLinks: false)) {
+        if (entity is! File) continue;
+        expectedFiles++;
+        final relative = p.relative(entity.path, from: source.path);
+        final copied = File(p.join(staging.path, relative));
+        if (!await copied.exists() || await copied.length() != await entity.length()) {
+          throw FileSystemException('Workspace restore verification failed', copied.path);
+        }
+        verifiedFiles++;
+      }
+      if (verifiedFiles != expectedFiles) {
+        throw StateError('Workspace restore verification failed: file count mismatch.');
+      }
+
       final previous = Directory('${destination.path}_restore_previous');
       if (await previous.exists()) await previous.delete(recursive: true);
       final hadPrevious = await destination.exists();

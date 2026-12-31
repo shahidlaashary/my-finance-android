@@ -813,7 +813,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4, crossAxisSpacing: 7, mainAxisSpacing: 7, childAspectRatio: 1.70),
+                      crossAxisCount: 4, crossAxisSpacing: 7, mainAxisSpacing: 7, childAspectRatio: 2.0),
                     itemBuilder: (context, index) {
                       final item = assetTypeItems[index];
                       return InkWell(

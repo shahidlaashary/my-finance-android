@@ -197,36 +197,22 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
           Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            child: TextFormField(
+              key: ValueKey(_start),
+              initialValue: DateFormat('dd MMM yyyy').format(_start),
+              readOnly: true,
               onTap: () => _pickDate(true),
-              child: InputDecorator(
-                decoration: _dec('Start Date', Icons.calendar_month).copyWith(
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                ),
-                isEmpty: false,
-                child: Text(
-                  DateFormat('dd MMM yyyy').format(_start),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              ),
+              decoration: _dec('Start Date', Icons.calendar_month),
             ),
           ),
           const SizedBox(width: BottomSheet.fieldHorizontalGap),
           Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            child: TextFormField(
+              key: ValueKey(_end),
+              initialValue: DateFormat('dd MMM yyyy').format(_end),
+              readOnly: true,
               onTap: () => _pickDate(false),
-              child: InputDecorator(
-                decoration: _dec('End Date', Icons.event).copyWith(
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                ),
-                isEmpty: false,
-                child: Text(
-                  DateFormat('dd MMM yyyy').format(_end),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              ),
+              decoration: _dec('End Date', Icons.event),
             ),
           ),
         ]),

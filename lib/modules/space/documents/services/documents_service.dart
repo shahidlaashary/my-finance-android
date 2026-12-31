@@ -126,42 +126,52 @@ class DocumentsService {
     String filter = 'All',
   }) async {
     final db = await _db;
-    final rows = await db.query(_table, orderBy: 'updated_at DESC');
-    final detailRows = await db.query('document_details');
-    final detailsById = <int, Map<String, String>>{};
-    for (final detailRow in detailRows) {
-      final id = (detailRow['document_id'] as num?)?.toInt();
-      if (id == null) continue;
-      detailsById[id] = SpaceDocumentModel._decodeCategoryDetails(
-        detailRow['details_json'],
-      );
+    final conditions = <String>[];
+    final arguments = <Object?>[];
+
+    if (category != 'All') {
+      conditions.add('d.category = ?');
+      arguments.add(category);
     }
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    return rows.map((row) {
-      final data = Map<String, dynamic>.from(row);
-      final id = (data['id'] as num?)?.toInt();
-      data['category_details'] = id == null ? const <String, String>{} : detailsById[id] ?? const <String, String>{};
-      return SpaceDocumentModel.fromMap(data);
-    }).where((document) {
-      if (category != 'All' && document.category != category) return false;
-      if (filter == 'Favorites' && !document.isFavorite) return false;
+    if (filter == 'Favorites') {
+      conditions.add('d.is_favorite = 1');
+    } else if (filter == 'Expiring Soon' || filter == 'Expired') {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day)
+          .toIso8601String().split('T').first;
       if (filter == 'Expiring Soon') {
-        final expiry = document.expiryDate;
-        if (expiry == null) return false;
-        final days = DateTime(expiry.year, expiry.month, expiry.day)
-            .difference(today).inDays;
-        if (days < 0 || days > document.reminderDays) return false;
+        conditions.add(
+          "date(d.expiry_date) BETWEEN date(?) AND "
+          "date(?, '+' || d.reminder_days || ' days')",
+        );
+        arguments
+          ..add(today)
+          ..add(today);
+      } else {
+        conditions.add('date(d.expiry_date) < date(?)');
+        arguments.add(today);
       }
-      if (filter == 'Expired') {
-        final expiry = document.expiryDate;
-        if (expiry == null ||
-            !DateTime(expiry.year, expiry.month, expiry.day).isBefore(today)) {
-          return false;
-        }
-      }
-      return true;
-    }).toList();
+    }
+
+    // Fetch metadata and its optional category details in one indexed query.
+    // The previous implementation loaded every detail row separately and
+    // joined them in Dart, even when a category/filter showed only a few items.
+    final whereClause = conditions.isEmpty
+        ? ''
+        : 'WHERE ${conditions.join(' AND ')}';
+    final rows = await db.rawQuery('''
+      SELECT d.*, dd.details_json AS category_details
+      FROM documents d
+      LEFT JOIN document_details dd ON dd.document_id = d.id
+      $whereClause
+      ORDER BY d.updated_at DESC
+    ''', arguments);
+
+    return rows
+        .map((row) => SpaceDocumentModel.fromMap(
+              Map<String, dynamic>.from(row),
+            ))
+        .toList();
   }
 
   Future<int> addDocument(SpaceDocumentModel document) async {

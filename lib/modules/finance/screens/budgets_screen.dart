@@ -243,7 +243,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           }
                         },
                         child: InputDecorator(
-                          decoration: decoration('Start Date', Icons.calendar_month_outlined),
+                          decoration: decoration('Start Date', Icons.calendar_month_outlined).copyWith(
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
                           child: Text(
                             DateFormat('dd MMM yyyy').format(startDate),
                             maxLines: 1,
@@ -267,7 +269,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           if (v != null) setSheetState(() => endDate = v);
                         },
                         child: InputDecorator(
-                          decoration: decoration('End Date', Icons.event_outlined),
+                          decoration: decoration('End Date', Icons.event_outlined).copyWith(
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
                           child: Text(
                             DateFormat('dd MMM yyyy').format(endDate),
                             maxLines: 1,

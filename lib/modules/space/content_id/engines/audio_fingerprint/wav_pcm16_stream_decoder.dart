@@ -84,14 +84,14 @@ class WavPcm16StreamDecoder {
     }
 
     if (format != 1 ||
-        (channels! < 1 || channels! > 8) ||
+        (channels < 1 || channels > 8) ||
         bits != 16 ||
         sampleRate == null ||
         sampleRate <= 0 ||
         dataOffset == null ||
         dataLength == null ||
         dataLength == 0 ||
-        dataLength % (channels! * 2) != 0) {
+        dataLength % (channels * 2) != 0) {
       throw const FormatException(
         'Unsupported WAV format. Expected PCM16 mono or stereo.',
       );

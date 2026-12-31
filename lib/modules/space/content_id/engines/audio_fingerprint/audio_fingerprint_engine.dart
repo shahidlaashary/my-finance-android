@@ -61,7 +61,7 @@ class AudioFingerprintEngine {
     await _throwIfCancelled(shouldCancel);
     final decoded = await _decoder.decode(path);
     final output = _algorithm is SpectralLandmarkFingerprint
-        ? await (_algorithm as SpectralLandmarkFingerprint)
+        ? await (_algorithm)
             .generateCancellable(decoded, shouldCancel: shouldCancel)
         : await _algorithm.generate(decoded);
     await _throwIfCancelled(shouldCancel);
@@ -155,7 +155,7 @@ class AudioFingerprintEngine {
       try {
         final decoded = await const WavPcm16StreamDecoder().open(media.storagePath);
         await _throwIfCancelled(shouldCancel);
-        final output = await (_algorithm as SpectralLandmarkFingerprint)
+        final output = await (_algorithm)
             .generateFromChunks(decoded, shouldCancel: shouldCancel);
         computation = (
           durationMs: decoded.durationMs,
@@ -167,13 +167,11 @@ class AudioFingerprintEngine {
         // WAV supports many PCM encodings beyond the bounded streaming
         // decoder's PCM16 mono/stereo profile. Fall back to the configured
         // decoder rather than rejecting otherwise supported WAV variants.
-        if (_decoder.runtimeType == AutoAudioDecoder &&
-            _algorithm is SpectralLandmarkFingerprint) {
           final decoded = await Isolate.run(
             () => _decodeAudioInBackground(media.storagePath),
           );
           await _throwIfCancelled(shouldCancel);
-          final output = await (_algorithm as SpectralLandmarkFingerprint)
+          final output = await (_algorithm)
               .generateCancellable(decoded, shouldCancel: shouldCancel);
           computation = (
             durationMs: decoded.durationMs,
@@ -181,12 +179,6 @@ class AudioFingerprintEngine {
             channels: decoded.channels,
             output: output,
           );
-        } else {
-          computation = await _decodeAndFingerprintLocally(
-            media.storagePath,
-            shouldCancel: shouldCancel,
-          );
-        }
       }
     } else if (_decoder.runtimeType == AutoAudioDecoder &&
         _algorithm is SpectralLandmarkFingerprint &&
@@ -195,7 +187,7 @@ class AudioFingerprintEngine {
           .decodeNativeAudioChunks(media.storagePath, shouldCancel: shouldCancel);
       try {
         await _throwIfCancelled(shouldCancel);
-        final output = await (_algorithm as SpectralLandmarkFingerprint)
+        final output = await (_algorithm)
             .generateFromChunks(decoded, shouldCancel: shouldCancel);
         computation = (
           durationMs: decoded.durationMs,
@@ -213,7 +205,7 @@ class AudioFingerprintEngine {
         () => _decodeAudioInBackground(media.storagePath),
       );
       await _throwIfCancelled(shouldCancel);
-      final output = await (_algorithm as SpectralLandmarkFingerprint)
+      final output = await (_algorithm)
           .generateCancellable(decoded, shouldCancel: shouldCancel);
       computation = (
         durationMs: decoded.durationMs,

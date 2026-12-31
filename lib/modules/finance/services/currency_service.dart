@@ -62,7 +62,7 @@ class CurrencyService {
     await _db.transaction((txn) async {
       if (canRebaseAutomatic) {
         for (final entry in rateInCurrentBase.entries) {
-          final rebasedRate = entry.value / newBaseRate!;
+          final rebasedRate = entry.value / newBaseRate;
           if (!rebasedRate.isFinite || rebasedRate <= 0) continue;
           await txn.insert(
             'exchange_rates',
@@ -97,7 +97,7 @@ class CurrencyService {
             referenceBaseRate.isFinite &&
             referenceBaseRate > 0;
         final convertedRate = canConvertManual
-            ? referenceRate * referenceBaseRate / newBaseRate!
+            ? referenceRate * referenceBaseRate / newBaseRate
             : null;
 
         final collision = await txn.query(

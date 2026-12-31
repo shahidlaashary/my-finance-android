@@ -138,7 +138,7 @@ class AutoAudioDecoder implements AudioDecoder {
         try {
           await _nativeCodec.invokeMethod<bool>('releasePcmFile', {'path': temporaryPcmPath});
         } catch (_) {}
-        final tempFile = File(temporaryPcmPath!);
+        final tempFile = File(temporaryPcmPath);
         if (await tempFile.exists()) await tempFile.delete();
       }
       if (shouldCancel != null && await shouldCancel()) {

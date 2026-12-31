@@ -33,8 +33,10 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
   @override
   void initState() { super.initState(); _load(); }
 
-  Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+  Future<void> _load({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() { _loading = true; _error = null; });
+    }
     try {
       final files = <MediaFile>[];
       var offset = 0;
@@ -55,7 +57,7 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
         _loading = false;
       });
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _loading = false; });
+      if (mounted && showLoading) setState(() { _error = e.toString(); _loading = false; });
     }
   }
 
@@ -97,9 +99,9 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
   Widget build(BuildContext context) {
     final choices = _choices;
     return Scaffold(
-      appBar: SpaceAppBar(title: Text(appText(context, 'Media Comparison', 'میڈیا کا موازنہ')), actions: [IconButton(onPressed: _load, tooltip: appText(context, 'Refresh', 'تازہ کریں'), icon: const Icon(Icons.refresh_rounded))]),
+      appBar: SpaceAppBar(title: Text(appText(context, 'Media Comparison', 'میڈیا کا موازنہ')), actions: [IconButton(onPressed: () => _load(showLoading: false), tooltip: appText(context, 'Refresh', 'تازہ کریں'), icon: const Icon(Icons.refresh_rounded))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => _load(showLoading: false),
         child: ListView(padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16), children: [
           Text(appText(context, 'Compare two imported files without generating permanent fingerprints or Reference Library entries.', 'مستقل فنگر پرنٹس یا ریفرنس لائبریری اندراجات بنائے بغیر درآمد شدہ دو فائلوں کا موازنہ کریں۔'), style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 16),

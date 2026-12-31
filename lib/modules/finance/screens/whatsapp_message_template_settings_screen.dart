@@ -148,9 +148,6 @@ class _WhatsAppMessageTemplateSettingsScreenState
                   },
                 ),
                 const SizedBox(height: 16),
-                Text(appText(context, 'Default Language', 'ڈیفالٹ زبان'),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 10),
                 Row(children: [
                   Expanded(child: _languageButton('English', 'en')),
                   const SizedBox(width: 8),

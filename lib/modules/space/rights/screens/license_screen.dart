@@ -137,7 +137,6 @@ class _LicenseScreenState extends State<LicenseScreen> {
             itemCount: visible.length, separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final row = visible[index];
-              final editable = true;
               return Card(margin: EdgeInsets.zero, child: ListTile(
                 leading: CircleAvatar(child: Icon(Icons.description_outlined)),
                 title: Text(_title(row), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -145,9 +144,8 @@ class _LicenseScreenState extends State<LicenseScreen> {
                 trailing: PopupMenuButton<String>(
                   onSelected: (action) { if (action == 'edit') _openForm(record: row); if (action == 'delete') _delete(row); },
                   itemBuilder: (_) => [
-                    if (editable) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text(appText(context, 'Edit', 'ترمیم کریں')))),
-                    if (editable) PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text(appText(context, 'Delete', 'حذف کریں')))),
-                    if (!editable) PopupMenuItem(enabled: false, child: Text(appText(context, 'Submitted claims are locked', 'جمع کرائے گئے دعوے مقفل ہیں'))),
+                    PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text(appText(context, 'Edit', 'ترمیم کریں')))),
+                    PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text(appText(context, 'Delete', 'حذف کریں')))),
                   ],
                 ),
               ));

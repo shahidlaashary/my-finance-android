@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -246,7 +247,10 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
         OutlinedButton.icon(onPressed:()=>addDocs(row['id'] as int),icon:const Icon(Icons.attach_file),label:Text(tr('Add Documents'))),
       ] else ...[
         OutlinedButton.icon(onPressed:()async{final picked=await FilePicker.platform.pickFiles(allowMultiple:true);if(picked!=null)refresh(()=>newDocs.addAll(picked.files));},icon:const Icon(Icons.attach_file),label:Text(tr('Attach Documents'))),
-        ...newDocs.asMap().entries.map((entry)=>ListTile(dense:true,title:Text(entry.value.name),trailing:IconButton(icon:const Icon(Icons.close),onPressed:()=>refresh(()=>newDocs.removeAt(entry.key))))),
+        LocalAttachmentPreviewGrid(
+          files: newDocs.where((file) => file.path != null).map((file) => {'path': file.path!, 'name': file.name}).toList(),
+          onRemoveFile: (index) => refresh(() => newDocs.removeAt(index)),
+        ),
       ],
       const SizedBox(height:18),FilledButton(onPressed:()async{if(!key.currentState!.validate())return;try{final id=await PropertiesService.saveProperty(id:row?['id'] as int?,name:name.text,type:type,address:address.text,ownership:ownership,area:area.text,purchasePrice:double.tryParse(price.text)??0,purchaseDate:date?.toIso8601String()??'',currentValue:double.tryParse(value.text)??0,status:status,notes:notes.text);if(row==null){for(final file in newDocs){final storedPath=await FileStorageService.storePickedFile(file,directory:'properties/documents');if(storedPath!=null){try{await PropertiesService.addDocument(propertyId:id,title:p.basenameWithoutExtension(file.name),fileName:file.name,filePath:storedPath,mimeType:file.extension??'');}catch(_){try{await FileStorageService.deleteStoredFile(storedPath);}catch(_){} rethrow;}}}}if(sheet.mounted)Navigator.pop(sheet);await load();}catch(e){message(e.toString());}},child:Text(row==null?tr('Save Property'):tr('Update Property'))),
     ])))));
@@ -311,7 +315,13 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
         if(status=='Completed')ListTile(contentPadding:EdgeInsets.zero,title:Text(tr('Completed Date')),subtitle:Text(completed==null?tr('Not set'):MaterialLocalizations.of(ctx).formatMediumDate(completed!)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:completed??DateTime.now(),firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>completed=d);}),
        const SizedBox(height: BottomSheet.fieldVerticalGap),
         OutlinedButton.icon(onPressed:()async{final pick=await FilePicker.platform.pickFiles(type:FileType.image);if(pick!=null&&pick.files.isNotEmpty){final stored=await FileStorageService.storePickedFile(pick.files.first,directory:'properties/maintenance');if(stored!=null){newlyStoredPhotos.add(stored);refresh(()=>photoPath=stored);}}},icon:const Icon(Icons.photo_outlined),label:Text(tr(photoPath.isEmpty?'Attach Photo':'Replace Photo'))),
-        if(photoPath.isNotEmpty)Row(children:[Expanded(child:Text(tr('Maintenance photo attached'))),TextButton(onPressed:()=>refresh(()=>photoPath=''),child:Text(tr('Remove Photo')))]),
+        if(photoPath.isNotEmpty) ...[
+          LocalAttachmentPreviewGrid(
+            files: [{'path': photoPath, 'name': 'Maintenance photo'}],
+            onRemoveFile: (_) => refresh(() => photoPath = ''),
+          ),
+          Row(children:[Expanded(child:Text(tr('Maintenance photo attached'))),TextButton(onPressed:()=>refresh(()=>photoPath=''),child:Text(tr('Remove Photo')))]),
+        ],
       ])),
       SizedBox(width:double.infinity,child:FilledButton(onPressed:()async{try{await PropertiesService.saveMaintenance(id:row?['id'] as int?,propertyId:propertyId,title:title.text,description:description.text,category:category,priority:priority,assignedTo:assigned.text,estimatedCost:double.tryParse(estimated.text)??0,actualCost:double.tryParse(actual.text)??0,status:status,dueDate:due?.toIso8601String()??'',completedDate:status=='Completed'?(completed??DateTime.now()).toIso8601String():'',photoPath:photoPath);saved=true;if(originalPhotoPath.isNotEmpty&&originalPhotoPath!=photoPath){try{await FileStorageService.deleteStoredFile(originalPhotoPath);}catch(_){}}if(sheet.mounted)Navigator.pop(sheet);await load();}catch(e){message(e.toString());}},child:Text(tr(row==null?'Save Maintenance':'Update Maintenance')))),
     ]))));

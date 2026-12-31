@@ -189,111 +189,112 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                           final row = _filteredRows[index];
                           final colors = Theme.of(context).colorScheme;
                           return Card(
-                            margin: EdgeInsets.zero,
-                            clipBehavior: Clip.antiAlias,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
-                              child: Row(
+                            margin: const EdgeInsets.symmetric(vertical: 6),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              side: BorderSide(
+                                color: colors.outlineVariant.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: ListTile(
+                              dense: true,
+                              visualDensity: const VisualDensity(horizontal: -2, vertical: -1),
+                              minVerticalPadding: 6,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                              leading: Icon(
+                                Icons.storefront_outlined,
+                                color: colors.primary,
+                                size: 21,
+                              ),
+                              title: Column(
+                                mainAxisSize: MainAxisSize.max,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    width: 42,
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: colors.primaryContainer,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Icon(Icons.storefront_outlined, color: colors.primary),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
+                                  Text.rich(
+                                    TextSpan(
                                       children: [
-                                        Text.rich(
-                                          TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: row['vendor_name']?.toString() ?? '',
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                              TextSpan(
-                                                text: ' (${(row['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive'})',
-                                              ),
-                                            ],
+                                        TextSpan(
+                                          text: row['vendor_name']?.toString() ?? '',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
                                           ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        const SizedBox(height: 2),
-                                        Text('${row['province_code']}-${row['city_code']} • ${row['city']}',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                        TextSpan(
+                                          text: ' (${(row['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive'})',
+                                          style: const TextStyle(fontSize: 11),
                                         ),
                                       ],
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      SizedBox(
-                                        width: 36,
-                                        height: 30,
-                                        child: Transform.scale(
-                                          scale: 0.72,
-                                          child: Switch(
-                                            value: (row['is_active'] as int? ?? 1) == 1,
-                                            onChanged: (value) => _setVendorActive(row, value),
-                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  Text(
+                                    '${row['province_code']}-${row['city_code']} • ${row['city']}',
+                                    style: const TextStyle(fontSize: 11),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 36,
+                                    height: 30,
+                                    child: Transform.scale(
+                                      scale: 0.72,
+                                      child: Switch(
+                                        value: (row['is_active'] as int? ?? 1) == 1,
+                                        onChanged: (value) => _setVendorActive(row, value),
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 36,
+                                    height: 36,
+                                    child: PopupMenuButton<String>(
+                                      tooltip: appText(context, "More options", "More options"),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 160,
+                                      ),
+                                      icon: const Icon(Icons.more_vert),
+                                      itemBuilder: (context) => [
+                                        PopupMenuItem<String>(
+                                          value: 'edit',
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.edit_outlined, size: 20),
+                                              SizedBox(width: 12),
+                                              Text(appText(context, 'Edit', 'ترمیم کریں')),
+                                            ],
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: 36,
-                                        height: 36,
-                                        child: PopupMenuButton<String>(
-                                          tooltip: appText(context, "More options", "More options"),
-                                          padding: EdgeInsets.zero,
-                                          constraints: const BoxConstraints(
-                                            minWidth: 160,
+                                        PopupMenuItem<String>(
+                                          value: 'delete',
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.delete_outline, size: 20),
+                                              SizedBox(width: 12),
+                                              Text(appText(context, 'Delete', 'حذف کریں')),
+                                            ],
                                           ),
-                                          icon: const Icon(Icons.more_vert),
-                                          itemBuilder: (context) => [
-                                            PopupMenuItem<String>(
-                                              value: 'edit',
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(Icons.edit_outlined, size: 20),
-                                                  SizedBox(width: 12),
-                                                  Text(appText(context, 'Edit', 'ترمیم کریں')),
-                                                ],
-                                              ),
-                                            ),
-                                            PopupMenuItem<String>(
-                                              value: 'delete',
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(Icons.delete_outline, size: 20),
-                                                  SizedBox(width: 12),
-                                                  Text(appText(context, 'Delete', 'حذف کریں')),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                          onSelected: (value) {
-                                            if (value == 'edit') {
-                                              _edit(existing: row);
-                                            } else if (value == 'delete') {
-                                              _delete(row);
-                                            }
-                                          },
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                      onSelected: (value) {
+                                        if (value == 'edit') {
+                                          _edit(existing: row);
+                                        } else if (value == 'delete') {
+                                          _delete(row);
+                                        }
+                                      },
+                                    ),
                                   ),
                                 ],
                               ),

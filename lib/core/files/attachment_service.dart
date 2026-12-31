@@ -9,6 +9,16 @@ import 'package:my_finance/core/files/local_file_storage.dart';
 import 'package:my_finance/core/models/attachment_model.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 
+class AttachmentBatchResult {
+  const AttachmentBatchResult({
+    required this.savedCount,
+    required this.failedCount,
+  });
+
+  final int savedCount;
+  final int failedCount;
+}
+
 /// My Finance ke tamam modules ke liye attachment owner types.
 class AttachmentOwnerTypes {
   static const String transaction = 'transaction';
@@ -270,6 +280,114 @@ class AttachmentService {
       return attachment.copyWith(id: id);
     } catch (error) {
       await _fileStorage.deleteFile(savedPath);
+      rethrow;
+    }
+  }
+
+  /// Saves multiple attachments with one database batch and one refresh event.
+  /// File copies remain individually fault-tolerant, matching addAttachment's
+  /// existing behavior when one selected file cannot be copied.
+  static Future<AttachmentBatchResult> addAttachments({
+    required String ownerType,
+    required int ownerId,
+    required List<Map<String, String>> sources,
+    bool notify = true,
+  }) async {
+    if (sources.isEmpty) {
+      return const AttachmentBatchResult(savedCount: 0, failedCount: 0);
+    }
+
+    final normalizedType = _normalizeOwnerType(ownerType);
+    if (ownerId <= 0) {
+      throw ArgumentError('A valid owner ID is required.');
+    }
+
+    final documentsDirectory =
+        await _fileStorage.getApplicationDocumentsPath();
+    final attachmentDirectory = p.join(
+      documentsDirectory,
+      'my_finance_attachments',
+      '${normalizedType}_$ownerId',
+    );
+    await _fileStorage.createDirectory(attachmentDirectory);
+
+    final prepared = <Map<String, Object?>>[];
+    var failedCount = 0;
+
+    for (final source in sources) {
+      String? savedPath;
+      try {
+        final sourcePath = source['path']?.trim() ?? '';
+        if (sourcePath.isEmpty || !await _fileStorage.fileExists(sourcePath)) {
+          throw Exception('Selected attachment could not be found.');
+        }
+
+        final suppliedName = source['name']?.trim() ?? '';
+        final fileName = suppliedName.isNotEmpty
+            ? suppliedName
+            : p.basename(sourcePath);
+        savedPath = p.join(
+          attachmentDirectory,
+          '${DateTime.now().microsecondsSinceEpoch}_${p.basename(fileName)}',
+        );
+        await _fileStorage.copyFile(
+          sourcePath: sourcePath,
+          destinationPath: savedPath,
+        );
+        final fileSize = await _fileStorage.fileLength(savedPath);
+        if (fileSize <= 0) {
+          throw Exception('Attachment could not be saved: $fileName');
+        }
+        prepared.add({
+          'file_path': savedPath,
+          'file_name': fileName,
+          'file_type': _getFileType(fileName),
+          'file_size': fileSize,
+        });
+      } catch (error) {
+        failedCount++;
+        if (savedPath != null) {
+          try {
+            await _fileStorage.deleteFile(savedPath);
+          } catch (_) {}
+        }
+        debugPrint('Could not save selected attachment: $error');
+      }
+    }
+
+    if (prepared.isEmpty) {
+      return AttachmentBatchResult(
+        savedCount: 0,
+        failedCount: failedCount,
+      );
+    }
+
+    try {
+      final db = await _database;
+      final batch = db.batch();
+      final createdAt = DateTime.now().toIso8601String();
+      for (final item in prepared) {
+        batch.insert(_tableName, {
+          'owner_type': normalizedType,
+          'owner_id': ownerId,
+          ...item,
+          'created_at': createdAt,
+        });
+      }
+      await batch.commit(noResult: true);
+      if (notify) AppRefreshController.notifyChanged();
+      return AttachmentBatchResult(
+        savedCount: prepared.length,
+        failedCount: failedCount,
+      );
+    } catch (_) {
+      for (final item in prepared) {
+        try {
+          await _fileStorage.deleteFile(item['file_path'] as String);
+        } catch (error) {
+          debugPrint('Could not clean failed attachment file: $error');
+        }
+      }
       rethrow;
     }
   }

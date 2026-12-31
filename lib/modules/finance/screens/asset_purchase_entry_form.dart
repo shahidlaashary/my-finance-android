@@ -72,7 +72,10 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(labelText: appText(context, label, label), prefixIcon: icon == null ? null : Icon(icon),), multiline: multiline);
+  InputDecoration _dec(String label, {IconData? icon, bool multiline = false}) => InputDecoration(
+    labelText: appText(context, label, label),
+    prefixIcon: icon == null ? null : Icon(icon),
+  );
 
   Widget _notesField() {
     return BottomSheet.validatedTextFormField(
@@ -360,7 +363,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
                 onTap: _pickDate,
                 borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
                 child: InputDecorator(
-                  decoration: _dec('Purchase date'),
+                  decoration: BottomSheet.fieldDecoration(context, _dec('Purchase date')),
                   child: Row(
                     children: [
                       Expanded(

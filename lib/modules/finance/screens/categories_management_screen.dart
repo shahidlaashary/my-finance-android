@@ -225,11 +225,18 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
     setState(() {
       if (editing) {
+        result['is_active'] = categories[index]['is_active'] ?? 1;
         categories[index] = result;
       } else {
+        result['is_active'] = 1;
         categories.add(result);
       }
     });
+    await persistCategories();
+  }
+
+  Future<void> setCategoryActive(int index, bool isActive) async {
+    setState(() => categories[index]['is_active'] = isActive ? 1 : 0);
     await persistCategories();
   }
 
@@ -373,30 +380,55 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                   ),
                                   SizedBox(
                                     width: 36,
-                                    height: 36,
-                                    child: IconButton(
-                                      tooltip: appText(context, 'Edit', 'Edit'),
-                                      onPressed: () => showCategoryDialog(index: index),
-                                      padding: EdgeInsets.zero,
-                                      icon: Icon(
-                                        Icons.edit_outlined,
-                                        color: Theme.of(context).hintColor,
-                                        size: 20,
+                                    height: 30,
+                                    child: Transform.scale(
+                                      scale: 0.72,
+                                      child: Switch(
+                                        value: (category['is_active'] as int? ?? 1) == 1,
+                                        onChanged: (value) => setCategoryActive(index, value),
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 36,
                                     height: 36,
-                                    child: IconButton(
-                                      tooltip: appText(context, 'Delete', 'Delete'),
-                                      onPressed: () => deleteCategory(index),
+                                    child: PopupMenuButton<String>(
+                                      tooltip: appText(context, 'More options', 'More options'),
                                       padding: EdgeInsets.zero,
-                                      icon: Icon(
-                                        Icons.delete_outline_rounded,
-                                        color: Theme.of(context).hintColor,
-                                        size: 20,
-                                      ),
+                                      constraints: const BoxConstraints(minWidth: 160),
+                                      icon: const Icon(Icons.more_vert),
+                                      itemBuilder: (context) => [
+                                        PopupMenuItem<String>(
+                                          value: 'edit',
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.edit_outlined, size: 20),
+                                              SizedBox(width: 12),
+                                              Text(appText(context, 'Edit', 'ترمیم کریں')),
+                                            ],
+                                          ),
+                                        ),
+                                        PopupMenuItem<String>(
+                                          value: 'delete',
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.delete_outline, size: 20),
+                                              SizedBox(width: 12),
+                                              Text(appText(context, 'Delete', 'حذف کریں')),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                      onSelected: (value) {
+                                        if (value == 'edit') {
+                                          showCategoryDialog(index: index);
+                                        } else if (value == 'delete') {
+                                          deleteCategory(index);
+                                        }
+                                      },
                                     ),
                                   ),
                                 ],

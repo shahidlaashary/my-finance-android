@@ -332,7 +332,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       ] else ...[
         if (_wallets.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),
             child: Text(appText(context, 'No wallet available. Add a wallet or choose Loan payment type.', 'کوئی والٹ دستیاب نہیں۔ والٹ شامل کریں یا قرض کی ادائیگی کی قسم منتخب کریں۔')),
           ),
         SizedBox(height: BottomSheet.fieldHeight, child: BottomSheet.validatedDropdownFormField<int>(context: context,value: _walletId, isExpanded: true, decoration: _dec('Wallet', icon: Icons.account_balance_wallet_outlined), items: _wallets.map((w) => DropdownMenuItem<int>(value: w['id'] as int, child: Text('${w['name']} (${w['currency']})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setState(() => _walletId = v), validator: (v) => v == null ? appText(context, 'Select a wallet.', 'والٹ منتخب کریں۔') : null)),
@@ -415,7 +415,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         onRemoveImage: (index) => setState(() => _images.removeAt(index)),
         onRemovePdf: (index) => setState(() => _pdfs.removeAt(index)),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children: [
         if (widget.asset != null) ...[
           Expanded(child: OutlinedButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))),

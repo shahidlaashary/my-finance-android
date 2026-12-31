@@ -14,6 +14,29 @@ import 'package:my_finance/core/services/recycle_bin_archive_service.dart';
 class CategoryService {
   CategoryService._();
 
+  static const _incomeAdditionsVersionKey = 'income_category_additions_v1';
+
+  static List<Map<String, dynamic>> _additionalIncomeCategories() => [
+    {'name': 'ABC Digital', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'ASCAP', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'Believe Music', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'Broadcast Music Inc', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'Euphoria Media', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'E-Commerce', 'icon': Icons.shopping_bag_outlined.codePoint},
+    {'name': 'Crypto / Forex', 'icon': Icons.currency_exchange_outlined.codePoint},
+    {'name': 'Freelance / Services', 'icon': Icons.work_outline.codePoint},
+    {'name': 'Gallery Vision', 'icon': Icons.photo_library_outlined.codePoint},
+    {'name': 'Google / YouTube', 'icon': Icons.smart_display_outlined.codePoint},
+    {'name': 'Label Engine', 'icon': Icons.album_outlined.codePoint},
+    {'name': 'Loan / Rent', 'icon': Icons.payments_outlined.codePoint},
+    {'name': 'Onerpm', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'Move In', 'icon': Icons.move_to_inbox_outlined.codePoint},
+    {'name': 'Route Note', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'Stocks', 'icon': Icons.show_chart_outlined.codePoint},
+    {'name': 'The Orchard Music', 'icon': Icons.music_note_outlined.codePoint},
+    {'name': 'Trading', 'icon': Icons.trending_up_outlined.codePoint},
+  ];
+
   static List<Map<String, dynamic>> _defaultCategories(String type) {
     final income = [
       {'name': 'Salary', 'icon': Icons.account_balance_wallet_outlined.codePoint},
@@ -24,6 +47,7 @@ class CategoryService {
       {'name': 'Freelance', 'icon': Icons.laptop_mac_outlined.codePoint},
       {'name': 'Interest / Profit', 'icon': Icons.savings_outlined.codePoint},
       {'name': 'Other Income', 'icon': Icons.more_horiz_rounded.codePoint},
+      ..._additionalIncomeCategories(),
     ];
     final expense = [
       {'name': 'Food & Dining', 'icon': Icons.restaurant_outlined.codePoint},
@@ -85,16 +109,52 @@ class CategoryService {
     if (raw == null || raw.isEmpty) {
       final defaults = _defaultCategories(normalizedType);
       await _saveMaps(key, defaults);
+      if (normalizedType == 'Income') {
+        await db.insert(
+          'app_settings',
+          {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '1'},
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
       return defaults;
     }
 
     try {
       final decoded = jsonDecode(raw);
       if (decoded is List) {
-        return decoded
+        final categories = decoded
             .whereType<Map>()
             .map((item) => Map<String, dynamic>.from(item))
             .toList();
+
+        if (normalizedType == 'Income') {
+          final versionRows = await db.query(
+            'app_settings',
+            columns: ['setting_value'],
+            where: 'setting_key = ?',
+            whereArgs: [_incomeAdditionsVersionKey],
+            limit: 1,
+          );
+          if (versionRows.isEmpty ||
+              versionRows.first['setting_value']?.toString() != '1') {
+            final existingNames = categories
+                .map((item) => (item['name'] ?? '').toString().toLowerCase())
+                .toSet();
+            for (final addition in _additionalIncomeCategories()) {
+              final name = addition['name'].toString();
+              if (existingNames.add(name.toLowerCase())) {
+                categories.add(Map<String, dynamic>.from(addition));
+              }
+            }
+            await _saveMaps(key, categories);
+            await db.insert(
+              'app_settings',
+              {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '1'},
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
+        }
+        return categories;
       }
     } catch (_) {
       // Agar saved data valid na ho to original default categories dobara use hoti hain.
@@ -102,6 +162,13 @@ class CategoryService {
 
     final defaults = _defaultCategories(normalizedType);
     await _saveMaps(key, defaults);
+    if (normalizedType == 'Income') {
+      await db.insert(
+        'app_settings',
+        {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '1'},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
     return defaults;
   }
 

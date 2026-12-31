@@ -209,7 +209,7 @@ class _WhatsAppMessageSettingsScreenState
                     border: const OutlineInputBorder(),
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   value: _paymentQrType,
                   decoration: InputDecoration(

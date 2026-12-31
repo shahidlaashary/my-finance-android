@@ -9,9 +9,6 @@ import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
 import 'package:intl/intl.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:my_finance/core/files/attachment_service.dart';
 
 import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:my_finance/modules/finance/models/loans_model.dart';
@@ -19,7 +16,6 @@ import 'package:my_finance/modules/finance/models/repayment_model.dart';
 import 'package:my_finance/modules/finance/screens/asset_loan_repayment_entry_form.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
-import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/modules/finance/screens/asset_valuation_entry_form.dart';
 import 'package:my_finance/modules/finance/screens/asset_purchase_entry_form.dart';
 import 'package:my_finance/modules/finance/screens/asset_sale_entry_form.dart';
@@ -27,7 +23,6 @@ import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
 import 'package:my_finance/modules/parties/screens/manage_parties_screen.dart';
 import 'package:my_finance/modules/finance/screens/finance_graph_screens.dart';
-import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
 
 /// Assets list, filters aur asset-related actions ki main screen hai.
 class AssetsScreen extends StatefulWidget {

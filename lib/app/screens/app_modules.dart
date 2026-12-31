@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/app/screens/modules_settings.dart';
-import 'package:my_finance/app/screens/app_settings_screen.dart';
 import 'package:my_finance/core/preferences/app_modules_settings_service.dart';
 import 'package:my_finance/modules/space/screens/my_space_screen.dart';
 import 'package:my_finance/modules/vehicles/screens/vehicles_screen.dart';

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';

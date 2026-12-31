@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -1068,19 +1069,12 @@ class _RecurringTransactionDialogState
               ),
             ),
           ),
-          if (_pendingAttachments.isNotEmpty) ...[
-            SizedBox(height: BottomSheet.fieldVerticalGap),
-            ..._pendingAttachments.asMap().entries.map((entry) => ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(entry.value['name']!.toLowerCase().endsWith('.pdf') ? Icons.picture_as_pdf : Icons.image_outlined),
-              title: Text(entry.value['name']!, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: IconButton(
-                onPressed: _saving ? null : () => setState(() => _pendingAttachments.removeAt(entry.key)),
-                icon: Icon(Icons.close),
-              ),
-            )),
-          ],
+          LocalAttachmentPreviewGrid(
+            files: _pendingAttachments,
+            onRemoveFile: (index) {
+              if (!_saving) setState(() => _pendingAttachments.removeAt(index));
+            },
+          ),
           if (widget.existing?.id != null)
             AttachmentSection(ownerType: 'recurring', ownerId: widget.existing!.id!, compact: true),
         ])))),

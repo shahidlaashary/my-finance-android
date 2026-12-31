@@ -1974,7 +1974,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                   ),
                 ]),
               ),
-              if (index != _active.length - 1) const SizedBox(height: 9),
+
             ],
           ),
         );

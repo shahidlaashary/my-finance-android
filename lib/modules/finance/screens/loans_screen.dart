@@ -306,11 +306,21 @@ class LoansScreenState extends State<LoansScreen> {
                   ),
                   if (actionType == 'increase') ...[
                     const SizedBox(height: 8),
-                    SwitchListTile(
+                    ListTile(
                       contentPadding: EdgeInsets.zero,
+                      minVerticalPadding: 0,
+                      visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
                       title: const Text('Affect Wallet Balance'),
-                      value: walletEnabled,
-                      onChanged: (value) => setDialogState(() => walletEnabled = value),
+                      trailing: Transform.scale(
+                        scale: 0.8,
+                        child: Switch.adaptive(
+                          value: walletEnabled,
+                          activeColor: Theme.of(context).colorScheme.primary,
+                          activeTrackColor: Theme.of(context).colorScheme.primary,
+                          activeThumbColor: Colors.white,
+                          onChanged: (value) => setDialogState(() => walletEnabled = value),
+                        ),
+                      ),
                     ),
                     if (walletEnabled)
                       DropdownButtonFormField<int>(

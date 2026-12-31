@@ -162,7 +162,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         }
       }),
       _collect(() async {
-        final rows = await WalletService.getWallets();
+        final rows = await WalletService.getWallets(includeArchived: true);
         for (final row in rows) {
           final data = Map<String, dynamic>.from(row);
           final name = data['name']?.toString() ?? 'Wallet';

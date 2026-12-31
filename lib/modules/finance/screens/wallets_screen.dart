@@ -1224,9 +1224,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                   flex: 6,
                   child: SizedBox(
                     height: BottomSheet.fieldHeight,
-                    child: BottomSheet.validatedTextFormField(
-                      context: context,
-                      controller: isEditing ? currentController : openingController,
+                    child: SizedBox.expand(
+                      child: BottomSheet.validatedTextFormField(
+                        context: context,
+                        controller: isEditing ? currentController : openingController,
                       enabled: !saving,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -1246,7 +1247,8 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                           return 'Enter valid amount';
                         }
                         return null;
-                      },
+                        },
+                      ),
                     ),
                   ),
                 ),

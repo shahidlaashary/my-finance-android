@@ -243,6 +243,12 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
           {'name': 'JazzCash', 'type': 'Digital Wallet', 'currency': 'PKR', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
           {'name': 'NayaPay', 'type': 'Digital Wallet', 'currency': 'PKR', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
           {'name': 'SadaPay', 'type': 'Digital Wallet', 'currency': 'PKR', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
+          {'name': 'Payoneer', 'type': 'Digital Wallet', 'currency': 'USD', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
+          {'name': 'WorldFirst', 'type': 'Digital Wallet', 'currency': 'USD', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
+          {'name': 'Trading', 'type': 'Investment', 'currency': 'USD', 'icon_code': Icons.trending_up_outlined.codePoint},
+          {'name': 'RedotPay', 'type': 'Digital Wallet', 'currency': 'USD', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
+          {'name': 'OPay', 'type': 'Digital Wallet', 'currency': 'USD', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
+          {'name': 'nSave', 'type': 'Digital Wallet', 'currency': 'USD', 'icon_code': Icons.account_balance_wallet_outlined.codePoint},
         ],
       );
 

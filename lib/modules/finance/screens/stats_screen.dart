@@ -187,7 +187,7 @@ class _StatsScreenState extends State<StatsScreen> {
       final budgets = await BudgetsService.getBudgets();
       final goals = await GoalsService.getGoals();
       final loans = await LoansService.getLoans();
-      final wallets = await WalletService.getWallets();
+      final wallets = await WalletService.getWallets(includeArchived: true);
       final balances = await _reports.getBalancesByCurrency();
       final allCurrencies = <String>{
         ...currencies,

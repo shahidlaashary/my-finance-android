@@ -351,48 +351,61 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         decoration: _dec('Description', icon: Icons.description_outlined),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      SizedBox(
-        height: BottomSheet.fieldHeight,
-        child: InkWell(
-          onTap: _pickDate,
-          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-          child: InputDecorator(
-            decoration: _dec('Purchase date'),
-            child: Row(
-              children: [
-                Expanded(child: Text(DateFormat('dd MMM yyyy').format(_purchaseDate), overflow: TextOverflow.ellipsis)),
-                const Icon(Icons.calendar_today_outlined, size: 18),
-              ],
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(height: BottomSheet.fieldVerticalGap),
-      Container(
-        height: BottomSheet.fieldHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                appText(context, 'Add Asset In Consolidated', 'اثاثہ شامل کریں'),
-                style: const TextStyle(fontSize: 13),
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
+      Row(
+        children: [
+          Expanded(
+            child: SizedBox(
+              height: BottomSheet.fieldHeight,
+              child: InkWell(
+                onTap: _pickDate,
+                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                child: InputDecorator(
+                  decoration: _dec('Purchase date'),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          DateFormat('dd MMM yyyy').format(_purchaseDate),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const Icon(Icons.calendar_today_outlined, size: 18),
+                    ],
+                  ),
+                ),
               ),
             ),
-            Switch(
-              value: _includeBalance,
-              onChanged: (v) => setState(() => _includeBalance = v),
+          ),
+          const SizedBox(width: BottomSheet.fieldHorizontalGap),
+          Expanded(
+            child: Container(
+              height: BottomSheet.fieldHeight,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                border: Border.all(color: Theme.of(context).colorScheme.outline),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      appText(context, 'Add Asset In Consolidated', 'اثاثہ شامل کریں'),
+                      style: const TextStyle(fontSize: 13),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Switch(
+                    value: _includeBalance,
+                    onChanged: (v) => setState(() => _includeBalance = v),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       _notesField(),

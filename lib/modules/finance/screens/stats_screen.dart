@@ -15,13 +15,11 @@ import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/goals_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
-import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:my_finance/modules/finance/models/budgets_model.dart';
 import 'package:my_finance/modules/finance/models/goals_model.dart';
 import 'package:my_finance/modules/finance/models/loans_model.dart';
-import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
 
 /// Finance data ke totals, trends aur summary statistics dikhata hai.
 class StatsScreen extends StatefulWidget {

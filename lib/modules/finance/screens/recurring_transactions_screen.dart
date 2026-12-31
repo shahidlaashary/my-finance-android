@@ -938,62 +938,79 @@ class _RecurringTransactionDialogState
           SizedBox(height: BottomSheet.fieldVerticalGap),
           if (_isTransfer) ...[
             Row(children: [
-              Expanded(child: BottomSheet.validatedTextFormField(context: context,controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _decoration('Amount', icon: Icons.payments_outlined), validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount <= 0 ? 'Enter a valid amount.' : null; })),
-              SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(child: BottomSheet.validatedDropdownFormField<int>(context: context,value: _walletId, isExpanded: true, decoration: _decoration('From Wallet', icon: Icons.account_balance_wallet_outlined), items: widget.wallets.map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() { _walletId = value; if (_toWalletId == value) _toWalletId = null; }), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
               SizedBox(width: BottomSheet.fieldHorizontalGap),
               Expanded(child: BottomSheet.validatedDropdownFormField<int>(context: context,value: _toWalletId, isExpanded: true, decoration: _decoration('To Wallet', icon: Icons.account_balance_outlined), items: widget.wallets.where((a) => a['id'] != _walletId).map((wallet) => DropdownMenuItem<int>(value: wallet['id'] as int, child: Text('${wallet['name']} (${wallet['currency'] ?? 'PKR'})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (value) => setState(() => _toWalletId = value), validator: (value) => value == null ? appText(context, 'Select wallet', 'Select wallet') : null)),
             ]),
             SizedBox(height: BottomSheet.fieldVerticalGap),
-            Container(
-              height: BottomSheet.fieldHeight,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
+            Row(
+              children: [
+                Expanded(
+                  child: BottomSheet.validatedTextFormField(
+                    context: context,
+                    controller: _amountController,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: _decoration('Amount', icon: Icons.payments_outlined),
+                    validator: (value) {
+                      final amount = double.tryParse(value ?? '');
+                      return amount == null || amount <= 0 ? 'Enter a valid amount.' : null;
+                    },
+                  ),
+                ),
+                SizedBox(width: BottomSheet.fieldHorizontalGap),
+                Expanded(
+                  child: Container(
+                    height: BottomSheet.fieldHeight,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text(
-                          appText(context, 'Transfer Fee', 'منتقلی کی فیس'),
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                appText(context, 'Transfer Fee', 'منتقلی کی فیس'),
+                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 0),
+                              Text(
+                                appText(context, 'Add fee (Optional)', 'فیس شامل کریں (اختیاری)'),
+                                style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 0),
-                        Text(
-                          appText(context, 'Add fee (Optional)', 'فیس شامل کریں (اختیاری)'),
-                          style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Transform.scale(
+                          scale: 0.8,
+                          child: Switch.adaptive(
+                            value: _transferFeeEnabled,
+                            activeColor: Theme.of(context).colorScheme.primary,
+                            activeTrackColor: Theme.of(context).colorScheme.primary,
+                            activeThumbColor: Colors.white,
+                            onChanged: _saving ? null : (value) => setState(() {
+                              _transferFeeEnabled = value;
+                              if (!value) _transferFeeController.clear();
+                            }),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Transform.scale(
-                    scale: 0.8,
-                    child: Switch.adaptive(
-                      value: _transferFeeEnabled,
-                      activeColor: Theme.of(context).colorScheme.primary,
-                      activeTrackColor: Theme.of(context).colorScheme.primary,
-                      activeThumbColor: Colors.white,
-                      onChanged: _saving ? null : (value) => setState(() {
-                        _transferFeeEnabled = value;
-                        if (!value) _transferFeeController.clear();
-                      }),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
             if (_transferFeeEnabled) ...[
               SizedBox(height: BottomSheet.fieldVerticalGap),

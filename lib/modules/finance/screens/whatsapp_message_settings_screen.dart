@@ -173,7 +173,6 @@ class _WhatsAppMessageSettingsScreenState
                 AppPagePadding.defaultHorizontal, 20,
               ),
               children: [
-                const SizedBox(height: 22),
                 Text(
                   appText(context, 'Account Details', 'اکاؤنٹ کی تفصیلات'),
                   textDirection: direction,

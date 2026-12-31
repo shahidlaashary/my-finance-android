@@ -1658,8 +1658,15 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       minVerticalPadding: 2,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
       leading: leading ?? Icon(icon,color:Theme.of(context).colorScheme.primary,size:21),
-      title: Text(w['name']?.toString() ?? 'Wallet',style:const TextStyle(fontSize:13,fontWeight:FontWeight.w700)),
-      subtitle: Text(_money(w),style: const TextStyle(fontSize:11)),
+      title: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(w['name']?.toString() ?? 'Wallet',style:const TextStyle(fontSize:13,fontWeight:FontWeight.w700)),
+          Text(_money(w),style: const TextStyle(fontSize:11)),
+        ],
+      ),
       trailing: Row(mainAxisSize:MainAxisSize.min,children:[
         IconButton(
           tooltip: appText(context, 'Edit Wallet', 'والٹ میں ترمیم کریں'),

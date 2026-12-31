@@ -69,7 +69,7 @@ void main() {
   }) =>
       AssetsModel(
         name: name,
-        assetType: 'Other',
+        AssetType: 'Other',
         purchasePrice: price,
         currentValue: price,
         purchaseDate: DateTime(2026, 11, 1),

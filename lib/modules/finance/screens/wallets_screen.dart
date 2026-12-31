@@ -888,7 +888,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       enabled: !saving,
       maxLines: 2,
       decoration: _fieldDecoration('Notes', icon: Icons.notes_rounded, multiline: true).copyWith(
-        alignLabelWithHint: true,
         suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
@@ -1236,6 +1235,8 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       onTap: () => _selectZeroAmountOnTap(
                         isEditing ? currentController : openingController,
                       ),
+                      maxLines: 1,
+                      minLines: 1,
                       decoration: _baseFieldDecoration(
                         isEditing ? 'Current Balance' : 'Opening Balance',
                       ),

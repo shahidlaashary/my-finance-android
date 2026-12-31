@@ -289,7 +289,7 @@ class AssetsService {
           walletId: assetWalletId,
           currency: currency,
           name: asset.name.trim(),
-          category: asset.category.trim().isEmpty ? 'Other' : asset.category.trim(),
+          assetType: asset.assetType.trim().isEmpty ? 'Other' : asset.assetType.trim(),
           createdAt: asset.createdAt ?? DateTime.now(),
         ).toMap()..remove('id');
         final id = await txn.insert('assets', assetMap);

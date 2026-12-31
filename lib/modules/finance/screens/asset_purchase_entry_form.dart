@@ -380,11 +380,13 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
           Expanded(
             child: Container(
               height: BottomSheet.fieldHeight,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: BottomSheet.fieldContentPadding,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                border: Border.all(color: Theme.of(context).colorScheme.outline),
+                border: BottomSheet.fieldBorder(
+                  Theme.of(context).colorScheme.outline,
+                ),
               ),
               child: Row(
                 children: [

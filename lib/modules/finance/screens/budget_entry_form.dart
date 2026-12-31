@@ -204,7 +204,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
                 decoration: _dec('Start Date', Icons.calendar_today_outlined),
                 child: Text(
                   DateFormat('dd MMM yyyy').format(_start),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ),
             ),
@@ -218,7 +218,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
                 decoration: _dec('End Date', Icons.event_outlined),
                 child: Text(
                   DateFormat('dd MMM yyyy').format(_end),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ),
             ),

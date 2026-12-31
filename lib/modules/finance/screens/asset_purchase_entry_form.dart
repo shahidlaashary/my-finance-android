@@ -72,17 +72,51 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }
   }
   void _msg(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-  InputDecoration _dec(String label, {IconData? icon}) => InputDecoration(
-    labelText: appText(context, label, label),
-    prefixIcon: icon == null ? null : Icon(icon),
-  );
+  InputDecoration _dec(
+    String label, {
+    IconData? icon,
+    bool multiline = false,
+    bool shiftTextLeft = false,
+  }) {
+    final base = InputDecoration(
+      labelText: shiftTextLeft ? null : appText(context, label, label),
+      label: shiftTextLeft
+          ? Transform.translate(
+              offset: const Offset(8, 0),
+              child: Text(appText(context, label, label)),
+            )
+          : null,
+      prefixIcon: icon == null ? null : Icon(icon),
+    );
+    final shared = BottomSheet.fieldDecoration(
+      context,
+      base,
+      multiline: multiline,
+    );
+    if (!shiftTextLeft) return shared;
+    final padding =
+        shared.contentPadding as EdgeInsets? ?? BottomSheet.fieldContentPadding;
+    return shared.copyWith(
+      contentPadding: EdgeInsets.fromLTRB(
+        (padding.left - 8).clamp(0.0, padding.left),
+        padding.top,
+        padding.right,
+        padding.bottom,
+      ),
+    );
+  }
 
   Widget _notesField() {
     return BottomSheet.validatedTextFormField(
       context: context,
       controller: _notes,
       maxLines: 2,
-      decoration: _dec('Notes', icon: Icons.notes_rounded).copyWith(
+      decoration: _dec(
+        'Notes',
+        icon: Icons.notes_rounded,
+        multiline: true,
+        shiftTextLeft: true,
+      ).copyWith(
         suffixIcon: PopupMenuButton<String>(
           tooltip: appText(context, 'Add attachment', 'منسلک فائل شامل کریں'),
           icon: Icon(Icons.attach_file_rounded, color: Theme.of(context).colorScheme.primary),
@@ -351,7 +385,11 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         context: context,
         controller: _description,
         maxLines: 1,
-        decoration: _dec('Description', icon: Icons.description_outlined),
+        decoration: _dec(
+          'Description',
+          icon: Icons.description_outlined,
+          shiftTextLeft: true,
+        ),
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(

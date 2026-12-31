@@ -50,7 +50,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       _notes.text = asset.notes;
       _walletId = asset.walletId;
       _partyId = asset.partyId;
-      _assetType = asset.assetType;
+      _assetType = asset.AssetType;
       _payment = asset.paymentType.toLowerCase() == 'loan' ? 'Loan' : 'Wallet';
       _includeBalance = asset.includeInConsolidatedBalance;
       _purchaseDate = asset.purchaseDate;
@@ -191,7 +191,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       final model = AssetsModel(
           id: widget.asset?.id,
           name: _name.text.trim(),
-          assetType: _assetType,
+          AssetType: _assetType,
           purchasePrice: purchase,
           currentValue: current,
           purchaseDate: _purchaseDate,

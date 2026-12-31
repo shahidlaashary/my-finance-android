@@ -55,23 +55,9 @@ class AttachmentService {
   }
 
   static Future<void> _createTable(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS $_tableName (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        owner_type TEXT NOT NULL,
-        owner_id INTEGER NOT NULL,
-        file_path TEXT NOT NULL,
-        file_name TEXT NOT NULL,
-        file_type TEXT NOT NULL,
-        file_size INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL
-      )
-    ''');
+    
 
-    await db.execute('''
-      CREATE INDEX IF NOT EXISTS idx_attachments_owner
-      ON $_tableName (owner_type, owner_id)
-    ''');
+    
   }
 
   static String _normalizeOwnerType(String ownerType) {

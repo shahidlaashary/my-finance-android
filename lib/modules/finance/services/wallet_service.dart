@@ -17,6 +17,7 @@ class WalletService {
 
   static Future<List<Map<String, dynamic>>> getWallets({
     String orderBy = 'name COLLATE NOCASE ASC',
+    bool includeArchived = false,
   }) async {
     const allowedOrderings = {
       'name',
@@ -29,8 +30,19 @@ class WalletService {
     }
     return DatabaseManager.instance.database.query(
       'wallets',
+      where: includeArchived ? null : 'COALESCE(is_archived, 0) = 0',
       orderBy: orderBy,
     );
+  }
+
+  static Future<void> setWalletArchived(int id, bool archived) async {
+    await DatabaseManager.instance.database.update(
+      'wallets',
+      {'is_archived': archived ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    AppRefreshController.notifyChanged();
   }
 
   static Future<Map<String, String>> getWalletDisplaySettings() async {

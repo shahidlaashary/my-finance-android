@@ -24,6 +24,7 @@ import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/finance/services/whatsapp_message_settings_service.dart';
+import 'package:my_finance/modules/finance/services/bank_qr_setup_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/recurring_transaction_service.dart';
 import 'package:my_finance/modules/finance/screens/recurring_transactions_screen.dart';
@@ -1584,12 +1585,12 @@ class TransactionDetailScreen extends StatelessWidget {
         return;
       }
       if (!context.mounted) return;
-      final paymentAccount = await WhatsAppMessageSettingsService.getAccountDetails();
+      final paymentAccount = await BankQrSetupService.getAccountDetails();
       if (paymentAccount.accountNumber.trim().isEmpty ||
-          (paymentAccount.type == WhatsAppMessageSettingsService.bankAccount &&
+          (paymentAccount.type == BankQrSetupService.bankAccount &&
               paymentAccount.bankName.trim().isEmpty)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please add your payment account details in Settings > WhatsApp Message.')),
+          const SnackBar(content: Text('Please add your payment account details in Settings > Bank & QR Setup.')),
         );
         return;
       }
@@ -1768,12 +1769,12 @@ class TransactionDetailScreen extends StatelessWidget {
 
       final partyName = party?['name']?.toString().trim().isNotEmpty == true ? party!['name'].toString().trim() : '—';
       final statementDate = DateFormat('dd MMM yyyy').format(statementDay);
-      final paymentQrBytes = await WhatsAppMessageSettingsService.getPaymentQrImage();
-      final paymentQrType = await WhatsAppMessageSettingsService.getPaymentQrType();
+      final paymentQrBytes = await BankQrSetupService.getPaymentQrImage();
+      final paymentQrType = await BankQrSetupService.getPaymentQrType();
       final paymentQrImage = paymentQrBytes == null ? null : pw.MemoryImage(paymentQrBytes);
-      final paymentQrLabel = paymentQrType == WhatsAppMessageSettingsService.raastP2pQr
+      final paymentQrLabel = paymentQrType == BankQrSetupService.raastP2pQr
           ? 'Raast P2P QR'
-          : 'Bank-specific QR';
+          : 'Bank Specific QR';
       final pdf = pw.Document();
       pdf.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4,

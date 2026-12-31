@@ -1,6 +1,8 @@
 name: Flutter Architecture Checks
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

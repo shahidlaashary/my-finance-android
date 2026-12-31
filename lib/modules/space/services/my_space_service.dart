@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -966,6 +968,11 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         final copied = File(p.join(staging.path, relative));
         if (!await copied.exists() || await copied.length() != await entity.length()) {
           throw FileSystemException('Workspace restore verification failed', copied.path);
+        }
+        final sourceHash = await sha256.bind(entity.openRead()).first;
+        final copiedHash = await sha256.bind(copied.openRead()).first;
+        if (sourceHash != copiedHash) {
+          throw FileSystemException('Workspace restore checksum mismatch', copied.path);
         }
         verifiedFiles++;
       }

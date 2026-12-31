@@ -29,7 +29,7 @@ class ManageParties extends StatefulWidget {
   State<ManageParties> createState() => _ManagePartiesState();
 }
 
-class _ManagePartiesState extends State<ManageParties> {
+class _ManagePartiesState extends State<ManageParties> with SingleTickerProviderStateMixin {
   List<Map<String, dynamic>> _parties = [];
   Map<String, double> _receivableByCurrency = {};
   Map<String, double> _payableByCurrency = {};
@@ -38,10 +38,12 @@ class _ManagePartiesState extends State<ManageParties> {
   bool _searchVisible = false;
   bool _showArchived = false;
   String _search = '';
+  late final TabController _tabs;
 
   @override
   void initState() {
     super.initState();
+    _tabs = TabController(length: 2, vsync: this);
     AppRefreshController.revision.addListener(_onAppDataChanged);
     _loadParties();
   }
@@ -51,6 +53,7 @@ class _ManagePartiesState extends State<ManageParties> {
   @override
   void dispose() {
     AppRefreshController.revision.removeListener(_onAppDataChanged);
+    _tabs.dispose();
     super.dispose();
   }
 
@@ -679,6 +682,17 @@ class _ManagePartiesState extends State<ManageParties> {
           ),
           const SizedBox(width: 4),
         ],
+        bottom: TabBar(
+          controller: _tabs,
+          labelColor: Theme.of(context).colorScheme.primary,
+          unselectedLabelColor: Theme.of(context).hintColor,
+          indicatorColor: Theme.of(context).colorScheme.primary,
+          onTap: (index) => setState(() => _showArchived = index == 1),
+          tabs: [
+            Tab(text: 'Active (${_parties.where((p) => (p['is_archived'] as num?)?.toInt() != 1).length})'),
+            Tab(text: 'Archived (${_parties.where((p) => (p['is_archived'] as num?)?.toInt() == 1).length})'),
+          ],
+        ),
       ),
       body: Column(
         children: [
@@ -706,23 +720,6 @@ class _ManagePartiesState extends State<ManageParties> {
               ),
             ),
           if (!_loading && _parties.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: AppPagePadding.defaultHorizontal), child: _partyOverviewCard()),
-          if (!_loading)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 10, AppPagePadding.defaultHorizontal, 4),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainer, borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
-                child: Row(children: [
-                  Expanded(child: _partyTabButton('Active', _parties.where((p) => (p['is_archived'] as num?)?.toInt() != 1).length, !_showArchived,
-                    () => setState(() => _showArchived = false))),
-                  const SizedBox(width: 4),
-                  Expanded(child: _partyTabButton('Archived', _parties.where((p) => (p['is_archived'] as num?)?.toInt() == 1).length, _showArchived,
-                    () => setState(() => _showArchived = true))),
-                ]),
-              ),
-            ),
-
           Expanded(
             child: _loading
                 ? Center(child: CircularProgressIndicator())
@@ -905,32 +902,6 @@ class _ManagePartiesState extends State<ManageParties> {
       ),
     );
   }
-
-  Widget _partyTabButton(String label, int count, bool selected, VoidCallback onTap) => InkWell(
-    borderRadius: BorderRadius.circular(11),
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-      decoration: BoxDecoration(
-        color: selected ? Theme.of(context).colorScheme.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(11),
-      ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
-          color: selected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant)),
-        const SizedBox(width: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-          decoration: BoxDecoration(
-            color: selected ? Colors.white.withValues(alpha: .18) : Theme.of(context).colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text('$count', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800,
-            color: selected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant)),
-        ),
-      ]),
-    ),
-  );
 
   Widget _partyInfo(IconData icon, String value) => Row(
     mainAxisSize: MainAxisSize.min,

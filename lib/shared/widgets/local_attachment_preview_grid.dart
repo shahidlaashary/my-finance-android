@@ -7,20 +7,25 @@ import 'package:image_picker/image_picker.dart';
 class LocalAttachmentPreviewGrid extends StatelessWidget {
   const LocalAttachmentPreviewGrid({
     super.key,
-    required this.images,
-    required this.pdfs,
-    required this.onRemoveImage,
-    required this.onRemovePdf,
+    this.images = const [],
+    this.pdfs = const [],
+    this.onRemoveImage,
+    this.onRemovePdf,
+    this.files,
+    this.onRemoveFile,
   });
 
   final List<XFile> images;
   final List<PlatformFile> pdfs;
-  final ValueChanged<int> onRemoveImage;
-  final ValueChanged<int> onRemovePdf;
+  final ValueChanged<int>? onRemoveImage;
+  final ValueChanged<int>? onRemovePdf;
+  final List<Map<String, String>>? files;
+  final ValueChanged<int>? onRemoveFile;
 
   @override
   Widget build(BuildContext context) {
-    final total = images.length + pdfs.length;
+    final stagedFiles = files;
+    final total = stagedFiles?.length ?? (images.length + pdfs.length);
     if (total == 0) return const SizedBox.shrink();
 
     final colorScheme = Theme.of(context).colorScheme;
@@ -53,10 +58,17 @@ class LocalAttachmentPreviewGrid extends StatelessWidget {
                 childAspectRatio: 1,
               ),
               itemBuilder: (context, index) {
-                final isImage = index < images.length;
+                final isGenericFiles = stagedFiles != null;
+                final genericFile = isGenericFiles ? stagedFiles[index] : null;
+                final genericPath = genericFile?['path'];
+                final genericName = genericFile?['name'] ?? '';
+                final genericExtension = genericName.split('.').last.toLowerCase();
+                final isImage = isGenericFiles
+                    ? const {'jpg', 'jpeg', 'png', 'webp', 'heic', 'gif'}.contains(genericExtension)
+                    : index < images.length;
                 final imageIndex = index;
                 final pdfIndex = index - images.length;
-                final name = isImage ? images[imageIndex].name : pdfs[pdfIndex].name;
+                final name = isGenericFiles ? genericName : (isImage ? images[imageIndex].name : pdfs[pdfIndex].name);
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Stack(
@@ -66,14 +78,14 @@ class LocalAttachmentPreviewGrid extends StatelessWidget {
                         color: colorScheme.surfaceContainerHighest,
                         child: isImage
                             ? Image.file(
-                                File(images[imageIndex].path),
+                                File(isGenericFiles ? genericPath! : images[imageIndex].path),
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, color: colorScheme.onSurfaceVariant),
                               )
                             : Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.picture_as_pdf_outlined, size: 34, color: colorScheme.primary),
+                                  Icon(genericExtension == 'pdf' || (!isGenericFiles && !isImage) ? Icons.picture_as_pdf_outlined : Icons.insert_drive_file_outlined, size: 34, color: colorScheme.primary),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 6),
                                     child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10)),
@@ -89,7 +101,15 @@ class LocalAttachmentPreviewGrid extends StatelessWidget {
                           shape: const CircleBorder(),
                           child: InkWell(
                             customBorder: const CircleBorder(),
-                            onTap: () => isImage ? onRemoveImage(imageIndex) : onRemovePdf(pdfIndex),
+                            onTap: () {
+                              if (isGenericFiles) {
+                                onRemoveFile?.call(index);
+                              } else if (isImage) {
+                                onRemoveImage?.call(imageIndex);
+                              } else {
+                                onRemovePdf?.call(pdfIndex);
+                              }
+                            },
                             child: const Padding(
                               padding: EdgeInsets.all(4),
                               child: Icon(Icons.close, size: 14, color: Colors.white),

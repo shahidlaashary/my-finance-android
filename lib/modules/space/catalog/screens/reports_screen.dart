@@ -105,7 +105,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     body: FutureBuilder<CatalogReportSummary>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {

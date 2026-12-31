@@ -1,9 +1,46 @@
+import 'dart:convert';
+
 import 'package:my_finance/core/database/database_manager.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 
 /// Property, tenant, contract aur property-document records manage karta hai.
 class PropertiesService {
   PropertiesService._();
+
+
+  static Future<void> _archive(dynamic txn, {required String type, required String title, required String table, required Map<String, dynamic> record, List<Map<String, dynamic>> related = const []}) async {
+    final now = DateTime.now();
+    await txn.insert('recycle_bin', {'entity_type': type, 'entity_title': title, 'source_table': table, 'source_id': record['id'].toString(), 'payload': jsonEncode(record), 'related_payload': related.isEmpty ? null : jsonEncode(related), 'deleted_at': now.toIso8601String(), 'expires_at': now.add(const Duration(days: 30)).toIso8601String()});
+  }
+
+  static Future<void> deleteProperty(int id) async {
+    final db = DatabaseManager.instance.database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('properties', where: 'id = ?', whereArgs: [id], limit: 1);
+      if (rows.isEmpty) throw StateError('Property not found.');
+      final related = <Map<String, dynamic>>[];
+      for (final table in ['properties_owner_links', 'properties_documents', 'properties_maintenance']) {
+        for (final row in await txn.query(table, where: 'property_id = ?', whereArgs: [id])) { related.add({...row, '_related_table': table}); }
+      }
+      final contracts = await txn.query('properties_contracts', where: 'property_id = ?', whereArgs: [id]);
+      for (final c in contracts) {
+        related.add({...c, '_related_table': 'properties_contracts'});
+        for (final row in await txn.query('properties_rent_schedules', where: 'contract_id = ?', whereArgs: [c['id']})) { related.add({...row, '_related_table': 'properties_rent_schedules'}); }
+        for (final row in await txn.query('properties_rent_payments', where: 'contract_id = ?', whereArgs: [c['id']})) { related.add({...row, '_related_table': 'properties_rent_payments'}); }
+      }
+      await _archive(txn, type: 'Property', title: rows.first['name'].toString(), table: 'properties', record: rows.first, related: related);
+      await txn.delete('properties_owner_links', where: 'property_id = ?', whereArgs: [id]);
+      await txn.delete('properties_documents', where: 'property_id = ?', whereArgs: [id]);
+      await txn.delete('properties_maintenance', where: 'property_id = ?', whereArgs: [id]);
+      for (final c in contracts) {
+        await txn.delete('properties_rent_payments', where: 'contract_id = ?', whereArgs: [c['id']]);
+        await txn.delete('properties_rent_schedules', where: 'contract_id = ?', whereArgs: [c['id']]);
+        await txn.delete('properties_contracts', where: 'id = ?', whereArgs: [c['id']]);
+      }
+      await txn.delete('properties', where: 'id = ?', whereArgs: [id]);
+    });
+    AppRefreshController.notifyChanged();
+  }
 
   static Future<List<Map<String, dynamic>>> properties() async {
     return DatabaseManager.instance.database.query('properties', orderBy: 'name COLLATE NOCASE');
@@ -94,13 +131,7 @@ class PropertiesService {
     return result;
   }
 
-  static Future<void> deleteMaintenance(int id) async {
-    final db=DatabaseManager.instance.database;
-    final result=await db.delete('properties_maintenance',where:'id = ?',whereArgs:[id]);
-    if(result==0)throw StateError('Maintenance record not found.');
-    AppRefreshController.notifyChanged();
-  }
-
+  static Future<void> deleteMaintenance(int id) async { final db=DatabaseManager.instance.database; await db.transaction((txn) async { final rows=await txn.query('properties_maintenance',where:'id = ?',whereArgs:[id],limit:1); if(rows.isEmpty) throw StateError('Maintenance record not found.'); await _archive(txn,type:'Property Maintenance',title:rows.first['title'].toString(),table:'properties_maintenance',record:rows.first); await txn.delete('properties_maintenance',where:'id = ?',whereArgs:[id]); }); AppRefreshController.notifyChanged(); }
   static Future<List<Map<String, dynamic>>> documents(int propertyId) async {
     return DatabaseManager.instance.database.query(
       'properties_documents',
@@ -279,36 +310,9 @@ class PropertiesService {
     AppRefreshController.notifyChanged();
   }
 
-  static Future<void> deleteDocument(int id) async {
-    await DatabaseManager.instance.database.delete('properties_documents', where: 'id = ?', whereArgs: [id]);
-    AppRefreshController.notifyChanged();
-  }
-
-  static Future<void> deleteTenant(int id) async {
-    final db = DatabaseManager.instance.database;
-    await db.transaction((txn) async {
-      final tenant = await txn.query('properties_tenants', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
-      if (tenant.isEmpty) throw StateError('Tenant not found.');
-      final linked = await txn.query('properties_contracts', columns: ['id'], where: 'tenant_id = ?', whereArgs: [id], limit: 1);
-      if (linked.isNotEmpty) throw StateError('Remove this tenant\'s contracts before deleting the tenant.');
-      await txn.delete('properties_tenants', where: 'id = ?', whereArgs: [id]);
-    });
-    AppRefreshController.notifyChanged();
-  }
-
-
-  static Future<void> deleteOwner(int id) async {
-    final db = DatabaseManager.instance.database;
-    await db.transaction((txn) async {
-      final owner = await txn.query('properties_owners', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
-      if (owner.isEmpty) throw StateError('Owner not found.');
-      final linked = await txn.query('properties_owner_links', columns: ['id'], where: 'owner_id = ?', whereArgs: [id], limit: 1);
-      if (linked.isNotEmpty) throw StateError('Unlink this owner from all properties before deleting the owner.');
-      await txn.delete('properties_owners', where: 'id = ?', whereArgs: [id]);
-    });
-    AppRefreshController.notifyChanged();
-  }
-
+  static Future<void> deleteDocument(int id) async { final db=DatabaseManager.instance.database; await db.transaction((txn) async { final rows=await txn.query('properties_documents',where:'id = ?',whereArgs:[id],limit:1); if(rows.isEmpty) throw StateError('Property document not found.'); await _archive(txn,type:'Property Document',title:rows.first['title'].toString(),table:'properties_documents',record:rows.first); await txn.delete('properties_documents',where:'id = ?',whereArgs:[id]); }); AppRefreshController.notifyChanged(); }
+  static Future<void> deleteTenant(int id) async { final db=DatabaseManager.instance.database; await db.transaction((txn) async { final rows=await txn.query('properties_tenants',where:'id = ?',whereArgs:[id],limit:1); if(rows.isEmpty) throw StateError('Tenant not found.'); final linked=await txn.query('properties_contracts',columns:['id'],where:'tenant_id = ?',whereArgs:[id],limit:1); if(linked.isNotEmpty) throw StateError('Remove this tenant\'s contracts before deleting the tenant.'); await _archive(txn,type:'Property Tenant',title:rows.first['name'].toString(),table:'properties_tenants',record:rows.first); await txn.delete('properties_tenants',where:'id = ?',whereArgs:[id]); }); AppRefreshController.notifyChanged(); }
+  static Future<void> deleteOwner(int id) async { final db=DatabaseManager.instance.database; await db.transaction((txn) async { final rows=await txn.query('properties_owners',where:'id = ?',whereArgs:[id],limit:1); if(rows.isEmpty) throw StateError('Owner not found.'); final linked=await txn.query('properties_owner_links',where:'owner_id = ?',whereArgs:[id]); if(linked.isNotEmpty) throw StateError('Unlink this owner from all properties before deleting the owner.'); await _archive(txn,type:'Property Owner',title:rows.first['name'].toString(),table:'properties_owners',record:rows.first); await txn.delete('properties_owners',where:'id = ?',whereArgs:[id]); }); AppRefreshController.notifyChanged(); }
   static Future<List<Map<String, dynamic>>> owners() async {
     return DatabaseManager.instance.database.query('properties_owners', orderBy: 'name COLLATE NOCASE');
   }
@@ -376,11 +380,7 @@ class PropertiesService {
     AppRefreshController.notifyChanged();
   }
 
-  static Future<void> unlinkOwner(int linkId) async {
-    await DatabaseManager.instance.database.delete('properties_owner_links', where: 'id = ?', whereArgs: [linkId]);
-    AppRefreshController.notifyChanged();
-  }
-
+  static Future<void> unlinkOwner(int linkId) async { final db=DatabaseManager.instance.database; await db.transaction((txn) async { final rows=await txn.query('properties_owner_links',where:'id = ?',whereArgs:[linkId],limit:1); if(rows.isEmpty) return; await _archive(txn,type:'Property Owner Link',title:'Owner link',table:'properties_owner_links',record:rows.first); await txn.delete('properties_owner_links',where:'id = ?',whereArgs:[linkId]); }); AppRefreshController.notifyChanged(); }
   static Future<List<Map<String, dynamic>>> rentSchedules({int? contractId}) async {
     return DatabaseManager.instance.database.query(
       'properties_rent_schedules',
@@ -713,50 +713,8 @@ class PropertiesService {
     return result;
   }
 
-  static Future<void> deleteRentSchedule(int id) async {
-    final db = DatabaseManager.instance.database;
-    await db.transaction((txn) async {
-      final schedule = await txn.query(
-        'properties_rent_schedules',
-        columns: ['id'],
-        where: 'id = ?',
-        whereArgs: [id],
-        limit: 1,
-      );
-      if (schedule.isEmpty) throw StateError('Rent schedule not found.');
-
-      // Keep payment history when its recurring schedule is removed.
-      await txn.update(
-        'properties_rent_payments',
-        {'schedule_id': null},
-        where: 'schedule_id = ?',
-        whereArgs: [id],
-      );
-      final deleted = await txn.delete(
-        'properties_rent_schedules',
-        where: 'id = ?',
-        whereArgs: [id],
-      );
-      if (deleted == 0) throw StateError('Rent schedule not found.');
-    });
-    AppRefreshController.notifyChanged();
-  }
-
-  static Future<void> deleteRentPayment(int id) async {
-    final db = DatabaseManager.instance.database;
-    await db.transaction((txn) async {
-      final deleted = await txn.delete(
-        'properties_rent_payments',
-        where: 'id = ?',
-        whereArgs: [id],
-      );
-      if (deleted == 0) throw StateError('Rent payment not found.');
-    });
-    AppRefreshController.notifyChanged();
-  }
-
-  /// Base-currency financial totals; rent and maintenance amounts are
-  /// recorded in the app's selected base currency by their entry forms.
+  static Future<void> deleteRentSchedule(int id) async { final db=DatabaseManager.instance.database; await db.transaction((txn) async { final rows=await txn.query('properties_rent_schedules',where:'id = ?',whereArgs:[id],limit:1); if(rows.isEmpty) throw StateError('Rent schedule not found.'); final payments=await txn.query('properties_rent_payments',where:'schedule_id = ?',whereArgs:[id]); await _archive(txn,type:'Property Rent Schedule',title:'Rent schedule',table:'properties_rent_schedules',record:rows.first,related:payments.map((r)=>{...r,'_related_table':'properties_rent_payments'}).toList()); await txn.delete('properties_rent_payments',where:'schedule_id = ?',whereArgs:[id]); await txn.delete('properties_rent_schedules',where:'id = ?',whereArgs:[id]); }); AppRefreshController.notifyChanged(); }
+  static Future<void> deleteRentPayment(int id) async { final db=DatabaseManager.instance.database; await db.transaction((txn) async { final rows=await txn.query('properties_rent_payments',where:'id = ?',whereArgs:[id],limit:1); if(rows.isEmpty) throw StateError('Rent payment not found.'); await _archive(txn,type:'Property Rent Payment',title:'Rent payment',table:'properties_rent_payments',record:rows.first); await txn.delete('properties_rent_payments',where:'id = ?',whereArgs:[id]); }); AppRefreshController.notifyChanged(); }
   static Future<List<Map<String, dynamic>>> financialReport({
     String? fromDate,
     String? toDate,
@@ -800,36 +758,5 @@ class PropertiesService {
     ''', [...paymentArgs, ...maintenanceArgs, todayKey, todayKey]);
   }
 
-  static Future<void> deleteContract(int id) async {
-    final db = DatabaseManager.instance.database;
-    await db.transaction((txn) async {
-      final contract = await txn.query(
-        'properties_contracts',
-        columns: ['id'],
-        where: 'id = ?',
-        whereArgs: [id],
-        limit: 1,
-      );
-      if (contract.isEmpty) throw StateError('Contract not found.');
-      final schedule = await txn.query(
-        'properties_rent_schedules',
-        columns: ['id'],
-        where: 'contract_id = ?',
-        whereArgs: [id],
-        limit: 1,
-      );
-      final payment = await txn.query(
-        'properties_rent_payments',
-        columns: ['id'],
-        where: 'contract_id = ?',
-        whereArgs: [id],
-        limit: 1,
-      );
-      if (schedule.isNotEmpty || payment.isNotEmpty) {
-        throw StateError('Delete this contract\'s rent schedules and payments before deleting the contract.');
-      }
-      await txn.delete('properties_contracts', where: 'id = ?', whereArgs: [id]);
-    });
-    AppRefreshController.notifyChanged();
-  }
+  static Future<void> deleteContract(int id) async { final db=DatabaseManager.instance.database; await db.transaction((txn) async { final rows=await txn.query('properties_contracts',where:'id = ?',whereArgs:[id],limit:1); if(rows.isEmpty) throw StateError('Contract not found.'); final related=<Map<String,dynamic>>[]; for(final row in await txn.query('properties_rent_schedules',where:'contract_id = ?',whereArgs:[id])) { related.add({...row,'_related_table':'properties_rent_schedules'}); } for(final row in await txn.query('properties_rent_payments',where:'contract_id = ?',whereArgs:[id])) { related.add({...row,'_related_table':'properties_rent_payments'}); } await _archive(txn,type:'Property Contract',title:'Contract #$id',table:'properties_contracts',record:rows.first,related:related); await txn.delete('properties_rent_payments',where:'contract_id = ?',whereArgs:[id]); await txn.delete('properties_rent_schedules',where:'contract_id = ?',whereArgs:[id]); await txn.delete('properties_contracts',where:'id = ?',whereArgs:[id]); }); AppRefreshController.notifyChanged(); }
 }

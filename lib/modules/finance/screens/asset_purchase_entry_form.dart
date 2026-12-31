@@ -399,9 +399,35 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
       ],
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       Row(children:[
-        Expanded(child: SizedBox(height: BottomSheet.fieldHeight, child: BottomSheet.validatedTextFormField(context: context,controller: _purchase, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Purchase price *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid purchase price.' : null; }))),
+        Expanded(
+          child: BottomSheet.validatedTextFormField(
+            context: context,
+            controller: _purchase,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: _dec('Purchase price *'),
+            validator: (v) {
+              final n = double.tryParse(v ?? '');
+              return n == null || !n.isFinite || n <= 0
+                  ? 'Enter a valid purchase price.'
+                  : null;
+            },
+          ),
+        ),
         const SizedBox(width: BottomSheet.fieldHorizontalGap),
-        Expanded(child: SizedBox(height: BottomSheet.fieldHeight, child: BottomSheet.validatedTextFormField(context: context,controller: _current, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: _dec('Current value *'), validator: (v) { final n = double.tryParse(v ?? ''); return n == null || !n.isFinite || n < 0 ? 'Enter a valid current value.' : null; }))),
+        Expanded(
+          child: BottomSheet.validatedTextFormField(
+            context: context,
+            controller: _current,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: _dec('Current value *'),
+            validator: (v) {
+              final n = double.tryParse(v ?? '');
+              return n == null || !n.isFinite || n < 0
+                  ? 'Enter a valid current value.'
+                  : null;
+            },
+          ),
+        ),
       ]),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       BottomSheet.validatedTextFormField(

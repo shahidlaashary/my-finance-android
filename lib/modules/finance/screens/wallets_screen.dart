@@ -1224,126 +1224,106 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-
-                      // Wallet Name + Wallet Type: select type before showing type-specific fields.
-                      Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              flex: 6,
-                              child: SizedBox(
-                              height: BottomSheet.fieldHeight,
-                              child: BottomSheet.validatedTextFormField(
-                                context: context,
-                                controller: nameController,
-                                decoration: _baseFieldDecoration(
-                                  'Wallet Name',
-                                  icon: Icons.account_balance_wallet_outlined,
-                                ),
-                                validator: (value) {
-                                  if (value == null || value.trim().isEmpty) {
-                                    return 'Name required';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              ),
-                            ),
-                            SizedBox(width: BottomSheet.fieldHorizontalGap),
-                            Expanded(
-                              flex: 3,
-                              child: SizedBox(
-                                height: BottomSheet.fieldHeight,
-                                child: DropdownButtonFormField<String>(
-                                  value: selectedType,
-                                  isExpanded: true,
-                                  decoration: _fieldDecoration('Wallet Type'),
-                                  items: walletTypes.map((type) => DropdownMenuItem<String>(
-                                    value: type,
-                                    child: Row(children: [
-                                      Icon(
-                                        _walletTypeIcons[type] ?? Icons.wallet_outlined,
-                                        size: 18,
-                                        color: Theme.of(context).colorScheme.primary,
-                                      ),
-                                      const SizedBox(width: 7),
-                                      Expanded(
-                                        child: Text(
-                                          type,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ]),
-                                  )).toList(),
-                                  onChanged: saving
-                                      ? null
-                                      : (type) {
-                                          if (type != null) setState(() => selectedType = type);
-                                        },
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                      SizedBox(height: BottomSheet.fieldVerticalGap),
-
-                      // Opening Balance + Wallet Icon: same shared 48px field height.
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            flex: 6,
-                            child: SizedBox(
-                              height: BottomSheet.fieldHeight,
-                              child: BottomSheet.validatedTextFormField(
-                                context: context,
-                                controller: isEditing ? currentController : openingController,
-                                keyboardType: const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                  signed: true,
-                                ),
-                                onTap: () => _selectZeroAmountOnTap(
-                                  isEditing ? currentController : openingController,
-                                ),
-                                decoration: _baseFieldDecoration(
-                                  isEditing ? 'Current Balance' : 'Opening Balance',
-                                ),
-                                validator: (value) {
-                                  final amount = double.tryParse(value?.trim() ?? '');
-                                  if (amount == null || !amount.isFinite) {
-                                    return 'Enter valid amount';
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: BottomSheet.fieldHorizontalGap),
-                          Expanded(
-                            flex: 3,
-                            child: SizedBox(
-                              height: BottomSheet.fieldHeight,
-                              child: InkWell(
-                                key: _walletIconPickerKey,
-                                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                                onTap: saving ? null : _showWalletIconPicker,
-                                child: InputDecorator(
-                                  isEmpty: false,
-                                  decoration: _fieldDecoration('Wallet Icon'),
-                                  child: Row(children: [
-                                    Icon(FinanceIconResolver.fromCodePoint(selectedIcon), size: 19,
-                                      color: Theme.of(context).colorScheme.primary),
-                                    const Spacer(),
-                                    const Icon(Icons.arrow_drop_down_rounded, size: 21),
-                                  ]),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+            // Keep every wallet field full-width, using the same vertical
+            // field rhythm as the Income and Expense entry forms.
+            SizedBox(
+              height: BottomSheet.fieldHeight,
+              child: BottomSheet.validatedTextFormField(
+                context: context,
+                controller: nameController,
+                enabled: !saving,
+                decoration: _baseFieldDecoration(
+                  'Wallet Name',
+                  icon: Icons.account_balance_wallet_outlined,
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Name required';
+                  }
+                  return null;
+                },
+              ),
+            ),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
+            SizedBox(
+              height: BottomSheet.fieldHeight,
+              child: DropdownButtonFormField<String>(
+                value: selectedType,
+                isExpanded: true,
+                decoration: _fieldDecoration('Wallet Type'),
+                items: walletTypes.map((type) => DropdownMenuItem<String>(
+                  value: type,
+                  child: Row(children: [
+                    Icon(
+                      _walletTypeIcons[type] ?? Icons.wallet_outlined,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        type,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                    ),
+                  ]),
+                )).toList(),
+                onChanged: saving
+                    ? null
+                    : (type) {
+                        if (type != null) setState(() => selectedType = type);
+                      },
+              ),
+            ),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
+            SizedBox(
+              height: BottomSheet.fieldHeight,
+              child: BottomSheet.validatedTextFormField(
+                context: context,
+                controller: isEditing ? currentController : openingController,
+                enabled: !saving,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
+                onTap: () => _selectZeroAmountOnTap(
+                  isEditing ? currentController : openingController,
+                ),
+                decoration: _baseFieldDecoration(
+                  isEditing ? 'Current Balance' : 'Opening Balance',
+                ),
+                validator: (value) {
+                  final amount = double.tryParse(value?.trim() ?? '');
+                  if (amount == null || !amount.isFinite) {
+                    return 'Enter valid amount';
+                  }
+                  return null;
+                },
+              ),
+            ),
+            SizedBox(height: BottomSheet.fieldVerticalGap),
+            SizedBox(
+              height: BottomSheet.fieldHeight,
+              child: InkWell(
+                key: _walletIconPickerKey,
+                borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
+                onTap: saving ? null : _showWalletIconPicker,
+                child: InputDecorator(
+                  isEmpty: false,
+                  decoration: _fieldDecoration('Wallet Icon'),
+                  child: Row(children: [
+                    Icon(
+                      FinanceIconResolver.fromCodePoint(selectedIcon),
+                      size: 19,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const Spacer(),
+                    const Icon(Icons.arrow_drop_down_rounded, size: 21),
+                  ]),
+                ),
+              ),
+            ),
 
                       if (selectedType == 'Bank') ...[
                         SizedBox(height: BottomSheet.fieldVerticalGap),

@@ -270,7 +270,7 @@ class AssetsScreenState extends State<AssetsScreen> {
 
   List<AssetsModel> get _visibleAssets => _selectedAssetType == null
       ? _assets
-      : _assets.where((asset) => asset.category.trim().toLowerCase() == _selectedAssetType!.toLowerCase()).toList();
+      : _assets.where((asset) => asset.assetType.trim().toLowerCase() == _selectedAssetType!.toLowerCase()).toList();
 
   List<String> get _availableCurrencies {
     final currencies = <String>{
@@ -491,7 +491,7 @@ class AssetsScreenState extends State<AssetsScreen> {
       'Investments': Icons.trending_up_rounded,
       'Livestock': Icons.pets_outlined,
       'Business': Icons.storefront_outlined,
-    }[asset.category] ?? Icons.inventory_2_outlined;
+    }[asset.assetType] ?? Icons.inventory_2_outlined;
 
     Widget progressSection({
       required String title,
@@ -576,7 +576,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                 Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                 const SizedBox(height: 3),
-                Text('Asset Type: ${asset.category} • ${asset.paymentType.toUpperCase()} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
+                Text('Asset Type: ${asset.assetType} • ${asset.paymentType.toUpperCase()} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 10.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ])),
@@ -1051,7 +1051,7 @@ class AssetDetailsScreen extends StatelessWidget {
                     Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 17, fontWeight: FontWeight.w800)),
                     Text(
-                      'Asset Type: ${asset.category}${asset.paymentType.toLowerCase() == 'loan' ? ' • ${_partyName(asset.partyId)}' : ''} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
+                      'Asset Type: ${asset.assetType}${asset.paymentType.toLowerCase() == 'loan' ? ' • ${_partyName(asset.partyId)}' : ''} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 11),
                     ),

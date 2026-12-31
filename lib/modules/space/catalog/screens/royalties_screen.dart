@@ -295,38 +295,6 @@ extension RoyaltiesRead on CatalogSectionState {
       ));
     }
 
-    final recordsSelector = Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      child: SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<String>(
-          showSelectedIcon: false,
-          style: ButtonStyle(
-            visualDensity: VisualDensity.compact,
-            padding: const WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-            ),
-            textStyle: const WidgetStatePropertyAll(
-              TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-          ),
-          segments: [
-            ButtonSegment(value: 'received', label: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(appText(context, 'Royalties Received', 'وصول شدہ رائلٹیز'), maxLines: 1, softWrap: false),
-            )),
-            ButtonSegment(value: 'paid', label: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(appText(context, 'Royalties Paid', 'ادا شدہ رائلٹیز'), maxLines: 1, softWrap: false),
-            )),
-          ],
-          selected: {royaltyRecordsTab},
-          onSelectionChanged: (selection) =>
-              updateView(() => royaltyRecordsTab = selection.first),
-        ),
-      ),
-    );
-
     final recordsChildren = <Widget>[
           if (recordsOnly && searchOpen) ...[
             TextField(
@@ -698,16 +666,9 @@ extension RoyaltiesRead on CatalogSectionState {
         ];
 
     if (recordsOnly) {
-      return Column(
-        children: [
-          recordsSelector,
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
-              children: recordsChildren,
-            ),
-          ),
-        ],
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 4, AppPagePadding.defaultHorizontal, 16),
+        children: recordsChildren,
       );
     }
 

@@ -1,3 +1,4 @@
+import 'package:my_finance/shared/widgets/attachment_section.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart' hide BottomSheet;
@@ -1403,6 +1404,14 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         onRemoveImage: (index) => setState(() => selectedNoteImages.removeAt(index)),
                         onRemovePdf: (index) => setState(() => selectedNotePdfs.removeAt(index)),
                       ),
+                      if (widget.wallet != null)
+                        AttachmentSection(
+                          ownerType: AttachmentOwnerTypes.wallet,
+                          ownerId: widget.wallet!['id'] as int,
+                          allowAdd: false,
+                          thumbnailGrid: true,
+                          thumbnailCard: true,
+                        ),
                       SizedBox(height: BottomSheet.fieldVerticalGap),
                       // Label aur standard toggle aik hi seedhi line mein.
                       Row(

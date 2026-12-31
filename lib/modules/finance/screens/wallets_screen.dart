@@ -1987,10 +1987,9 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       padding: const EdgeInsets.only(bottom: 16),
       child: Center(child: Text(appText(context,'No hidden wallets','کوئی پوشیدہ والٹ موجود نہیں'))),
     );
-    return ListView.separated(
+    return ListView.builder(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
       itemCount: _hidden.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 9),
       itemBuilder: (context, index) => _walletTile(
         _hidden[index],
         hidden: true,
@@ -2004,10 +2003,9 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       padding: const EdgeInsets.only(bottom: 16),
       child: Center(child: Text(appText(context,'No archived wallets','کوئی آرکائیو والٹ موجود نہیں'))),
     );
-    return ListView.separated(
+    return ListView.builder(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
       itemCount: _archived.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 9),
       itemBuilder: (context, index) {
         final wallet = _archived[index];
         final id = (wallet['id'] as num).toInt();

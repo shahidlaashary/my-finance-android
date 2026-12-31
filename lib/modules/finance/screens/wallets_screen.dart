@@ -1647,14 +1647,14 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     catch(e) { if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString().replaceFirst('Exception: ','')))); }
   }
 
-  Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool archived = false, bool isLast = false}) {
+  Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool archived = false, bool isLast = false, Widget? leading}) {
     final icon=FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt());
     return Card(margin:EdgeInsets.only(top:2,bottom:isLast?4:2),child:ListTile(
       dense: true,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -3),
       minVerticalPadding: 2,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-      leading: Icon(icon,color:Theme.of(context).colorScheme.primary,size:21),
+      leading: leading ?? Icon(icon,color:Theme.of(context).colorScheme.primary,size:21),
       title: Text(w['name']?.toString() ?? 'Wallet',style:const TextStyle(fontSize:13,fontWeight:FontWeight.w700)),
       subtitle: Text(_money(w),style: const TextStyle(fontSize:11)),
       trailing: Row(mainAxisSize:MainAxisSize.min,children:[
@@ -1692,7 +1692,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       child: Center(child: Text(appText(context,'No active wallets','کوئی فعال والٹ موجود نہیں'))),
     );
     return ReorderableListView.builder(
-      padding: const EdgeInsets.only(top:8,bottom:16),
+      padding: const EdgeInsets.fromLTRB(12,8,12,16),
       itemCount: _active.length,
       onReorder: (oldIndex,newIndex) async {
         if(newIndex>oldIndex)newIndex--;
@@ -1706,10 +1706,16 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       },
       itemBuilder: (context,index) {
         final w=_active[index];
-        return Container(key:ValueKey('wallet_${w['id']}'),child:Row(children:[
-          Padding(padding:const EdgeInsets.only(left:8),child:ReorderableDragStartListener(index:index,child:Icon(Icons.reorder_rounded,color:Theme.of(context).hintColor))),
-          Expanded(child:_walletTile(w,hidden:false,isLast:index==_active.length-1)),
-        ]));
+        return Container(key:ValueKey('wallet_${w['id']}'),child:_walletTile(
+          w,
+          hidden:false,
+          isLast:index==_active.length-1,
+          leading:Row(mainAxisSize:MainAxisSize.min,children:[
+            ReorderableDragStartListener(index:index,child:Icon(Icons.reorder_rounded,color:Theme.of(context).hintColor,size:18)),
+            const SizedBox(width:8),
+            Icon(FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt()),color:Theme.of(context).colorScheme.primary,size:21),
+          ]),
+        ));
       },
     );
   }
@@ -1719,7 +1725,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       padding: const EdgeInsets.only(bottom: 16),
       child: Center(child: Text(appText(context,'No hidden wallets','کوئی پوشیدہ والٹ موجود نہیں'))),
     );
-    return ListView(padding:const EdgeInsets.only(top:8,bottom:16),
+    return ListView(padding:const EdgeInsets.fromLTRB(12,8,12,16),
       children:_hidden.asMap().entries
         .map((entry)=>_walletTile(entry.value,hidden:true,isLast:entry.key==_hidden.length-1))
         .toList());
@@ -1730,7 +1736,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       padding: const EdgeInsets.only(bottom: 16),
       child: Center(child: Text(appText(context,'No archived wallets','کوئی آرکائیو والٹ موجود نہیں'))),
     );
-    return ListView(padding: const EdgeInsets.only(top:8,bottom:16),
+    return ListView(padding: const EdgeInsets.fromLTRB(12,8,12,16),
       children: _archived.asMap().entries.map((entry) {
         final wallet = entry.value;
         final id = (wallet['id'] as num).toInt();

@@ -12,6 +12,7 @@ import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
+import 'package:my_finance/modules/finance/models/asset_type.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
 
@@ -265,8 +266,11 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
               value: _assetType,
               isExpanded: true,
               decoration: _dec('Asset Type'),
-              items: ['Property','Vehicles','Gold','Jewellery','Electronics','Investments','Livestock','Business']
-                  .map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis)))
+              items: AssetType.options
+                  .map((type) => DropdownMenuItem(
+                    value: type.value,
+                    child: Text(appText(context, type.label, type.label), overflow: TextOverflow.ellipsis),
+                  ))
                   .toList(),
               onChanged: (v) { if (v != null) setState(() => _assetType = v); },
             ),

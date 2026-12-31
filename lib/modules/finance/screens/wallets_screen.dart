@@ -1780,40 +1780,74 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           Text(_money(w),style: const TextStyle(fontSize:11)),
         ],
       ),
-      trailing: Row(mainAxisSize:MainAxisSize.min,children:[
-        if (_showEditAction)
-          IconButton(
-            tooltip: appText(context, 'Edit Wallet', 'والٹ میں ترمیم کریں'),
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            onPressed: () => _edit(w),
-            icon: const Icon(Icons.edit_outlined),
-          ),
-        if (_showDeleteAction)
-          IconButton(
-            tooltip: appText(context, 'Delete Wallet', 'والٹ حذف کریں'),
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            onPressed: () => _delete(w),
-            icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-          ),
-        if (_showHideAction)
-          IconButton(
-            tooltip: hidden ? 'Unhide Wallet' : 'Hide Wallet',
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            onPressed: () => _setWalletHidden(w, !hidden),
-            icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-          ),
-        if (_showArchiveAction)
-          IconButton(
-            tooltip: archived ? 'Unarchive Wallet' : 'Archive Wallet',
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            onPressed: () => _setWalletArchived(w, !archived),
-            icon: Icon(archived ? Icons.unarchive_outlined : Icons.archive_outlined),
-          ),
-      ]),
+      trailing: (_showEditAction || _showDeleteAction || _showHideAction || _showArchiveAction)
+          ? PopupMenuButton<String>(
+              tooltip: appText(context, 'Wallet actions', 'والٹ کے ایکشنز'),
+              onSelected: (action) {
+                switch (action) {
+                  case 'edit':
+                    _edit(w);
+                    break;
+                  case 'delete':
+                    _delete(w);
+                    break;
+                  case 'hide':
+                    _setWalletHidden(w, !hidden);
+                    break;
+                  case 'archive':
+                    _setWalletArchived(w, !archived);
+                    break;
+                }
+              },
+              itemBuilder: (context) => [
+                if (_showEditAction)
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.edit_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Text(appText(context, 'Edit Wallet', 'والٹ میں ترمیم کریں')),
+                      ],
+                    ),
+                  ),
+                if (_showDeleteAction)
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline, size: 20, color: Theme.of(context).colorScheme.error),
+                        const SizedBox(width: 12),
+                        Text(appText(context, 'Delete Wallet', 'والٹ حذف کریں')),
+                      ],
+                    ),
+                  ),
+                if (_showHideAction)
+                  PopupMenuItem(
+                    value: 'hide',
+                    child: Row(
+                      children: [
+                        Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Text(hidden ? 'Unhide Wallet' : 'Hide Wallet'),
+                      ],
+                    ),
+                  ),
+                if (_showArchiveAction)
+                  PopupMenuItem(
+                    value: 'archive',
+                    child: Row(
+                      children: [
+                        Icon(archived ? Icons.unarchive_outlined : Icons.archive_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Text(archived ? 'Unarchive Wallet' : 'Archive Wallet'),
+                      ],
+                    ),
+                  ),
+              ],
+              icon: const Icon(Icons.more_vert),
+            )
+          : null,
     ));
   }
 

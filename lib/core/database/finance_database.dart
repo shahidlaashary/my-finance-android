@@ -266,6 +266,423 @@ class FinanceDB {
     await db.execute('CREATE INDEX idx_properties_maintenance_status_due ON properties_maintenance(status, due_date)');
 
 
+    // Optional Finance modules and shared Finance infrastructure.
+    // All Finance tables are created here once, before any module uses them.
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS finance_attachments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        owner_type TEXT NOT NULL,
+        owner_id INTEGER NOT NULL,
+        file_path TEXT NOT NULL,
+        file_name TEXT NOT NULL,
+        file_type TEXT NOT NULL,
+        file_size INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS recycle_bin (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        entity_type TEXT NOT NULL,
+        entity_title TEXT NOT NULL,
+        source_table TEXT NOT NULL,
+        source_id TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        related_payload TEXT,
+        deleted_at TEXT NOT NULL,
+        expires_at TEXT
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS goals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        target_amount REAL NOT NULL,
+        saved_amount REAL NOT NULL DEFAULT 0,
+        start_date TEXT,
+        target_date TEXT,
+        wallet_id INTEGER,
+        notes TEXT NOT NULL DEFAULT '',
+        is_completed INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS goal_contributions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        goal_id INTEGER NOT NULL,
+        wallet_id INTEGER NOT NULL,
+        amount REAL NOT NULL,
+        type TEXT NOT NULL DEFAULT 'contribution',
+        date TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS budgets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        category TEXT,
+        limit_amount REAL NOT NULL,
+        spent_amount REAL NOT NULL DEFAULT 0,
+        period TEXT NOT NULL DEFAULT 'Monthly',
+        start_date TEXT NOT NULL,
+        end_date TEXT NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'PKR',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS budget_notes (
+        budget_id INTEGER PRIMARY KEY,
+        notes TEXT NOT NULL DEFAULT ''
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS recurring_transactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        type TEXT NOT NULL,
+        amount REAL NOT NULL,
+        transfer_fee REAL NOT NULL DEFAULT 0,
+        wallet_id INTEGER NOT NULL,
+        to_wallet_id INTEGER,
+        category TEXT,
+        note TEXT,
+        frequency TEXT NOT NULL,
+        start_date TEXT NOT NULL,
+        end_date TEXT,
+        next_run_date TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS assets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        category TEXT NOT NULL DEFAULT 'Other',
+        purchase_price REAL NOT NULL,
+        current_value REAL NOT NULL,
+        purchase_date TEXT NOT NULL,
+        wallet_id INTEGER NOT NULL,
+        payment_type TEXT NOT NULL DEFAULT 'Wallet',
+        party_id INTEGER,
+        currency TEXT NOT NULL DEFAULT 'PKR',
+        linked_loan_id INTEGER,
+        description TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        is_sold INTEGER NOT NULL DEFAULT 0,
+        include_in_consolidated_balance INTEGER NOT NULL DEFAULT 0,
+        sale_date TEXT,
+        sale_price REAL,
+        sale_wallet_id INTEGER,
+        sale_wallet_amount REAL,
+        sale_wallet_currency TEXT NOT NULL DEFAULT 'PKR',
+        sale_exchange_rate REAL NOT NULL DEFAULT 1,
+        sale_is_manual_rate INTEGER NOT NULL DEFAULT 0,
+        sale_rate_source TEXT NOT NULL DEFAULT 'Unknown',
+        sale_base_currency_at_time TEXT,
+        sale_base_exchange_rate REAL,
+        sale_base_converted_amount REAL,
+        sale_base_rate_source TEXT,
+        purchase_base_currency_at_time TEXT,
+        purchase_base_exchange_rate REAL,
+        purchase_base_converted_amount REAL,
+        purchase_base_rate_source TEXT,
+        sale_payment_type TEXT NOT NULL DEFAULT 'Wallet',
+        sale_party_id INTEGER,
+        sale_linked_loan_id INTEGER,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS loans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        party_id INTEGER,
+        loan_type TEXT NOT NULL DEFAULT 'given',
+        amount REAL NOT NULL,
+        remaining_amount REAL NOT NULL,
+        wallet_id INTEGER NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'PKR',
+        source_type TEXT,
+        source_id INTEGER,
+        lending_date TEXT NOT NULL,
+        due_date TEXT,
+        description TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'active',
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS loan_adjustments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        loan_id INTEGER NOT NULL,
+        action_type TEXT NOT NULL,
+        amount REAL NOT NULL,
+        wallet_id INTEGER NOT NULL DEFAULT 0,
+        action_date TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (loan_id) REFERENCES loans(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS loan_repayments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        loan_id INTEGER NOT NULL,
+        amount REAL NOT NULL,
+        wallet_id INTEGER NOT NULL,
+        repayment_date TEXT NOT NULL,
+        payment_method TEXT NOT NULL DEFAULT 'cash',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        wallet_currency TEXT NOT NULL DEFAULT 'PKR',
+        wallet_amount REAL NOT NULL DEFAULT 0,
+        exchange_rate REAL NOT NULL DEFAULT 1,
+        is_manual_rate INTEGER NOT NULL DEFAULT 0,
+        rate_source TEXT NOT NULL DEFAULT 'Unknown',
+        base_currency_at_time TEXT NOT NULL DEFAULT 'PKR',
+        base_exchange_rate REAL,
+        base_converted_amount REAL,
+        base_rate_source TEXT NOT NULL DEFAULT 'Unknown',
+        FOREIGN KEY (loan_id) REFERENCES loans(id)
+          ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS loan_parties (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT,
+        currency TEXT NOT NULL DEFAULT 'PKR',
+        notes TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        party_type TEXT NOT NULL DEFAULT 'Individual',
+        country TEXT NOT NULL DEFAULT '',
+        city TEXT NOT NULL DEFAULT '',
+        postal_code TEXT NOT NULL DEFAULT '',
+        opening_balance REAL NOT NULL DEFAULT 0,
+        cnic TEXT NOT NULL DEFAULT '',
+        business_name TEXT NOT NULL DEFAULT '',
+        tax_number TEXT NOT NULL DEFAULT '',
+        profile_image_path TEXT NOT NULL DEFAULT '',
+        is_archived INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS committees (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+      frequency TEXT NOT NULL, installment_amount REAL NOT NULL,
+      member_count INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'PKR', start_date TEXT NOT NULL,
+      first_due_date TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Upcoming',
+      created_at TEXT NOT NULL)
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS committee_members (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, committee_id INTEGER NOT NULL,
+      name TEXT NOT NULL, phone TEXT, turn_no INTEGER NOT NULL,
+      created_at TEXT NOT NULL)
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS committee_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, committee_id INTEGER NOT NULL,
+      member_id INTEGER NOT NULL, entry_type TEXT NOT NULL,
+      amount REAL NOT NULL, wallet_amount REAL NOT NULL DEFAULT 0,
+      committee_currency TEXT NOT NULL DEFAULT 'PKR', wallet_currency TEXT NOT NULL DEFAULT '',
+      payment_method TEXT NOT NULL DEFAULT 'None', wallet_id INTEGER NOT NULL DEFAULT -1,
+      transaction_id INTEGER, entry_date TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS partners (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        type TEXT NOT NULL CHECK(type IN ('Business', 'Personal')),
+        phone TEXT,
+        notes TEXT NOT NULL DEFAULT '',
+        profit_share REAL NOT NULL DEFAULT 50,
+        opening_balance REAL NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS partners_wallet_links (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        partner_id INTEGER NOT NULL,
+        wallet_id INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE(partner_id, wallet_id),
+        FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE,
+        FOREIGN KEY(wallet_id) REFERENCES wallets(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS partners_transactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        partner_id INTEGER NOT NULL,
+        wallet_id INTEGER,
+        type TEXT NOT NULL,
+        amount REAL NOT NULL,
+        balance_delta REAL NOT NULL DEFAULT 0,
+        category TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        date TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY(partner_id) REFERENCES partners(id),
+        FOREIGN KEY(wallet_id) REFERENCES wallets(id)
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS installment_contracts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, direction TEXT NOT NULL,
+        item_name TEXT NOT NULL, party_name TEXT NOT NULL, phone TEXT,
+        total_amount REAL NOT NULL, paid_amount REAL NOT NULL DEFAULT 0,
+        wallet_id INTEGER NOT NULL, installment_amount REAL NOT NULL,
+        frequency TEXT NOT NULL DEFAULT 'Monthly', start_date TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'active',
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS installment_payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, contract_id INTEGER NOT NULL,
+        amount REAL NOT NULL, payment_date TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS staff (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT '',
+      salary REAL NOT NULL DEFAULT 0, joined_at TEXT NOT NULL,
+      notes TEXT NOT NULL DEFAULT '')
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS staff_salaries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, staff_id INTEGER NOT NULL,
+      amount REAL NOT NULL, wallet_id INTEGER NOT NULL, paid_at TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '', transaction_id INTEGER)
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS staff_attendance (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, staff_id INTEGER NOT NULL,
+      attendance_date TEXT NOT NULL, status TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '', UNIQUE(staff_id, attendance_date))
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS stock_items(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sku TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT 'General', unit TEXT NOT NULL DEFAULT 'pcs',
+      quantity REAL NOT NULL DEFAULT 0, low_stock_at REAL NOT NULL DEFAULT 0,
+      purchase_price REAL NOT NULL DEFAULT 0, sale_price REAL NOT NULL DEFAULT 0,
+      notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)
+    ''');
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS stock_movements(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, type TEXT NOT NULL,
+      quantity REAL NOT NULL, unit_price REAL NOT NULL DEFAULT 0, movement_date TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '', FOREIGN KEY(item_id) REFERENCES stock_items(id))
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_attachments_owner
+      ON finance_attachments (owner_type, owner_id)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_goal_contributions_goal
+      ON goal_contributions(goal_id)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_budgets_active
+      ON budgets(is_active)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_budgets_dates
+      ON budgets(start_date, end_date)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_assets_account
+      ON assets(wallet_id)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_assets_sold
+      ON assets(is_sold)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_assets_linked_loan ON assets(linked_loan_id, sale_linked_loan_id)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_loans_source ON loans(source_type, source_id)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_loan_adjustments_loan ON loan_adjustments(loan_id)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_loans_status
+      ON loans(status)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_repayments_loan
+      ON loan_repayments(loan_id)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_committee_members_committee ON committee_members(committee_id, turn_no)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_committee_entries_committee ON committee_entries(committee_id, entry_date DESC)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_partners_tx_partner_date ON partners_transactions(partner_id, date DESC)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_stock_movements_item ON stock_movements(item_id, movement_date DESC)
+    ''');
+
+
   }
 
   // ----------------------------------------------------------

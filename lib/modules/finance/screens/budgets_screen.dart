@@ -12,6 +12,8 @@ import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
+import 'package:my_finance/shared/widgets/attachment_section.dart';
 /// Budget limits, spending progress aur budget alerts ki screen hai.
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key});
@@ -128,8 +130,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     String period = budget?.period ?? 'Monthly';
     int? attachmentBudgetId = budget?.id;
     final List<PlatformFile> pendingPdfs = [];
-    String? pendingImagePath;
-    String? pendingImageName;
+    XFile? pendingImage;
     DateTime startDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month, 1) : budget.startDate;
     DateTime endDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month + 1, 0) : budget.endDate;
     InputDecoration decoration(String label, IconData icon, {bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),), multiline: multiline);
@@ -142,8 +143,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         );
         if (file != null) {
           setSheetState(() {
-            pendingImagePath = file.path;
-            pendingImageName = file.name;
+            pendingImage = file;
           });
         }
         return;
@@ -160,11 +160,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 
     Future<int> saveBudgetAttachments(int budgetId) async {
       var failed = 0;
-      if (pendingImagePath != null) {
+      if (pendingImage != null) {
         try {
           await AttachmentService.addAttachment(
             ownerType: 'budget', ownerId: budgetId,
-            sourcePath: pendingImagePath!, originalFileName: pendingImageName,
+            sourcePath: pendingImage!.path, originalFileName: pendingImage!.name,
           );
         } catch (_) { failed++; }
       }
@@ -299,14 +299,14 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       ),
                     ),
                   ),
-                  if (pendingImagePath != null || pendingPdfs.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        '${pendingImagePath == null ? '' : '1 image, '}${pendingPdfs.length} PDF(s)',
-                        style: TextStyle(color: Theme.of(context).colorScheme.primary),
-                      ),
-                    ),
+                  LocalAttachmentPreviewGrid(
+                    images: pendingImage == null ? const [] : [pendingImage!],
+                    pdfs: pendingPdfs,
+                    onRemoveImage: (_) => setSheetState(() => pendingImage = null),
+                    onRemovePdf: (index) => setSheetState(() => pendingPdfs.removeAt(index)),
+                  ),
+                  if (budget?.id != null)
+                    AttachmentSection(ownerType: 'budget', ownerId: budget!.id!),
                   SizedBox(height: BottomSheet.fieldVerticalGap),
                   Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: BottomSheet.fieldHorizontalGap),
                     Expanded(child: ElevatedButton.icon(icon: Icon(Icons.check_rounded), label: Text(budget == null ? appText(context, 'Create Budget', 'بجٹ بنائیں') : appText(context, 'Update Budget', 'بجٹ اپ ڈیٹ کریں')),

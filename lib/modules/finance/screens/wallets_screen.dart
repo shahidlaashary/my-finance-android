@@ -1768,7 +1768,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       child: ListTile(
       dense: true,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -1),
-      minVerticalPadding: 4,
+      minVerticalPadding: 6,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
       leading: leading ?? Icon(icon,color:Theme.of(context).colorScheme.primary,size:21),
       title: Column(

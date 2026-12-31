@@ -273,7 +273,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             query: query,
             type: 'Assets',
             title: item.name,
-            subtitle: '${appText(context, 'Asset', 'اثاثہ')}  ·  ${item.category}${item.isSold ? '  ·  ${appText(context, 'Sold', 'فروخت شدہ')}' : ''}',
+            subtitle: '${appText(context, 'Asset', 'اثاثہ')}  ·  Asset Type: ${item.category}${item.isSold ? '  ·  ${appText(context, 'Sold', 'فروخت شدہ')}' : ''}',
             icon: Icons.real_estate_agent_outlined,
             data: data,
           );

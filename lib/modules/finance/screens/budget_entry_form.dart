@@ -202,11 +202,13 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
               behavior: HitTestBehavior.opaque,
               onTap: () => _pickDate(true),
               child: InputDecorator(
-                decoration: _dec('Start Date', Icons.calendar_month),
+                decoration: _dec('Start Date', Icons.calendar_month).copyWith(
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                ),
                 isEmpty: false,
                 child: Text(
                   DateFormat('dd MMM yyyy').format(_start),
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -217,11 +219,13 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
               behavior: HitTestBehavior.opaque,
               onTap: () => _pickDate(false),
               child: InputDecorator(
-                decoration: _dec('End Date', Icons.event),
+                decoration: _dec('End Date', Icons.event).copyWith(
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                ),
                 isEmpty: false,
                 child: Text(
                   DateFormat('dd MMM yyyy').format(_end),
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
               ),
             ),

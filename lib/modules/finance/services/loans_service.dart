@@ -176,78 +176,20 @@ class LoansService {
   static Future<void> ensureTables(Database db) => _createTables(db);
 
   static Future<void> _createTables(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS loans (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        party_id INTEGER,
-        loan_type TEXT NOT NULL DEFAULT 'given',
-        amount REAL NOT NULL,
-        remaining_amount REAL NOT NULL,
-        wallet_id INTEGER NOT NULL,
-        currency TEXT NOT NULL DEFAULT 'PKR',
-        source_type TEXT,
-        source_id INTEGER,
-        lending_date TEXT NOT NULL,
-        due_date TEXT,
-        description TEXT NOT NULL DEFAULT '',
-        notes TEXT NOT NULL DEFAULT '',
-        status TEXT NOT NULL DEFAULT 'active',
-        created_at TEXT NOT NULL
-      )
-    ''');
+    
 
     await PartyService.ensureTables();
 
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_loans_source ON loans(source_type, source_id)');
+    
 
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS loan_adjustments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        loan_id INTEGER NOT NULL,
-        action_type TEXT NOT NULL,
-        amount REAL NOT NULL,
-        wallet_id INTEGER NOT NULL DEFAULT 0,
-        action_date TEXT NOT NULL,
-        notes TEXT NOT NULL DEFAULT '',
-        created_at TEXT NOT NULL,
-        FOREIGN KEY (loan_id) REFERENCES loans(id) ON DELETE CASCADE
-      )
-    ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_loan_adjustments_loan ON loan_adjustments(loan_id)');
+    
+    
 
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS loan_repayments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        loan_id INTEGER NOT NULL,
-        amount REAL NOT NULL,
-        wallet_id INTEGER NOT NULL,
-        repayment_date TEXT NOT NULL,
-        payment_method TEXT NOT NULL DEFAULT 'cash',
-        notes TEXT NOT NULL DEFAULT '',
-        created_at TEXT NOT NULL,
-        wallet_currency TEXT NOT NULL DEFAULT 'PKR',
-        wallet_amount REAL NOT NULL DEFAULT 0,
-        exchange_rate REAL NOT NULL DEFAULT 1,
-        is_manual_rate INTEGER NOT NULL DEFAULT 0,
-        rate_source TEXT NOT NULL DEFAULT 'Unknown',
-        base_currency_at_time TEXT NOT NULL DEFAULT 'PKR',
-        base_exchange_rate REAL,
-        base_converted_amount REAL,
-        base_rate_source TEXT NOT NULL DEFAULT 'Unknown',
-        FOREIGN KEY (loan_id) REFERENCES loans(id)
-          ON DELETE CASCADE
-      )
-    ''');
+    
 
-    await db.execute('''
-      CREATE INDEX IF NOT EXISTS idx_loans_status
-      ON loans(status)
-    ''');
+    
 
-    await db.execute('''
-      CREATE INDEX IF NOT EXISTS idx_repayments_loan
-      ON loan_repayments(loan_id)
-    ''');
+    
 
   }
 
@@ -1400,28 +1342,9 @@ class LoansService {
             throw Exception('Restore the related Asset first. Its linked loan belongs to that Asset.');
           }
         }
-        await txn.execute('''CREATE TABLE IF NOT EXISTS loans (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, party_id INTEGER,
-          loan_type TEXT NOT NULL DEFAULT 'given', amount REAL NOT NULL,
-          remaining_amount REAL NOT NULL, wallet_id INTEGER NOT NULL,
-          lending_date TEXT NOT NULL, due_date TEXT,
-          description TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'active',
-          created_at TEXT NOT NULL)''');
-        await txn.execute('''CREATE TABLE IF NOT EXISTS loan_adjustments (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, loan_id INTEGER NOT NULL,
-          action_type TEXT NOT NULL, amount REAL NOT NULL, wallet_id INTEGER NOT NULL DEFAULT 0,
-          action_date TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
-          FOREIGN KEY(loan_id) REFERENCES loans(id) ON DELETE CASCADE)''');
-        await txn.execute('''CREATE TABLE IF NOT EXISTS loan_repayments (
-          id INTEGER PRIMARY KEY AUTOINCREMENT, loan_id INTEGER NOT NULL,
-          amount REAL NOT NULL, wallet_id INTEGER NOT NULL, repayment_date TEXT NOT NULL,
-          payment_method TEXT NOT NULL DEFAULT 'cash', notes TEXT NOT NULL DEFAULT '',
-          created_at TEXT NOT NULL, wallet_currency TEXT NOT NULL DEFAULT 'PKR',
-          wallet_amount REAL NOT NULL DEFAULT 0, exchange_rate REAL NOT NULL DEFAULT 1,
-          is_manual_rate INTEGER NOT NULL DEFAULT 0, rate_source TEXT NOT NULL DEFAULT 'Unknown',
-          base_currency_at_time TEXT NOT NULL DEFAULT 'PKR', base_exchange_rate REAL,
-          base_converted_amount REAL, base_rate_source TEXT NOT NULL DEFAULT 'Unknown',
-          FOREIGN KEY(loan_id) REFERENCES loans(id) ON DELETE CASCADE)''');
+        
+        
+        
         final relatedRaw = relatedPayload ?? '[]';
         final decodedRelated = jsonDecode(relatedRaw);
         final repayments = decodedRelated is Map

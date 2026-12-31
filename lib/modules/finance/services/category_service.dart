@@ -23,6 +23,7 @@ class CategoryService {
     {'name': 'Believe Music', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Broadcast Music Inc', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Commission', 'icon': Icons.payments_outlined.codePoint},
+    {'name': 'Consulting', 'icon': Icons.work_outline.codePoint},
     {'name': 'Distrokid', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Euphoria Media', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'E-Commerce', 'icon': Icons.shopping_bag_outlined.codePoint},
@@ -139,7 +140,7 @@ class CategoryService {
       if (normalizedType == 'Income') {
         await db.insert(
           'app_settings',
-          {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '3'},
+          {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '4'},
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
@@ -200,7 +201,7 @@ class CategoryService {
     if (normalizedType == 'Income') {
       await db.insert(
         'app_settings',
-        {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '3'},
+        {'setting_key': _incomeAdditionsVersionKey, 'setting_value': '4'},
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
     }

@@ -112,8 +112,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     await showAgreementFormSheet(context);
-    if (!mounted) return;
-    _workKey.currentState?.refreshAgreements();
   }
 
   Future<void> _openCatalogAddRecord() async {

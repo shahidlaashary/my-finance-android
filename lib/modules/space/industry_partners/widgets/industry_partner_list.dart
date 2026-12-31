@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
-import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';

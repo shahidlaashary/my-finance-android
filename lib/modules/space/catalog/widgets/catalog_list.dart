@@ -1,25 +1,8 @@
-import 'dart:convert';
-import 'dart:io';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/services/workspace_data_notifier.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
-import 'package:my_finance/modules/space/catalog/widgets/royalty_forms.dart';
-import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
-import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
-import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
-import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
 
-import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
-import 'package:my_finance/modules/finance/services/wallet_service.dart';
-import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';
-import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
-import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';

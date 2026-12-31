@@ -6,7 +6,6 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 import '../application/services/visual_match_service.dart';
 import '../application/services/processing_queue_service.dart';
 import '../domain/entities/media_file.dart';
-import '../domain/entities/video_fingerprint_match.dart';
 
 /// Scans video references and finds visually similar footage in the media library.
 class VisualMatchScreen extends StatefulWidget {

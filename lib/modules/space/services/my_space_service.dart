@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -7,8 +6,6 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart' as content_id;
 

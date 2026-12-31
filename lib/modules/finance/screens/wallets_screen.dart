@@ -1422,12 +1422,20 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                               ),
                             ),
                           ),
-                          Switch.adaptive(
-                            value: excludeTotal,
-                            activeTrackColor: Theme.of(context).colorScheme.primary,
-                            onChanged: (value) {
-                              setState(() => excludeTotal = value);
-                            },
+                          SizedBox(
+                            height: 26,
+                            child: Transform.scale(
+                              scale: 0.8,
+                              child: Switch.adaptive(
+                                value: excludeTotal,
+                                activeColor: Theme.of(context).colorScheme.primary,
+                                activeTrackColor: Theme.of(context).colorScheme.primary,
+                                activeThumbColor: Colors.white,
+                                onChanged: (value) {
+                                  setState(() => excludeTotal = value);
+                                },
+                              ),
+                            ),
                           ),
                         ],
                       ),

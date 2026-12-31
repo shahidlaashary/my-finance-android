@@ -16,27 +16,7 @@ class PartyService {
   /// Shared party table create karta hai; is table ki single ownership PartyService ke paas hai.
   static Future<void> ensureTables() async {
     final db = DatabaseManager.instance.database;
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS loan_parties (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        phone TEXT,
-        currency TEXT NOT NULL DEFAULT 'PKR',
-        notes TEXT NOT NULL DEFAULT '',
-        email TEXT NOT NULL DEFAULT '',
-        party_type TEXT NOT NULL DEFAULT 'Individual',
-        country TEXT NOT NULL DEFAULT '',
-        city TEXT NOT NULL DEFAULT '',
-        postal_code TEXT NOT NULL DEFAULT '',
-        opening_balance REAL NOT NULL DEFAULT 0,
-        cnic TEXT NOT NULL DEFAULT '',
-        business_name TEXT NOT NULL DEFAULT '',
-        tax_number TEXT NOT NULL DEFAULT '',
-        profile_image_path TEXT NOT NULL DEFAULT '',
-        is_archived INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL
-      )
-    ''');
+    
   }
 
   /// Caller ki transaction ke andar owning service ke zariye party record read karta hai.

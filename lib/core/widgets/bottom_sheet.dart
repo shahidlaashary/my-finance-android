@@ -179,19 +179,20 @@ abstract final class BottomSheet {
         final errorText = fieldState.errorText;
         final hasError = errorText != null && errorText.isNotEmpty;
         final colors = Theme.of(context).colorScheme;
-        final effectiveDecoration = fieldDecoration(context, decoration).copyWith(
-          hintText: hasError ? errorText : decoration.hintText,
+        final sharedDecoration = fieldDecoration(context, decoration);
+        final effectiveDecoration = sharedDecoration.copyWith(
+          hintText: hasError ? errorText : sharedDecoration.hintText,
           floatingLabelBehavior: hasError
               ? FloatingLabelBehavior.always
-              : decoration.floatingLabelBehavior,
+              : sharedDecoration.floatingLabelBehavior,
           errorText: null,
-          border: hasError ? fieldBorder(colors.error) : decoration.border,
+          border: hasError ? fieldBorder(colors.error) : sharedDecoration.border,
           enabledBorder: hasError
               ? fieldBorder(colors.error)
-              : decoration.enabledBorder,
+              : sharedDecoration.enabledBorder,
           focusedBorder: hasError
               ? fieldBorder(colors.error)
-              : decoration.focusedBorder,
+              : sharedDecoration.focusedBorder,
         );
         return DropdownButtonFormField<T>(
           value: hasError ? null : fieldState.value,

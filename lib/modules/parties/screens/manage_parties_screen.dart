@@ -10,6 +10,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
+import 'package:my_finance/shared/widgets/attachment_section.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
 import 'package:my_finance/modules/finance/models/loans_model.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
@@ -334,52 +336,20 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                             ),
                           ),
                         ),
-                        if (existingPartyAttachments.isNotEmpty || selectedNoteImage != null || selectedNotePdfs.isNotEmpty)
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(9),
-                            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerLow, borderRadius: BorderRadius.circular(10)),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ...existingPartyAttachments.map((item) => Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 3),
-                                  child: Row(children: [
-                                    Icon(Icons.attach_file, size: 15),
-                                    const SizedBox(width: 6),
-                                    Expanded(child: Text(item.fileName, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                    Text(appText(context, 'Saved', 'محفوظ ہو گیا'), style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary)),
-                                  ]),
-                                )),
-                                if (selectedNoteImage != null) Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 3),
-                                  child: Row(children: [
-                                    const Icon(Icons.image_outlined, size: 15),
-                                    const SizedBox(width: 6),
-                                    Expanded(child: Text(selectedNoteImage!.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                    IconButton(visualDensity: VisualDensity.compact, constraints: const BoxConstraints.tightFor(width: 28, height: 28), padding: EdgeInsets.zero,
-                                      onPressed: () => setSheetState(() => selectedNoteImage = null),
-                                      icon: const Icon(Icons.close_rounded, size: 16)),
-                                  ]),
-                                ),
-                                ...selectedNotePdfs.asMap().entries.map((entry) => Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 3),
-                                  child: Row(children: [
-                                    Icon(Icons.insert_drive_file_outlined, size: 15),
-                                    const SizedBox(width: 6),
-                                    Expanded(child: Text(entry.value.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                    IconButton(
-                                      visualDensity: VisualDensity.compact,
-                                      constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-                                      padding: EdgeInsets.zero,
-                                      onPressed: () => setSheetState(() => selectedNotePdfs.removeAt(entry.key)),
-                                      icon: Icon(Icons.close_rounded, size: 16),
-                                    ),
-                                  ]),
-                                )),
-                              ],
-                            ),
+                        if (party != null && existingPartyAttachments.isNotEmpty)
+                          AttachmentSection(
+                            ownerType: AttachmentOwnerTypes.party,
+                            ownerId: (party['id'] as num).toInt(),
+                            allowAdd: false,
+                            thumbnailGrid: true,
+                            thumbnailCard: true,
                           ),
+                        LocalAttachmentPreviewGrid(
+                          images: selectedNoteImage == null ? const [] : [selectedNoteImage!],
+                          pdfs: selectedNotePdfs,
+                          onRemoveImage: (_) => setSheetState(() => selectedNoteImage = null),
+                          onRemovePdf: (index) => setSheetState(() => selectedNotePdfs.removeAt(index)),
+                        ),
                       ]),
                     ),
                   ),

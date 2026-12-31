@@ -44,6 +44,7 @@ class FinanceDB {
         currency TEXT NOT NULL DEFAULT 'PKR',
         balance REAL NOT NULL DEFAULT 0,
         opening_balance REAL NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
         account_holder TEXT,
         account_no_iban TEXT,
         swift_bic_code TEXT,

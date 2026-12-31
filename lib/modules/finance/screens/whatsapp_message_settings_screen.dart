@@ -234,11 +234,11 @@ class _WhatsAppMessageSettingsScreenState
                   items: [
                     DropdownMenuItem(
                       value: BankQrSetupService.raastP2pQr,
-                      child: const Text('Raast P2P'),
+                      child: const Text('Raast P2P QR'),
                     ),
                     DropdownMenuItem(
                       value: BankQrSetupService.bankSpecificQr,
-                      child: Text(appText(context, 'Bank-specific QR', 'بینک کا مخصوص کیو آر')),
+                      child: Text(appText(context, 'Bank Specific QR', 'بینک کا مخصوص کیو آر')),
                     ),
                   ],
                   onChanged: _saving ? null : (value) {

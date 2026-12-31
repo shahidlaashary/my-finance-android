@@ -99,6 +99,8 @@ class MySpaceService {
         details_json TEXT NOT NULL
       )
     ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_documents_updated_at ON documents(updated_at DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_documents_category_updated_at ON documents(category, updated_at DESC)');
   }
 
   Future<void> _ensureSectionTables(Database db) async {
@@ -153,6 +155,7 @@ class MySpaceService {
       ''');
 
     await db.execute('CREATE INDEX IF NOT EXISTS idx_work_agreements_release_id ON work_agreements(release_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_work_agreements_updated_at ON work_agreements(updated_at DESC)');
     await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS agreement_templates (
@@ -323,6 +326,9 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         .toList();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final statusBatch = db.batch();
+    var hasStatusUpdates = false;
+
     for (final row in rows) {
       final id = row['id'] as int;
       final isTerminated =
@@ -337,14 +343,18 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
               today: today,
             );
       if (row['status']?.toString() != status) {
-        // A calculated lifecycle status change is not a user edit. Keep updated_at
-        // unchanged so automatic expiry/status checks do not distort Recent Activity.
-        await db.update('work_agreements', {
-          'status': status,
-        }, where: 'id = ?', whereArgs: [id]);
+        // Batch lifecycle updates instead of awaiting one database write per row.
+        statusBatch.update(
+          'work_agreements',
+          {'status': status},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
         row['status'] = status;
+        hasStatusUpdates = true;
       }
     }
+    if (hasStatusUpdates) await statusBatch.commit(noResult: true);
     return rows;
   }
 

@@ -258,7 +258,9 @@ class BackupRestoreService {
       var hadAiMusicDatabase = false;
       var hadManagedMedia = false;
       var hadDocuments = false;
+      var documentsUpdated = false;
       var supportUpdated = false;
+      var managedMediaUpdated = false;
       var preferencesUpdated = false;
       try {
         if (await previousDatabase.exists()) await previousDatabase.delete();
@@ -284,6 +286,7 @@ class BackupRestoreService {
           await documents.rename(previousDocuments.path);
           hadDocuments = true;
         }
+        documentsUpdated = true;
         await _copyDirectory(appDocumentsSource, documents);
 
         if (await previousSupportData.exists()) await previousSupportData.delete(recursive: true);
@@ -313,6 +316,7 @@ class BackupRestoreService {
           await managedMediaDestination.rename(previousManagedMedia.path);
           hadManagedMedia = true;
         }
+        managedMediaUpdated = true;
         await _copyDirectory(managedMediaSource, managedMediaDestination);
 
 
@@ -407,9 +411,11 @@ class BackupRestoreService {
         if (hadAiMusicDatabase && await previousAiMusicDatabase.exists()) {
           await previousAiMusicDatabase.rename(destinationAiMusicDatabase.path);
         }
-        if (hadDocuments) {
+        if (documentsUpdated) {
           if (await documents.exists()) await documents.delete(recursive: true);
-          if (await previousDocuments.exists()) await previousDocuments.rename(documents.path);
+          if (hadDocuments && await previousDocuments.exists()) {
+            await previousDocuments.rename(documents.path);
+          }
         }
         if (supportUpdated) {
           await _replaceDirectoryContentsExcept(
@@ -418,7 +424,9 @@ class BackupRestoreService {
           );
         }
         if (preferencesUpdated) await _restorePreferences(previousPreferences);
-        if (await managedMediaDestination.exists()) await managedMediaDestination.delete(recursive: true);
+        if (managedMediaUpdated && await managedMediaDestination.exists()) {
+          await managedMediaDestination.delete(recursive: true);
+        }
         if (hadManagedMedia && await previousManagedMedia.exists()) {
           await previousManagedMedia.rename(managedMediaDestination.path);
         }
@@ -435,8 +443,8 @@ class BackupRestoreService {
   Future<Map<String, String>> _calculateFileChecksums(Directory root) async {
     final checksums = <String, String>{};
     await for (final entity in root.list(recursive: true, followLinks: false)) {
-      if (entity is! File || p.basename(entity.path) == 'manifest.json') continue;
-      final relative = p.relative(entity.path, from: root.path).replaceAll('\\\\', '/');
+      if (entity is! File || entity.path == p.join(root.path, 'manifest.json')) continue;
+      final relative = p.relative(entity.path, from: root.path).replaceAll(p.separator, '/');
       checksums[relative] =
           (await sha256.bind(entity.openRead()).first).toString();
     }
@@ -675,7 +683,7 @@ class BackupRestoreService {
       final restoredFile = File(p.join(destination.path, entry.key));
       final sourceHash = await sha256.bind(sourceFile.openRead()).first;
       final restoredHash = await sha256.bind(restoredFile.openRead()).first;
-      if (sourceHash != restoredHash) {
+      if (sourceHash.toString() != restoredHash.toString()) {
         throw StateError(
           '$label restore verification checksum mismatch for ${entry.key}.',
         );

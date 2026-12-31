@@ -1750,7 +1750,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar:AppBar(
-      title:Text(appText(context,'Manage Wallets','والٹس کا انتظام')),
+      title:Text(appText(context,'Manage','انتظام')),
       backgroundColor:Theme.of(context).colorScheme.surface,
       foregroundColor:Theme.of(context).colorScheme.onSurface,
       bottom:TabBar(
@@ -1759,8 +1759,8 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
         unselectedLabelColor:Theme.of(context).hintColor,
         indicatorColor:Theme.of(context).colorScheme.primary,
         tabs:[
-          Tab(text:'Active Wallets (${_active.length})'),
-          Tab(text:'Hidden Wallets (${_hidden.length})'),
+          Tab(text:'Active (${_active.length})'),
+          Tab(text:'Hidden (${_hidden.length})'),
           Tab(text:'Archived (${_archived.length})'),
         ],
       ),

@@ -437,7 +437,9 @@ class _ManagementScreenState extends State<ManagementScreen>
     return FutureBuilder<_Diagnostics>(
       future: _diagnostics,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        // Keep the last diagnostics visible while a background refresh runs.
+        // Replacing this tab with a loader made its contents flash on refresh.
+        if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
@@ -644,7 +646,8 @@ class _ManagementScreenState extends State<ManagementScreen>
     return FutureBuilder<List<Map<String, Object?>>>(
       future: _jobs,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        // Keep the last queue state visible while a background refresh runs.
+        if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {

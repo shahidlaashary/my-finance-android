@@ -221,8 +221,16 @@ class CategoryService {
       'icon': item['icon'] is num
           ? (item['icon'] as num).toInt()
           : int.tryParse(item['icon']?.toString() ?? '') ?? 0,
+      'is_active': (item['is_active'] as int? ?? 1) == 1 ? 1 : 0,
     }).toList();
     await _saveMaps(key, values);
+  }
+
+  static Future<List<Map<String, dynamic>>> getActiveCategoryMaps(
+    String type,
+  ) async {
+    final categories = await getCategoryMaps(type);
+    return categories.where((item) => (item['is_active'] as int? ?? 1) == 1).toList();
   }
 
   static Future<List<FinanceCategory>> getCategories(
@@ -233,7 +241,8 @@ class CategoryService {
 
     final normalizedType = _normalizedType(type);
     final stored = await getCategoryMaps(normalizedType);
-    return stored.asMap().entries.map((entry) {
+    return stored.asMap().entries.where((entry) =>
+      (entry.value['is_active'] as int? ?? 1) == 1).map((entry) {
       final value = entry.value;
       final rawIcon = value['icon'];
       final iconCode = rawIcon is num

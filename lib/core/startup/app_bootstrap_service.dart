@@ -35,6 +35,16 @@ class AppBootstrapService {
 
     final databaseDirectory = Directory(await getDatabasesPath());
     if (await databaseDirectory.exists()) {
+      // Remove the exact database files used by the current app as well as
+      // temporary/previous files left by older test builds. The old prefix
+      // filter did not match finance.db or ai_music.db.
+      for (final databaseName in const ['finance.db', 'ai_music.db']) {
+        final databaseFile = File(p.join(databaseDirectory.path, databaseName));
+        if (await databaseFile.exists()) {
+          await databaseFile.delete();
+        }
+      }
+
       await for (final entity in databaseDirectory.list()) {
         if (entity is File &&
             (p.basename(entity.path).startsWith('my_finance') ||
@@ -50,6 +60,15 @@ class AppBootstrapService {
     }
 
     final documentsDirectory = await getApplicationDocumentsDirectory();
+    // Workspace stores its own workspace.db under Documents/workspace;
+    // it is outside sqflite's database directory and was previously missed.
+    final workspaceDirectory = Directory(
+      p.join(documentsDirectory.path, 'workspace'),
+    );
+    if (await workspaceDirectory.exists()) {
+      await workspaceDirectory.delete(recursive: true);
+    }
+
     final attachments = Directory(
       p.join(documentsDirectory.path, 'my_finance_attachments'),
     );

@@ -703,7 +703,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             : FutureBuilder<List<Map<String,Object?>>>(
                 future: _vendorStamps,
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
+                  if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
                     return Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {

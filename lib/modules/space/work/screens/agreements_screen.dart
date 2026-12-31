@@ -227,8 +227,11 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   Widget build(BuildContext context) => FutureBuilder<List<Map<String, Object?>>>(
     future: _records,
     builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return Center(child: CircularProgressIndicator());
+      // Keep the last rendered records visible while a background refresh
+      // is in progress. Replacing the empty state with a spinner on every
+      // Workspace refresh notification made its icon and text appear to blink.
+      if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+        return const Center(child: CircularProgressIndicator());
       }
       if (snapshot.hasError) return Center(child: Text('${_agreementUiText('Unable to load Agreements', 'معاہدے لوڈ نہیں ہو سکے')}: ${snapshot.error}'));
       final rows = snapshot.data ?? [];

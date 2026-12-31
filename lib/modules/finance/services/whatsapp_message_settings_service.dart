@@ -35,9 +35,10 @@ class WhatsAppMessageSettingsService {
       'شکریہ۔';
 
   static const String defaultLoanMessage =
-      'Hello,\\n\\n'
-      '{action}\\n\\n'
+      'Hello\\n\\n'
+      'I hope you are doing well. Please find the details of the loan transaction below.\\n\\n'
       'Loan Details:\\n'
+      'Action: {action}\\n'
       'Date: {date}\\n'
       'Amount: {currency} {amount}\\n'
       'Remaining Balance: {currency} {remaining_balance}\\n\\n'
@@ -45,17 +46,19 @@ class WhatsAppMessageSettingsService {
 
   static const String defaultLoanUrduMessage =
       'السلام علیکم،\\n\\n'
-      '{action}\\n\\n'
+      'امید ہے آپ خیریت سے ہوں گے۔ قرض کی کارروائی کی تفصیلات درج ذیل ہیں۔\\n\\n'
       'قرض کی تفصیلات:\\n'
+      'کارروائی: {action}\\n'
       'تاریخ: {date}\\n'
       'رقم: {currency} {amount}\\n'
       'باقی رقم: {currency} {remaining_balance}\\n\\n'
       'شکریہ۔';
 
   static const String defaultRepaymentMessage =
-      'Hello,\\n\\n'
-      '{action}\\n\\n'
+      'Hello\\n\\n'
+      'I hope you are doing well. Please find the details of the repayment below.\\n\\n'
       'Repayment Details:\\n'
+      'Action: {action}\\n'
       'Date: {date}\\n'
       'Repayment Amount: {currency} {amount}\\n'
       'Remaining Balance: {currency} {remaining_balance}\\n\\n'
@@ -63,8 +66,9 @@ class WhatsAppMessageSettingsService {
 
   static const String defaultRepaymentUrduMessage =
       'السلام علیکم،\\n\\n'
-      '{action}\\n\\n'
+      'امید ہے آپ خیریت سے ہوں گے۔ قرض کی واپسی کی تفصیلات درج ذیل ہیں۔\\n\\n'
       'واپسی کی تفصیلات:\\n'
+      'کارروائی: {action}\\n'
       'تاریخ: {date}\\n'
       'واپس کی گئی رقم: {currency} {amount}\\n'
       'باقی رقم: {currency} {remaining_balance}\\n\\n'

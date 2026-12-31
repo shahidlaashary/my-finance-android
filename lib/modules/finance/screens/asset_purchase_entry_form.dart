@@ -384,8 +384,9 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-                border: BottomSheet.fieldBorder(
-                  Theme.of(context).colorScheme.outline,
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline,
+                  width: 1,
                 ),
               ),
               child: Row(
@@ -399,9 +400,19 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Switch(
-                    value: _includeBalance,
-                    onChanged: (v) => setState(() => _includeBalance = v),
+                  SizedBox(
+                    height: 26,
+                    child: Transform.scale(
+                      scale: 0.66,
+                      child: Switch.adaptive(
+                        value: _includeBalance,
+                        activeColor: Theme.of(context).colorScheme.primary,
+                        activeTrackColor: Theme.of(context).colorScheme.primary,
+                        activeThumbColor: Colors.white,
+                        onChanged: (v) =>
+                            setState(() => _includeBalance = v),
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -52,6 +52,7 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
       setState(() {
         _files = files;
         _historyRows = history;
+        _error = null;
         _first = _choices.isNotEmpty ? _choices.first.id : null;
         _second = _choices.length > 1 ? _choices[1].id : null;
         _loading = false;

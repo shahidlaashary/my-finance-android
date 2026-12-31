@@ -221,7 +221,7 @@ class _WhatsAppMessageSettingsScreenState
                 DropdownButtonFormField<String>(
                   value: _paymentQrType,
                   decoration: InputDecoration(
-                    labelText: appText(context, 'QR Type', 'کیو آر کی قسم'),
+                    labelText: appText(context, 'Payment QR Type', 'ادائیگی کے کیو آر کی قسم'),
                     border: const OutlineInputBorder(),
                   ),
                   items: [

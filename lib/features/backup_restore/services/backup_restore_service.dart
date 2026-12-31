@@ -25,7 +25,7 @@ class BackupRestoreService {
 
   static final instance = BackupRestoreService._();
 
-  static const _backupFormatVersion = 2;
+  static const _backupFormatVersion = 3;
   static const _databaseFileName = 'finance.db';
   static const _aiMusicDatabaseFileName = AiMusicDatabaseManager.databaseName;
 
@@ -81,8 +81,10 @@ class BackupRestoreService {
       await MySpaceService.instance.copyIntoFullBackup(work);
 
       final workspaceRoot = await MySpaceService.instance.spaceDirectory;
+      final fileChecksums = await _calculateFileChecksums(work);
       final manifest = {
         'format': 'my_finance_full_backup',
+        'file_checksums': fileChecksums,
         'format_version': _backupFormatVersion,
         'created_at': DateTime.now().toIso8601String(),
         'storage_roots': {
@@ -202,6 +204,16 @@ class BackupRestoreService {
       if (savedPreferences is! Map) {
         throw const FormatException('Backup preferences are invalid.');
       }
+      final checksumsValue = manifest['file_checksums'];
+      if (checksumsValue is! Map || checksumsValue.isEmpty) {
+        throw const FormatException('Backup file verification data is missing.');
+      }
+      final fileChecksums = <String, String>{
+        for (final entry in checksumsValue.entries)
+          entry.key.toString(): entry.value.toString(),
+      };
+      await _verifyBackupPayloadChecksums(staging, fileChecksums);
+
       final savedRootsValue = manifest['storage_roots'];
       if (savedRootsValue is! Map) {
         throw const FormatException('Backup storage paths are missing.');
@@ -417,6 +429,47 @@ class BackupRestoreService {
       }
     } finally {
       if (await staging.exists()) await staging.delete(recursive: true);
+    }
+  }
+
+  Future<Map<String, String>> _calculateFileChecksums(Directory root) async {
+    final checksums = <String, String>{};
+    await for (final entity in root.list(recursive: true, followLinks: false)) {
+      if (entity is! File || p.basename(entity.path) == 'manifest.json') continue;
+      final relative = p.relative(entity.path, from: root.path).replaceAll('\\\\', '/');
+      checksums[relative] =
+          (await sha256.bind(entity.openRead()).first).toString();
+    }
+    return checksums;
+  }
+
+  Future<void> _verifyBackupPayloadChecksums(
+    Directory root,
+    Map<String, String> expected,
+  ) async {
+    final actualPaths = <String>{};
+    await for (final entity in root.list(recursive: true, followLinks: false)) {
+      if (entity is! File || p.basename(entity.path) == 'manifest.json') continue;
+      final relative = p.relative(entity.path, from: root.path).replaceAll('\\\\', '/');
+      actualPaths.add(relative);
+    }
+    if (actualPaths.length != expected.length ||
+        !actualPaths.containsAll(expected.keys)) {
+      throw const FormatException('Backup file list does not match its manifest.');
+    }
+    for (final entry in expected.entries) {
+      final normalized = p.normalize(entry.key);
+      if (p.isAbsolute(normalized) || normalized == '..' || normalized.startsWith('../')) {
+        throw const FormatException('Backup manifest contains an invalid file path.');
+      }
+      final file = File(p.join(root.path, normalized));
+      if (!await file.exists()) {
+        throw FormatException('A backup file is missing: ${entry.key}.');
+      }
+      final actual = (await sha256.bind(file.openRead()).first).toString();
+      if (actual != entry.value) {
+        throw FormatException('Backup file checksum failed: ${entry.key}.');
+      }
     }
   }
 

@@ -85,13 +85,23 @@ class _WhatsAppMessageSettingsScreenState
   Future<void> _saveSettings() async {
     final bankName = _bankNameController.text.trim();
     final accountNumber = _accountNumberController.text.trim();
-    if (accountNumber.isEmpty ||
-        (_accountType == BankQrSetupService.bankAccount && bankName.isEmpty)) {
+    final hasAnyAccountDetail = bankName.isNotEmpty || accountNumber.isNotEmpty;
+    final hasCompleteAccountDetails = accountNumber.isNotEmpty &&
+        (_accountType != BankQrSetupService.bankAccount || bankName.isNotEmpty);
+
+    // A QR image can be saved independently; account details are optional.
+    // If the user starts entering account details, require the complete set.
+    if ((hasAnyAccountDetail && !hasCompleteAccountDetails) ||
+        (!hasAnyAccountDetail && _paymentQrImage == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(appText(
           context,
-          'Please complete the account details.',
-          'براہِ کرم اکاؤنٹ کی تفصیلات مکمل کریں۔',
+          hasAnyAccountDetail
+              ? 'Please complete the account details.'
+              : 'Add account details or upload a payment QR image.',
+          hasAnyAccountDetail
+              ? 'براہِ کرم اکاؤنٹ کی تفصیلات مکمل کریں۔'
+              : 'اکاؤنٹ کی تفصیلات شامل کریں یا ادائیگی کا کیو آر اپ لوڈ کریں۔',
         ))),
       );
       return;

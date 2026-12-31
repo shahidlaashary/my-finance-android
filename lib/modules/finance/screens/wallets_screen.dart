@@ -1750,7 +1750,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar:AppBar(
-      title:Text(appText(context,'Manage','انتظام')),
+      title:Text(appText(context,'Manage Wallets','والٹس کا انتظام')),
       backgroundColor:Theme.of(context).colorScheme.surface,
       foregroundColor:Theme.of(context).colorScheme.onSurface,
       bottom:TabBar(

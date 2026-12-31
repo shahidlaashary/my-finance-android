@@ -25,7 +25,7 @@ class PropertiesService {
       final contracts = await txn.query('properties_contracts', where: 'property_id = ?', whereArgs: [id]);
       for (final c in contracts) {
         related.add({...c, '_related_table': 'properties_contracts'});
-        for (final row in await txn.query('properties_rent_schedules', where: 'contract_id = ?', whereArgs: [c['id']})) { related.add({...row, '_related_table': 'properties_rent_schedules'}); }
+        for (final row in await txn.query('properties_rent_schedules', where: 'contract_id = ?', whereArgs: [c['id']])) { related.add({...row, '_related_table': 'properties_rent_schedules'}); }
         for (final row in await txn.query('properties_rent_payments', where: 'contract_id = ?', whereArgs: [c['id']})) { related.add({...row, '_related_table': 'properties_rent_payments'}); }
       }
       await _archive(txn, type: 'Property', title: rows.first['name'].toString(), table: 'properties', record: rows.first, related: related);

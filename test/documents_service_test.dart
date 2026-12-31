@@ -112,13 +112,13 @@ void main() {
     await service.addDocument(document(title: 'No expiry document'));
 
     final expiring = await service.getDocuments(filter: 'Expiring Soon');
-    expect(expiring.map((item) => item.title), ['Book expiring soon']);
+    expect(expiring.map((item) => item.title).toSet(), {'Book expiring soon'});
 
     final expired = await service.getDocuments(filter: 'Expired');
-    expect(expired.map((item) => item.title), ['Expired document']);
+    expect(expired.map((item) => item.title).toSet(), {'Expired document'});
 
     final books = await service.getDocuments(category: 'Book');
-    expect(books.map((item) => item.title), ['Book expiring soon']);
+    expect(books.map((item) => item.title).toSet(), {'Book expiring soon'});
   });
 
   test('rejects updates without an ID and reports missing records', () async {

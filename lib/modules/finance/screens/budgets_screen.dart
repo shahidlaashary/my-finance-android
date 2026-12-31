@@ -88,7 +88,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       final budgets = await BudgetsService.getBudgets();
       final categoryItems = await CategoryService.getCategories('expense');
       final categories = categoryItems.map((item) => {'name': item.name}).toList();
-      final wallets = await WalletService.getWallets();
+      final wallets = await WalletService.getWallets(includeArchived: true);
       final currencies = wallets
           .map((e) => e['currency']?.toString() ?? 'PKR')
           .toSet()

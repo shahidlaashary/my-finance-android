@@ -1649,7 +1649,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
 
   Widget _walletTile(Map<String,dynamic> w,{required bool hidden, bool archived = false, bool isLast = false, Widget? leading}) {
     final icon=FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt());
-    return Card(margin:EdgeInsets.only(top:2,bottom:isLast?4:2),child:ListTile(
+    return Card(margin:EdgeInsets.only(top:6,bottom:isLast?4:6),child:ListTile(
       dense: true,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -3),
       minVerticalPadding: 2,
@@ -1710,11 +1710,11 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
           w,
           hidden:false,
           isLast:index==_active.length-1,
-          leading:SizedBox(width:40,child:Row(mainAxisSize:MainAxisSize.min,children:[
-            ReorderableDragStartListener(index:index,child:Icon(Icons.reorder_rounded,color:Theme.of(context).hintColor,size:16)),
-            const SizedBox(width:4),
-            Icon(FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt()),color:Theme.of(context).colorScheme.primary,size:20),
-          ])),
+          leading:Row(mainAxisSize:MainAxisSize.min,children:[
+            ReorderableDragStartListener(index:index,child:Icon(Icons.reorder_rounded,color:Theme.of(context).hintColor,size:18)),
+            const SizedBox(width:8),
+            Icon(FinanceIconResolver.fromCodePoint((w['icon_code'] as num).toInt()),color:Theme.of(context).colorScheme.primary,size:21),
+          ]),
         ));
       },
     );

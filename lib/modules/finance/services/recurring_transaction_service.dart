@@ -69,25 +69,7 @@ class RecurringTransactionService {
   }
 
   Future<void> _createTable(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS $_tableName (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        type TEXT NOT NULL,
-        amount REAL NOT NULL,
-        transfer_fee REAL NOT NULL DEFAULT 0,
-        wallet_id INTEGER NOT NULL,
-        to_wallet_id INTEGER,
-        category TEXT,
-        note TEXT,
-        frequency TEXT NOT NULL,
-        start_date TEXT NOT NULL,
-        end_date TEXT,
-        next_run_date TEXT NOT NULL,
-        is_active INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL
-      )
-    ''');
+    
   }
   String _date(DateTime date) {
     final value = DateTime(date.year, date.month, date.day);

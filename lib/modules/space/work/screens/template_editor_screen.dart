@@ -524,27 +524,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     _insertTextAtCursor('\n');
   }
 
-  String get _documentSummary {
-    var fields = 0;
-    var tables = 0;
-    for (final operation in _document.document.toDelta().toJson()) {
-      if (operation is! Map) continue;
-      final insert = operation['insert'];
-      if (insert is! Map || insert['agreementTemplate'] == null) continue;
-      try {
-        final payload = jsonDecode(insert['agreementTemplate'].toString());
-        if (payload is Map && payload['kind'] == 'field') fields++;
-        if (payload is Map && payload['kind'] == 'table') tables++;
-      } catch (_) {}
-    }
-    final words = _document.document.toPlainText()
-        .replaceAll('\uFFFC', ' ')
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((word) => word.isNotEmpty)
-        .length;
-    return '$words words  •  $fields fields  •  $tables tables';
-  }
 
   Future<void> _findReplace() async {
     final findController = TextEditingController();
@@ -662,107 +641,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     return warnings;
   }
 
-  Future<void> _insertRepeatingSection() async {
-    const presets = <String, List<String>>{
-      'Tracks': ['Track Title', 'Artist', 'Lyricist', 'Composer'],
-      'Parties': ['Party Name', 'Role', 'Address'],
-      'Payment Schedule': ['Payment', 'Due Date', 'Amount', 'Status'],
-      'Properties': ['Property', 'Location', 'Monthly Rent', 'Term'],
-    };
-    final selected = await BottomSheet.show<String>(
-      context: context,
-      title: appText(context, "Repeating Section", "Repeating Section"),
-      useRootNavigator: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ...presets.keys.map((name) => ListTile(
-            leading: const Icon(Icons.view_list_outlined),
-            title: Text(name),
-            subtitle: Text(presets[name]!.join(' · ')),
-            onTap: () => Navigator.pop(sheetContext, name),
-          )),
-        ]),
-      ),
-    );
-    if (selected == null) return;
-    final headers = presets[selected]!;
-    final rows = <List<String>>[
-      List<String>.from(headers),
-      List<String>.filled(headers.length, ''),
-    ];
-    final selection = _document.selection;
-    final start = selection.start.clamp(0, _document.document.length - 1).toInt();
-    _document.replaceText(
-      start,
-      selection.end - selection.start,
-      quill.BlockEmbed.custom(AgreementTemplateEmbed.table(rows)),
-      TextSelection.collapsed(offset: start + 1),
-    );
-    _editorFocus.requestFocus();
-  }
 
-  Future<void> _insertConditionalSection() async {
-    const fields = <String, String>{
-      'First Party': 'party_one',
-      'Second Party': 'party_two',
-      'Address': 'address',
-      'Label Name': 'label_name',
-      'Territory': 'territory',
-      'Agreement Term': 'term_years',
-      'Witness Name': 'witness_name',
-      'First Party Role': 'first_party_role',
-      'Second Party Role': 'second_party_role',
-    };
-    var selectedLabel = fields.keys.first;
-    final contentController = TextEditingController();
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(appText(context, "Conditional Section", "Conditional Section")),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButtonFormField<String>(
-              value: selectedLabel,
-              decoration: BottomSheet.fieldDecoration(context, InputDecoration(labelText: 'Show section when',)),
-              items: fields.keys.map((label) =>
-                DropdownMenuItem(value: label, child: Text(label))).toList(),
-              onChanged: (value) => setDialogState(() => selectedLabel = value ?? selectedLabel),
-            ),
-            const SizedBox(height: BottomSheet.fieldVerticalGap),
-            TextField(
-              controller: contentController,
-              minLines: 3,
-              maxLines: 6,
-              decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-                labelText: 'Conditional content',
-                hintText: 'This clause appears only when the selected field has a value.',
-              ), multiline: true),
-            ),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(appText(context, "Cancel", "Cancel"))),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(appText(context, "Insert", "Insert"))),
-          ],
-        ),
-      ),
-    );
-    if (saved == true && contentController.text.trim().isNotEmpty) {
-      final selection = _document.selection;
-      final start = selection.start.clamp(0, _document.document.length - 1).toInt();
-      _document.replaceText(
-        start,
-        selection.end - selection.start,
-        quill.BlockEmbed.custom(AgreementTemplateEmbed.conditional(
-          field: fields[selectedLabel]!,
-          label: selectedLabel,
-          content: contentController.text.trim(),
-        )),
-        TextSelection.collapsed(offset: start + 1),
-      );
-      _editorFocus.requestFocus();
-    }
-    contentController.dispose();
-  }
 
   Future<void> _insertTable() async {
     final dimensions = await showDialog<List<int>>(

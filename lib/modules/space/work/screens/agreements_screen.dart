@@ -657,7 +657,6 @@ class AgreementFormScreen extends StatefulWidget {
 class _AgreementFormScreenState extends State<AgreementFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _title, _category, _partyOne, _partyTwo, _end, _description, _notes;
-  late String _status;
   bool _saving = false;
   bool _previewing = false;
   String? _selectedReleaseId;
@@ -776,7 +775,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       .replaceAll(RegExp(r'\n?\[\[AGREEMENT_DATA:[^\]]+\]\]'), '')
       .replaceAll(RegExp(r'\n?\[\[VENDOR_STAMP_DATA:[^\]]+\]\]'), '')
       .trim());
-    _status = r['status']?.toString() ?? 'Draft';
     _firstPartySign = r['first_party_sign']?.toString() ?? '';
     _secondPartySign = r['second_party_sign']?.toString() ?? '';
     
@@ -1639,13 +1637,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords.text = '${_stampNumberWords(amount)} Rupees Only';
   }
 
-  String _formatStampDate(DateTime value) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    return '${value.day.toString().padLeft(2, '0')} ${months[value.month - 1]} ${value.year}';
-  }
 
   String _formatStampDateTime(DateTime value) {
     final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
@@ -2053,23 +2044,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     return 'Active';
   }
 
-  Future<void> _terminateAgreement() async {
-    final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(appText(context, "Terminate Agreement?", "Terminate Agreement?")),
-      content: Text(appText(context, "This agreement will be marked Terminated. Record the termination date and an optional reason.", "This agreement will be marked Terminated. Record the termination date and an optional reason.")),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, 'Terminate', 'ختم کریں'))),
-      ],
-    ));
-    if (yes == true && mounted) setState(() {
-      _isTerminated = true;
-      if (_terminationDate.text.isEmpty) {
-        final now = DateTime.now();
-        _terminationDate.text = now.toIso8601String().split('T').first;
-      }
-    });
-  }
 
 
   Future<void> _loadAgreementClausesVisibility({
@@ -2469,7 +2443,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         final base = _isEStampFormat
             ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
                 'id': _stampId, 'barcode_value': _stampBarcodeValue,
-                'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
+                'type': _stampType.text, 'amount': _stampAmount.text,
                 'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
                 'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
                 'vendor': _stampVendor.text,
@@ -2681,7 +2655,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'template_id': _selectedTemplateId,
         'page_size': _pageSize,
         'language': _language,
-        'template_title_snapshot': _agreementMode,
         'template_body_snapshot': _clauseBodySnapshot,
         'agreement_stage': _isEStampFormat ? (_stageTwo ? 2 : 1) : 2,
         'agreement_clauses': _agreementClauses.text,

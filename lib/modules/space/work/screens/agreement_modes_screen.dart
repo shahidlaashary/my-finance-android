@@ -78,7 +78,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
   List<String> _descriptions = [];
   String? _selectedDescription;
   bool _enableDescriptionOnForm = true;
-  List<Map<String, Object?>> _availableVendorStamps = [];
   List<Map<String, Object?>> _eStampVendors = [];
   int? _selectedVendorId;
 
@@ -127,7 +126,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           .firstWhere((id) => savedDefaults.containsKey('$id'),
               orElse: () => _eStampVendors.isEmpty ? -1 : _eStampVendors.first['id'] as int);
       if (_selectedVendorId! <= 0) _selectedVendorId = null;
-      _availableVendorStamps = _selectedVendorId == null
           ? []
           : await VendorStampService.instance.getVendorStamps(vendorId: _selectedVendorId);
       _config['visible'] ??=
@@ -1311,7 +1309,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           AgreementModeService.defaultTransactionDeclarationUrdu;
       _enableDescriptionOnForm = true;
       _selectedVendorId = null;
-      _availableVendorStamps = [];
       _selectedDescription =
           _descriptions.isEmpty ? null : _descriptions.first;
       for (final field in _fields) {
@@ -1320,16 +1317,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       }
     });
 
-    if (widget.format == 'E-Stamp' && _eStampVendors.isNotEmpty) {
-      final vendorId = _eStampVendors.first['id'] as int;
-      final stamps = await VendorStampService.instance
-          .getVendorStamps(vendorId: vendorId);
-      if (!mounted) return;
-      setState(() {
-        _selectedVendorId = vendorId;
-        _availableVendorStamps = stamps;
-      });
-    }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(appText(context, "Settings restored to defaults. Save to apply them.", "Settings restored to defaults. Save to apply them."))),

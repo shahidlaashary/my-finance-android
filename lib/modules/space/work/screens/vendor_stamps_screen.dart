@@ -227,12 +227,6 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
     );
   }
 
-  String _vendorLabel(Object? id) {
-    for (final vendor in _vendors) {
-      if (vendor['id'] == id) return '${vendor['vendor_name']} • ${vendor['city']}';
-    }
-    return 'Vendor unavailable';
-  }
 
   Color _color(String value) {
     try { return Color(int.parse(value.replaceFirst('#', '0xFF'))); }

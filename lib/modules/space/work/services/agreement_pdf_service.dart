@@ -18,7 +18,6 @@ import 'package:my_finance/modules/space/work/services/agreement_template_docume
 class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();
-  static Future<ml.MultilingualFont>? _urduFontLoading;
 
   Future<ml.MultilingualFont> _loadUrduFont({required String asset}) async {
     final fontData = await rootBundle.load(asset);
@@ -1509,7 +1508,6 @@ class AgreementPdfService {
       ),
     );
     final stampId = v('id', data['id']?.toString() ?? 'PB-DGK-B428A25B637F5254');
-    final vendorInfo = v('vendor', _value(data, 'vendor'));
     final metaBarcodeValue = meta['barcode_value']?.toString().trim() ?? '';
     final dataBarcodeValue = _value(data, 'barcode_value');
     final stampBarcodeValue =
@@ -2044,7 +2042,7 @@ class AgreementPdfService {
           await page.close();
         }
       }
-      return scannedDocument.save();
+      return await scannedDocument.save();
     } finally {
       await sourceDocument.close();
     }

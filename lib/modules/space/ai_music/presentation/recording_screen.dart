@@ -25,38 +25,6 @@ class RecordingScreen extends StatefulWidget {
 }
 
 class _RecordingScreenState extends State<RecordingScreen> {
-  String _t(String value) => appText(context, value, value);
-  final AudioRecorder _recorder = AudioRecorder();
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  StreamSubscription<void>? _playbackCompleteSubscription;
-  String? _playingRecordingId;
-  final StorageManager _storage = StorageManager();
-  final MediaLibraryService _library = MediaLibraryService();
-  final StudioRecordingService _recordingService = StudioRecordingService();
-  final Stopwatch _stopwatch = Stopwatch();
-  Timer? _ticker;
-  bool _recording = false;
-  bool _paused = false;
-  bool _saving = false;
-  Duration _elapsed = Duration.zero;
-  String? _activePath;
-  String? _error;
-  List<StudioRecording> _recordings = const [];
-  String? _sendingRecordingId;
-  static const int _recordingPageSize = 10;
-  int _recordingPage = 0;
-  int _recordingTotal = 0;
-  bool _loadingRecordings = false;
-  bool _leavePromptOpen = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _playbackCompleteSubscription = _audioPlayer.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _playingRecordingId = null);
-    });
-    _loadRecordings();
-  }
 
   @override
   void dispose() {
@@ -720,25 +688,3 @@ class _RecordingScreenState extends State<RecordingScreen> {
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(label,
-                style: Theme.of(context).textTheme.bodySmall),
-          ),
-          Text(value, style: Theme.of(context).textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
-}

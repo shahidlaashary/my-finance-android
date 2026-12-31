@@ -328,57 +328,6 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
     }
   }
 
-  Future<void> _editRate(String currency) async {
-    final controller = TextEditingController(
-      text: _rateFor(currency)?.toString() ?? '',
-    );
-    final value = await showDialog<double>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('1 $currency ${appText(context, 'equals', 'equals')} $_baseCurrency ${appText(context, 'value', 'value')}'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: '$_baseCurrency ${appText(context, 'exchange rate', 'exchange rate')}',
-            hintText: '${appText(context, 'Enter rate in', 'Enter rate in')} $_baseCurrency',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
-          ),
-          FilledButton(
-            onPressed: () {
-              final parsed = double.tryParse(controller.text.trim());
-              if (parsed == null || !parsed.isFinite || parsed <= 0) return;
-              Navigator.pop(dialogContext, parsed);
-            },
-            child: Text(appText(context, 'Save', 'محفوظ کریں')),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (value == null) return;
-    try {
-      await CurrencyService.saveExchangeRate(currency, value);
-      await _loadData();
-      if (!mounted) return;
-      setState(() {
-        _message = '1 $currency = $_baseCurrency ${_numberFormat.format(value)} save ho gaya.';
-        _messageIsError = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _message = 'Rate save nahi ho saka: $error';
-        _messageIsError = true;
-      });
-    }
-  }
 
   String _dateLabel(Object? value) {
     final date = DateTime.tryParse(value?.toString() ?? '');

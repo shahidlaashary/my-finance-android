@@ -35,16 +35,6 @@ class AiMusicDawScreen extends StatefulWidget {
 }
 
 class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
-  String _t(String value) => appText(context, value, value);
-  final _daw = AiMusicDawService();
-  final _musicService = AiMusicService();
-  final _player = AudioPlayer();
-  final _midiPro = MidiPro();
-  final _soundfontManager = SoundFontManager();
-  final _stemService = StemSeparationService();
-  final _rvcService = RvcVoiceConversionService();
-  StreamSubscription<Map<String, dynamic>>? _rvcProgressSubscription;
-  final Map<String, String> _rvcModelPaths = {};
   bool _rvcModelsReady = false;
   bool _rvcBusy = false;
   bool _rvcConsentGranted = false;

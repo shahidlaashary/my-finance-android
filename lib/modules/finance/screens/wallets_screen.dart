@@ -1016,68 +1016,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     }
   }
 
-  Future<void> _showWalletTypePicker() async {
-    final theme = Theme.of(context);
-    final screen = MediaQuery.sizeOf(context);
-    final anchor = _pickerAnchorCenter(_walletTypePickerKey);
-    const popupHeight = 370.0;
-    final popupWidth = screen.width < 190 ? screen.width - 20 : 174.0;
-    final picked = await showDialog<String>(
-      context: context,
-      barrierDismissible: true,
-      builder: (dialogContext) => Dialog(
-        insetPadding: EdgeInsets.zero,
-        alignment: _dialogAlignmentCenteredOnAnchor(anchor, screen),
-        backgroundColor: theme.colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        constraints: BoxConstraints.tightFor(width: popupWidth, height: popupHeight),
-        child: SizedBox(
-          width: popupWidth,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: walletTypes.map((type) {
-                final selected = type == selectedType;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Material(
-                    color: selected
-                        ? theme.colorScheme.primaryContainer.withOpacity(.65)
-                        : theme.colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(11),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(11),
-                      onTap: () => Navigator.pop(dialogContext, type),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-                        child: Row(children: [
-                          Icon(_walletTypeIcons[type] ?? Icons.wallet_outlined,
-                            size: 19, color: selected
-                                ? theme.colorScheme.primary
-                                : theme.colorScheme.onSurfaceVariant),
-                          const SizedBox(width: 7),
-                          Expanded(child: Text(type, maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.visible,
-                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
-                          if (selected) Icon(Icons.check_circle_rounded,
-                            size: 16, color: theme.colorScheme.primary),
-                        ]),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ),
-      ),
-    );
-    if (picked != null && mounted) {
-      setState(() => selectedType = picked);
-    }
-  }
 
   Future<void> _showWalletCurrencyPicker() async {
     final theme = Theme.of(context);

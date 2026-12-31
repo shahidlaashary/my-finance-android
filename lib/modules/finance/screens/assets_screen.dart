@@ -390,19 +390,6 @@ class AssetsScreenState extends State<AssetsScreen> {
     );
   }
 
-  Widget _assetAttachmentButton(IconData icon, String label, VoidCallback onPressed, Color color) {
-    return OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon, size: 17),
-      label: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: color,
-        side: BorderSide(color: color.withValues(alpha: .35)),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
-  }
 
   Future<void> _openAssetDetails(AssetsModel asset) async {
     final purchaseLoan = asset.linkedLoanId == null

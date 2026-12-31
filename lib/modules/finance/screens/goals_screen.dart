@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:file_picker/file_picker.dart';
@@ -126,30 +126,37 @@ class _GoalsScreenState extends State<GoalsScreen> {
     }
     int? walletId = goal?.walletId;
     int? attachmentGoalId = goal?.id;
-    final List<Map<String, String>> pendingAttachments = [];
-
-    Future<void> addPendingFile(String path, String name, StateSetter setSheetState) async {
-      if (!File(path).existsSync()) return;
-      setSheetState(() => pendingAttachments.add({'path': path, 'name': name}));
-    }
+    final imagePicker = ImagePicker();
+    final List<XFile> selectedNoteImages = [];
+    final List<PlatformFile> selectedNotePdfs = [];
 
     Future<void> pickGoalAttachment(String type, StateSetter setSheetState) async {
-      if (type == 'camera' || type == 'gallery') {
-        final photo = await ImagePicker().pickImage(
-          source: type == 'camera' ? ImageSource.camera : ImageSource.gallery,
-          imageQuality: 85,
+      try {
+        if (type == 'camera' || type == 'gallery') {
+          if (type == 'gallery') {
+            final images = await imagePicker.pickMultiImage(imageQuality: 85);
+            if (images.isNotEmpty) setSheetState(() => selectedNoteImages.addAll(images));
+          } else {
+            final image = await imagePicker.pickImage(
+              source: ImageSource.camera,
+              imageQuality: 85,
+            );
+            if (image != null) setSheetState(() => selectedNoteImages.add(image));
+          }
+          return;
+        }
+        final result = await FilePicker.platform.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
+          allowMultiple: true,
         );
-        if (photo != null) await addPendingFile(photo.path, photo.name, setSheetState);
-        return;
-      }
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
-        allowMultiple: true,
-      );
-      if (result == null) return;
-      for (final file in result.files) {
-        if (file.path != null) await addPendingFile(file.path!, file.name, setSheetState);
+        if (result != null) {
+          setSheetState(() => selectedNotePdfs.addAll(
+            result.files.where((file) => file.path != null),
+          ));
+        }
+      } catch (e) {
+        _message('Attachment could not be selected: $e');
       }
     }
     InputDecoration decoration(String label, IconData icon, {bool multiline = false}) => BottomSheet.fieldDecoration(context, InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),), multiline: multiline);
@@ -234,14 +241,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       ),
                     ),
                   ),
-                  if (pendingAttachments.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        '${pendingAttachments.length} attachment(s) selected',
-                        style: TextStyle(color: Theme.of(context).colorScheme.primary),
-                      ),
-                    ),
+                  LocalAttachmentPreviewGrid(
+                    images: selectedNoteImages,
+                    pdfs: selectedNotePdfs,
+                    onRemoveImage: (index) => setSheetState(() => selectedNoteImages.removeAt(index)),
+                    onRemovePdf: (index) => setSheetState(() => selectedNotePdfs.removeAt(index)),
+                  ),
                   if (goal != null) ...[
                     const SizedBox(height: 8),
                     AttachmentSection(ownerType: 'goal', ownerId: attachmentGoalId!),
@@ -266,13 +271,19 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             await GoalsService.updateGoal(model);
                           }
                           var failedAttachments = 0;
-                          for (final attachment in pendingAttachments) {
+                          final selectedAttachments = <({String path, String name})>[
+                            ...selectedNoteImages.map((image) => (path: image.path, name: image.name)),
+                            ...selectedNotePdfs.where((pdf) => pdf.path != null).map(
+                              (pdf) => (path: pdf.path!, name: pdf.name),
+                            ),
+                          ];
+                          for (final attachment in selectedAttachments) {
                             try {
                               await AttachmentService.addAttachment(
                                 ownerType: 'goal',
                                 ownerId: attachmentGoalId!,
-                                sourcePath: attachment['path']!,
-                                originalFileName: attachment['name'],
+                                sourcePath: attachment.path,
+                                originalFileName: attachment.name,
                               );
                             } catch (_) {
                               failedAttachments++;

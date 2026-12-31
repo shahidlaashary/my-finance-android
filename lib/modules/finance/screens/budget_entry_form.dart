@@ -1,7 +1,8 @@
-import 'dart:io';
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -25,7 +26,9 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
   final _name = TextEditingController();
   final _amount = TextEditingController();
   final _notes = TextEditingController();
-  final List<Map<String, String>> _pendingAttachments = [];
+  final ImagePicker _imagePicker = ImagePicker();
+  final List<XFile> _selectedNoteImages = [];
+  final List<PlatformFile> _selectedNotePdfs = [];
   List<String> _currencies = ['PKR'];
   List<String> _categories = [];
   String? _category;
@@ -78,28 +81,39 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
     });
   }
 
-  Future<void> _addPendingAttachment(String path, String name) async {
-    if (!File(path).existsSync()) return;
-    if (mounted) setState(() => _pendingAttachments.add({'path': path, 'name': name}));
-  }
-
   Future<void> _pickBudgetAttachment(String type) async {
-    if (type == 'camera' || type == 'gallery') {
-      final photo = await ImagePicker().pickImage(
-        source: type == 'camera' ? ImageSource.camera : ImageSource.gallery,
-        imageQuality: 85,
+    try {
+      if (type == 'camera' || type == 'gallery') {
+        if (type == 'gallery') {
+          final images = await _imagePicker.pickMultiImage(imageQuality: 85);
+          if (images.isNotEmpty && mounted) {
+            setState(() => _selectedNoteImages.addAll(images));
+          }
+        } else {
+          final image = await _imagePicker.pickImage(
+            source: ImageSource.camera,
+            imageQuality: 85,
+          );
+          if (image != null && mounted) {
+            setState(() => _selectedNoteImages.add(image));
+          }
+        }
+        return;
+      }
+
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        allowMultiple: true,
       );
-      if (photo != null) await _addPendingAttachment(photo.path, photo.name);
-      return;
-    }
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf'],
-      allowMultiple: true,
-    );
-    if (result == null) return;
-    for (final file in result.files) {
-      if (file.path != null) await _addPendingAttachment(file.path!, file.name);
+      if (result != null && mounted) {
+        setState(() => _selectedNotePdfs.addAll(
+          result.files.where((file) => file.path != null),
+        ));
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _message('Attachment could not be selected: $e');
     }
   }
 
@@ -117,13 +131,19 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         notes: _notes.text.trim(), createdAt: DateTime.now(),
       ));
       var failedAttachments = 0;
-      for (final attachment in _pendingAttachments) {
+      final selectedAttachments = <({String path, String name})>[
+        ..._selectedNoteImages.map((image) => (path: image.path, name: image.name)),
+        ..._selectedNotePdfs.where((pdf) => pdf.path != null).map(
+          (pdf) => (path: pdf.path!, name: pdf.name),
+        ),
+      ];
+      for (final attachment in selectedAttachments) {
         try {
           await AttachmentService.addAttachment(
             ownerType: 'budget',
             ownerId: id,
-            sourcePath: attachment['path']!,
-            originalFileName: attachment['name'],
+            sourcePath: attachment.path,
+            originalFileName: attachment.name,
           );
         } catch (_) {
           failedAttachments++;
@@ -224,14 +244,12 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
             ),
           ),
         ),
-        if (_pendingAttachments.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              '${_pendingAttachments.length} attachment(s) selected',
-              style: TextStyle(color: Theme.of(context).colorScheme.primary),
-            ),
-          ),
+        LocalAttachmentPreviewGrid(
+          images: _selectedNoteImages,
+          pdfs: _selectedNotePdfs,
+          onRemoveImage: (index) => setState(() => _selectedNoteImages.removeAt(index)),
+          onRemovePdf: (index) => setState(() => _selectedNotePdfs.removeAt(index)),
+        ),
         const SizedBox(height: 16),
         Row(children: [
           Expanded(

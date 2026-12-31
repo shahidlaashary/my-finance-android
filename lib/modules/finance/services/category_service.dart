@@ -32,7 +32,7 @@ class CategoryService {
     {'name': 'Onerpm', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Move In', 'icon': Icons.move_to_inbox_outlined.codePoint},
     {'name': 'Route Note', 'icon': Icons.music_note_outlined.codePoint},
-    {'name': 'Stocks', 'icon': Icons.show_chart_outlined.codePoint},
+    {'name': 'Stocks', 'icon': Icons.trending_up_outlined.codePoint},
     {'name': 'The Orchard Music', 'icon': Icons.music_note_outlined.codePoint},
     {'name': 'Trading', 'icon': Icons.trending_up_outlined.codePoint},
   ];

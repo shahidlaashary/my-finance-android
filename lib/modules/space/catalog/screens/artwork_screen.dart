@@ -471,9 +471,9 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
                     ),
                     if (_source == 'upload')
                       OutlinedButton.icon(onPressed: () => _pickImage(reference: false), icon: const Icon(Icons.upload_file), label: const Text('Choose Image'))
-                    else if (_source == 'reference')
-                      OutlinedButton.icon(onPressed: () => _pickImage(reference: true), icon: const Icon(Icons.add_photo_alternate_outlined), label: const Text('Choose Reference Image'))
                     else ...[
+                      if (_source == 'reference')
+                        OutlinedButton.icon(onPressed: () => _pickImage(reference: true), icon: const Icon(Icons.add_photo_alternate_outlined), label: const Text('Choose Reference Image')),
                       TextField(
                         controller: _prompt,
                         minLines: 3,

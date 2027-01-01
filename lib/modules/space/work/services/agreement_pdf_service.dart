@@ -1525,7 +1525,7 @@ class AgreementPdfService {
     final fieldFontSize = _bodyFontSize(data) - 2.0;
     final fieldLineHeight = fieldFontSize * 1.2;
     const fieldBottomPadding = 1.5;
-    const barcodeHeight = 22.0;
+    const barcodeHeight = 40.0;
     const barcodeFieldGap = 6.0;
     const labelWidth = 110.0;
     // Page width minus 0.70-inch left/right margins, QR gap, and QR itself.

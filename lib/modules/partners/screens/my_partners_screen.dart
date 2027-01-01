@@ -17,7 +17,7 @@ class MyPartnersScreen extends StatefulWidget {
 class _MyPartnersScreenState extends State<MyPartnersScreen> {
   final _service = MyPartnersService.instance;
   List<Map<String, dynamic>> _partners = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _searchVisible = false;
   String _search = '';
   String _filter = 'All';
@@ -250,7 +250,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
   List<Map<String, dynamic>> _transactions = [];
   List<Map<String, dynamic>> _wallets = [];
   List<Map<String, dynamic>> _linked = [];
-  bool _loading = true;
+  bool _loading = false;
 
   @override
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }

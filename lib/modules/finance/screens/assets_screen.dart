@@ -728,9 +728,7 @@ class AssetsScreenState extends State<AssetsScreen> {
     ];
 
     return Scaffold(
-            body: _loading
-          ? Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
+            body: RefreshIndicator(
               onRefresh: _loadData,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),

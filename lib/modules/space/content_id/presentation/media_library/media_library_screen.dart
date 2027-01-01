@@ -40,7 +40,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
 
   _MediaFilter _filter = _MediaFilter.all;
   List<MediaFile> _files = const [];
-  bool _loading = true;
+  bool _loading = false;
   bool _importing = false;
   String? _loadError;
   int? _storageBytes;
@@ -80,7 +80,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
     _searchDebounce = Timer(const Duration(milliseconds: 300), _load);
   }
 
-  Future<void> _load({bool showLoading = true}) async {
+  Future<void> _load({bool showLoading = false}) async {
     if (!mounted) return;
     final generation = ++_loadGeneration;
     if (showLoading) setState(() { _loading = true; _loadError = null; });

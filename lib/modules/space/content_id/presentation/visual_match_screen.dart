@@ -24,8 +24,8 @@ class _VisualMatchScreenState extends State<VisualMatchScreen> {
   @override
   void initState() { super.initState(); _load(); }
 
-  Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+  Future<void> _load({bool showLoading = false}) async {
+    if (showLoading) setState(() { _loading = true; _error = null; });
     try {
       final videos = await _service.videos();
       if (!mounted) return;
@@ -73,7 +73,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: Text(appText(context, 'Visual Match', 'بصری مماثلت')), actions: [IconButton(onPressed: _load, tooltip: appText(context, 'Refresh', 'تازہ کریں'), icon: const Icon(Icons.refresh_rounded))]),
+    appBar: SpaceAppBar(title: Text(appText(context, 'Visual Match', 'بصری مماثلت')), actions: [IconButton(onPressed: () => _load(showLoading: true), tooltip: appText(context, 'Refresh', 'تازہ کریں'), icon: const Icon(Icons.refresh_rounded))]),
     body: _loading ? const Center(child: CircularProgressIndicator()) : _error != null
       ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.error_outline_rounded, size: 40), const SizedBox(height: 12), Text(_error!, textAlign: TextAlign.center), const SizedBox(height: 12), FilledButton.tonalIcon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Retry', 'دوبارہ کوشش کریں')))])))
       : RefreshIndicator(onRefresh: _load, child: _body()),

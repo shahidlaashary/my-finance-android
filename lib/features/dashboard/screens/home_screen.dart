@@ -664,7 +664,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: BoxDecoration(
                 gradient: AppTheme.sectionCardGradient(context),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -763,7 +763,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: Theme.of(context).dividerColor),
               ),
               child: Row(

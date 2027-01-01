@@ -105,16 +105,24 @@ class _AssetLoanRepaymentEntryFormState extends State<AssetLoanRepaymentEntryFor
         return;
       }
 
-      var loanRate = await CurrencyService.getExchangeRate(loanCurrency);
-      var walletRate = await CurrencyService.getExchangeRate(walletCurrency);
+      final cachedRates = await Future.wait<double?>([
+        CurrencyService.getExchangeRate(loanCurrency),
+        CurrencyService.getExchangeRate(walletCurrency),
+      ]);
+      var loanRate = cachedRates[0];
+      var walletRate = cachedRates[1];
 
       // Reuse the Exchange Rates module's provider and save any missing rates.
       if (loanRate == null || walletRate == null) {
         await CurrencyService.refreshMissingExchangeRatesOnline(
           currencies: [loanCurrency, walletCurrency],
         );
-        loanRate = await CurrencyService.getExchangeRate(loanCurrency);
-        walletRate = await CurrencyService.getExchangeRate(walletCurrency);
+        final refreshedRates = await Future.wait<double?>([
+          CurrencyService.getExchangeRate(loanCurrency),
+          CurrencyService.getExchangeRate(walletCurrency),
+        ]);
+        loanRate = refreshedRates[0];
+        walletRate = refreshedRates[1];
       }
 
       if (mounted &&

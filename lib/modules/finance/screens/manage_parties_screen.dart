@@ -381,7 +381,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
           partyId = (party['id'] as num).toInt();
           await PartyService.updateParty(id: partyId, name: name.text, phone: phone.text,
             currency: currency, email: email.text, country: country.text,
-            city: city.text, postalCode: postalCode.text, openingBalance: opening, cnic: cnic.text,
+            city: city.text, address: address.text, openingBalance: opening, cnic: cnic.text,
             businessName: party['business_name']?.toString() ?? '',
             taxNumber: party['tax_number']?.toString() ?? '',
             notes: notes.text, profileImagePath: storedPhoto);
@@ -428,7 +428,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
         }
       }
     }
-    for (final c in [name, phone, email, cnic, country, city, postalCode, openingBalance, notes]) {
+    for (final c in [name, phone, email, cnic, country, city, address, openingBalance, notes]) {
       c.dispose();
     }
   }

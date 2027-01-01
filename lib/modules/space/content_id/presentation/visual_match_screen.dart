@@ -19,7 +19,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen> {
   List<MediaFile> _videos = [];
   List<VisualMatchCandidate> _scanCandidates = [];
   String? _scanSummary, _scanProgress, _error, _selected;
-  bool _loading = true, _busy = false, _cancel = false;
+  bool _loading = false, _busy = false, _cancel = false;
 
   @override
   void initState() { super.initState(); _load(); }

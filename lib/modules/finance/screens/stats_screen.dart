@@ -760,9 +760,7 @@ class _StatsScreenState extends State<StatsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-            body: _loading
-          ? Center(child: CircularProgressIndicator())
-          : _error != null
+            body: _error != null
               ? Center(child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [

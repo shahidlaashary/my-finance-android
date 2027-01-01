@@ -253,7 +253,7 @@ class _FeaturesGuidePage extends StatelessWidget {
     _GuideSection(
       '21. Workspace Overview',
       'Workspace is a separate work library with its own sections for AI Music, Catalog, C-ID (Content ID), Rights, Docs and Work. Use the bottom navigation to move between these areas. Each section keeps its own records and tools while sharing the Workspace search and data refresh system. Which tabs appear depends on the current Workspace navigation configuration.',
-      Icons.workspaces_outline_rounded,
+      Icons.workspaces_outlined,
     ),
     _GuideSection(
       '22. AI Music',

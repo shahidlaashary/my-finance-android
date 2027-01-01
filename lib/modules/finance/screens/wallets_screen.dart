@@ -581,7 +581,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                         offset: const Offset(0, -7),
                                         child: Icon(
                                           Icons.verified_rounded,
-                                          size: 17,
+                                          size: 15,
                                           color: Theme.of(context).colorScheme.primary,
                                         ),
                                       ),

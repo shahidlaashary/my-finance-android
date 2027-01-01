@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart' hide BottomSheet;
@@ -43,7 +44,6 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
   String _fontColor = 'White';
   String _exportFormat = 'PNG';
   List<File> _savedArtworks = [];
-  bool _loading = true;
   bool _saving = false;
 
   @override
@@ -63,10 +63,9 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
       setState(() {
         _releases = values[0];
         _creators = values[1];
-        _loading = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() {});
     }
   }
 
@@ -160,7 +159,7 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
         textSpans.add(TextSpan(text: title, style: common.copyWith(fontSize: baseSize)));
       }
       if (artist.isNotEmpty) {
-        if (textSpans.isNotEmpty) textSpans.add(const TextSpan(text: '\\n'));
+        if (textSpans.isNotEmpty) textSpans.add(const TextSpan(text: '\n'));
         textSpans.add(TextSpan(text: artist, style: common.copyWith(fontSize: baseSize * .56, fontWeight: FontWeight.w500)));
       }
       if (additional.isNotEmpty) {
@@ -304,9 +303,7 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: SpaceAppBar(title: Text(appText(context, 'Create Artwork', 'Create Artwork'))),
-      body: _loading
-        ? const SizedBox.shrink()
-        : ListView(
+      body: ListView(
             padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 28),
             children: [
               _sectionTitle('Artwork Design'),

@@ -19,7 +19,7 @@ class AssetGraphScreen extends StatefulWidget {
 }
 class _AssetGraphScreenState extends State<AssetGraphScreen> {
   List<AssetsModel> _entries = [];
-  bool _loading = true, _refreshing = false, _refreshPending = false;
+  bool _loading = false, _refreshing = false, _refreshPending = false;
   String? _error;
 
   @override
@@ -42,7 +42,7 @@ class _AssetGraphScreenState extends State<AssetGraphScreen> {
     }
   }
 
-  Future<void> _load({bool showLoading = true}) async {
+  Future<void> _load({bool showLoading = false}) async {
     if (showLoading && mounted) setState(() { _loading = true; _error = null; });
     try {
       final entries = await AssetsService().getAssets(includeSold: true);

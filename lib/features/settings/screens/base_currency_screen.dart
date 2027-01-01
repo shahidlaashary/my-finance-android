@@ -193,34 +193,42 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
             }).toList()
               ..sort((a, b) => (_currencyCountries[a] ?? a)
                   .compareTo(_currencyCountries[b] ?? b));
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                    const SizedBox(height: 4),
-                    Text(appText(context, 'Search by currency name or code', 'کرنسی کے نام یا کوڈ سے تلاش کریں'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
-                    const SizedBox(height: 14),
-                    TextField(
-                      autofocus: true,
-                      onChanged: (value) => setSheetState(() => query = value),
-                      decoration: BottomSheet.fieldDecoration(context, InputDecoration(
-                        hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        filled: true,
-                        fillColor: theme.colorScheme.surfaceContainerHighest,
-                      )),
-                    ),
-                    const SizedBox(height: BottomSheet.fieldVerticalGap),
-                    Flexible(child: ListView.separated(
-                      shrinkWrap: true,
+            final media = MediaQuery.of(context);
+            final keyboardHeight = media.viewInsets.bottom;
+            final availableHeight = (media.size.height - keyboardHeight)
+                .clamp(220.0, media.size.height)
+                .toDouble();
+            final maxSheetHeight = keyboardHeight > 0
+                ? availableHeight * 0.80
+                : media.size.height * 0.70;
+            final listMaxHeight =
+                (maxSheetHeight - 110).clamp(140.0, maxSheetHeight).toDouble();
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppPagePadding.defaultHorizontal, 8,
+                AppPagePadding.defaultHorizontal, 12,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    autofocus: true,
+                    onChanged: (value) => setSheetState(() => query = value),
+                    decoration: BottomSheet.fieldDecoration(context, InputDecoration(
+                      hintText: appText(context, 'Search currencies...', 'کرنسیاں تلاش کریں...'),
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      filled: true,
+                      fillColor: theme.colorScheme.surfaceContainerHighest,
+                    )),
+                  ),
+                  const SizedBox(height: BottomSheet.fieldVerticalGap),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: listMaxHeight),
+                    child: ListView.separated(
+                      shrinkWrap: false,
+                      primary: false,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       itemCount: filtered.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 4),
@@ -238,41 +246,40 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                             borderRadius: BorderRadius.circular(15),
                             onTap: () => Navigator.pop(sheetContext, code),
                             child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                child: Row(children: [
-                                  Text(_currencyFlags[code] ?? '🌐',
-                                    style: const TextStyle(fontSize: 24)),
-                                  const SizedBox(width: 13),
-                                  Expanded(child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(code, style: theme.textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.w800)),
-                                      Text(_currencyCountries[code] ?? code,
-                                        style: theme.textTheme.bodySmall?.copyWith(
-                                          color: theme.colorScheme.onSurfaceVariant)),
-                                    ],
-                                  )),
-                                  if (code != _referenceCurrency && rate != null)
-                                    Text('$_referenceCurrency ${NumberFormat('#,##0.0000').format(rate)}',
-                                      style: theme.textTheme.labelSmall?.copyWith(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              child: Row(children: [
+                                Text(_currencyFlags[code] ?? '🌐',
+                                  style: const TextStyle(fontSize: 24)),
+                                const SizedBox(width: 13),
+                                Expanded(child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(code, style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w800)),
+                                    Text(_currencyCountries[code] ?? code,
+                                      style: theme.textTheme.bodySmall?.copyWith(
                                         color: theme.colorScheme.onSurfaceVariant)),
-                                  if (selected) ...[
-                                    const SizedBox(width: 8),
-                                    Icon(Icons.check_circle_rounded,
-                                      color: theme.colorScheme.primary),
-                                  ] else if (code != _referenceCurrency && rate == null)
-                                    const Icon(Icons.cloud_off_rounded, size: 18),
-                                ]),
-                              ),
+                                  ],
+                                )),
+                                if (code != _referenceCurrency && rate != null)
+                                  Text('$_referenceCurrency ${NumberFormat('#,##0.0000').format(rate)}',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant)),
+                                if (selected) ...[
+                                  const SizedBox(width: 8),
+                                  Icon(Icons.check_circle_rounded,
+                                    color: theme.colorScheme.primary),
+                                ] else if (code != _referenceCurrency && rate == null)
+                                  const Icon(Icons.cloud_off_rounded, size: 18),
+                              ]),
+                            ),
                           ),
                         );
                       },
-                    )),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         );

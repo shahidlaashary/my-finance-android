@@ -763,7 +763,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(17),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Theme.of(context).dividerColor),
               ),
               child: Row(
@@ -817,7 +817,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(17),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Theme.of(context).dividerColor),
               ),
               child: Row(
@@ -875,7 +875,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(17),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Theme.of(context).dividerColor),
               ),
               child: Row(
@@ -942,7 +942,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Theme.of(context).dividerColor),
                 ),
                 child: Row(
@@ -1024,7 +1024,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Column(
@@ -1084,7 +1084,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Column(
@@ -1168,7 +1168,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: Theme.of(context).dividerColor),
     ),
     child: const SizedBox(width: 20, height: 20,
@@ -1181,7 +1181,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Row(children: [
@@ -1204,7 +1204,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Column(
@@ -1261,7 +1261,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
       child: Column(

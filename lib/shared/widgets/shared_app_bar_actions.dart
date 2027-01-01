@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/features/search/screens/global_search_screen.dart';
 import 'package:my_finance/app/screens/app_modules.dart';
-import 'package:my_finance/app/screens/app_settings_screen.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/modules/finance/screens/manage_parties_screen.dart';
 
@@ -28,11 +27,6 @@ List<Widget> buildSharedAppBarActions(BuildContext context) {
       tooltip: 'App Modules',
       onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppModules())),
       icon: const _AppModulesIcon(),
-    ),
-    compactAction(
-      tooltip: 'Settings',
-      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppSettingsScreen())),
-      icon: const Icon(Icons.settings_outlined),
     ),
   ];
 }

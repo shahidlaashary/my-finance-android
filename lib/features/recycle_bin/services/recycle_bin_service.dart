@@ -20,7 +20,7 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/features/notifications/services/reminder_service.dart';
 import 'package:my_finance/modules/space/documents/services/documents_service.dart';
-import 'package:my_finance/modules/parties/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/finance/services/goals_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
@@ -134,7 +134,7 @@ class RecycleBinService {
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;
       }
-      if (table == 'loan_parties') {
+      if (table == 'parties') {
         await PartyService.restoreArchivedParty(txn, record);
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;

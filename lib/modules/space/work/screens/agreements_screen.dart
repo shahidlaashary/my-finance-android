@@ -46,7 +46,6 @@ Future<bool?> showAgreementFormSheet(
 }) async {
   final saved = await BottomSheet.show<bool>(
     context: context,
-    title: appText(context, 'Agreement', 'معاہدہ'),
     builder: (_) => AgreementFormScreen(record: record),
   );
   if (saved == true) AppRefreshController.notifyChanged();
@@ -2786,17 +2785,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     return Column(
       children: [
+        BottomSheet.header(
+          context: context,
+          title: appText(context, 'Agreement', 'معاہدہ'),
+          leading: const Icon(Icons.arrow_back_rounded, size: 20),
+          onBack: _stageTwo ? () => setState(() => _stageTwo = false) : null,
+        ),
         Expanded(
           child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 12, AppPagePadding.defaultHorizontal, 16), children: [
-        if (_stageTwo)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _stageTwo = false),
-              icon: const Icon(Icons.arrow_back_rounded),
-              label: Text(_isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details'),
-            ),
-          ),
         if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: BottomSheet.fieldVerticalGap),

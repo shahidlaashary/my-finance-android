@@ -33,7 +33,7 @@ class _StatsScreenState extends State<StatsScreen> {
   final ReportsService _reports = ReportsService();
   final NumberFormat _numberFormat = NumberFormat('#,##0.00');
 
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool _hideBalances = false;
@@ -174,7 +174,7 @@ class _StatsScreenState extends State<StatsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData({bool showLoading = true}) async {
+  Future<void> _loadData({bool showLoading = false}) async {
     if (mounted && showLoading) {
       setState(() { _loading = true; _error = null; });
     }

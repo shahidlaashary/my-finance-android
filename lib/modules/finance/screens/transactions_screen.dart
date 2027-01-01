@@ -1014,8 +1014,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       body: Column(
               children: [
                 _buildWalletSummaryCard(),
-                const SizedBox(height: 8),
-                Padding(
+                if (transactions.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Row(
                     children: [
@@ -1124,8 +1125,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 6),
+                  ),
+                  const SizedBox(height: 6),
+                ],
                 Expanded(
                   child: filteredTransactions.isEmpty
                       ? RefreshIndicator(

@@ -611,9 +611,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       ),
             body: Padding(
           padding: AppPagePadding.horizontalInsets,
-          child: _loading
-          ? Center(child: CircularProgressIndicator())
-          : Column(
+          child: Column(
               children: [
                 Expanded(
                   child: RefreshIndicator(

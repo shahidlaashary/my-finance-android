@@ -68,12 +68,22 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
 
   Future<void> _load() async {
     try {
-      final income = await CategoryService.getCategoryMaps('Income');
-      final expense = await CategoryService.getCategoryMaps('Expense');
-      final holders = await _rights.holders();
-      final db = DatabaseManager.instance.database;
-      final rows = await db.query('app_settings', columns: ['setting_value'],
-        where: 'setting_key = ?', whereArgs: [_settingKey], limit: 1);
+      final values = await Future.wait<dynamic>([
+        CategoryService.getCategoryMaps('Income'),
+        CategoryService.getCategoryMaps('Expense'),
+        _rights.holders(),
+        DatabaseManager.instance.database.then((db) => db.query(
+          'app_settings',
+          columns: ['setting_value'],
+          where: 'setting_key = ?',
+          whereArgs: [_settingKey],
+          limit: 1,
+        )),
+      ]);
+      final income = values[0] as List<Map<String, dynamic>>;
+      final expense = values[1] as List<Map<String, dynamic>>;
+      final holders = values[2] as List<Map<String, Object?>>;
+      final rows = values[3] as List<Map<String, Object?>>;
       final saved = rows.isEmpty
           ? <String, dynamic>{}
           : Map<String, dynamic>.from(jsonDecode(rows.first['setting_value']?.toString() ?? '{}') as Map);

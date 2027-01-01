@@ -68,17 +68,18 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       );
       final builtInCategories = Map<String, List<String>>.fromEntries(categoryEntries);
       final directory = await _fontDirectory;
-      final loaded = <_ManagedFont>[];
-      for (final value in stored) {
-        try {
-          final font = _ManagedFont.fromJson(value);
-          if (await File(font.path).exists()) {
-            loaded.add(font);
+      final storedFontResults = await Future.wait<_ManagedFont?>(
+        stored.map((value) async {
+          try {
+            final font = _ManagedFont.fromJson(value);
+            return await File(font.path).exists() ? font : null;
+          } catch (_) {
+            // Ignore a damaged metadata record and keep other fonts available.
+            return null;
           }
-        } catch (_) {
-          // Ignore a damaged metadata record and keep other fonts available.
-        }
-      }
+        }),
+      );
+      final loaded = storedFontResults.whereType<_ManagedFont>().toList();
       final failedDeleted = <String>[];
       for (final value in deletedStored) {
         try {

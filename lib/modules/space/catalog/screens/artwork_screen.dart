@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -194,6 +195,13 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
           ? Uint8List.fromList(img.encodeJpg(img.decodeImage(pngBytes)!, quality: 95))
           : pngBytes;
       final saved = await File(target).writeAsBytes(outputBytes, flush: true);
+      final exportPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Export Music Artwork',
+        fileName: 'music_artwork.$extension',
+        type: FileType.custom,
+        allowedExtensions: [extension],
+        bytes: outputBytes,
+      );
 
       sourceImage.dispose();
       rendered.dispose();
@@ -210,7 +218,9 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
       await _loadGallery();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Artwork exported as $extension (3000 × 3000 px).')),
+        SnackBar(content: Text(exportPath == null
+          ? 'Artwork saved in Artwork Gallery. Export cancelled.'
+          : 'Artwork exported as $extension (3000 × 3000 px).')),
       );
     } catch (error) {
       if (mounted) {

@@ -121,12 +121,14 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   void _onAppDataChanged() { if (mounted) _load(); }
 
   Future<void> _recoverAndLoad() async {
-    try {
-      await _service.recoverInterruptedGenerationJobs();
-    } catch (_) {
-      // Recovery is best-effort; it must not prevent saved projects from opening.
-    }
+    // Show saved projects first; stale-job recovery must not delay the page.
     await _load();
+    try {
+      final recovered = await _service.recoverInterruptedGenerationJobs();
+      if (recovered > 0 && mounted) await _load();
+    } catch (_) {
+      // Recovery is best-effort; saved projects remain available.
+    }
   }
 
   Future<void> _load() async {

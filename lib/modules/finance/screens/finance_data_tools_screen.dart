@@ -30,7 +30,7 @@ class FinanceDataToolsScreen extends StatelessWidget {
             title: 'Export My Finance Records',
             subtitle: 'Export your own finance records to CSV or Excel for another device.',
             color: colors.tertiary,
-            onTap: _open,
+            onTap: () => _open(context),
           ),
           const SizedBox(height: 12),
           Text(

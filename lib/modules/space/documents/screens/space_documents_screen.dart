@@ -103,7 +103,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
 
   final _service = DocumentsService.instance;
   List<SpaceDocumentModel> _documents = [];
-  bool _loading = true;
+  bool _loading = false;
   int _loadGeneration = 0;
   String _category = 'All';
   String _statusFilter = 'All';

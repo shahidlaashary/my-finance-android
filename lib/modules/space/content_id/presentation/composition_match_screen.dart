@@ -19,7 +19,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
   List<MediaFile> _files = [];
   List<CompositionMatchCandidate> _matches = [];
   List<Map<String, Object?>> _history = [];
-  bool _loading = true, _busy = false, _cancel = false;
+  bool _loading = false, _busy = false, _cancel = false;
   String? _error, _summary, _progress;
 
   bool _supports(MediaFile media) =>

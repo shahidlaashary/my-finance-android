@@ -146,6 +146,21 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
           row['amount'] = row['purchase_price'];
           final linkedWallet = await db.query('wallets', columns: ['name'], where: 'id = ?', whereArgs: [row['wallet_id']], limit: 1);
           if (linkedWallet.isNotEmpty) row['wallet'] = linkedWallet.first['name'];
+          final linkedPartyId = row['party_id'];
+          if (linkedPartyId != null) {
+            final linkedParty = await db.query('parties', columns: ['name'], where: 'id = ?', whereArgs: [linkedPartyId], limit: 1);
+            if (linkedParty.isNotEmpty) row['party'] = linkedParty.first['name'];
+          }
+          final saleWalletId = row['sale_wallet_id'];
+          if (saleWalletId != null) {
+            final saleWallet = await db.query('wallets', columns: ['name'], where: 'id = ?', whereArgs: [saleWalletId], limit: 1);
+            if (saleWallet.isNotEmpty) row['sale wallet'] = saleWallet.first['name'];
+          }
+          final salePartyId = row['sale_party_id'];
+          if (salePartyId != null) {
+            final saleParty = await db.query('parties', columns: ['name'], where: 'id = ?', whereArgs: [salePartyId], limit: 1);
+            if (saleParty.isNotEmpty) row['sale party'] = saleParty.first['name'];
+          }
         }
         if (table == 'transactions' && type != 'All Records' && type != 'Reports' && row['type'] != type) continue;
         if (table == 'loans' && type == 'Loan Given' && row['loan_type'] != 'given') continue;
@@ -398,11 +413,38 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
               count++;
             } else if(raw=='asset'||type=='Asset'){
               if(type!='All Records'&&type!='Asset'){skipped++;continue;}
-              if(walletId<=0)throw Exception('Asset wallet missing');
-              final currency=val(row,['currency']).isEmpty?walletCurrency:val(row,['currency']).toUpperCase();
-              if(currency!=walletCurrency)throw Exception('Asset currency mismatch');
-              final asset=AssetsModel(name:val(row,['name','asset']),AssetType:val(row,['asset type','asset_type']).isEmpty?'Other':val(row,['asset type','asset_type']),purchasePrice:amount,currentValue:double.tryParse(val(row,['current value','value']))??amount,purchaseDate:date,walletId:walletId,paymentType:'Wallet',currency:currency,description:val(row,['description']),notes:val(row,['memo','notes']),createdAt:DateTime.now());
-              await AssetsService().addAssetWithAttachments(asset,const []);count++;
+              final paymentType = val(row, ['payment_type']).toLowerCase() == 'loan' ? 'Loan' : 'Wallet';
+              int? assetPartyId;
+              var assetCurrency = val(row, ['currency']).isEmpty ? walletCurrency : val(row, ['currency']).toUpperCase();
+              var assetWalletId = walletId;
+              if (paymentType == 'Loan') {
+                final partyName = val(row, ['party', 'party name']);
+                final partyRows = await db.query('parties', columns: ['id', 'currency'], where: 'LOWER(name)=LOWER(?)', whereArgs: [partyName], limit: 1);
+                if (partyRows.isEmpty) throw Exception('Asset purchase party missing');
+                assetPartyId = (partyRows.first['id'] as num).toInt();
+                assetCurrency = partyRows.first['currency'].toString().toUpperCase();
+                assetWalletId = 0;
+              } else {
+                if(assetWalletId<=0)throw Exception('Asset wallet missing');
+                if(assetCurrency!=walletCurrency)throw Exception('Asset currency mismatch');
+              }
+              final asset=AssetsModel(
+                name:val(row,['name','asset']),
+                AssetType:val(row,['asset type','asset_type']).isEmpty?'Other':val(row,['asset type','asset_type']),
+                purchasePrice:amount,
+                currentValue:double.tryParse(val(row,['current value','value']))??amount,
+                purchaseDate:date,
+                walletId:assetWalletId,
+                paymentType:paymentType,
+                partyId:assetPartyId,
+                currency:assetCurrency,
+                description:val(row,['description']),
+                notes:val(row,['memo','notes']),
+                includeInConsolidatedBalance: val(row, ['include_in_consolidated_balance']) == '1',
+                createdAt:DateTime.tryParse(val(row, ['created_at'])) ?? DateTime.now(),
+              );
+              await AssetsService().addAssetWithAttachments(asset,const []);
+              count++;
             } else {skipped++;}
           } catch(_){skipped++;}
         }

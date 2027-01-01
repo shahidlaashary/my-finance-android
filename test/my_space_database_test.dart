@@ -60,6 +60,11 @@ void main() {
       'compositions',
       'royalty_records',
     ]));
+    final agreementColumns = await database.rawQuery('PRAGMA table_info(work_agreements)');
+    final agreementColumnNames = agreementColumns.map((column) => column['name']).whereType<String>().toSet();
+    expect(agreementColumnNames, contains('reason'));
+    expect(agreementColumnNames, isNot(contains('category')));
+
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'composition_fingerprints', 'composition_match_histories', 'activity_logs', 'metadata']));
     expect(tables, isNot(contains('ai_music_projects')));
     expect(tables, isNot(contains('space_estamp_inactive_vendors')));
@@ -111,7 +116,7 @@ void main() {
         .subtract(const Duration(days: 1));
     final id = await space.saveAgreement({
       'title': 'Test Rights Agreement',
-      'category': 'Music Rights',
+      'reason': 'Music Rights',
       'party_one': 'Rights Holder',
       'party_two': 'Digital Partner',
       'agreement_date': agreementDate.toIso8601String().split('T').first,
@@ -121,6 +126,8 @@ void main() {
     final agreements = await space.getAgreements();
     final saved = agreements.singleWhere((row) => row['id'] == id);
     expect(saved['title'], 'Test Rights Agreement');
+    expect(saved['reason'], 'Music Rights');
+    expect(saved.containsKey('category'), isFalse);
     expect(saved['status'], 'Active');
 
     await space.terminateAgreement(

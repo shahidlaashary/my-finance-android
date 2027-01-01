@@ -28,7 +28,8 @@ class _EStampScannerScreenState extends State<EStampScannerScreen> {
     super.initState();
     _controller = MobileScannerController(
       detectionSpeed: DetectionSpeed.noDuplicates,
-      formats: const [BarcodeFormat.qrCode, BarcodeFormat.code128],
+      // Accept all common printed barcode symbologies as well as QR.
+      formats: const [],
     );
   }
 
@@ -44,8 +45,9 @@ class _EStampScannerScreenState extends State<EStampScannerScreen> {
       final value = barcode.rawValue?.trim() ?? '';
       if (value.isEmpty) continue;
       final isQrCode = barcode.format == BarcodeFormat.qrCode;
-      final isCode128 = barcode.format == BarcodeFormat.code128;
-      if (!isQrCode && !isCode128) continue;
+      // QR codes open agreements; any detected linear barcode is handled
+      // through the vendor barcode lookup.
+      if (barcode.format == BarcodeFormat.unknown) continue;
       _handled = true;
       Navigator.of(context).pop(
         EStampScanResult(value: value, isQrCode: isQrCode),

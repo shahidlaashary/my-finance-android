@@ -14,7 +14,7 @@ import 'package:my_finance/core/currency/currency_catalog.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:my_finance/modules/finance/models/asset_type.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
-import 'package:my_finance/modules/parties/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
 
 /// Naya asset create karne aur existing asset edit karne ka shared form.
 class AssetPurchaseEntryForm extends StatefulWidget {
@@ -350,7 +350,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
         SizedBox(height: BottomSheet.fieldHeight, child: BottomSheet.validatedDropdownFormField<String>(context: context,
           value: _partyId?.toString(),
           isExpanded: true,
-          decoration: _dec('Loan party *', icon: Icons.person_outline),
+          decoration: _dec('Party *', icon: Icons.person_outline),
           hint: Text(
             _parties.isEmpty
                 ? appText(context, 'Create Party', 'پارٹی بنائیں')

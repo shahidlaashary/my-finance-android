@@ -373,12 +373,6 @@ extension RoyaltiesRead on CatalogSectionState {
                                 FutureBuilder<Map<String, Object?>>(
                                   future: loadBaseSummary(),
                                   builder: (context, snapshot) {
-                                    if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                                      return const Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                        child: LinearProgressIndicator(),
-                                      );
-                                    }
                                     if (snapshot.hasError || !snapshot.hasData) {
                                       return Padding(
                                         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),

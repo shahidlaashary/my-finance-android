@@ -61,6 +61,11 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
       try { records = await db.query(table); } catch (_) { continue; }
       for (final raw in records) {
         final row = Map<String,dynamic>.from(raw)..['_record_type'] = table;
+        if (table == 'app_settings') {
+          final key = row['setting_key']?.toString() ?? '';
+          if (type == 'Categories' && key != 'income_categories' && key != 'expense_categories') continue;
+          if (type == 'All Records' && !key.endsWith('_categories')) continue;
+        }
         if (table == 'transactions' && type != 'All Records' && type != 'Reports' && row['type'] != type) continue;
         final selected = wallet == 'All Wallets' ? null : wallet;
         if (selected != null && ['transactions','loans','loan_repayments'].contains(table)) {
@@ -123,8 +128,8 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
       final rows=await _getRows(DatabaseManager.instance.database);
       final ext=format=='CSV'?'csv':'xlsx';
       final bytes=format=='CSV'?utf8.encode('\uFEFF${_csv(rows)}'):_xlsx(rows);
-      await FilePicker.platform.saveFile(dialogTitle:'Export My Finance data',fileName:'my_finance_export.$ext',type:FileType.custom,allowedExtensions:[ext],bytes:Uint8List.fromList(bytes));
-      if(mounted) _message('Export completed.');
+      final savedPath = await FilePicker.platform.saveFile(dialogTitle:'Export My Finance data',fileName:'my_finance_export.$ext',type:FileType.custom,allowedExtensions:[ext],bytes:Uint8List.fromList(bytes));
+      if(mounted && savedPath != null) _message('Export completed.');
     } catch(e){_message('Export failed: $e');} finally{if(mounted)setState(()=>busy=false);}
   }
   Future<void> _import() async {
@@ -153,11 +158,19 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
           for(final row in data.skip(1)){
             final amount=double.tryParse(val(row,['amount'])),date=DateTime.tryParse(val(row,['date']));
             final raw=val(row,['type']).toLowerCase();final t=raw=='income'?'Income':raw=='expense'?'Expense':raw=='transfer'?'Transfer':'';
-            if(amount==null||amount<=0||date==null||t.isEmpty||t=='Transfer'||(type!='All Records'&&type!=t)||!_dateOk({'date':date.toIso8601String()})){skipped++;continue;}
+            if(amount==null||amount<=0||date==null||t.isEmpty||(type!='All Records'&&type!=t)||!_dateOk({'date':date.toIso8601String()})){skipped++;continue;}
             final walletName=val(row,['wallet']);final selectedId=wallet=='All Wallets'?null:int.tryParse(wallet);
             final found=selectedId==null?await txn.query('wallets',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[walletName],limit:1):await txn.query('wallets',columns:['id'],where:'id=?',whereArgs:[selectedId],limit:1);
             if(found.isEmpty){skipped++;continue;}
-            try{await TransactionsService.createModuleLedgerEntry(txn,type:t,amount:amount,walletId:(found.first['id'] as num).toInt(),category:val(row,['category']),note:val(row,['memo','notes']),date:date.toIso8601String());count++;}catch(_){skipped++;}
+            int? destinationId;
+            if(t=='Transfer'){
+              final destinationName=val(row,['destination wallet','to wallet','to_wallet']);
+              if(destinationName.isEmpty){skipped++;continue;}
+              final destination=await txn.query('wallets',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[destinationName],limit:1);
+              if(destination.isEmpty){skipped++;continue;}
+              destinationId=(destination.first['id'] as num).toInt();
+            }
+            try{await TransactionsService.createModuleLedgerEntry(txn,type:t,amount:amount,walletId:(found.first['id'] as num).toInt(),toWalletId:destinationId,category:val(row,['category']),note:val(row,['memo','notes']),date:date.toIso8601String());count++;}catch(_){skipped++;}
           }
         });
         _message('Imported $count record(s); $skipped row(s) skipped.');

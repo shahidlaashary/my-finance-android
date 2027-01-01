@@ -31,7 +31,6 @@ class PartyService {
   static Future<String> getBaseCurrency() => CurrencyService.getBaseCurrency();
 
   static Future<List<Map<String, dynamic>>> getParties({bool includeArchived = false}) async {
-
     final db = DatabaseManager.instance.database;
     return db.query(
       'parties',
@@ -41,7 +40,6 @@ class PartyService {
   }
 
   static Future<void> setPartyArchived(int partyId, {required bool archived}) async {
-
     final db = DatabaseManager.instance.database;
     final changed = await db.update(
       'parties',
@@ -69,7 +67,6 @@ class PartyService {
     String taxNumber = '',
     String profileImagePath = '',
   }) async {
-
     final db = DatabaseManager.instance.database;
     final normalizedName = name.trim();
     if (normalizedName.isEmpty) throw Exception('Party name is required.');
@@ -197,9 +194,8 @@ class PartyService {
     AppRefreshController.notifyChanged();
   }
 
-  /// Party sirf tab delete hoti hai jab us ke sath koi loan linked na ho.
+  /// Party deletion ko linked loan history se protect karta hai.
   static Future<void> deleteParty(int partyId) async {
-
     final db = DatabaseManager.instance.database;
     await RecycleBinArchiveService.ensureTable();
 
@@ -241,7 +237,7 @@ class PartyService {
     AppRefreshController.notifyChanged();
   }
 
-  /// Deleted loan party ko caller ki active database transaction mein restore karta hai.
+  /// Deleted party ko caller ki active database transaction mein restore karta hai.
   /// Recycle Bin ka envelope caller isi transaction mein remove karta hai.
   static Future<void> restoreArchivedParty(
     Transaction txn,
@@ -291,4 +287,4 @@ class PartyService {
   static Future<Map<int, Map<String, dynamic>>> getPartySummaries() =>
       LoansService.getPartySummaries();
 
- }
+}

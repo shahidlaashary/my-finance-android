@@ -505,6 +505,8 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
 
       final pdf = pw.Document();
       final sections = <pw.Widget>[];
+      final overallReceivable = <String, double>{};
+      final overallPayable = <String, double>{};
       for (var index = 0; index < loans.length; index++) {
         final loan = loans[index];
         final loanId = loan.id;
@@ -606,6 +608,8 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
           throw StateError('Loan statement total does not match the saved loan balance.');
         }
         if (balance < 0.005) balance = 0;
+        final totals = loan.loanType == 'given' ? overallReceivable : overallPayable;
+        totals.update(currency, (value) => value + balance, ifAbsent: () => balance);
         sections.addAll([
           if (index > 0) pw.SizedBox(height: 22),
           pw.Container(
@@ -709,8 +713,64 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
           if (sections.isEmpty)
             pw.Text('No loan history is available for this party.',
               style: const pw.TextStyle(fontSize: 10))
-          else
+          else ...[
             ...sections,
+            pw.SizedBox(height: 24),
+            pw.Container(
+              padding: const pw.EdgeInsets.all(12),
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.8),
+                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('Overall Outstanding',
+                    style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold,
+                      color: PdfColor.fromInt(0xFF263638))),
+                  pw.SizedBox(height: 10),
+                  ...{
+                    ...overallReceivable.keys,
+                    ...overallPayable.keys,
+                  }.toList()..sort().map((currency) {
+                    final receivable = overallReceivable[currency] ?? 0;
+                    final payable = overallPayable[currency] ?? 0;
+                    return pw.Padding(
+                      padding: const pw.EdgeInsets.only(bottom: 8),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(currency, style: pw.TextStyle(fontSize: 9,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColor.fromInt(0xFF526568))),
+                          pw.SizedBox(height: 4),
+                          pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                            children: [
+                              pw.Text('Receivable', style: const pw.TextStyle(fontSize: 9)),
+                              pw.Text('$currency ${receivable.toStringAsFixed(2)}',
+                                style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold,
+                                  color: PdfColor.fromInt(0xFF174E46))),
+                            ],
+                          ),
+                          pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                            children: [
+                              pw.Text('Payable', style: const pw.TextStyle(fontSize: 9)),
+                              pw.Text('$currency ${payable.toStringAsFixed(2)}',
+                                style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold,
+                                  color: PdfColor.fromInt(0xFF8A4545))),
+                            ],
+                          ),
+                          pw.Divider(color: PdfColor.fromInt(0xFFE2E8E8)),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
         ],
       ));
 

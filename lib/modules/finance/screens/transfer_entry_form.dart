@@ -52,7 +52,7 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
   final List<PlatformFile> selectedNotePdfs = [];
 
   bool saving = false;
-  bool loading = true;
+  bool loading = false;
   bool transferFeeEnabled = false;
 
   String selectedCategory = '';

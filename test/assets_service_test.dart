@@ -118,75 +118,32 @@ void main() {
     };
   }
 
-  test('party names are unique only within the same party type', () async {
-    final individualId = await PartyService.addParty(
-      name: 'Same Name Party',
-      partyType: 'Individual',
-      phone: '03000000001',
-    );
-    final businessId = await PartyService.addParty(
-      name: 'Same Name Party',
-      partyType: 'Business',
-      phone: '03000000002',
-    );
-
-    expect(businessId, isNot(individualId));
+  test('party names are unique regardless of contact category', () async {
+    await PartyService.addParty(name: 'Same Name Party', phone: '03000000001');
     await expectLater(
-      PartyService.addParty(
-        name: ' same name party ',
-        partyType: 'Individual',
-        phone: '03000000003',
-      ),
+      PartyService.addParty(name: ' same name party ', phone: '03000000002'),
       throwsA(isA<Exception>().having(
         (error) => error.toString(),
         'message',
-        contains('already exists under Individual type'),
-      )),
-    );
-    await expectLater(
-      PartyService.addParty(
-        name: 'Same Name Party',
-        partyType: 'Business',
-      ),
-      throwsA(isA<Exception>().having(
-        (error) => error.toString(),
-        'message',
-        contains('already exists under Business type'),
+        contains('A party with this name already exists'),
       )),
     );
   });
 
-  test('updating a party blocks duplicate name and type but allows other type', () async {
-    final firstId = await PartyService.addParty(
-      name: 'Update Party',
-      partyType: 'Individual',
-    );
-    final secondId = await PartyService.addParty(
-      name: 'Other Party',
-      partyType: 'Individual',
-    );
-
+  test('updating a party blocks duplicate names', () async {
+    final firstId = await PartyService.addParty(name: 'Update Party');
+    final secondId = await PartyService.addParty(name: 'Other Party');
     await expectLater(
-      PartyService.updateParty(
-        id: secondId,
-        name: ' update party ',
-        partyType: 'Individual',
-      ),
+      PartyService.updateParty(id: secondId, name: ' update party '),
       throwsA(isA<Exception>().having(
         (error) => error.toString(),
         'message',
-        contains('already exists under Individual type'),
+        contains('A party with this name already exists'),
       )),
     );
-
-    await PartyService.updateParty(
-      id: secondId,
-      name: 'Update Party',
-      partyType: 'Business',
-    );
-
+    await PartyService.updateParty(id: secondId, name: 'Updated Party');
     final parties = await PartyService.getParties();
-    expect(parties.where((party) => party['name'] == 'Update Party'), hasLength(2));
+    expect(parties.where((party) => party['name'] == 'Updated Party'), hasLength(1));
     expect(parties.map((party) => party['id']).toSet(), containsAll([firstId, secondId]));
   });
 
@@ -1834,18 +1791,16 @@ void main() {
     expect((await FinanceDB.instance.getWallet(walletId))!['balance'], 1000);
   });
 
-  test('restoring a party is blocked when its name and type already exist', () async {
+  test('restoring a party is blocked when its name already exists', () async {
     final partyId = await PartyService.addParty(
       name: 'Duplicate Restore Party',
       currency: 'PKR',
-      partyType: 'Individual',
     );
     await PartyService.deleteParty(partyId);
 
     final replacementId = await PartyService.addParty(
       name: 'Duplicate Restore Party',
       currency: 'USD',
-      partyType: 'Individual',
     );
     expect(replacementId, isNot(partyId));
 
@@ -1858,7 +1813,7 @@ void main() {
       throwsA(isA<Exception>().having(
         (error) => error.toString(),
         'message',
-        contains('A party with this name already exists under Individual type'),
+        contains('A party with this name already exists'),
       )),
     );
 

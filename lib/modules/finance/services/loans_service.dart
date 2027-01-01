@@ -991,6 +991,26 @@ class LoansService {
     return LoansModel.fromMap(rows.first);
   }
 
+  /// Linked assets ke loans ko aik query mein load karta hai (N+1 queries se bachata hai).
+  static Future<Map<int, LoansModel>> getLoansByIds(
+    Iterable<int> loanIds,
+  ) async {
+    final ids = loanIds.toSet().toList();
+    if (ids.isEmpty) return {};
+
+    final db = await _database;
+    final placeholders = List.filled(ids.length, '?').join(',');
+    final rows = await db.rawQuery(
+      'SELECT * FROM loans WHERE id IN ($placeholders)',
+      ids,
+    );
+
+    return {
+      for (final row in rows)
+        (row['id'] as num).toInt(): LoansModel.fromMap(row),
+    };
+  }
+
   /// Kisi loan ki tamam repayments deta hai.
   static Future<List<RepaymentModel>> getRepayments(
     int loanId,

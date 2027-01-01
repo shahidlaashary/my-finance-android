@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:image_picker/image_picker.dart';
+import 'package:image/image.dart' as img;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
@@ -35,6 +37,12 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
   String _background = 'Automatic';
   String _effects = 'None';
   String _placement = 'Bottom';
+  String _fontStyle = 'Modern';
+  String _fontSize = 'Medium';
+  String _fontWeight = 'Bold';
+  String _fontColor = 'White';
+  String _exportFormat = 'PNG';
+  List<File> _savedArtworks = [];
   bool _loading = true;
   bool _saving = false;
 
@@ -42,6 +50,7 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
   void initState() {
     super.initState();
     _loadOptions();
+    _loadGallery();
   }
 
   Future<void> _loadOptions() async {
@@ -58,6 +67,169 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
       });
     } catch (_) {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<Directory> _artworkDirectory() async {
+    final root = await getApplicationDocumentsDirectory();
+    final directory = Directory(p.join(root.path, 'catalog', 'artwork'));
+    await directory.create(recursive: true);
+    return directory;
+  }
+
+  Future<void> _loadGallery() async {
+    try {
+      final directory = await _artworkDirectory();
+      final files = await directory.list().where((entity) => entity is File).cast<File>().toList();
+      files.sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
+      if (mounted) setState(() => _savedArtworks = files);
+    } catch (_) {}
+  }
+
+  Future<void> _selectSavedArtwork(File file) async {
+    setState(() {
+      _artworkImage = XFile(file.path);
+      _source = 'upload';
+    });
+  }
+
+  String? get _fontFamily => switch (_fontStyle) {
+    'Serif' || 'Classic' => 'serif',
+    'Sans Serif' || 'Modern' => 'sans-serif',
+    'Bold' => 'sans-serif',
+    _ => null,
+  };
+
+  Color get _selectedTextColor => switch (_fontColor) {
+    'Black' => Colors.black,
+    'Gold' => const Color(0xFFFFD166),
+    'White' => Colors.white,
+    _ => Colors.white,
+  };
+
+  Future<void> _exportArtwork() async {
+    final source = _artworkImage;
+    if (source == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Choose an artwork image first.')),
+      );
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final bytes = await File(source.path).readAsBytes();
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      final sourceImage = frame.image;
+      final side = sourceImage.width < sourceImage.height ? sourceImage.width : sourceImage.height;
+      final srcRect = Rect.fromLTWH(
+        (sourceImage.width - side) / 2,
+        (sourceImage.height - side) / 2,
+        side.toDouble(),
+        side.toDouble(),
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      const outputSize = 3000.0;
+      canvas.drawImageRect(
+        sourceImage,
+        srcRect,
+        const Rect.fromLTWH(0, 0, outputSize, outputSize),
+        Paint()..filterQuality = FilterQuality.high,
+      );
+
+      final title = _title.text.trim();
+      final artist = _artist.text.trim();
+      final additional = _additionalText.text.trim();
+      final textSpans = <InlineSpan>[];
+      final baseSize = switch (_fontSize) {
+        'Small' => 88.0,
+        'Large' => 150.0,
+        'Extra Large' => 185.0,
+        _ => 120.0,
+      };
+      final weight = _fontWeight == 'Regular' ? FontWeight.w400
+          : _fontWeight == 'Medium' ? FontWeight.w500 : FontWeight.w700;
+      final common = TextStyle(
+        fontFamily: _fontFamily,
+        color: _selectedTextColor,
+        fontWeight: weight,
+        shadows: const [Shadow(color: Colors.black54, blurRadius: 18, offset: Offset(2, 3))],
+      );
+      if (title.isNotEmpty) {
+        textSpans.add(TextSpan(text: title, style: common.copyWith(fontSize: baseSize)));
+      }
+      if (artist.isNotEmpty) {
+        if (textSpans.isNotEmpty) textSpans.add(const TextSpan(text: '\\n'));
+        textSpans.add(TextSpan(text: artist, style: common.copyWith(fontSize: baseSize * .56, fontWeight: FontWeight.w500)));
+      }
+      if (additional.isNotEmpty) {
+        if (textSpans.isNotEmpty) textSpans.add(const TextSpan(text: '\\n'));
+        textSpans.add(TextSpan(text: additional, style: common.copyWith(fontSize: baseSize * .38, fontWeight: FontWeight.w400)));
+      }
+      if (textSpans.isNotEmpty) {
+        final painter = TextPainter(
+          text: TextSpan(children: textSpans),
+          textDirection: TextDirection.ltr,
+          textAlign: TextAlign.center,
+          maxLines: 5,
+        )..layout(maxWidth: 2600);
+        final y = switch (_placement) {
+          'Top' => 220.0,
+          'Center' => (outputSize - painter.height) / 2,
+          'Custom' => outputSize - painter.height - 220,
+          _ => outputSize - painter.height - 220,
+        };
+        painter.paint(canvas, Offset((outputSize - painter.width) / 2, y));
+      }
+
+      final picture = recorder.endRecording();
+      final rendered = await picture.toImage(3000, 3000);
+      final pngData = await rendered.toByteData(format: ui.ImageByteFormat.png);
+      if (pngData == null) throw StateError('Could not render artwork.');
+      final pngBytes = pngData.buffer.asUint8List();
+      final directory = await _artworkDirectory();
+      final extension = _exportFormat == 'JPG' ? 'jpg' : 'png';
+      final target = p.join(directory.path, 'artwork_${DateTime.now().microsecondsSinceEpoch}.$extension');
+      final outputBytes = extension == 'jpg'
+          ? Uint8List.fromList(img.encodeJpg(img.decodeImage(pngBytes)!, quality: 95))
+          : pngBytes;
+      final saved = await File(target).writeAsBytes(outputBytes, flush: true);
+
+      sourceImage.dispose();
+      rendered.dispose();
+      picture.dispose();
+      codec.dispose();
+
+      final release = _selectedRelease;
+      if (release != null) {
+        await _catalog.updateRelease(
+          id: release['id'].toString(),
+          title: release['title']?.toString() ?? title,
+          releaseType: release['release_type']?.toString() ?? 'single',
+          releaseDate: release['release_date']?.toString(),
+          upc: release['upc']?.toString(),
+          labelId: release['label_id']?.toString(),
+          companyId: release['company_id']?.toString(),
+          distributorId: release['distributor_id']?.toString(),
+          notes: release['notes']?.toString(),
+          artworkPath: saved.path,
+          mainArtistId: release['main_artist_id']?.toString(),
+        );
+      }
+      await _loadGallery();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Artwork exported as $extension (3000 × 3000 px).')),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Export failed: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -85,56 +257,23 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
     });
   }
 
-  Future<void> _saveArtwork() async {
-    final image = _artworkImage;
-    if (image == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(appText(context, 'Select an artwork image first.', 'Select an artwork image first.'))),
-      );
-      return;
-    }
-    setState(() => _saving = true);
-    try {
-      final directory = await getApplicationDocumentsDirectory();
-      final artworkDirectory = Directory(p.join(directory.path, 'catalog', 'artwork'));
-      await artworkDirectory.create(recursive: true);
-      final extension = p.extension(image.path).toLowerCase();
-      final target = p.join(
-        artworkDirectory.path,
-        'artwork_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}',
-      );
-      final saved = await File(image.path).copy(target);
-      final release = _selectedRelease;
-      if (release != null) {
-        await _catalog.updateRelease(
-          id: release['id'].toString(),
-          title: release['title']?.toString() ?? _title.text.trim(),
-          releaseType: release['release_type']?.toString() ?? 'single',
-          releaseDate: release['release_date']?.toString(),
-          upc: release['upc']?.toString(),
-          labelId: release['label_id']?.toString(),
-          companyId: release['company_id']?.toString(),
-          distributorId: release['distributor_id']?.toString(),
-          notes: release['notes']?.toString(),
-          artworkPath: saved.path,
-          mainArtistId: release['main_artist_id']?.toString(),
-        );
-      }
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(release == null
-          ? 'Artwork saved on this device: ${saved.path}'
-          : 'Artwork saved and linked to ${_title.text.trim()}')),
-      );
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save artwork: $error')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+  Widget _previewText(double width, String title, String artist, String additional) {
+    final size = switch (_fontSize) {
+      'Small' => width * .035,
+      'Large' => width * .065,
+      'Extra Large' => width * .078,
+      _ => width * .05,
+    };
+    final weight = _fontWeight == 'Regular' ? FontWeight.w400
+        : _fontWeight == 'Medium' ? FontWeight.w500 : FontWeight.w700;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (title.isNotEmpty) Text(title, textAlign: TextAlign.center, style: TextStyle(fontFamily: _fontFamily, color: _selectedTextColor, fontSize: size, fontWeight: weight, shadows: const [Shadow(color: Colors.black87, blurRadius: 8)])),
+        if (artist.isNotEmpty) Text(artist, textAlign: TextAlign.center, style: TextStyle(fontFamily: _fontFamily, color: _selectedTextColor, fontSize: size * .56, fontWeight: FontWeight.w500, shadows: const [Shadow(color: Colors.black87, blurRadius: 8)])),
+        if (additional.isNotEmpty) Text(additional, textAlign: TextAlign.center, style: TextStyle(fontFamily: _fontFamily, color: _selectedTextColor, fontSize: size * .38, shadows: const [Shadow(color: Colors.black87, blurRadius: 8)])),
+      ],
+    );
   }
 
   Widget _sectionTitle(String title) => Padding(
@@ -273,18 +412,22 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
                   isScrollControlled: true,
-                  builder: (sheetContext) => SafeArea(child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      _choice('Font Style', 'Modern', const ['Modern', 'Classic', 'Bold', 'Serif', 'Sans Serif'], (_) {}),
-                      const SizedBox(height: 10),
-                      _choice('Text Size', 'Medium', const ['Small', 'Medium', 'Large', 'Extra Large'], (_) {}),
-                      const SizedBox(height: 10),
-                      _choice('Text Weight', 'Bold', const ['Regular', 'Medium', 'Bold'], (_) {}),
-                      const SizedBox(height: 10),
-                      _choice('Text Color', 'White', const ['White', 'Black', 'Gold', 'Custom'], (_) {}),
-                    ]),
-                  )),
+                  builder: (sheetContext) => StatefulBuilder(
+                    builder: (context, updateSheet) => SafeArea(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          _choice('Font Style', _fontStyle, const ['Modern', 'Classic', 'Bold', 'Serif', 'Sans Serif'], (v) { if (v != null) { setState(() => _fontStyle = v); updateSheet(() {}); } }),
+                          const SizedBox(height: 10),
+                          _choice('Text Size', _fontSize, const ['Small', 'Medium', 'Large', 'Extra Large'], (v) { if (v != null) { setState(() => _fontSize = v); updateSheet(() {}); } }),
+                          const SizedBox(height: 10),
+                          _choice('Text Weight', _fontWeight, const ['Regular', 'Medium', 'Bold'], (v) { if (v != null) { setState(() => _fontWeight = v); updateSheet(() {}); } }),
+                          const SizedBox(height: 10),
+                          _choice('Text Color', _fontColor, const ['White', 'Black', 'Gold'], (v) { if (v != null) { setState(() => _fontColor = v); updateSheet(() {}); } }),
+                        ]),
+                      ),
+                    ),
+                  ),
                 ),
                 icon: const Icon(Icons.text_fields),
                 label: const Text('Typography Settings'),
@@ -306,26 +449,76 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
                 aspectRatio: 1,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: _artworkImage == null
-                    ? Container(
-                        color: colors.surfaceContainerHighest,
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Icon(Icons.image_outlined, size: 48, color: colors.onSurfaceVariant),
-                          const SizedBox(height: 8),
-                          Text('Artwork Preview', style: TextStyle(color: colors.onSurfaceVariant)),
-                        ]),
-                      )
-                    : Image.file(File(_artworkImage!.path), fit: BoxFit.cover),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final size = constraints.maxWidth;
+                      final title = _title.text.trim();
+                      final artist = _artist.text.trim();
+                      final extra = _additionalText.text.trim();
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (_artworkImage != null)
+                            Image.file(File(_artworkImage!.path), fit: BoxFit.cover)
+                          else
+                            Container(
+                              color: colors.surfaceContainerHighest,
+                              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                Icon(Icons.image_outlined, size: 48, color: colors.onSurfaceVariant),
+                                const SizedBox(height: 8),
+                                Text('Artwork Preview', style: TextStyle(color: colors.onSurfaceVariant)),
+                              ]),
+                            ),
+                          if (_artworkImage != null && (title.isNotEmpty || artist.isNotEmpty || extra.isNotEmpty))
+                            Positioned(
+                              left: 16,
+                              right: 16,
+                              top: _placement == 'Top' ? 18 : null,
+                              bottom: _placement == 'Bottom' || _placement == 'Custom' ? 18 : null,
+                              child: _placement == 'Center'
+                                ? Center(child: _previewText(size, title, artist, extra))
+                                : _previewText(size, title, artist, extra),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
-              Text('Output: 3000 × 3000 px • PNG / JPG', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+              _choice('Export Format', _exportFormat, const ['PNG', 'JPG'], (v) { if (v != null) setState(() => _exportFormat = v); }),
+              const SizedBox(height: 8),
+              Text('Output: 3000 × 3000 px', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
               const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed: _saving ? null : _saveArtwork,
-                icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
-                label: Text(_saving ? 'Saving...' : 'Save Artwork'),
+                onPressed: _saving ? null : _exportArtwork,
+                icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined),
+                label: Text(_saving ? 'Exporting...' : 'Save Artwork & Export'),
               ),
+              const SizedBox(height: 18),
+              _sectionTitle('Artwork Gallery'),
+              if (_savedArtworks.isEmpty)
+                Text('Saved artworks will appear here.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant))
+              else
+                SizedBox(
+                  height: 112,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _savedArtworks.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final file = _savedArtworks[index];
+                      return InkWell(
+                        onTap: () => _selectSavedArtwork(file),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.file(file, width: 112, height: 112, fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(width: 112, height: 112, color: colors.surfaceContainerHighest, child: const Icon(Icons.broken_image_outlined))),
+                        ),
+                      );
+                    },
+                  ),
+                ),
             ],
           ),
     );

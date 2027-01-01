@@ -35,7 +35,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
   String _period = 'Monthly';
   DateTime _start = DateTime(DateTime.now().year, DateTime.now().month, 1);
   DateTime _end = DateTime(DateTime.now().year, DateTime.now().month + 1, 0);
-  bool _loading = true, _saving = false;
+  bool _loading = false, _saving = false;
 
   @override
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }

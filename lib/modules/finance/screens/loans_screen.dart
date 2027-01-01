@@ -12,11 +12,11 @@ import 'package:my_finance/modules/finance/models/repayment_model.dart';
 import 'package:my_finance/modules/finance/screens/loan_repayment_entry_form.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
-import 'package:my_finance/modules/parties/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/shared/widgets/attachment_section.dart';
 import 'package:my_finance/modules/finance/screens/finance_graph_screens.dart';
-import 'package:my_finance/modules/parties/screens/manage_parties_screen.dart';
+import 'package:my_finance/modules/finance/screens/manage_parties_screen.dart';
 /// Loans list, receivable/payable records aur loan actions ki main screen hai.
 class LoansScreen extends StatefulWidget {
   const LoansScreen({super.key});

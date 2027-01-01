@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -122,7 +123,7 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
       final rows=await _getRows(DatabaseManager.instance.database);
       final ext=format=='CSV'?'csv':'xlsx';
       final bytes=format=='CSV'?utf8.encode('\uFEFF${_csv(rows)}'):_xlsx(rows);
-      await FilePicker.platform.saveFile(dialogTitle:'Export My Finance data',fileName:'my_finance_export.$ext',type:FileType.custom,allowedExtensions:[ext],bytes:bytes);
+      await FilePicker.platform.saveFile(dialogTitle:'Export My Finance data',fileName:'my_finance_export.$ext',type:FileType.custom,allowedExtensions:[ext],bytes:Uint8List.fromList(bytes));
       if(mounted) _message('Export completed.');
     } catch(e){_message('Export failed: $e');} finally{if(mounted)setState(()=>busy=false);}
   }
@@ -172,7 +173,7 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
     return Scaffold(appBar:AppBar(title:const Text('Import & Export')),body:ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,16,AppPagePadding.defaultHorizontal,24),children:[
       _select('Type',type,types.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),(v)=>setState(()=>type=v??type)),
       _select('Wallet',walletValue,walletItems,(v)=>setState(()=>wallet=v??'All Wallets')),
-      _select('Date Range',range,ranges.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),(v)async{if(v=='Custom Date Range'){final d=await showDateRangePicker(context:context,firstDate:DateTime(2000),lastDate:DateTime(2100),initialDateRange:customRange);if(d!=null)setState(()=>{customRange=d,range=v!});}else{setState(()=>range=v??range);}}),
+      _select('Date Range',range,ranges.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),(v)async{if(v=='Custom Date Range'){final d=await showDateRangePicker(context:context,firstDate:DateTime(2000),lastDate:DateTime(2100),initialDateRange:customRange);if(d!=null)setState(() { customRange=d; range=v!; });}else{setState(()=>range=v??range);}}),
       _select('Format',format,const [DropdownMenuItem(value:'CSV',child:Text('CSV')),DropdownMenuItem(value:'Excel',child:Text('Excel (.xlsx)'))],(v)=>setState(()=>format=v??format)),
       const SizedBox(height:12),
       SizedBox(height:48,child:FilledButton.icon(onPressed:busy?null:_import,icon:const Icon(Icons.file_download_outlined),label:const Text('Import'))),

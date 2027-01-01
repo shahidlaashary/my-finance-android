@@ -163,7 +163,16 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     if (rows.length < 2) throw Exception('No data rows found.');
     final h = rows.first.map(norm).toSet();
     if (!h.contains('date') || !h.contains('amount')) throw Exception('Date and Amount columns were not detected.');
-    detected = h.contains('wallet') || h.contains('account') ? 'Money Manager / compatible finance CSV' : 'Generic finance CSV / Excel';
+    final fileLabel = f.name.toLowerCase();
+    if (fileLabel.contains('money manager') || fileLabel.contains('moneymanager') || h.contains('wallet') || h.contains('account')) {
+      detected = 'Money Manager / compatible finance export';
+    } else if (h.contains('loan') || h.contains('party') || h.contains('repayment')) {
+      detected = 'Finance app export (loans / parties / repayments)';
+    } else if (h.contains('asset') || h.contains('purchase price')) {
+      detected = 'Finance app export (assets)';
+    } else {
+      detected = 'Generic finance CSV / Excel';
+    }
     rowCount = rows.length - 1;
     shownHeaders = rows.first;
     selectedRows = rows;
@@ -296,7 +305,8 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
               ['loan given', 'given', 'lend', 'lent', 'money lent'].contains(loanRaw);
           final isLoanTaken = recordType == 'loans' && value(headers, row, ['loan_type']).toLowerCase() == 'taken' ||
               ['loan taken', 'taken', 'borrow', 'borrowed', 'money borrowed'].contains(loanRaw);
-          final isRepaymentReceived = recordType == 'loan_repayments' ||
+          final repaymentDirection = value(headers, row, ['repayment type', 'direction', 'loan direction', 'loan_type']).toLowerCase();
+          final isRepaymentReceived = (recordType == 'loan_repayments' && repaymentDirection != 'taken' && repaymentDirection != 'made') ||
               ['loan repayment received', 'repayment received', 'receive repayment', 'received repayment', 'loan received'].contains(loanRaw);
           final isRepaymentMade = ['loan repayment made', 'repayment made', 'make repayment', 'paid repayment', 'loan paid'].contains(loanRaw);
           final isIncrease = recordType == 'loan_adjustments' ||
@@ -307,7 +317,10 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
             if (date == null || amount == null || amount <= 0) { skipped++; continue; }
             final loanType = isLoanTaken ? 'taken' : 'given';
             final partyName = value(headers, row, ['party', 'party name', 'contact', 'person']);
-            final partyCurrency = currencyRaw.isEmpty ? (await db.query('parties', columns: ['currency'], where: 'LOWER(name)=LOWER(?)', whereArgs: [partyName], limit: 1)).firstOrNull?['currency']?.toString() ?? currency : currency;
+            final existingParty = await db.query('parties', columns: ['currency'], where: 'LOWER(name)=LOWER(?)', whereArgs: [partyName], limit: 1);
+            final partyCurrency = currencyRaw.isEmpty && existingParty.isNotEmpty
+                ? (existingParty.first['currency']?.toString() ?? 'PKR').toUpperCase()
+                : currency;
             final partyId = await getPartyId(partyName, partyCurrency, row);
             final walletName = value(headers, row, ['wallet', 'account', 'wallet name']);
             final walletId = walletName.isEmpty ? 0 : await getWallet(db, walletName, currency);

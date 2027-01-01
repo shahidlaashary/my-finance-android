@@ -517,11 +517,11 @@ class _WalletsPageState extends State<WalletsPage> {
                         margin: EdgeInsets.zero,
                         clipBehavior: Clip.antiAlias,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(6),
                           side: const BorderSide(color: Color(0xFFE5ECE8)),
                         ),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(6),
                           onTap: () => financeNavigator(context).push(
       MaterialPageRoute(
                             builder: (_) => TransactionsScreen(
@@ -1823,7 +1823,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         side: BorderSide(
           color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45),
         ),

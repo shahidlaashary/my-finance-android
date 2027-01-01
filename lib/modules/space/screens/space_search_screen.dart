@@ -147,20 +147,6 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
           );
           return;
         }
-        String applicant = '';
-        final notes = agreement['notes']?.toString() ?? '';
-        final stampMatch = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(notes);
-        if (stampMatch != null) {
-          try {
-            final stampData = jsonDecode(utf8.decode(base64Decode(stampMatch.group(1)!)));
-            if (stampData is Map) applicant = stampData['applicant']?.toString().trim() ?? '';
-          } catch (_) {}
-        }
-        final agreementMode = agreement['template_title_snapshot']?.toString().trim().isNotEmpty == true
-            ? agreement['template_title_snapshot'].toString()
-            : (agreement['vendor_name']?.toString().trim().isNotEmpty == true ? 'E-Stamp' : 'General');
-        final firstParty = agreement['party_one']?.toString().trim() ?? '';
-        if (applicant.isEmpty && agreementMode == 'E-Stamp') applicant = firstParty;
         final rawAgreementDate = agreement['agreement_date']?.toString().trim() ?? '';
         final parsedAgreementDate = DateTime.tryParse(rawAgreementDate);
         final agreementDate = parsedAgreementDate == null
@@ -168,11 +154,11 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             : '${parsedAgreementDate.day.toString().padLeft(2, '0')}/${parsedAgreementDate.month.toString().padLeft(2, '0')}/${parsedAgreementDate.year}';
         final fields = <(String, String)>[
           ('Agreement ID', agreement['e_stamp_id']?.toString() ?? scanned.value),
-          ('Release', agreement['release_title']?.toString().trim() ?? ''),
-          ('Reason', agreement['reason']?.toString().trim() ?? ''),
-          ('Applicant', applicant),
-          ('First Party', firstParty),
+          ('First Party', agreement['party_one']?.toString().trim() ?? ''),
           ('Second Party', agreement['party_two']?.toString().trim() ?? ''),
+          ('Release', agreement['release_title']?.toString().trim() ?? ''),
+          ('Description', agreement['description']?.toString().trim() ?? ''),
+          ('Reason', agreement['reason']?.toString().trim() ?? ''),
           ('Agreement Date', agreementDate),
           ('Status', agreement['status']?.toString().trim() ?? ''),
         ];

@@ -33,18 +33,26 @@ class CatalogManagementData {
     ]);
     final releases = values[0] as List<Map<String, Object?>>;
     final trackHealth = values[1] as Map<String, Object?>;
-    final trackGroups = await Future.wait(
-      releases.map((release) => catalog.releaseTracks(release['id'].toString())),
-    );
+    final secondary = await Future.wait<dynamic>([
+      Future.wait(
+        releases.map(
+          (release) => catalog.releaseTracks(release['id'].toString()),
+        ),
+      ),
+      catalog.contributors(),
+      catalog.platforms(),
+      mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000),
+    ]);
+    final trackGroups = secondary[0] as List<List<Map<String, Object?>>>;
     final releaseTracks = <Map<String, Object?>>[];
     for (var i = 0; i < trackGroups.length; i++) {
       for (final track in trackGroups[i]) {
         releaseTracks.add({...track, 'release_title': releases[i]['title']});
       }
     }
-    final contributors = await catalog.contributors();
-    final platforms = await catalog.platforms();
-    final audioFiles = await mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
+    final contributors = secondary[1] as List<Map<String, Object?>>;
+    final platforms = secondary[2] as List<Map<String, Object?>>;
+    final audioFiles = secondary[3] as List<MediaFile>;
     return {
       'releases': releases,
       'releaseTracks': releaseTracks,

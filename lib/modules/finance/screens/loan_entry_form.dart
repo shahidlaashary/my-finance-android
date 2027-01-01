@@ -34,7 +34,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   int? _walletId, _partyId;
   String _type = 'given';
   DateTime _date = DateTime.now(), _due = DateTime.now().add(const Duration(days: 30));
-  bool _loading = true, _saving = false, _walletEnabled = true;
+  bool _loading = false, _saving = false, _walletEnabled = true;
 
   @override
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }

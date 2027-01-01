@@ -296,4 +296,7 @@ class PartyService {
   static Future<Map<String, dynamic>> getPartySummary(int partyId) =>
       LoansService.getPartySummary(partyId);
 
+  static Future<Map<int, Map<String, dynamic>>> getPartySummaries() =>
+      LoansService.getPartySummaries();
+
  }

@@ -114,7 +114,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
           monthStart: monthStart,
           nextMonth: nextMonth,
         ),
-        CurrencyService.getTotalBalanceInBaseCurrency(),
+        CurrencyService.getTotalBalanceInBaseCurrency(online: !useManualRates),
         AssetsService().getConsolidatedIncludedCurrentValueByCurrency(),
         DashboardDataService.getWalletTotalsByCurrency(),
         AssetsService().getTotalCurrentValueByCurrency(),
@@ -163,12 +163,25 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               (payableByCurrency[currency] ?? 0) + entry.value;
         }
       }
-      final convertedValues = await Future.wait<double>([
-        _convertValuesToPKR(includedAssetValues, baseRate),
-        _convertValuesToPKR(assetsByCurrency, baseRate),
-        _convertValuesToPKR(receivableByCurrency, baseRate),
-        _convertValuesToPKR(payableByCurrency, baseRate),
-      ]);
+      final currenciesToConvert = <String>{
+        ...includedAssetValues.keys,
+        ...assetsByCurrency.keys,
+        ...receivableByCurrency.keys,
+        ...payableByCurrency.keys,
+      }.map((currency) => currency.toUpperCase()).toSet().toList();
+      final rateValues = await Future.wait<double?>(
+        currenciesToConvert.map(CurrencyService.getExchangeRate),
+      );
+      final exchangeRates = <String, double?>{
+        for (var index = 0; index < currenciesToConvert.length; index++)
+          currenciesToConvert[index]: rateValues[index],
+      };
+      final convertedValues = [
+        _convertValuesToPKR(includedAssetValues, baseRate, exchangeRates),
+        _convertValuesToPKR(assetsByCurrency, baseRate, exchangeRates),
+        _convertValuesToPKR(receivableByCurrency, baseRate, exchangeRates),
+        _convertValuesToPKR(payableByCurrency, baseRate, exchangeRates),
+      ];
       final includedAssetsInBaseCurrency = convertedValues[0];
       final assetsValue = convertedValues[1];
       final receivableValue = convertedValues[2];
@@ -278,15 +291,14 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
     return notifications;
   }
 
-  Future<double> _convertValuesToPKR(
+  double _convertValuesToPKR(
     Map<String, double> values,
     double baseRate,
-  ) async {
+    Map<String, double?> exchangeRates,
+  ) {
     double total = 0;
     for (final entry in values.entries) {
-      final rate = await CurrencyService.getExchangeRate(
-        entry.key.toUpperCase(),
-      );
+      final rate = exchangeRates[entry.key.toUpperCase()];
       if (rate != null) total += entry.value * rate / baseRate;
     }
     return total;

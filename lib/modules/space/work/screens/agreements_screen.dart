@@ -349,7 +349,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                     itemBuilder: (context, index) {
                       final row = filteredRows[index];
                       final applicantName = row['party_one']?.toString().trim() ?? '';
-                      final reasonTitle = row['category']?.toString().trim() ?? '';
+                      final reasonTitle = row['reason']?.toString().trim() ?? '';
                       final cardTitle = [
                         applicantName,
                         reasonTitle,
@@ -667,7 +667,7 @@ class AgreementFormScreen extends StatefulWidget {
 /// Release-linked E-Stamp track details are stored as a snapshot on the agreement.
 class _AgreementFormScreenState extends State<AgreementFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _title, _category, _partyOne, _partyTwo, _end, _description, _notes;
+  late final TextEditingController _title, _partyOne, _partyTwo, _end, _description, _notes;
   bool _saving = false;
   bool _previewing = false;
   String? _selectedReleaseId;
@@ -757,7 +757,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _selectedTemplateId = (r['template_id'] as num?)?.toInt();
     _stageTwo = (r['agreement_stage'] as num?)?.toInt() == 2;
     _title = TextEditingController(text: r['title']?.toString() ?? '');
-    _category = TextEditingController(text: r['category']?.toString() ?? '');
+    
     final savedPageSize = r['page_size']?.toString() ?? '';
     _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : 'Legal';
     final savedLanguage = r['language']?.toString() ?? 'English';
@@ -859,8 +859,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
     _stampAmount.addListener(_syncStampAmountWords);
     if (_stampAmountWords.text.trim().isEmpty) _syncStampAmountWords();
-    final savedStampReason = _category.text.trim().isNotEmpty
-        ? _category.text.trim()
+    final savedStampReason = r['reason']?.toString().trim().isNotEmpty == true
+        ? r['reason'].toString().trim()
         : 'Music Rights Agreement';
     _reason = TextEditingController(text: savedStampReason);
     _refreshReasonOptions();
@@ -1119,7 +1119,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _reason.text = titles.contains('Music Rights Agreement')
           ? 'Music Rights Agreement'
           : (titles.isNotEmpty ? titles.first : '');
-      _category.text = _reason.text;
       if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
     }
     setState(() => _reasonOptions = titles);
@@ -1145,7 +1144,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     var richSnapshot = templateRecord?['body']?.toString() ??
         await AgreementTemplateService.instance.getRichTemplateForReason(selectedReason, language: language);
     final selectedTemplateId = (templateRecord?['id'] as num?)?.toInt();
-    if (clauses.trim().isEmpty && widget.record?['category']?.toString() == selectedReason) {
+    if (clauses.trim().isEmpty && widget.record?['reason']?.toString() == selectedReason) {
       // If its template was deleted, keep the clause snapshot already attached to this saved agreement.
       clauses = widget.record?['template_body_snapshot']?.toString() ??
           widget.record?['agreement_clauses']?.toString() ?? '';
@@ -1169,7 +1168,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         final previousReason = _reason.text;
         setState(() {
           _reason.text = reason ?? '';
-          _category.text = _reason.text;
           _clauseBodySnapshot = '';
           if (!_isEStampFormat &&
               (_title.text.trim().isEmpty || _title.text.trim() == previousReason)) {
@@ -1388,7 +1386,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     for (final controller in _customFieldControllers.values) { controller.dispose(); }
     _clausesEditor.dispose();
     _clausesFocus.dispose();
-    for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
+    for (final c in [_title, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _firstPartySignedController, _secondPartySignedController, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampCnic, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
@@ -2084,7 +2082,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       'party_one': _stageTwo ? _partyOne.text : _stampApplicant.text,
       's/o': _stampFather.text,
       'address': _address.text,
-      'category': _reason.text,
+      'reason': _reason.text,
       'party_two': _partyTwo.text,
       'label_name': _labelName.text,
       'territory': _territory.text,
@@ -2645,7 +2643,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'title': _isEStampFormat ? 'E-Stamp' : _title.text,
         'template_title_snapshot': _agreementMode,
         'agreement_heading': _reason.text,
-        'category': _reason.text,
         'reason': _reason.text,
         'id': _stampId,
         'barcode_value': _stampBarcodeValue,

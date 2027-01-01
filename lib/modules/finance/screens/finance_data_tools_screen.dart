@@ -22,7 +22,7 @@ class FinanceDataToolsScreen extends StatelessWidget {
             title: 'Import My Finance Records',
             subtitle: 'Restore records exported from My Finance on another device.',
             color: colors.primary,
-            onTap: _open,
+            onTap: () => _open(context),
           ),
           const SizedBox(height: 12),
           _DataActionCard(

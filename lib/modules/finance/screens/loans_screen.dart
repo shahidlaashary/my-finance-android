@@ -828,7 +828,7 @@ class LoansScreenState extends State<LoansScreen> {
                 ]),
                 const SizedBox(height: 8),
                 FutureBuilder<List<Map<String, dynamic>>>(
-                  future: LoansService.getLoanAdjustments(loan.id!),
+                  future: adjustmentsFuture,
                   builder: (context, snapshot) {
                     if (snapshot.hasError) return Text('Could not load loan activity: ${snapshot.error}');
                     final actions = snapshot.data ?? [];
@@ -941,7 +941,7 @@ class LoansScreenState extends State<LoansScreen> {
                 ]),
                 const SizedBox(height: 8),
                 FutureBuilder<List<RepaymentModel>>(
-                  future: LoansService.getRepayments(loan.id!),
+                  future: repaymentsFuture,
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
                       return Text('${appText(context, 'Could not load payment entries', 'ادائیگیوں کے اندراجات لوڈ نہیں ہو سکے')}: ${snapshot.error}');

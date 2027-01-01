@@ -73,9 +73,9 @@ class _RecordingScreenState extends State<RecordingScreen> {
     return '$hours:$minutes:$seconds';
   }
 
-  Future<void> _loadRecordings({int? page}) async {
+  Future<void> _loadRecordings({int? page, bool showLoading = false}) async {
     final targetPage = page ?? _recordingPage;
-    if (mounted) setState(() => _loadingRecordings = true);
+    if (mounted && showLoading) setState(() => _loadingRecordings = true);
     try {
       final total = await _recordingService.count();
       final totalPages = total == 0 ? 1 : (total / _recordingPageSize).ceil();
@@ -99,7 +99,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
 
   Future<void> _changeRecordingPage(int page) async {
     if (_loadingRecordings || page < 0) return;
-    await _loadRecordings(page: page);
+    await _loadRecordings(page: page, showLoading: true);
   }
 
   Future<void> _toggleRecordingPlayback(StudioRecording recording) async {

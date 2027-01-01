@@ -105,18 +105,20 @@ class LoansScreenState extends State<LoansScreen> {
   Future<void> _loadData({bool showLoading = false}) async {
     if (showLoading && mounted) setState(() => _loading = true);
     try {
-      final hideBalances = await GeneralPreferences.instance.hideBalances;
-      final wallets = await WalletService.getWallets();
-      final loans = await LoansService.getLoans();
-      final parties = await PartyService.getParties();
-      final outstandingByCurrency =
-          await LoansService.getTotalOutstandingByCurrency();
-      final assetNames = <int, String>{};
-      try {
-        assetNames.addAll(await AssetsService().getAssetNames());
-      } catch (_) {
-        // Asset section pehli dafa open hone se pehle assets table shayad create na hui ho.
-      }
+      final results = await Future.wait<dynamic>([
+        GeneralPreferences.instance.hideBalances,
+        WalletService.getWallets(),
+        LoansService.getLoans(),
+        PartyService.getParties(),
+        LoansService.getTotalOutstandingByCurrency(),
+        AssetsService().getAssetNames().catchError((_) => <int, String>{}),
+      ]);
+      final hideBalances = results[0] as bool;
+      final wallets = results[1] as List<Map<String, dynamic>>;
+      final loans = results[2] as List<LoansModel>;
+      final parties = results[3] as List<Map<String, dynamic>>;
+      final outstandingByCurrency = results[4] as Map<String, double>;
+      final assetNames = results[5] as Map<int, String>;
       if (!mounted) return;
       setState(() {
         _hideBalances = hideBalances;

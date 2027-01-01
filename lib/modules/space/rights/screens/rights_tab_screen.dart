@@ -31,7 +31,7 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
   List<int> _counts = const [0, 0, 0, 0];
   Map<String, Object?> _claimIssues = const {};
   List<Map<String, Object?>> _recentActivity = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshing = false;
   bool _refreshPending = false;
   String? _error;
@@ -49,7 +49,7 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
 
   int _number(Object? value) => (value as num?)?.toInt() ?? 0;
 
-  Future<void> _loadOverview({bool showLoading = true}) async {
+  Future<void> _loadOverview({bool showLoading = false}) async {
     if (_refreshing) {
       _refreshPending = true;
       return;
@@ -310,12 +310,7 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
                         const SizedBox(height: 6),
                         TextButton.icon(onPressed: _loadOverview, icon: const Icon(Icons.refresh), label: const Text('Retry')),
                       ])
-                    : _loading && _recentActivity.isEmpty
-                        ? const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(child: CircularProgressIndicator()),
-                          )
-                        : _recentActivity.isEmpty
+                    : _recentActivity.isEmpty
                             ? Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 16),
                                 child: Column(children: [

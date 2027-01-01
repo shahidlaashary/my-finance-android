@@ -88,15 +88,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
     return amount * fromRate / toRate;
   }
 
-  Future<bool> _hasInternet() async {
-    try {
-      final result = await InternetAddress.lookup('example.com')
-          .timeout(const Duration(seconds: 3));
-      return result.isNotEmpty && result.first.rawAddress.isNotEmpty;
-    } catch (_) {
-      return false;
-    }
-  }
+  Future<bool> _hasInternet() => CurrencyService.isOnline();
 
   Future<void> _addManualPair([Map<String, dynamic>? existing]) async {
     String from = existing?['from_currency']?.toString() ?? 'USD';

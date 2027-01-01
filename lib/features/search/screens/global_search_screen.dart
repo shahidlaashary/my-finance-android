@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
-import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
-import 'package:my_finance/modules/finance/screens/categories_management_screen.dart';
 import 'package:my_finance/modules/finance/screens/transactions_screen.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
@@ -50,8 +48,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     'All',
     'Transactions',
     'Wallets',
-    'Categories',
     'Loans',
+    'Parties',
     'Budgets',
     'Goals',
     'Assets',
@@ -182,24 +180,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         }
       }),
       _collect(() async {
-        for (final categoryType in ['Income', 'Expense']) {
-          final rows = await CategoryService.getCategoryMaps(categoryType);
-          for (final row in rows) {
-            final data = Map<String, dynamic>.from(row)..['type'] = categoryType;
-            final name = data['name']?.toString() ?? 'Category';
-            _addRecord(
-              found,
-              query: query,
-              type: 'Categories',
-              title: name,
-              subtitle: '$categoryType category',
-              icon: Icons.category_outlined,
-              data: data,
-            );
-          }
-        }
-      }),
-      _collect(() async {
         final rows = await LoansService.getLoans();
         final parties = await PartyService.getParties();
         final partyNames = {
@@ -226,7 +206,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           _addRecord(
             found,
             query: query,
-            type: 'Loans',
+            type: 'Parties',
             title: party['name']?.toString() ?? appText(context, 'Party', 'پارٹی'),
             subtitle: '${appText(context, 'Party', 'پارٹی')}  ·  ${party['phone'] ?? ''}',
             icon: Icons.people_outline,
@@ -442,18 +422,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           );
         };
       }
-    } else if (record.type == 'Categories') {
-      relatedLabel = 'Open category manager';
-      relatedAction = () {
-        financeNavigator(context).push(
-      MaterialPageRoute(
-            builder: (_) => CategoriesPage(
-              initialType: record.data['type']?.toString() ?? 'Income',
-            ),
-          ),
-        );
-      };
-    }
 
     financeNavigator(context).push(
       MaterialPageRoute(
@@ -496,7 +464,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               onChanged: _scheduleSearch,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: appText(context, 'Search transactions, wallets, categories...', 'لین دین، والٹس اور زمروں میں تلاش کریں...'),
+                hintText: appText(context, 'Search transactions, wallets, parties...', 'لین دین، والٹس اور زمروں میں تلاش کریں...'),
                 prefixIcon: Icon(Icons.search_rounded),
                 suffixIcon: query.isEmpty
                     ? null
@@ -535,6 +503,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 final selected = _activeFilter == filter;
                 return ChoiceChip(
                   label: Text(filter),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
                   selected: selected,
                   onSelected: (_) => setState(() => _activeFilter = filter),
                   labelStyle: TextStyle(
@@ -666,7 +636,7 @@ class _SearchHint extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(
-              'Type at least 2 characters to find transactions, wallets, categories and other records.',
+              'Type at least 2 characters to find transactions, wallets, parties and other records.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor, height: 1.45),
             ),

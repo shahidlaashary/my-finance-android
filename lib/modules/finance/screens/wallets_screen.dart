@@ -1628,6 +1628,8 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                 ],
               ),
 
+              const Divider(height: 12),
+
               Row(
                 children: [
                   Expanded(
@@ -1871,8 +1873,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ],
                     ),
                   ),
-                if (_showDeleteAction && _showEditAction)
-                  const PopupMenuDivider(),
                 if (_showDeleteAction)
                   PopupMenuItem(
                     value: 'delete',
@@ -1884,8 +1884,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ],
                     ),
                   ),
-                if (_showHideAction && (_showEditAction || _showDeleteAction))
-                  const PopupMenuDivider(),
                 if (_showHideAction)
                   PopupMenuItem(
                     value: 'hide',
@@ -1897,8 +1895,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ],
                     ),
                   ),
-                if (_showArchiveAction && (_showEditAction || _showDeleteAction || _showHideAction))
-                  const PopupMenuDivider(),
                 if (_showArchiveAction)
                   PopupMenuItem(
                     value: 'archive',

@@ -28,7 +28,7 @@ import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/finance/services/whatsapp_message_settings_service.dart';
 import 'package:my_finance/modules/finance/services/bank_qr_setup_service.dart';
-import 'package:my_finance/modules/parties/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/recurring_transaction_service.dart';
 import 'package:my_finance/modules/finance/screens/recurring_transactions_screen.dart';
 import 'package:my_finance/shared/widgets/attachment_section.dart';

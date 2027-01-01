@@ -56,10 +56,10 @@ class AppModules extends StatelessWidget {
         builder: (context, _, __) => FutureBuilder<Map<String, bool>>(
           future: settings.loadAll(),
           builder: (context, snapshot) {
-            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+            final values = snapshot.data ?? const <String, bool>{'workspace': true};
             final enabled = [
               _alwaysAvailable.first,
-              ...AppModulesSettingsService.modules.where((m) => snapshot.data![m.id] == true),
+              ...AppModulesSettingsService.modules.where((m) => values[m.id] == true),
             ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
             return ListView.builder(
               padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),

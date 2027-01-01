@@ -67,8 +67,8 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
     _load();
   }
 
-  Future<void> _load() async {
-    if (mounted) {
+  Future<void> _load({bool showLoading = false}) async {
+    if (mounted && showLoading) {
       setState(() {
         _loading = true;
         _error = null;
@@ -209,7 +209,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         actions: [
           IconButton(
             tooltip: appText(context, 'Refresh', 'تازہ کریں'),
-            onPressed: _load,
+            onPressed: () => _load(showLoading: true),
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],

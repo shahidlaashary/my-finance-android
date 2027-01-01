@@ -86,6 +86,45 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
     } catch (_) {}
   }
 
+  Future<void> _deleteSavedArtwork(File file) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Artwork?'),
+        content: const Text('This artwork will be permanently deleted from your Artwork Gallery.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      if (await file.exists()) await file.delete();
+      if (_artworkImage?.path == file.path && mounted) {
+        setState(() => _artworkImage = null);
+      }
+      await _loadGallery();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Artwork deleted.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not delete artwork: $error')),
+        );
+      }
+    }
+  }
+
   Future<void> _selectSavedArtwork(File file) async {
     setState(() {
       _artworkImage = XFile(file.path);
@@ -506,12 +545,44 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final file = _savedArtworks[index];
-                      return InkWell(
-                        onTap: () => _selectSavedArtwork(file),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.file(file, width: 112, height: 112, fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(width: 112, height: 112, color: colors.surfaceContainerHighest, child: const Icon(Icons.broken_image_outlined))),
+                      return SizedBox(
+                        width: 112,
+                        height: 112,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Material(
+                              borderRadius: BorderRadius.circular(8),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () => _selectSavedArtwork(file),
+                                child: Image.file(
+                                  file,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    color: colors.surfaceContainerHighest,
+                                    child: const Icon(Icons.broken_image_outlined),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              top: 4,
+                              right: 4,
+                              child: Material(
+                                color: Colors.black54,
+                                shape: const CircleBorder(),
+                                child: IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                                  padding: EdgeInsets.zero,
+                                  tooltip: 'Delete artwork',
+                                  onPressed: () => _deleteSavedArtwork(file),
+                                  icon: const Icon(Icons.delete_outline, color: Colors.white, size: 18),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     },

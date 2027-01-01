@@ -191,7 +191,7 @@ class _TermsPage extends StatelessWidget{
 }
 class _StoragePage extends StatefulWidget{const _StoragePage();@override State<_StoragePage> createState()=>_StoragePageState();}
 class _StoragePageState extends State<_StoragePage>{
-  bool _loading=true;String? _dbPath,_attachmentPath;int _dbBytes=0,_attachmentBytes=0,_attachmentFiles=0;String? _error;
+  bool _loading=false;String? _dbPath,_attachmentPath;int _dbBytes=0,_attachmentBytes=0,_attachmentFiles=0;String? _error;
   @override void initState(){super.initState();_load();}
   Future<int> _folderSize(Directory dir)async{if(!await dir.exists())return 0;var total=0;await for(final e in dir.list(recursive:true,followLinks:false)){if(e is File){try{total+=await e.length();_attachmentFiles++;}catch(_){}}}return total;}
   String _size(int n){if(n<1024)return '$n B';if(n<1024*1024)return '${(n/1024).toStringAsFixed(1)} KB';if(n<1024*1024*1024)return '${(n/1024/1024).toStringAsFixed(2)} MB';return '${(n/1024/1024/1024).toStringAsFixed(2)} GB';}

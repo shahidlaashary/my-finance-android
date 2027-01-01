@@ -19,6 +19,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
   List<Map<String, dynamic>> _staff = [], _salaries = [], _attendance = [], _wallets = [];
   bool _loading = false;
   int _loadRequestId = 0;
+  Future<void>? _tablesReady;
   bool _searchVisible = false;
   String _staffSearch = '';
   @override
@@ -64,7 +65,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     final requestId = ++_loadRequestId;
     // Load and refresh data in place; never block the page with a loading spinner.
     try {
-      await StaffService.ensureTables();
+      await (_tablesReady ??= StaffService.ensureTables());
       final values = await Future.wait([
         StaffService.getStaff(), StaffService.getSalaries(),
         StaffService.getAttendance(), WalletService.getWallets(),

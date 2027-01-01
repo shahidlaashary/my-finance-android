@@ -126,14 +126,22 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
 
     if (mounted) setState(() => _loadingRate = true);
     try {
-      var assetRate = await CurrencyService.getExchangeRate(assetCurrency);
-      var walletRate = await CurrencyService.getExchangeRate(walletCurrency);
+      final cachedRates = await Future.wait<double?>([
+        CurrencyService.getExchangeRate(assetCurrency),
+        CurrencyService.getExchangeRate(walletCurrency),
+      ]);
+      var assetRate = cachedRates[0];
+      var walletRate = cachedRates[1];
       if (assetRate == null || walletRate == null) {
         await CurrencyService.refreshMissingExchangeRatesOnline(
           currencies: [assetCurrency, walletCurrency],
         );
-        assetRate = await CurrencyService.getExchangeRate(assetCurrency);
-        walletRate = await CurrencyService.getExchangeRate(walletCurrency);
+        final refreshedRates = await Future.wait<double?>([
+          CurrencyService.getExchangeRate(assetCurrency),
+          CurrencyService.getExchangeRate(walletCurrency),
+        ]);
+        assetRate = refreshedRates[0];
+        walletRate = refreshedRates[1];
       }
       if (mounted && request == _rateRequest &&
           assetCurrency == _assetCurrency &&

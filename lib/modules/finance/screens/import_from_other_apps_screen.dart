@@ -306,9 +306,10 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
           final isLoanTaken = recordType == 'loans' && value(headers, row, ['loan_type']).toLowerCase() == 'taken' ||
               ['loan taken', 'taken', 'borrow', 'borrowed', 'money borrowed'].contains(loanRaw);
           final repaymentDirection = value(headers, row, ['repayment type', 'direction', 'loan direction', 'loan_type']).toLowerCase();
-          final isRepaymentReceived = (recordType == 'loan_repayments' && repaymentDirection != 'taken' && repaymentDirection != 'made') ||
+          final isRepaymentMade = repaymentDirection == 'taken' || repaymentDirection == 'made' ||
+              ['loan repayment made', 'repayment made', 'make repayment', 'paid repayment', 'loan paid'].contains(loanRaw);
+          final isRepaymentReceived = (recordType == 'loan_repayments' && !isRepaymentMade && repaymentDirection != 'taken') ||
               ['loan repayment received', 'repayment received', 'receive repayment', 'received repayment', 'loan received'].contains(loanRaw);
-          final isRepaymentMade = ['loan repayment made', 'repayment made', 'make repayment', 'paid repayment', 'loan paid'].contains(loanRaw);
           final isIncrease = recordType == 'loan_adjustments' ||
               ['loan increase', 'increase', 'interest', 'loan interest'].contains(loanRaw);
           final isAsset = recordType == 'assets' || loanRaw == 'asset' || loanRaw == 'fixed asset';
@@ -484,7 +485,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
           final category = value(headers, row, ['category', 'subcategory', 'category name', 'expense category', 'income category']);
           final duplicate = await db.query('transactions',
             columns: ['id'],
-            where: 'type = ? AND amount = ? AND wallet_id = ? AND date LIKE ? AND COALESCE(note, '') = ?',
+            where: "type = ? AND amount = ? AND wallet_id = ? AND date LIKE ? AND COALESCE(note, '') = ?",
             whereArgs: [type, amount, walletId, date.toIso8601String().split('T').first + '%', note], limit: 1);
           if (duplicate.isNotEmpty) { skipped++; continue; }
           if (category.isNotEmpty && type != 'Transfer') {

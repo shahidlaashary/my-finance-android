@@ -17,12 +17,12 @@ class StaffScreen extends StatefulWidget {
 class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(length: 3, vsync: this);
   List<Map<String, dynamic>> _staff = [], _salaries = [], _attendance = [], _wallets = [];
-  bool _loading = true;
+  bool _loading = false;
   int _loadRequestId = 0;
   bool _searchVisible = false;
   String _staffSearch = '';
   @override
-  void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(showLoading: true); }
+  void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
   void _onAppDataChanged() { if (mounted) _load(); }
   @override
   void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _tabs.dispose(); super.dispose(); }

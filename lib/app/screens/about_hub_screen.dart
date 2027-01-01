@@ -193,7 +193,19 @@ class _StoragePage extends StatefulWidget{const _StoragePage();@override State<_
 class _StoragePageState extends State<_StoragePage>{
   bool _loading=false;String? _dbPath,_attachmentPath;int _dbBytes=0,_attachmentBytes=0,_attachmentFiles=0;String? _error;
   @override void initState(){super.initState();_load();}
-  Future<int> _folderSize(Directory dir)async{if(!await dir.exists())return 0;var total=0;await for(final e in dir.list(recursive:true,followLinks:false)){if(e is File){try{total+=await e.length();_attachmentFiles++;}catch(_){}}}return total;}
+  Future<int> _folderSize(Directory dir) async {
+    if (!await dir.exists()) return 0;
+    final entries = await dir
+        .list(recursive: true, followLinks: false)
+        .where((entry) => entry is File)
+        .toList();
+    final files = entries.whereType<File>().toList();
+    _attachmentFiles = files.length;
+    final sizes = await Future.wait<int>(
+      files.map((file) => file.length().catchError((_) => 0)),
+    );
+    return sizes.fold<int>(0, (total, size) => total + size);
+  }
   String _size(int n){if(n<1024)return '$n B';if(n<1024*1024)return '${(n/1024).toStringAsFixed(1)} KB';if(n<1024*1024*1024)return '${(n/1024/1024).toStringAsFixed(2)} MB';return '${(n/1024/1024/1024).toStringAsFixed(2)} GB';}
   Future<void> _refresh()async{setState((){_loading=true;_dbBytes=0;_attachmentBytes=0;_attachmentFiles=0;_error=null;});await _load();}
   Future<void> _load()async{try{final dbDir=await getDatabasesPath();final dbPath=p.join(dbDir,'finance.db');final dbFile=File(dbPath);final docs=await getApplicationDocumentsDirectory();final attach=Directory(p.join(docs.path,'my_finance_attachments'));final bytes=await _folderSize(attach);if(mounted)setState(()=>_dbPath=dbPath);if(mounted)setState(()=>_attachmentPath=attach.path);if(await dbFile.exists())_dbBytes=await dbFile.length();_attachmentBytes=bytes;}catch(e){_error=e.toString();}finally{if(mounted)setState(()=>_loading=false);}}

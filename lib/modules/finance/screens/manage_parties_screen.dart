@@ -108,7 +108,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(13)),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: color)),
           const SizedBox(height: 2),
@@ -134,7 +134,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: AppTheme.sectionCardGradient(context),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: .17), blurRadius: 16, offset: const Offset(0, 6))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -776,7 +776,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                               return Container(
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).colorScheme.surfaceContainer,
-                                  borderRadius: BorderRadius.circular(19),
+                                  borderRadius: BorderRadius.circular(12),
                                   border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   boxShadow: [
                                     BoxShadow(color: Colors.black.withValues(alpha: .055),
@@ -785,9 +785,9 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                 ),
                                 child: Material(
                                   color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(19),
+                                  borderRadius: BorderRadius.circular(12),
                                   child: InkWell(
-                                    borderRadius: BorderRadius.circular(19),
+                                    borderRadius: BorderRadius.circular(12),
                                     onTap: () => _openLedger(party),
                                     child: Padding(
                                       padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
@@ -861,7 +861,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
                                             decoration: BoxDecoration(
                                               color: Theme.of(context).colorScheme.surfaceContainerLow,
-                                              borderRadius: BorderRadius.circular(13),
+                                              borderRadius: BorderRadius.circular(12),
                                             ),
                                             child: balances.isEmpty
                                                 ? Row(children: [
@@ -879,7 +879,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                                       final label = isReceivable ? 'Receivable' : 'Payable';
                                                       return Container(
                                                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                                                        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(9)),
+                                                        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
                                                         child: Text(item['currency'].toString() + ' ' + label + '  ' + _money(amount.toDouble()),
                                                           style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: color)),
                                                       );
@@ -931,7 +931,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(12),
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(label, style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant)),

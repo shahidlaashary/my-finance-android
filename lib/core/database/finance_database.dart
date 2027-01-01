@@ -482,7 +482,6 @@ CREATE TABLE IF NOT EXISTS parties (
         currency TEXT NOT NULL DEFAULT 'PKR',
         notes TEXT NOT NULL DEFAULT '',
         email TEXT NOT NULL DEFAULT '',
-        party_type TEXT NOT NULL DEFAULT 'Individual',
         country TEXT NOT NULL DEFAULT '',
         city TEXT NOT NULL DEFAULT '',
         address TEXT NOT NULL DEFAULT '',

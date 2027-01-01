@@ -286,7 +286,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                         ])),
                         field(name, 'Party Name *', Icons.badge_outlined, validator: (v) => v == null || v.trim().isEmpty ? 'Party name is required' : null),
                         const SizedBox(height: BottomSheet.fieldVerticalGap),
-                        pair(field(phone, 'Phone Number', Icons.phone_outlined, type: TextInputType.phone), field(email, 'Email Address', Icons.email_outlined, type: TextInputType.emailAddress)),
+                        pair(field(phone, 'Phone / WhatsApp *', Icons.phone_outlined, type: TextInputType.phone, validator: (v) => v == null || v.trim().isEmpty ? 'Phone / WhatsApp is required' : null), field(email, 'Email Address', Icons.email_outlined, type: TextInputType.emailAddress)),
                         const SizedBox(height: BottomSheet.fieldVerticalGap),
                         pair(field(country, 'Country', Icons.public_outlined), field(city, 'City', Icons.location_city_outlined)),
                         const SizedBox(height: BottomSheet.fieldVerticalGap),

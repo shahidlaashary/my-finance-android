@@ -197,8 +197,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
     String currency = (party?['currency']?.toString() ?? baseCurrency).toUpperCase();
     String partyType = party?['party_type']?.toString() ?? 'Individual';
     String profilePath = party?['profile_image_path']?.toString() ?? '';
-    XFile? pickedPhoto;
-    XFile? selectedNoteImage;
+    XFile? pickedPhoto;    XFile? selectedNoteImage;
     final List<PlatformFile> selectedNotePdfs = [];
     final existingPartyAttachments = party == null ? <dynamic>[] : await AttachmentService.getAttachments(ownerType: AttachmentOwnerTypes.party, ownerId: (party['id'] as num).toInt());
     final formKey = GlobalKey<FormState>();
@@ -316,15 +315,16 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                         pair(field(country, 'Country', Icons.public_outlined), field(city, 'City', Icons.location_city_outlined)),
                         const SizedBox(height: BottomSheet.fieldVerticalGap),
                         field(postalCode, 'Postal Code', Icons.markunread_mailbox_outlined),
-                        DropdownButtonFormField<String>(
-                          value: CurrencyCatalog.supported.contains(currency) ? currency : 'PKR',
-                          isExpanded: true,
-                          decoration: inputDecoration('Currency *', Icons.currency_exchange_rounded),
-                          items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                          onChanged: (v) { if (v != null) setSheetState(() => currency = v); },
+                        pair(
+                          DropdownButtonFormField<String>(
+                            value: CurrencyCatalog.supported.contains(currency) ? currency : 'PKR',
+                            isExpanded: true,
+                            decoration: inputDecoration('Currency *', Icons.currency_exchange_rounded),
+                            items: CurrencyCatalog.supported.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                            onChanged: (v) { if (v != null) setSheetState(() => currency = v); },
+                          ),
+                          field(openingBalance, 'Opening Balance', Icons.account_balance_outlined, type: const TextInputType.numberWithOptions(decimal: true)),
                         ),
-                        const SizedBox(height: BottomSheet.fieldVerticalGap),
-                        field(openingBalance, 'Opening Balance', Icons.account_balance_outlined, type: const TextInputType.numberWithOptions(decimal: true)),
                         TextFormField(
                           controller: notes,
                           maxLines: 2,
@@ -397,8 +397,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
         int partyId;
         if (party == null) {
           partyId = await PartyService.addParty(name: name.text, phone: phone.text, currency: currency,
-            email: email.text, partyType: partyType, country: country.text, city: city.text, postalCode: postalCode.text,
-            openingBalance: opening, cnic: cnic.text,
+            email: email.text, partyType: partyType, country: country.text, city: city.text, postalCode: postalCode.text,            openingBalance: opening, cnic: cnic.text,
             businessName: '', taxNumber: '',
             notes: notes.text, profileImagePath: storedPhoto);
         } else {
@@ -597,8 +596,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
   }
 
   Future<void> _openLedger(Map<String, dynamic> party) async {
-    final id = (party['id'] as num).toInt();
-    final loans = await PartyService.getLoansForParty(id);
+    final id = (party['id'] as num).toInt();    final loans = await PartyService.getLoansForParty(id);
     if (!mounted) return;
     await BottomSheet.show<void>(
       context: context,
@@ -797,8 +795,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                 size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             const SizedBox(height: BottomSheet.fieldVerticalGap),
                             Text(_search.isNotEmpty ? appText(context, 'No matching parties found.', 'کوئی مماثل پارٹی نہیں ملی۔') : (_showArchived ? appText(context, 'No archived parties.', 'کوئی آرکائیو شدہ پارٹی نہیں۔') : appText(context, 'No active parties added yet.', 'ابھی کوئی فعال پارٹی شامل نہیں کی گئی۔')),
-                                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
-                          ],
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),                          ],
                         ),
                       )
                     : ListView.separated(

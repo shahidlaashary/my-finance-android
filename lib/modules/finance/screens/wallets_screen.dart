@@ -274,9 +274,7 @@ class _WalletsPageState extends State<WalletsPage> {
         mini: true,
         child: const Icon(Icons.add_rounded),
       ),
-            body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
+            body: RefreshIndicator(
               onRefresh: loadWallets,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),

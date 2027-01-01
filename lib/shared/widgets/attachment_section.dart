@@ -44,7 +44,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
   String _tr(String value) => appText(context, value, value);
 
   List<AttachmentModel> _attachments = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _processing = false;
 
   @override

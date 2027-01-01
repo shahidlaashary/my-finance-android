@@ -87,15 +87,23 @@ class _TransferEntryFormState extends State<TransferEntryForm> {
     final previousWalletId = selectedWalletId;
     final previousDestinationWalletId = selectedDestinationWalletId;
     final previousDate = selectedDate;
-    final prefs = await SharedPreferences.getInstance();
-    final rememberWallet = await GeneralPreferences.instance.rememberWallet;
-    final defaultDate = await GeneralPreferences.instance.defaultDate;
-    final weekStart = await GeneralPreferences.instance.weekStart;
+    final values = await Future.wait<dynamic>([
+      SharedPreferences.getInstance(),
+      GeneralPreferences.instance.rememberWallet,
+      GeneralPreferences.instance.defaultDate,
+      GeneralPreferences.instance.weekStart,
+      WalletService.getWallets(),
+      isTransfer
+          ? Future.value(<Map<String, dynamic>>[])
+          : CategoryService.getActiveCategoryMaps('Expense'),
+    ]);
+    final prefs = values[0] as SharedPreferences;
+    final rememberWallet = values[1] as bool;
+    final defaultDate = values[2] as String;
+    final weekStart = values[3] as String;
     final savedDate = prefs.getString('general_last_transaction_date');
-    final result = await WalletService.getWallets();
-    final categories = isTransfer
-        ? <Map<String, dynamic>>[]
-        : await CategoryService.getActiveCategoryMaps('Expense');
+    final result = values[4] as List<Map<String, dynamic>>;
+    final categories = values[5] as List<Map<String, dynamic>>;
 
     if (!mounted) return;
 

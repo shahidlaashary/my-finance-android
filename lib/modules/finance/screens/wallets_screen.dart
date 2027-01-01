@@ -212,7 +212,7 @@ class _WalletsPageState extends State<WalletsPage> {
     // Wallet ka form aik behtar bottom sheet mein kholta hai.
     final saved = await BottomSheet.show<bool>(
       context: context,
-      title: wallet != null ? 'Edit Wallet' : 'Add Wallet',
+      title: wallet != null ? 'Edit' : 'Add Wallet',
       builder: (_) => WalletFormDialog(wallet: wallet),
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
@@ -1781,7 +1781,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   Future<void> _edit(Map<String, dynamic> wallet) async {
     final saved = await BottomSheet.show<bool>(
       context: context,
-      title: 'Edit Wallet',
+      title: 'Edit',
       builder: (_) => WalletFormDialog(wallet: wallet),
       backgroundColor: Theme.of(context).colorScheme.surface,
     );

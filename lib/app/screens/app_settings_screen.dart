@@ -19,6 +19,8 @@ import 'package:my_finance/features/recycle_bin/screens/recycle_bin_screen.dart'
 import 'package:my_finance/features/notifications/screens/reminders_screen.dart';
 import 'package:my_finance/modules/finance/screens/whatsapp_message_settings_screen.dart';
 import 'package:my_finance/modules/finance/screens/finance_import_export_screen.dart';
+import 'package:my_finance/modules/finance/screens/import_from_other_apps_screen.dart';
+import 'package:my_finance/modules/finance/screens/finance_data_tools_screen.dart';
 import 'package:my_finance/app/screens/about_hub_screen.dart';
 
 /// App appearance, security aur general settings tak rasai dene wali screen.
@@ -123,9 +125,15 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           _SettingsInfoTile(
             icon: Icons.import_export_rounded,
-            title: appText(context, 'Import & Export', 'درآمد اور برآمد'),
-            subtitle: appText(context, 'Import or export your My Finance data', 'My Finance کا ڈیٹا درآمد یا برآمد کریں'),
-            onTap: () => _openScreen(context, const FinanceImportExportScreen()),
+            title: appText(context, 'My Finance Import & Export', 'My Finance درآمد اور برآمد'),
+            subtitle: appText(context, 'Transfer your My Finance records between devices', 'اپنے My Finance ریکارڈز ایک ڈیوائس سے دوسری ڈیوائس پر منتقل کریں'),
+            onTap: () => _openScreen(context, const FinanceDataToolsScreen()),
+          ),
+          _SettingsInfoTile(
+            icon: Icons.move_to_inbox_outlined,
+            title: appText(context, 'Import from Other Apps', 'دوسری ایپس سے درآمد'),
+            subtitle: appText(context, 'Import data from Money Manager and other finance apps', 'Money Manager اور دوسری فنانس ایپس سے ڈیٹا درآمد کریں'),
+            onTap: () => _openScreen(context, const ImportFromOtherAppsScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.info_outline_rounded,

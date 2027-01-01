@@ -172,6 +172,54 @@ class LoansService {
     };
   }
 
+  /// Tamam parties ke loan summaries aik grouped query mein deta hai.
+  static Future<Map<int, Map<String, dynamic>>> getPartySummaries() async {
+    final db = await _database;
+    final rows = await db.rawQuery('''
+      SELECT
+        loans.party_id AS party_id,
+        UPPER(TRIM(COALESCE(loans.currency, wallets.currency, 'PKR'))) AS currency,
+        loans.loan_type AS loan_type,
+        COALESCE(SUM(loans.remaining_amount), 0) AS outstanding,
+        COUNT(*) AS loan_count
+      FROM loans
+      LEFT JOIN wallets ON wallets.id = loans.wallet_id AND loans.wallet_id > 0
+      WHERE loans.party_id IS NOT NULL
+      GROUP BY
+        loans.party_id,
+        UPPER(TRIM(COALESCE(loans.currency, wallets.currency, 'PKR'))),
+        loans.loan_type
+      ORDER BY
+        loans.party_id,
+        UPPER(TRIM(COALESCE(loans.currency, wallets.currency, 'PKR'))),
+        loans.loan_type
+    ''');
+
+    final grouped = <int, List<Map<String, Object?>>>{};
+    for (final row in rows) {
+      final partyId = (row['party_id'] as num).toInt();
+      (grouped[partyId] ??= []).add(row);
+    }
+
+    return {
+      for (final entry in grouped.entries)
+        entry.key: {
+          'loan_count': entry.value.fold<int>(
+            0,
+            (sum, row) =>
+                sum + ((row['loan_count'] as num?)?.toInt() ?? 0),
+          ),
+          'balances': entry.value
+              .map((row) => {
+                    'currency': row['currency'],
+                    'loan_type': row['loan_type'],
+                    'outstanding': row['outstanding'],
+                  })
+              .toList(),
+        },
+    };
+  }
+
   /// Linked loan records create karne wale modules ke liye public schema initializer hai.
   static Future<void> ensureTables(Database db) => _createTables(db);
 

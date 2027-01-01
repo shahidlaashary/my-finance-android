@@ -23,11 +23,20 @@ class GeneralPreferences {
   static const _hapticsKey = 'general_haptic_feedback';
   static const _profileNameKey = 'general_profile_name';
   static const _profilePhotoKey = 'general_profile_photo_path';
+  static const _profileVerifiedBadgeKey = 'general_profile_verified_badge';
 
   Future<String> get profileName async =>
       (await SharedPreferences.getInstance()).getString(_profileNameKey) ?? '';
   Future<void> setProfileName(String value) async {
     await (await SharedPreferences.getInstance()).setString(_profileNameKey, value.trim());
+    _notifyChanged();
+  }
+
+  Future<bool> get profileVerifiedBadge async =>
+      (await SharedPreferences.getInstance()).getBool(_profileVerifiedBadgeKey) ?? true;
+
+  Future<void> setProfileVerifiedBadge(bool value) async {
+    await (await SharedPreferences.getInstance()).setBool(_profileVerifiedBadgeKey, value);
     _notifyChanged();
   }
 
@@ -75,11 +84,29 @@ class GeneralPreferences {
                     ),
                     const SizedBox(width: 9),
                     Flexible(
-                      child: Text(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          FutureBuilder<bool>(
+                            future: profileVerifiedBadge,
+                            builder: (context, badgeSnapshot) => badgeSnapshot.data == true
+                                ? Icon(
+                                    Icons.verified_rounded,
+                                    size: 17,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -148,7 +175,7 @@ class GeneralPreferences {
 
   Future<void> reset() async {
     final p = await SharedPreferences.getInstance();
-    for (final key in [_dateFormatKey,_weekStartKey,_numberFormatKey,_rememberWalletKey,_defaultDateKey,_deleteConfirmKey,_hideBalancesKey,_hapticsKey,_profileNameKey,_profilePhotoKey]) {
+    for (final key in [_dateFormatKey,_weekStartKey,_numberFormatKey,_rememberWalletKey,_defaultDateKey,_deleteConfirmKey,_hideBalancesKey,_hapticsKey,_profileNameKey,_profilePhotoKey,_profileVerifiedBadgeKey]) {
       await p.remove(key);
     }
     _notifyChanged();

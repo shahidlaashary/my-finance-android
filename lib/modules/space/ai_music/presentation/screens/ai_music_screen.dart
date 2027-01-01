@@ -64,7 +64,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   }
   int _duration = 30;
   double _weirdness = .32, _styleInfluence = .72;
-  bool _instrumental = false, _aiLyricsMode = true, _generatingLyrics = false, _loading = true, _saving = false, _importing = false, _generating = false, _preparingModel = false;
+  bool _instrumental = false, _aiLyricsMode = true, _generatingLyrics = false, _loading = false, _saving = false, _importing = false, _generating = false, _preparingModel = false;
   String _engineProgress = '';
   double? _engineProgressPercent;
   StreamSubscription<Map<String, dynamic>>? _engineProgressSubscription;

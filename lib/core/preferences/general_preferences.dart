@@ -99,10 +99,13 @@ class GeneralPreferences {
                           FutureBuilder<bool>(
                             future: profileVerifiedBadge,
                             builder: (context, badgeSnapshot) => badgeSnapshot.data == true
-                                ? Icon(
-                                    Icons.verified_rounded,
-                                    size: 17,
-                                    color: Theme.of(context).colorScheme.primary,
+                                ? Transform.translate(
+                                    offset: const Offset(0, 2),
+                                    child: Icon(
+                                      Icons.verified_rounded,
+                                      size: 17,
+                                      color: Theme.of(context).colorScheme.primary,
+                                    ),
                                   )
                                 : const SizedBox.shrink(),
                           ),

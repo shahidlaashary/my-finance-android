@@ -5,7 +5,7 @@ import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
-import 'package:my_finance/modules/parties/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 
 typedef CreateAssetSaleParty = Future<Map<String, dynamic>?> Function({

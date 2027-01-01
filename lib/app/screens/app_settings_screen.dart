@@ -18,6 +18,7 @@ import 'package:my_finance/features/settings/screens/font_manager_screen.dart';
 import 'package:my_finance/features/recycle_bin/screens/recycle_bin_screen.dart';
 import 'package:my_finance/features/notifications/screens/reminders_screen.dart';
 import 'package:my_finance/modules/finance/screens/whatsapp_message_settings_screen.dart';
+import 'package:my_finance/modules/finance/screens/finance_import_export_screen.dart';
 import 'package:my_finance/app/screens/about_hub_screen.dart';
 
 /// App appearance, security aur general settings tak rasai dene wali screen.
@@ -119,6 +120,12 @@ class AppSettingsScreen extends StatelessWidget {
             title: appText(context, 'Languages', 'زبانیں'),
             subtitle: appText(context, 'Choose your preferred language from the available options', 'دستیاب زبانوں میں سے اپنی پسند کی زبان منتخب کریں'),
             onTap: () => _openScreen(context, const LanguageSettingsScreen()),
+          ),
+          _SettingsInfoTile(
+            icon: Icons.import_export_rounded,
+            title: appText(context, 'Import & Export', 'درآمد اور برآمد'),
+            subtitle: appText(context, 'Import or export your My Finance data', 'My Finance کا ڈیٹا درآمد یا برآمد کریں'),
+            onTap: () => _openScreen(context, const FinanceImportExportScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.info_outline_rounded,

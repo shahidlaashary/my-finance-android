@@ -55,6 +55,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       index: _SpaceTabNavigatorObserver(_onTabNavigationChanged),
   };
   int _selectedTabIndex = 5;
+  // Mount Workspace tabs on first use instead of eagerly starting every
+  // module's database queries when the Workspace shell is first built.
+  // Keep mounted tabs in the IndexedStack so their navigation/form state
+  // survives switching between tabs.
+  final Set<int> _initializedTabIndexes = {5};
   static const List<int> _tabOrder = [1, 2, 3, 4, 5, 6];
   int? _catalogReturnTabIndex;
 
@@ -93,6 +98,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   void _selectTab(int index) {
     if (index == _selectedTabIndex || !_tabLabels.containsKey(index)) return;
     setState(() {
+      _initializedTabIndexes.add(index);
       _selectedTabIndex = index;
       if (index != 2) _catalogReturnTabIndex = null;
     });
@@ -348,7 +354,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       ),
       body: IndexedStack(
           index: _selectedTabIndex - 1,
-          children: _tabOrder.map(_buildTabNavigator).toList(),
+          children: _tabOrder
+              .map((index) => _initializedTabIndexes.contains(index)
+                  ? _buildTabNavigator(index)
+                  : const SizedBox.shrink())
+              .toList(),
         ),
       ),
       ),

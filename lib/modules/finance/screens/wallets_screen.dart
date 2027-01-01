@@ -101,7 +101,7 @@ class _WalletsPageState extends State<WalletsPage> {
   List<Map<String, dynamic>> wallets = [];
   Map<String, double> _walletTotalsByCurrency = {};
   String _baseCurrency = 'PKR';
-  bool loading = true;
+  bool loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool hideBalances = false;
@@ -149,7 +149,7 @@ class _WalletsPageState extends State<WalletsPage> {
     super.dispose();
   }
 
-  Future<void> loadWallets({bool showLoading = true}) async {
+  Future<void> loadWallets({bool showLoading = false}) async {
     if (!mounted) return;
     if (showLoading) setState(() => loading = true);
     try {
@@ -1525,7 +1525,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   List<Map<String, dynamic>> _hidden = [];
   List<Map<String, dynamic>> _archived = [];
   Set<int> _hiddenWalletIds = {};
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   String? _loadError;
@@ -1724,7 +1724,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     await WalletService.saveWalletIdSettings(key, ids);
   }
 
-  Future<void> _load({bool showLoading = true}) async {
+  Future<void> _load({bool showLoading = false}) async {
     if (!mounted) return;
     if (showLoading) setState(() { _loading = true; _loadError = null; });
     try {

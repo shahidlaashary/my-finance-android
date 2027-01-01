@@ -3442,14 +3442,12 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         width: double.infinity,
         alignment: Alignment.center,
         color: Colors.transparent,
-        child: _fontsLoaded
-            ? Text(
-                _typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _typedStyle(),
-              )
-            : const CircularProgressIndicator(),
+        child: Text(
+          _typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _fontsLoaded ? _typedStyle() : Theme.of(context).textTheme.titleMedium,
+        ),
       ),
     ),
     const SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -3490,14 +3488,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         height: 204,
         child: Center(
           child: _fontLoadError == null
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: BottomSheet.fieldVerticalGap),
-                    Text(appText(context, "Loading built-in fonts…", "Loading built-in fonts…")),
-                  ],
-                )
+              ? Text(appText(context, "Handwritten fonts will appear here when ready.", "Handwritten fonts will appear here when ready."), textAlign: TextAlign.center)
               : Text('Unable to load built-in fonts: $_fontLoadError', textAlign: TextAlign.center),
         ),
       )

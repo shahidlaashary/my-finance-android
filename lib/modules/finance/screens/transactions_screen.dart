@@ -48,7 +48,7 @@ class TransactionsScreen extends StatefulWidget {
 class _TransactionsScreenState extends State<TransactionsScreen> {
   List<Map<String, dynamic>> transactions = [];
   Map<String, dynamic>? walletInfo;
-  bool loading = true;
+  bool loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool hideBalances = false;
@@ -99,7 +99,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     super.dispose();
   }
 
-  Future<void> loadTransactions({bool showLoading = true}) async {
+  Future<void> loadTransactions({bool showLoading = false}) async {
     if (mounted && showLoading) setState(() => loading = true);
 
     try {

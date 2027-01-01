@@ -272,7 +272,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     await loadRecords(showLoading: false);
   }
 
-  Future<void> performLoadRecords({bool showLoading = true}) async {
+  Future<void> performLoadRecords({bool showLoading = false}) async {
     if (showLoading) updateView(() { loading = true; error = null; });
     try {
       final results = await Future.wait<Map<String, Object?>>([

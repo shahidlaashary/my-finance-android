@@ -686,7 +686,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _enableDescriptionOnForm = true;
   int _stampDescriptionDropdownRevision = 0;
   static const List<String> _stampAgentOptions = ['Self', 'Signatory'];
-  List<String> _reasonOptions = [];
+  List<String> _reasonOptions = List<String>.from(AgreementTemplateService.reasons);
   String _firstPartySign = '';
   String _secondPartySign = '';
   bool _isTerminated = false;

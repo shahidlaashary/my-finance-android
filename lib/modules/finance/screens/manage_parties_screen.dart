@@ -818,8 +818,15 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                                       maxLines: 1, overflow: TextOverflow.ellipsis,
                                                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                                                     const SizedBox(height: 4),
-                                                    Text('Currency: $currency',
-                                                      style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
+                                                    Wrap(
+                                                      spacing: 10,
+                                                      runSpacing: 4,
+                                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                                      children: [
+                                                                Text('Currency: $currency',
+                                                          style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
+                                                      ],
+                                                    ),
                                                   ],
                                                 ),
                                               ),
@@ -844,7 +851,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                               ),
                                             ],
                                           ),
-                                          if (phone.isNotEmpty || email.isNotEmpty || city.isNotEmpty || country.isNotEmpty) ...[
+                                          if (email.isNotEmpty || city.isNotEmpty || country.isNotEmpty) ...[
                                             const SizedBox(height: 11),
                                             Wrap(
                                               spacing: 13, runSpacing: 6,

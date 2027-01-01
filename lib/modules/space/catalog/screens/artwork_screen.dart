@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
@@ -46,12 +48,28 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
   String _exportFormat = 'PNG';
   List<File> _savedArtworks = [];
   bool _saving = false;
+  bool _generatingArtwork = false;
+  double _generationProgress = 0;
+  String _generationMessage = '';
+  StreamSubscription<dynamic>? _aiProgressSubscription;
+  static const MethodChannel _aiMusicMethods = MethodChannel('my_finance/ai_music');
+  static const EventChannel _aiMusicEvents = EventChannel('my_finance/ai_music_events');
 
   @override
   void initState() {
     super.initState();
     _loadOptions();
     _loadGallery();
+    _aiProgressSubscription = _aiMusicEvents.receiveBroadcastStream().listen((event) {
+      if (!mounted || event is! Map || !_generatingArtwork) return;
+      final stage = event['stage']?.toString() ?? '';
+      if (!stage.startsWith('image_') && stage != 'complete') return;
+      final percent = (event['percent'] as num?)?.toDouble() ?? 0;
+      setState(() {
+        _generationProgress = (percent / 100).clamp(0.0, 1.0);
+        _generationMessage = event['message']?.toString() ?? 'Generating artwork on this phone...';
+      });
+    }, onError: (_) {});
   }
 
   Future<void> _loadOptions() async {
@@ -283,6 +301,81 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
     });
   }
 
+  Future<void> _generateArtwork() async {
+    final userPrompt = _prompt.text.trim();
+    if (userPrompt.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Describe the artwork you want first.')),
+      );
+      return;
+    }
+    final prompt = [
+      userPrompt,
+      'Music cover artwork, square composition.',
+      'Art style: $_artStyle.',
+      'Mood: $_mood.',
+      'Color palette: $_colors.',
+      'Background: $_background.',
+      if (_effects != 'None') 'Visual effect: $_effects.',
+      'Create a polished, high-quality album cover image. Do not add text, letters, logos or watermarks.',
+    ].join(' ');
+    setState(() {
+      _generatingArtwork = true;
+      _generationProgress = 0;
+      _generationMessage = 'Checking phone memory and artwork model...';
+    });
+    try {
+      final response = await _aiMusicMethods.invokeMapMethod<String, dynamic>(
+        'generateArtwork',
+        {
+          'prompt': prompt,
+          if (_referenceImage != null) 'referenceImagePath': _referenceImage!.path,
+        },
+      );
+      final bytes = response?['pngBytes'];
+      if (bytes is! Uint8List || bytes.isEmpty) {
+        throw StateError('The on-device image model returned no image data.');
+      }
+      final directory = await _artworkDirectory();
+      final target = File(p.join(
+        directory.path,
+        'ai_artwork_${DateTime.now().microsecondsSinceEpoch}.png',
+      ));
+      await target.writeAsBytes(bytes, flush: true);
+      if (!mounted) return;
+      setState(() {
+        _artworkImage = XFile(target.path);
+        _source = 'upload';
+      });
+      await _loadGallery();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('AI artwork generated and saved in Artwork Gallery.')),
+        );
+      }
+    } on PlatformException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message ?? 'On-device artwork generation failed.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Artwork generation failed: $error')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _generatingArtwork = false;
+          _generationProgress = 0;
+          _generationMessage = '';
+        });
+      }
+    }
+  }
+
   Future<void> _pickImage({required bool reference}) async {
     final file = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 100);
     if (file == null || !mounted) return;
@@ -331,6 +424,7 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
 
   @override
   void dispose() {
+    _aiProgressSubscription?.cancel();
     _title.dispose();
     _artist.dispose();
     _additionalText.dispose();
@@ -395,15 +489,23 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
-                          onPressed: null,
+                          onPressed: _generatingArtwork ? null : _generateArtwork,
                           icon: const Icon(Icons.auto_awesome),
-                          label: const Text('Generate Artwork'),
+                          label: Text(_generatingArtwork ? 'Generating on this phone...' : 'Generate Artwork'),
                         ),
                       ),
-                      Text(
-                        'AI image-generation service is not connected yet.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                      ),
+                      if (_generatingArtwork) ...[
+                        LinearProgressIndicator(value: _generationProgress == 0 ? null : _generationProgress),
+                        const SizedBox(height: 6),
+                        Text(
+                          _generationMessage.isEmpty ? 'Generating artwork locally. This may take a while on this phone.' : _generationMessage,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ] else
+                        Text(
+                          'Free on-device generation. The first use downloads the image model into the shared AIModels folder.',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        ),
                     ],
                     if (_referenceImage != null) ...[
                       const SizedBox(height: 8),

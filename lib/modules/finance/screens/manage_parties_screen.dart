@@ -129,8 +129,6 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
   Widget _partyOverviewCard() {
     final activeParties = _parties.where((p) => (p['is_archived'] as num?)?.toInt() != 1).toList();
     final archivedCount = _parties.length - activeParties.length;
-    final individuals = activeParties.where((p) => (p['party_type']?.toString() ?? 'Individual').toLowerCase() != 'business').length;
-    final businesses = activeParties.length - individuals;
     return Container(
       margin: const EdgeInsets.only(top: 12, bottom: 4),
       padding: const EdgeInsets.all(14),
@@ -150,11 +148,11 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
-          Expanded(child: _overviewCount('Individuals', individuals, Icons.person_outline_rounded)),
-          const SizedBox(width: 8),
-          Expanded(child: _overviewCount('Businesses', businesses, Icons.business_outlined)),
+          Expanded(child: _overviewCount('Active Parties', activeParties.length, Icons.groups_outlined)),
           const SizedBox(width: 8),
           Expanded(child: _overviewCount('With Balance', _partiesWithBalance, Icons.account_balance_wallet_outlined)),
+          const SizedBox(width: 8),
+          Expanded(child: _overviewCount('No Balance', activeParties.length - _partiesWithBalance, Icons.account_balance_outlined)),
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
@@ -195,7 +193,6 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
     final notes = TextEditingController(text: party?['notes']?.toString() ?? '');
     final baseCurrency = await PartyService.getBaseCurrency();
     String currency = (party?['currency']?.toString() ?? baseCurrency).toUpperCase();
-    String partyType = party?['party_type']?.toString() ?? 'Individual';
     String profilePath = party?['profile_image_path']?.toString() ?? '';
     XFile? pickedPhoto;    XFile? selectedNoteImage;
     final List<PlatformFile> selectedNotePdfs = [];
@@ -287,30 +284,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                             ),
                           ]),
                         ])),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              flex: 4,
-                              child: BottomSheet.validatedDropdownFormField<String>(
-                                context: context,
-                                value: partyType == 'Business' ? 'Business' : 'Individual',
-                                isExpanded: true,
-                                decoration: inputDecoration('Party Type', Icons.category_outlined),
-                                items: [
-                                  DropdownMenuItem(value: 'Individual', child: Text(appText(context, 'Individual', 'انفرادی'), overflow: TextOverflow.ellipsis)),
-                                  DropdownMenuItem(value: 'Business', child: Text(appText(context, 'Business', 'کاروبار'), overflow: TextOverflow.ellipsis)),
-                                ],
-                                onChanged: (value) { if (value != null) setSheetState(() => partyType = value); },
-                              ),
-                            ),
-                            const SizedBox(width: BottomSheet.fieldHorizontalGap),
-                            Expanded(
-                              flex: 6,
-                              child: field(name, 'Party Name *', Icons.badge_outlined, validator: (v) => v == null || v.trim().isEmpty ? 'Party name is required' : null),
-                            ),
-                          ],
-                        ),
+                        field(name, 'Party Name *', Icons.badge_outlined, validator: (v) => v == null || v.trim().isEmpty ? 'Party name is required' : null),
                         const SizedBox(height: BottomSheet.fieldVerticalGap),
                         pair(field(phone, 'Phone Number', Icons.phone_outlined, type: TextInputType.phone), field(email, 'Email Address', Icons.email_outlined, type: TextInputType.emailAddress)),
                         const SizedBox(height: BottomSheet.fieldVerticalGap),
@@ -400,13 +374,13 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
         int partyId;
         if (party == null) {
           partyId = await PartyService.addParty(name: name.text, phone: phone.text, currency: currency,
-            email: email.text, partyType: partyType, country: country.text, city: city.text, address: address.text,            openingBalance: opening, cnic: cnic.text,
+            email: email.text, country: country.text, city: city.text, address: address.text,            openingBalance: opening, cnic: cnic.text,
             businessName: '', taxNumber: '',
             notes: notes.text, profileImagePath: storedPhoto);
         } else {
           partyId = (party['id'] as num).toInt();
           await PartyService.updateParty(id: partyId, name: name.text, phone: phone.text,
-            currency: currency, email: email.text, partyType: partyType, country: country.text,
+            currency: currency, email: email.text, country: country.text,
             city: city.text, postalCode: postalCode.text, openingBalance: opening, cnic: cnic.text,
             businessName: party['business_name']?.toString() ?? '',
             taxNumber: party['tax_number']?.toString() ?? '',
@@ -816,7 +790,6 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                               final city = (party['city'] ?? '').toString().trim();
                               final country = (party['country'] ?? '').toString().trim();
                               final currency = (party['currency']?.toString() ?? 'PKR').toUpperCase();
-                              final partyType = (party['party_type']?.toString() ?? 'Individual');
                               final business = (party['business_name'] ?? '').toString().trim();
                               final photo = party['profile_image_path']?.toString() ?? '';
                               final hasPhoto = photo.isNotEmpty && File(photo).existsSync();
@@ -867,7 +840,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                                                     const SizedBox(height: 4),
                                                     Row(children: [
-                                                      Flexible(child: Text(business.isNotEmpty ? business : partyType,
+                                                      Flexible(child: Text(business.isNotEmpty ? business : 'Party',
                                                         maxLines: 1, overflow: TextOverflow.ellipsis,
                                                         style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500))),
                                                       const SizedBox(width: 6),

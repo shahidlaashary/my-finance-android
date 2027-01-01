@@ -3,7 +3,7 @@ import 'package:my_finance/features/search/screens/global_search_screen.dart';
 import 'package:my_finance/app/screens/app_modules.dart';
 import 'package:my_finance/app/screens/app_settings_screen.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
-import 'package:my_finance/modules/parties/screens/manage_parties_screen.dart';
+import 'package:my_finance/modules/finance/screens/manage_parties_screen.dart';
 
 /// Har main section ke liye mushtarka navigation actions banata hai.
 List<Widget> buildSharedAppBarActions(BuildContext context) {

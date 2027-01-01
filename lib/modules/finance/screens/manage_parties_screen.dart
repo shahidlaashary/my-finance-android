@@ -788,7 +788,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                   borderRadius: BorderRadius.circular(12),
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(12),
-                                    onTap: () => _openLedger(party),
+                                    onTap: null,
                                     child: Padding(
                                       padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
                                       child: Column(
@@ -897,6 +897,18 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                             const SizedBox(height: 9),
                                             _partyMeta('Opening balance', currency + ' ' + _money(opening)),
                                           ],
+                                          const SizedBox(height: 10),
+                                          Row(
+                                            children: [
+                                              Icon(Icons.menu_book_outlined, size: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                              const SizedBox(width: 5),
+                                              Text('Tap to view ledger',
+                                                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+                                              const Spacer(),
+                                              Text('PARTY',
+                                                style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+                                            ],
+                                          ),
                                         ],
                                       ),
                                     ),

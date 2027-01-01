@@ -19,6 +19,7 @@ import 'package:my_finance/shared/widgets/attachment_section.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
 import 'package:my_finance/modules/finance/models/loans_model.dart';
 import 'package:my_finance/modules/finance/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/loans_service.dart';
 
 /// Parties ke contacts, details aur linked finance records manage karne ki screen.
 class ManageParties extends StatefulWidget {
@@ -472,76 +473,250 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
   Future<void> _sharePartyStatement(Map<String, dynamic> party) async {
     try {
       final partyId = (party['id'] as num).toInt();
-      final loans = await PartyService.getLoansForParty(partyId);
+      final loans = (await PartyService.getLoansForParty(partyId)).toList()
+        ..sort((a, b) => (DateTime.tryParse(a.lendingDate) ?? DateTime(1970))
+            .compareTo(DateTime.tryParse(b.lendingDate) ?? DateTime(1970)));
       if (!mounted) return;
 
-      final statementDate = DateFormat('dd MMM yyyy').format(DateTime.now());
       final partyName = party['name']?.toString().trim().isNotEmpty == true
           ? party['name'].toString().trim()
-          : 'Party';
-      final rows = loans.toList()
-        ..sort((a, b) => DateTime.tryParse(a.lendingDate)?.compareTo(
-              DateTime.tryParse(b.lendingDate) ?? DateTime(1970)) ?? 0);
-      final pdf = pw.Document();
+          : '—';
+      final statementDay = DateTime.now();
+      final statementDate = DateFormat('dd MMM yyyy').format(statementDay);
+      final cutoff = DateTime(statementDay.year, statementDay.month,
+          statementDay.day, 23, 59, 59, 999);
+      DateTime parseDate(dynamic value) =>
+          DateTime.tryParse(value?.toString() ?? '') ?? DateTime(1970);
+
       pw.Widget cell(String value, {bool header = false, bool right = false}) =>
           pw.Padding(
-            padding: const pw.EdgeInsets.symmetric(vertical: 7, horizontal: 5),
+            padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 5),
             child: pw.Align(
               alignment: right ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
               child: pw.Text(value, style: pw.TextStyle(
                 fontSize: header ? 8 : 9,
                 fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
+                color: header
+                    ? PdfColor.fromInt(0xFF526568)
+                    : PdfColor.fromInt(0xFF263638),
               )),
             ),
           );
+
+      final pdf = pw.Document();
+      final sections = <pw.Widget>[];
+      for (var index = 0; index < loans.length; index++) {
+        final loan = loans[index];
+        final loanId = loan.id;
+        if (loanId == null || loanId <= 0) continue;
+        final currency = loan.currency.trim().isNotEmpty
+            ? loan.currency.trim().toUpperCase()
+            : 'PKR';
+        final repayments = await LoansService.getRepayments(loanId);
+        final adjustments = await LoansService.getLoanAdjustments(loanId);
+        final adjustmentTotal = adjustments.fold<double>(0, (sum, item) {
+          final amount = (item['amount'] as num?)?.toDouble() ?? 0;
+          if (!amount.isFinite || amount < 0) {
+            throw StateError('Loan statement contains an invalid adjustment amount.');
+          }
+          return sum + amount;
+        });
+        final originalAmount = loan.amount - adjustmentTotal;
+        if (!loan.amount.isFinite || !loan.remainingAmount.isFinite ||
+            !originalAmount.isFinite || originalAmount <= 0) {
+          throw StateError('Loan statement amounts could not be reconciled.');
+        }
+
+        final loanDate = parseDate(loan.lendingDate);
+        final entries = <Map<String, dynamic>>[];
+        if (!loanDate.isAfter(cutoff)) {
+          entries.add({
+            'date': loanDate,
+            'description': loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken',
+            'amount': originalAmount,
+            'order': 0,
+          });
+        }
+        for (final repayment in repayments) {
+          final date = parseDate(repayment.repaymentDate);
+          final amount = repayment.amount;
+          if (!amount.isFinite || amount <= 0) {
+            throw StateError('Loan statement contains an invalid repayment amount.');
+          }
+          if (!date.isAfter(cutoff)) {
+            entries.add({
+              'date': date,
+              'description': loan.loanType == 'given'
+                  ? 'Receive Repayment'
+                  : 'Make Repayment',
+              'amount': -amount,
+              'order': repayment.id ?? 0,
+            });
+          }
+        }
+        for (final adjustment in adjustments) {
+          final date = parseDate(adjustment['action_date']);
+          final amount = (adjustment['amount'] as num?)?.toDouble() ?? 0;
+          if (!amount.isFinite || amount < 0) {
+            throw StateError('Loan statement contains an invalid adjustment amount.');
+          }
+          if (!date.isAfter(cutoff)) {
+            entries.add({
+              'date': date,
+              'description': adjustment['action_type']?.toString().toLowerCase() == 'interest'
+                  ? 'Interest'
+                  : 'Increase',
+              'amount': amount,
+              'order': adjustment['id'] as int? ?? 0,
+            });
+          }
+        }
+        entries.sort((a, b) {
+          final dateOrder = (a['date'] as DateTime).compareTo(b['date'] as DateTime);
+          return dateOrder != 0
+              ? dateOrder
+              : (a['order'] as int).compareTo(b['order'] as int);
+        });
+
+        var balance = 0.0;
+        final tableRows = <pw.TableRow>[
+          pw.TableRow(children: [
+            cell('DATE', header: true),
+            cell('DESCRIPTION', header: true),
+            cell('AMOUNT', header: true, right: true),
+          ]),
+        ];
+        for (final entry in entries) {
+          final amount = (entry['amount'] as num).toDouble();
+          balance += amount;
+          final sign = amount > 0 ? '+' : amount < 0 ? '−' : '';
+          tableRows.add(pw.TableRow(children: [
+            cell(DateFormat('dd MMM yyyy').format(entry['date'] as DateTime)),
+            cell(entry['description'].toString()),
+            cell('$sign$currency ${amount.abs().toStringAsFixed(2)}', right: true),
+          ]));
+        }
+        if (!balance.isFinite || balance < -0.005) {
+          throw StateError('Loan statement balance does not reconcile.');
+        }
+        final hasFutureActivity = loanDate.isAfter(cutoff) ||
+            repayments.any((item) => parseDate(item.repaymentDate).isAfter(cutoff)) ||
+            adjustments.any((item) => parseDate(item['action_date']).isAfter(cutoff));
+        if (!hasFutureActivity && (balance - loan.remainingAmount).abs() > 0.01) {
+          throw StateError('Loan statement total does not match the saved loan balance.');
+        }
+        if (balance < 0.005) balance = 0;
+        sections.addAll([
+          if (index > 0) pw.SizedBox(height: 22),
+          pw.Container(
+            padding: const pw.EdgeInsets.all(12),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+            ),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text('Loan ${index + 1} • ${loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken'}',
+                        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold,
+                          color: PdfColor.fromInt(0xFF263638))),
+                      pw.SizedBox(height: 5),
+                      pw.Text('Date: ${DateFormat('dd MMM yyyy').format(loanDate)}',
+                        style: pw.TextStyle(fontSize: 9, color: PdfColor.fromInt(0xFF526568))),
+                    ],
+                  ),
+                ),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    pw.Text('Opening Balance', style: pw.TextStyle(fontSize: 8,
+                      color: PdfColor.fromInt(0xFF526568))),
+                    pw.SizedBox(height: 4),
+                    pw.Text('$currency 0.00', style: pw.TextStyle(fontSize: 10,
+                      fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF174E46))),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          pw.SizedBox(height: 10),
+          pw.Table(
+            columnWidths: const {
+              0: pw.FlexColumnWidth(1.2),
+              1: pw.FlexColumnWidth(2.5),
+              2: pw.FlexColumnWidth(1.5),
+            },
+            border: pw.TableBorder(
+              top: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+              bottom: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+              horizontalInside: pw.BorderSide(color: PdfColor.fromInt(0xFFE2E8E8), width: 0.5),
+            ),
+            children: tableRows,
+          ),
+          pw.SizedBox(height: 12),
+          pw.Container(
+            padding: const pw.EdgeInsets.only(top: 9),
+            decoration: pw.BoxDecoration(
+              border: pw.Border(top: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.8))),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text('Remaining Balance', style: pw.TextStyle(fontSize: 10,
+                  fontWeight: pw.FontWeight.bold, color: PdfColor.fromInt(0xFF263638))),
+                pw.Text('$currency ${balance.toStringAsFixed(2)}',
+                  style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold,
+                    color: PdfColor.fromInt(0xFF174E46))),
+              ],
+            ),
+          ),
+        ]);
+      }
+
       pdf.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(34),
-        build: (_) => [
-          pw.Text('Party Statement', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 8),
-          pw.Text('Party: $partyName', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 4),
-          pw.Text('Statement Date: $statementDate', style: const pw.TextStyle(fontSize: 9)),
-          pw.SizedBox(height: 16),
-          if (rows.isEmpty)
-            pw.Text('No loan history is available for this party.', style: const pw.TextStyle(fontSize: 10))
-          else
-            pw.Table(
-              columnWidths: const {
-                0: pw.FlexColumnWidth(1.2),
-                1: pw.FlexColumnWidth(1.5),
-                2: pw.FlexColumnWidth(1.5),
-                3: pw.FlexColumnWidth(1.5),
-              },
-              border: pw.TableBorder(
-                top: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
-                bottom: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
-                horizontalInside: pw.BorderSide(color: PdfColor.fromInt(0xFFE2E8E8), width: 0.5),
-              ),
-              children: [
-                pw.TableRow(children: [
-                  cell('DATE', header: true),
-                  cell('TYPE', header: true),
-                  cell('TOTAL', header: true, right: true),
-                  cell('OUTSTANDING', header: true, right: true),
-                ]),
-                ...rows.map((loan) => pw.TableRow(children: [
-                  cell(DateFormat('dd MMM yyyy').format(DateTime.tryParse(loan.lendingDate) ?? DateTime(1970))),
-                  cell(loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken'),
-                  cell('${loan.currency.toUpperCase()} ${loan.amount.toStringAsFixed(2)}', right: true),
-                  cell('${loan.currency.toUpperCase()} ${loan.remainingAmount.toStringAsFixed(2)}', right: true),
-                ])),
-              ],
+        footer: (_) => pw.Container(
+          margin: const pw.EdgeInsets.only(top: 12),
+          padding: const pw.EdgeInsets.only(top: 6),
+          decoration: pw.BoxDecoration(
+            border: pw.Border(top: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7)),
+          ),
+          child: pw.Align(
+            alignment: pw.Alignment.center,
+            child: pw.Text(
+              'This is a system-generated party statement and does not require a signature.',
+              style: pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF718082)),
+              textAlign: pw.TextAlign.center,
             ),
-          pw.SizedBox(height: 14),
-          pw.Text('This is a system-generated party statement.', style: const pw.TextStyle(fontSize: 8)),
+          ),
+        ),
+        build: (_) => [
+          pw.Text('Party Statement', style: pw.TextStyle(
+            fontSize: 18, fontWeight: pw.FontWeight.bold,
+            color: PdfColor.fromInt(0xFF263638))),
+          pw.SizedBox(height: 8),
+          pw.Text('Name: $partyName', style: pw.TextStyle(
+            fontSize: 11, fontWeight: pw.FontWeight.bold,
+            color: PdfColor.fromInt(0xFF263638))),
+          pw.SizedBox(height: 5),
+          pw.Text('Statement Date: $statementDate',
+            style: pw.TextStyle(fontSize: 9, color: PdfColor.fromInt(0xFF526568))),
+          pw.SizedBox(height: 18),
+          if (sections.isEmpty)
+            pw.Text('No loan history is available for this party.',
+              style: const pw.TextStyle(fontSize: 10))
+          else
+            ...sections,
         ],
       ));
 
       await Printing.sharePdf(
         bytes: await pdf.save(),
-        filename: 'party_statement_${partyId}.pdf',
+        filename: 'party_statement_$partyId.pdf',
       );
     } catch (error) {
       if (!mounted) return;

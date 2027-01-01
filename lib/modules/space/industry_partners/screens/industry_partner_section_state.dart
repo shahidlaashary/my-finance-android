@@ -15,7 +15,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
 
 
   String activeTabName = 'Companies';
-  bool loading = true;
+  bool loading = false;
   String? error;
   bool selectionMode = false;
   bool overviewSearchOpen = false;
@@ -65,7 +65,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
     if (mounted) refreshRecords();
   }
 
-  Future<void> loadRecords({bool showLoading = true}) {
+  Future<void> loadRecords({bool showLoading = false}) {
     final activeLoad = _loadInProgress;
     if (activeLoad != null) return activeLoad;
     late final Future<void> nextLoad;

@@ -413,54 +413,36 @@ Witness: {{witness_name}}''';
   }
 
   Future<Map<String, Object?>?> getTemplateRecordForReason(String reason, {String language = 'English'}) async {
-    // Ensure built-in English reason rows exist before resolving their database IDs.
-    await getReasonTemplates(language: language);
-    final rows = await (await MySpaceService.instance.database).query(
-      'agreement_templates',
-      columns: ['id', 'title', 'body', 'language'],
-      where: 'title = ? COLLATE NOCASE AND language = ?',
-      whereArgs: [reason, language],
-      limit: 1,
-    );
-    return rows.isEmpty ? null : Map<String, Object?>.from(rows.first);
+    final rows = await getReasonTemplates(language: language);
+    for (final row in rows) {
+      if (row['title']?.toString().toLowerCase() == reason.toLowerCase()) {
+        return Map<String, Object?>.from(row);
+      }
+    }
+    return null;
+  }
+
+  String _fallbackTemplate(String reason, String language) {
+    if (reason == defaultTitle || reason == urduMusicRightsTitle) {
+      if (language == 'English') return builtInClauses;
+      if (language == 'Urdu') return builtInClausesUrdu;
+    }
+    return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
   }
 
   Future<String> getTemplateForReason(String reason, {String language = 'English'}) async {
-    final rows = await (await MySpaceService.instance.database).query(
-      'agreement_templates', columns: ['body'],
-      where: 'title = ? COLLATE NOCASE AND language = ?', whereArgs: [reason, language], limit: 1);
-    if (rows.isEmpty) {
-      if (reason == defaultTitle || reason == urduMusicRightsTitle) {
-        if (language == 'English') return builtInClauses;
-        if (language == 'Urdu') return builtInClausesUrdu;
-      }
-      return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
+    final record = await getTemplateRecordForReason(reason, language: language);
+    final body = record?['body']?.toString() ?? '';
+    if (body.trim().isNotEmpty) {
+      return AgreementTemplateDocumentService.toPlainText(body);
     }
-    final body = rows.first['body']?.toString() ?? '';
-    if (body.trim().isNotEmpty) return AgreementTemplateDocumentService.toPlainText(body);
-    if (language == 'English' && reason == defaultTitle) return builtInClauses;
-    return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
+    return _fallbackTemplate(reason, language);
   }
 
   Future<String> getRichTemplateForReason(String reason, {String language = 'English'}) async {
-    final rows = await (await MySpaceService.instance.database).query(
-      'agreement_templates',
-      columns: ['body'],
-      where: 'title = ? COLLATE NOCASE AND language = ?',
-      whereArgs: [reason, language],
-      limit: 1,
-    );
-    if (rows.isEmpty) {
-      if (reason == defaultTitle || reason == urduMusicRightsTitle) {
-        if (language == 'English') return builtInClauses;
-        if (language == 'Urdu') return builtInClausesUrdu;
-      }
-      return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
-    }
-    final body = rows.first['body']?.toString() ?? '';
-    if (body.trim().isNotEmpty) return body;
-    if (language == 'English' && reason == defaultTitle) return builtInClauses;
-    return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
+    final record = await getTemplateRecordForReason(reason, language: language);
+    final body = record?['body']?.toString() ?? '';
+    return body.trim().isNotEmpty ? body : _fallbackTemplate(reason, language);
   }
 
   Future<int> saveTemplate({int? id, required String title, required String body, String language = 'English'}) async {

@@ -25,7 +25,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   List<BudgetsModel> _budgets = [];
   List<Map<String, dynamic>> _categories = [];
   List<String> _currencies = ['PKR'];
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool _hideBalances = false;
@@ -82,7 +82,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData({bool showLoading = true}) async {
+  Future<void> _loadData({bool showLoading = false}) async {
     if (showLoading && mounted) setState(() => _loading = true);
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;

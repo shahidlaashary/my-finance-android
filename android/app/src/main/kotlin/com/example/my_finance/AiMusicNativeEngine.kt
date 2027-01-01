@@ -470,7 +470,6 @@ internal class AiMusicNativeEngine(
             model.engine,
             model.name,
             modelConfig = kotlinx.serialization.json.buildJsonObject {
-                put("prediction", "v")
                 put("device", "cpu")
                 put("threads", minOf(4, Runtime.getRuntime().availableProcessors()).coerceAtLeast(1))
             },

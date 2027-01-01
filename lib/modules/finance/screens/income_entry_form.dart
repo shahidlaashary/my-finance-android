@@ -100,22 +100,34 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     final previousDestinationWalletId = selectedDestinationWalletId;
     final previousWalletCurrency = selectedWallet?['currency']?.toString().toUpperCase();
     final previousDate = selectedDate;
-    final prefs = await SharedPreferences.getInstance();
-    final rememberWallet = await GeneralPreferences.instance.rememberWallet;
-    final defaultDate = await GeneralPreferences.instance.defaultDate;
-    final weekStart = await GeneralPreferences.instance.weekStart;
+    final values = await Future.wait<dynamic>([
+      SharedPreferences.getInstance(),
+      GeneralPreferences.instance.rememberWallet,
+      GeneralPreferences.instance.defaultDate,
+      GeneralPreferences.instance.weekStart,
+      WalletService.getWallets(),
+      isTransfer
+          ? Future.value(<Map<String, dynamic>>[])
+          : CategoryService.getActiveCategoryMaps('Income'),
+      CurrencyService.getExchangeRates(),
+      CurrencyService.getManualCurrencyPairs(),
+      CurrencyService.getBaseCurrency(),
+    ]);
+    final prefs = values[0] as SharedPreferences;
+    final rememberWallet = values[1] as bool;
+    final defaultDate = values[2] as String;
+    final weekStart = values[3] as String;
     final savedDate = prefs.getString('general_last_transaction_date');
-    final result = await WalletService.getWallets();
-    final categories = isTransfer
-        ? <Map<String, dynamic>>[]
-        : await CategoryService.getActiveCategoryMaps('Income');
-    final rates = await CurrencyService.getExchangeRates();
-    final pairs = await CurrencyService.getManualCurrencyPairs();
+    final result = values[4] as List<Map<String, dynamic>>;
+    final categories = values[5] as List<Map<String, dynamic>>;
+    final rates = values[6] as List<Map<String, dynamic>>;
+    final pairs = values[7] as List<Map<String, dynamic>>;
+    final baseCurrency = values[8] as String;
     final currencySet = <String>{
       ...result.map((w) => (w['currency'] ?? '').toString().toUpperCase()),
       ...rates.map((r) => (r['currency'] ?? '').toString().toUpperCase()),
       ...pairs.expand((p) => [p['from_currency'], p['to_currency']].map((v) => (v ?? '').toString().toUpperCase())),
-      await CurrencyService.getBaseCurrency(),
+      baseCurrency,
     }..addAll(CurrencyCatalog.supported)
       ..removeWhere((code) => code.isEmpty);
 

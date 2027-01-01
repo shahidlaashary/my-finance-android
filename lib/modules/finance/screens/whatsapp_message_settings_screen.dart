@@ -20,7 +20,7 @@ class _WhatsAppMessageSettingsScreenState
     extends State<WhatsAppMessageSettingsScreen> {
   final TextEditingController _bankNameController = TextEditingController();
   final TextEditingController _accountNumberController = TextEditingController();
-  bool _loading = true;
+  bool _loading = false;
   bool _saving = false;
   String _accountType = BankQrSetupService.bankAccount;
   String _paymentQrType = BankQrSetupService.raastP2pQr;

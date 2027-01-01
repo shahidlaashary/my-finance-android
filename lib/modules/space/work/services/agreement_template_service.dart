@@ -6,6 +6,9 @@ import 'package:my_finance/modules/space/work/services/agreement_template_docume
 class AgreementTemplateService {
   AgreementTemplateService._();
   static final instance = AgreementTemplateService._();
+  static final Map<String, Future<List<Map<String, Object?>>>> _reasonTemplatesCache = {};
+
+  void clearReasonTemplatesCache() => _reasonTemplatesCache.clear();
 
   static const defaultTitle = 'Music Rights Agreement';
   static const urduMusicRightsTitle = 'موسیقی کے حقوق کا معاہدہ';
@@ -304,7 +307,11 @@ Witness: {{witness_name}}''';
     return null;
   }
 
-  Future<List<Map<String, Object?>>> getReasonTemplates({String language = 'English'}) async {
+  Future<List<Map<String, Object?>>> getReasonTemplates({String language = 'English'}) {
+    return _reasonTemplatesCache.putIfAbsent(language, () => _loadReasonTemplates(language));
+  }
+
+  Future<List<Map<String, Object?>>> _loadReasonTemplates(String language) async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
     final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
@@ -464,6 +471,7 @@ Witness: {{witness_name}}''';
       throw const FormatException('Other is not an available Agreement Reason.');
     }
     if (cleanBody.isEmpty) throw const FormatException('Template content is required.');
+    clearReasonTemplatesCache();
     final db = await MySpaceService.instance.database;
     final duplicateWhere = id == null
         ? 'title = ? COLLATE NOCASE AND language = ?'
@@ -505,6 +513,7 @@ Witness: {{witness_name}}''';
   }
 
   Future<void> deleteTemplate(int id) async {
+    clearReasonTemplatesCache();
     final db = await MySpaceService.instance.database;
     final rows = await db.query('agreement_templates', columns: ['title', 'is_default', 'language'], where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) return;

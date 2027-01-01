@@ -13,7 +13,7 @@ class AboutHubScreen extends StatelessWidget {
     final sections=[
       _AboutEntry('App Details','Version, developer and application information',Icons.info_outline,()=>_open(context,const _AppDetailsPage())),
       _AboutEntry("What's New",'Latest changes and release notes',Icons.new_releases_outlined,()=>_open(context,const _WhatsNewPage())),
-      _AboutEntry('Quick Tour','A short guide to the main app features',Icons.explore_outlined,()=>_open(context,const _QuickTourPage())),
+      _AboutEntry('Features & How It Works','Explore app features and how each one works',Icons.auto_awesome_mosaic_outlined,()=>_open(context,const _FeaturesGuidePage())),
       _AboutEntry('Privacy Policy','How your information is stored and handled',Icons.privacy_tip_outlined,()=>_open(context,const _PrivacyPage())),
       _AboutEntry('Terms of Use','Important terms for using My Finance',Icons.gavel_outlined,()=>_open(context,const _TermsPage())),
       _AboutEntry('Storage Information','Local database and attachment storage details',Icons.storage_outlined,()=>_open(context,const _StoragePage())),
@@ -146,22 +146,59 @@ class _WhatsNewPage extends StatelessWidget{
     _BodyText('Note: Features shown in development builds may change before a public release.'),
   ]);
 }
-class _QuickTourPage extends StatefulWidget{const _QuickTourPage();@override State<_QuickTourPage> createState()=>_QuickTourPageState();}
-class _QuickTourPageState extends State<_QuickTourPage>{
-  final _controller=PageController();int _index=0;
-  final _steps=const [
-    (Icons.dashboard_outlined,'Dashboard','Get an overview of your finances, balances and recent activity.'),
-    (Icons.account_balance_wallet_outlined,'Wallets','Create wallets in different currencies and track their balances.'),
-    (Icons.swap_horiz_rounded,'Transactions','Record income, expenses and transfers, and review your transaction history.'),
-    (Icons.pie_chart_outline,'Budgets & Goals','Set spending limits and track progress towards savings targets.'),
-    (Icons.handshake,'Loans','Track money lent to others and money borrowed.'),
-    (Icons.inventory_2_outlined,'App Modules','Explore additional app modules and features.'),
-    (Icons.shield_outlined,'Keep your data safe','Review storage information and create backups regularly using the available backup tools.'),
-  ];
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Quick Tour", "Quick Tour"))),body:Column(children:[
-    Expanded(child:PageView.builder(controller:_controller,itemCount:_steps.length,onPageChanged:(v)=>setState(()=>_index=v),itemBuilder:(context,i){final s=_steps[i];return Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(s.$1,size:76,color:Theme.of(context).colorScheme.primary),const SizedBox(height:28),Text(appText(context, s.$2, s.$2),style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w800)),const SizedBox(height:14),Text(appText(context, s.$3, s.$3),textAlign:TextAlign.center,style:Theme.of(context).textTheme.bodyLarge)]));})),
-    Padding(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,8,AppPagePadding.defaultHorizontal,28),child:Row(children:[Text('${_index+1} / ${_steps.length}'),const Spacer(),TextButton(onPressed:_index==0?null:()=>_controller.previousPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, "Back", "Back"))),const SizedBox(width:8),FilledButton(onPressed:()=>_index==_steps.length-1?Navigator.pop(context):_controller.nextPage(duration:const Duration(milliseconds:220),curve:Curves.easeOut),child:Text(appText(context, _index==_steps.length-1?'Finish':'Next', _index==_steps.length-1?'Finish':'Next')))])),
-  ]));
+class _FeaturesGuidePage extends StatelessWidget {
+  const _FeaturesGuidePage();
+
+  @override
+  Widget build(BuildContext context) => const _InfoPage(
+    title: 'Features & How It Works',
+    icon: Icons.auto_awesome_mosaic_outlined,
+    children: [
+      _BodyText('My Finance brings your everyday money records together in one place. Use the sections below to understand what each feature does and how to work with it. Available options may depend on the modules enabled in App Modules.'),
+      _SectionTitle('1. Home Dashboard'),
+      _BodyText('The Home screen gives you a live overview based on the records saved in the app. Financial Snapshot shows your estimated net worth, assets, money receivable and money payable. The dashboard also summarizes this month’s income, expenses and net savings, highlights budget alerts, shows savings-goal progress and lists recent transactions. Tap a summary or View All action to open the related records. Foreign-currency wallet totals are shown separately and can be viewed in the selected base currency where exchange rates are available.'),
+      _SectionTitle('2. Wallets & Multiple Currencies'),
+      _BodyText('Create separate wallets for cash, bank accounts or other places where you keep money. Give each wallet a name, choose its currency and enter its opening balance. You can maintain wallets in different currencies at the same time. The Wallets overview separates the total in your base currency from other currency balances. A wallet can be excluded from the combined total when needed. Manage Wallets lets you edit, hide, archive or delete wallets; hidden and archived wallets are kept out of the active wallet list.'),
+      _SectionTitle('3. Income, Expenses & Transfers'),
+      _BodyText('Use the Add button to record Income, Expense or Transfer. Select the relevant wallet, enter the amount, category and date, and add a description, notes or supporting attachment when needed. Income increases the selected wallet balance; an expense decreases it. A transfer moves money between two wallets and records both sides of the movement, so it is not treated as income or an expense. Transaction history can be filtered and opened to view, edit or delete an entry. Deleting an entry reverses its effect on the wallet balance.'),
+      _SectionTitle('4. Transaction History & Balance Adjustment'),
+      _BodyText('The Transactions screen keeps your financial entries in one list. Use the available type and wallet filters to narrow the list, open an item for full details, or edit and delete it. If a wallet balance needs to be corrected, use Adjust Balance and enter the new balance or a positive/negative adjustment with a description and date. The app records the correction as an adjustment transaction so the change remains visible in your history.'),
+      _SectionTitle('5. Loans, Parties & Repayments'),
+      _BodyText('Record money you lend as Loan Given and money you borrow as Loan Taken. Link a loan to a party, keep its amount, dates, due date, description and notes, and follow its remaining balance and repayment progress. For money you lent, record Receive Repayment; for money you borrowed, record Make Repayment. Loan activity also supports Increase and Interest entries. Increase changes the loan principal, while Interest is tracked separately as accrued interest rather than being treated as a wallet cash movement. Wallet impact can be selected for supported loan actions. Open a party to review its loan ledger and related payment history.'),
+      _SectionTitle('6. Assets'),
+      _BodyText('Add assets such as property, vehicles or other valuable items and record their purchase information, value, date and payment details. Open an asset to review its details and related entries. You can update its valuation over time, record a sale, and track credit purchases or credit-sale recoveries with their payment progress. Asset totals contribute to the asset overview and the estimated net-worth picture. Sold assets can be shown separately from active assets.'),
+      _SectionTitle('7. Budgets'),
+      _BodyText('Create a budget, choose its limit, currency and period, and monitor spending against that limit. As expense transactions are recorded, the budget usage and remaining amount update. The Home dashboard can show alerts when an active budget is approaching its limit. Open Budgets to review progress and manage your budget records.'),
+      _SectionTitle('8. Savings Goals'),
+      _BodyText('Create a goal with a target amount and track how much you have saved toward it. Add Savings when you contribute money and use Withdraw when you take money back out. The goal screen shows the saved amount, target and completion percentage so you can follow progress. Active goal progress is also summarized on Home.'),
+      _SectionTitle('9. Statistics & Reports'),
+      _BodyText('Stats presents visual summaries of income, expenses and financial activity for the selected period. Choose a preset period or a custom date range to change the figures and charts. Reports & Analytics provides a broader financial summary, current wallet balances, monthly income and expense trends, category-wise expenses, wallet-wise summaries and transaction history. Filter reports by currency and period, then export a PDF financial report or share a wallet statement.'),
+      _SectionTitle('10. Categories'),
+      _BodyText('Manage the categories used to classify income and expenses. Keeping categories organized makes transaction lists, spending breakdowns and reports easier to understand. Choose the appropriate category when entering a transaction and update your category list as your needs change.'),
+      _SectionTitle('11. Recurring Transactions'),
+      _BodyText('Create a schedule for a repeating Income, Expense or Transfer. Set its title, wallet or source and destination wallets where relevant, optional category, amount, frequency and start date; an optional end date can limit the schedule. Supported repeat intervals include daily, weekly, monthly and yearly. Review scheduled dates, edit a schedule, pause it temporarily, resume it or delete it. A schedule is a planning record; check the transaction list for entries actually recorded.'),
+      _SectionTitle('12. Exchange Rates & Currency Converter'),
+      _BodyText('Use Exchange Rates to view and refresh available currency rates and convert an amount between currencies. The converter calculates the result using the displayed rate. You can also add or edit a manual currency pair when you need a rate of your own, and remove manual pairs that are no longer required. Rate availability and freshness depend on the rate source and your connection.'),
+      _SectionTitle('13. Search'),
+      _BodyText('Global Search helps you find saved records without opening each section separately. Search by a record name or relevant details, then open a matching result to view its information. Search results can include supported transactions, wallets, loans, parties, budgets, goals and assets.'),
+      _SectionTitle('14. Reminders & Notifications'),
+      _BodyText('Create a reminder by entering a title, optional notes and reminder type, then choose its date and time. Use reminders for bills, loan follow-ups or savings goals. Review your scheduled reminders in Notifications & Reminders and remove reminders that are no longer needed.'),
+      _SectionTitle('15. Attachments & Record Details'),
+      _BodyText('Where an attachment option is available, add a photo using the camera or gallery, or attach a PDF. Attachments help keep receipts and supporting documents alongside the relevant wallet, transaction, party or other record. Descriptions and notes provide additional context for future reference.'),
+      _SectionTitle('16. Backup & Restore'),
+      _BodyText('Create a full backup ZIP containing the app databases and managed files, then save it to a location you choose. Restore lets you select an existing backup ZIP and restore its data. The app also offers an automatic local backup option that keeps the seven newest backups on the device; a due backup is attempted when the app starts. Keep a separate copy of important backups in a safe location, because a backup stored only on the same device may be lost with that device.'),
+      _SectionTitle('17. App Lock & Security'),
+      _BodyText('Protect access to the app with a 4–8 digit PIN. When supported by your device, enable face or fingerprint unlock, with the PIN available as a backup. You can change your PIN and choose an automatic lock delay, including immediately, 30 seconds, one minute or five minutes. The PIN is stored as a salted hash in secure device storage.'),
+      _SectionTitle('18. Settings & App Modules'),
+      _BodyText('Use Settings to manage the app’s available preferences and personalization options. App Modules controls which supported modules appear in the app, allowing you to keep the navigation focused on the sections you use. Some optional modules and tools may be hidden until enabled.'),
+      _SectionTitle('19. Local Data & Storage'),
+      _BodyText('Financial records are stored locally in the app’s SQLite database, while attached photos and documents are stored in the app’s local files area. Storage Information shows the measured database and attachment sizes and their storage paths. The current documented setup is device-local; do not assume that records automatically synchronize to a cloud account. Create backups before changing devices or removing app data.'),
+      _SectionTitle('20. WhatsApp Sharing'),
+      _BodyText('For supported loan-related actions, you can prepare and share a WhatsApp message using the available manual message and template options. Review the message and send it yourself from WhatsApp. My Finance does not automatically send WhatsApp messages in the background.'),
+      _SectionTitle('Helpful Note'),
+      _BodyText('My Finance is a record-keeping and organization tool, not a bank or financial adviser. Review important entries, compare them with your actual statements and keep regular backups of your data.'),
+    ],
+  );
 }
 class _PrivacyPage extends StatelessWidget{
   const _PrivacyPage();

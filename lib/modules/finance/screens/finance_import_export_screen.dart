@@ -227,8 +227,9 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
               final parties=await db.query('parties',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[partyName],limit:1);
               if(parties.isEmpty||walletId<=0)throw Exception('Party or wallet missing');
               final loanRows=await db.query('loans',where:'party_id=? AND loan_type=? AND COALESCE(source_type,\'\')=\'\'',whereArgs:[parties.first['id'],expectedGiven?'given':'taken'],orderBy:'id DESC');
-              final loanRow=loanRows.where((x)=>(x['remaining_amount'] as num).toDouble()>=amount).firstOrNull;
-              if(loanRow==null)throw Exception('Open matching loan missing');
+              final matchingLoans=loanRows.where((x)=>(x['remaining_amount'] as num).toDouble()>=amount).toList();
+              if(matchingLoans.isEmpty)throw Exception('Open matching loan missing');
+              final loanRow=matchingLoans.first;
               if(walletCurrency!=(loanRow['currency']?.toString()??'PKR').toUpperCase())throw Exception('Repayment wallet currency mismatch');
               await LoansService.addRepayment(RepaymentModel(loanId:(loanRow['id'] as num).toInt(),amount:amount,walletId:walletId,repaymentDate:date.toIso8601String().split('T').first,notes:val(row,['memo','notes']),createdAt:DateTime.now().toIso8601String(),walletCurrency:walletCurrency,walletAmount:amount));count++;
             } else if(raw=='asset'||type=='Asset'){

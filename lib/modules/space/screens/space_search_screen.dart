@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -101,7 +102,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         final records = await widget.space.getAgreements();
         for (final record in records) {
           final searchable = [
-            record['title'], record['category'], record['party_one'], record['party_two'],
+            record['title'], record['reason'], record['party_one'], record['party_two'],
             record['status'], record['start_date'], record['end_date'],
             record['description'], record['notes'],
           ].whereType<Object>().join(' ');
@@ -146,8 +147,74 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
           );
           return;
         }
-        Navigator.pop(context);
-        await widget.onOpenAgreement(agreement);
+        String applicant = '';
+        final notes = agreement['notes']?.toString() ?? '';
+        final stampMatch = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(notes);
+        if (stampMatch != null) {
+          try {
+            final stampData = jsonDecode(utf8.decode(base64Decode(stampMatch.group(1)!)));
+            if (stampData is Map) applicant = stampData['applicant']?.toString().trim() ?? '';
+          } catch (_) {}
+        }
+        final agreementMode = agreement['template_title_snapshot']?.toString().trim().isNotEmpty == true
+            ? agreement['template_title_snapshot'].toString()
+            : (agreement['vendor_name']?.toString().trim().isNotEmpty == true ? 'E-Stamp' : 'General');
+        final firstParty = agreement['party_one']?.toString().trim() ?? '';
+        if (applicant.isEmpty && agreementMode == 'E-Stamp') applicant = firstParty;
+        final agreementDate = agreement['agreement_date']?.toString().trim() ?? '';
+        final fields = <(String, String)>[
+          ('Agreement ID', agreement['e_stamp_id']?.toString() ?? scanned.value),
+          ('Agreement Mode', agreementMode),
+          ('Reason', agreement['reason']?.toString().trim() ?? ''),
+          ('Applicant', applicant),
+          ('First Party', firstParty),
+          ('Second Party', agreement['party_two']?.toString().trim() ?? ''),
+          ('Agreement Date', agreementDate),
+          ('Status', agreement['status']?.toString().trim() ?? ''),
+        ];
+        await BottomSheet.show<void>(
+          title: appText(context, 'Agreement Information', 'معاہدے کی معلومات'),
+          context: context,
+          useRootNavigator: true,
+          isScrollControlled: true,
+          builder: (sheetContext) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppPagePadding.defaultHorizontal, 8,
+                AppPagePadding.defaultHorizontal, 20,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final field in fields)
+                    if (field.$2.trim().isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(field.$1, style: Theme.of(sheetContext).textTheme.labelMedium),
+                            const SizedBox(height: 3),
+                            Text(field.$2),
+                          ],
+                        ),
+                      ),
+                  const SizedBox(height: 4),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(sheetContext);
+                      Navigator.pop(context);
+                      widget.onOpenAgreement(agreement);
+                    },
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(appText(context, 'View Agreement / PDF', 'معاہدہ / PDF دیکھیں')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
         return;
       }
 
@@ -300,7 +367,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
     if (result.page != null) {
       final record = result.record!;
       final detail = [
-        record['category'], record['status'],
+        record['reason'], record['status'],
         record['party_one'],
         record['party_two'],
       ].whereType<Object>().where((v) => v.toString().trim().isNotEmpty).join(' • ');
@@ -327,7 +394,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                     for (final field in <String, String>{
-                      'Category': 'category', 'Status': 'status',
+                      'Reason': 'reason', 'Status': 'status',
                       'First Party': 'party_one', 'Second Party': 'party_two',
                       'Start Date': 'start_date', 'End Date': 'end_date',
                       'Description': 'description', 'Notes': 'notes',

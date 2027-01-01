@@ -6,6 +6,12 @@ import 'package:my_finance/core/database/database_manager.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/loans_service.dart';
+import 'package:my_finance/modules/finance/services/assets_service.dart';
+import 'package:my_finance/modules/finance/models/loans_model.dart';
+import 'package:my_finance/modules/finance/models/repayment_model.dart';
+import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:sqflite/sqflite.dart';
 
 class ImportFromOtherAppsScreen extends StatefulWidget {
@@ -176,35 +182,284 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
   Future<void> importFile() async {
     setState(() => busy = true);
     var imported = 0, skipped = 0;
+    final importedLoanIds = <int, int>{};
     try {
       final rows = selectedRows.isNotEmpty ? selectedRows : await readFile();
       if (rows.isEmpty) return;
       final headers = rows.first.map(norm).toList();
       final db = DatabaseManager.instance.database;
+
+      Future<int> getPartyId(String name, String currency, List<String> row) async {
+        final cleanName = name.trim();
+        if (cleanName.isEmpty) throw Exception('Party name is missing');
+        final found = await db.query('parties', columns: ['id', 'currency'],
+          where: 'LOWER(TRIM(name))=LOWER(?)', whereArgs: [cleanName], limit: 1);
+        if (found.isNotEmpty) {
+          if ((found.first['currency']?.toString() ?? 'PKR').toUpperCase() != currency.toUpperCase()) {
+            throw Exception('Party currency mismatch: $cleanName');
+          }
+          return (found.first['id'] as num).toInt();
+        }
+        return PartyService.addParty(
+          name: cleanName,
+          phone: value(headers, row, ['phone', 'mobile', 'contact']),
+          currency: currency,
+          notes: value(headers, row, ['notes', 'memo', 'description']),
+          email: value(headers, row, ['email']),
+          city: value(headers, row, ['city']),
+          address: value(headers, row, ['address']),
+        );
+      }
+
       for (final row in rows.skip(1)) {
         try {
-          final rawType = value(headers, row, ['type', 'transaction type', 'income/expense', 'income expense', 'transactiontype']).toLowerCase();
+          final recordType = value(headers, row, ['_record_type', 'record type', 'record_type']).toLowerCase();
+          final rawType = value(headers, row, ['type', 'transaction type', 'income/expense', 'income expense', 'transactiontype', 'record type']).toLowerCase();
+          final currencyRaw = value(headers, row, ['currency', 'currency code', 'currency name', 'ccy']);
+          final currency = currencyRaw.isEmpty ? 'PKR' : currencyRaw.toUpperCase();
+          final name = value(headers, row, ['name', 'wallet', 'account', 'account name', 'party', 'party name']);
+
+          // Master data is imported first and matched by natural name.
+          if (recordType == 'wallets' || rawType == 'wallet' || rawType == 'account') {
+            final walletName = value(headers, row, ['name', 'wallet', 'account', 'account name']);
+            if (walletName.isEmpty) { skipped++; continue; }
+            final exists = await db.query('wallets', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [walletName], limit: 1);
+            if (exists.isNotEmpty) { skipped++; continue; }
+            final opening = parseAmount(value(headers, row, ['opening_balance', 'opening balance', 'balance'])) ?? 0;
+            await db.insert('wallets', {
+              'name': walletName,
+              'type': value(headers, row, ['wallet type', 'account type', 'type']).isEmpty ? 'Cash' : value(headers, row, ['wallet type', 'account type', 'type']),
+              'currency': currency,
+              'balance': opening,
+              'opening_balance': opening,
+              'notes': value(headers, row, ['notes', 'memo', 'description']),
+              'icon_code': Icons.account_balance_wallet_outlined.codePoint,
+              'created_at': DateTime.now().toIso8601String(),
+            });
+            imported++;
+            continue;
+          }
+          if (recordType == 'parties' || rawType == 'party' || rawType == 'contact') {
+            final partyName = value(headers, row, ['name', 'party', 'party name', 'contact']);
+            if (partyName.isEmpty) { skipped++; continue; }
+            final exists = await db.query('parties', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [partyName], limit: 1);
+            if (exists.isNotEmpty) { skipped++; continue; }
+            await PartyService.addParty(
+              name: partyName,
+              phone: value(headers, row, ['phone', 'mobile']),
+              currency: currency,
+              notes: value(headers, row, ['notes', 'memo']),
+              email: value(headers, row, ['email']),
+              city: value(headers, row, ['city']),
+              address: value(headers, row, ['address']),
+              openingBalance: parseAmount(value(headers, row, ['opening balance', 'opening_balance'])) ?? 0,
+            );
+            imported++;
+            continue;
+          }
+          if (recordType == 'categories' || rawType == 'category') {
+            final category = value(headers, row, ['name', 'category', 'category name']);
+            final categoryType = value(headers, row, ['category type', 'transaction type', 'type']).toLowerCase();
+            final label = categoryType.contains('income') ? 'Income' : 'Expense';
+            if (category.isEmpty) { skipped++; continue; }
+            final items = await CategoryService.getCategoryMaps(label);
+            if (!items.any((x) => x['name'].toString().toLowerCase() == category.toLowerCase())) {
+              items.add({'name': category, 'icon': Icons.category_outlined.codePoint});
+              await CategoryService.saveCategoryMaps(label, items);
+              imported++;
+            } else { skipped++; }
+            continue;
+          }
+
+          final date = parseDate(value(headers, row, ['date', 'transaction date', 'entry date', 'time', 'datetime', 'lending date', 'repayment date', 'purchase date']));
+          final amountText = value(headers, row, ['amount', 'value', 'transaction amount', 'sum', 'purchase price', 'total']);
+          final incomeText = value(headers, row, ['income', 'credit amount', 'money in']);
+          final expenseText = value(headers, row, ['expense', 'debit amount', 'money out']);
+          final rawAmount = amountText.isNotEmpty ? amountText : (rawType.contains('income') ? incomeText : expenseText);
+          final parsedAmount = parseAmount(rawAmount);
+          final amount = parsedAmount?.abs();
+          final note = value(headers, row, ['memo', 'notes', 'note', 'description', 'remark', 'comment', 'details']);
           var type = '';
           if (['income', 'credit', 'deposit', 'earning', 'received', 'money in', 'cash in'].contains(rawType)) type = 'Income';
           if (['expense', 'debit', 'withdrawal', 'spending', 'paid', 'money out', 'cash out'].contains(rawType)) type = 'Expense';
           if (['transfer', 'fund transfer', 'internal transfer'].contains(rawType)) type = 'Transfer';
-          final incomeText = value(headers, row, ['income', 'credit amount', 'money in']);
-          final expenseText = value(headers, row, ['expense', 'debit amount', 'money out']);
           if (type.isEmpty) {
-            final income = incomeText.isNotEmpty && (parseAmount(incomeText) ?? 0) != 0;
-            final expense = expenseText.isNotEmpty && (parseAmount(expenseText) ?? 0) != 0;
-            if (income && !expense) type = 'Income';
-            if (expense && !income) type = 'Expense';
+            final hasIncome = incomeText.isNotEmpty && (parseAmount(incomeText) ?? 0) != 0;
+            final hasExpense = expenseText.isNotEmpty && (parseAmount(expenseText) ?? 0) != 0;
+            if (hasIncome && !hasExpense) type = 'Income';
+            if (hasExpense && !hasIncome) type = 'Expense';
           }
-          final date = parseDate(value(headers, row, ['date', 'transaction date', 'entry date', 'time', 'datetime']));
-          final amountText = value(headers, row, ['amount', 'value', 'transaction amount', 'sum']);
-          final rawAmount = amountText.isNotEmpty ? amountText : (type == 'Income' ? incomeText : expenseText);
-          final parsedAmount = parseAmount(rawAmount);
           if (type.isEmpty && parsedAmount != null && parsedAmount < 0) type = 'Expense';
-          final amount = parsedAmount?.abs();
+
+          final loanRaw = rawType.replaceAll('_', ' ').trim();
+          final isLoanGiven = recordType == 'loans' && value(headers, row, ['loan_type']).toLowerCase() == 'given' ||
+              ['loan given', 'given', 'lend', 'lent', 'money lent'].contains(loanRaw);
+          final isLoanTaken = recordType == 'loans' && value(headers, row, ['loan_type']).toLowerCase() == 'taken' ||
+              ['loan taken', 'taken', 'borrow', 'borrowed', 'money borrowed'].contains(loanRaw);
+          final isRepaymentReceived = recordType == 'loan_repayments' ||
+              ['loan repayment received', 'repayment received', 'receive repayment', 'received repayment', 'loan received'].contains(loanRaw);
+          final isRepaymentMade = ['loan repayment made', 'repayment made', 'make repayment', 'paid repayment', 'loan paid'].contains(loanRaw);
+          final isIncrease = recordType == 'loan_adjustments' ||
+              ['loan increase', 'increase', 'interest', 'loan interest'].contains(loanRaw);
+          final isAsset = recordType == 'assets' || loanRaw == 'asset' || loanRaw == 'fixed asset';
+
+          if (isLoanGiven || isLoanTaken) {
+            if (date == null || amount == null || amount <= 0) { skipped++; continue; }
+            final loanType = isLoanTaken ? 'taken' : 'given';
+            final partyName = value(headers, row, ['party', 'party name', 'contact', 'person']);
+            final partyCurrency = currencyRaw.isEmpty ? (await db.query('parties', columns: ['currency'], where: 'LOWER(name)=LOWER(?)', whereArgs: [partyName], limit: 1)).firstOrNull?['currency']?.toString() ?? currency : currency;
+            final partyId = await getPartyId(partyName, partyCurrency, row);
+            final walletName = value(headers, row, ['wallet', 'account', 'wallet name']);
+            final walletId = walletName.isEmpty ? 0 : await getWallet(db, walletName, currency);
+            final newId = await LoansService.addLoan(LoansModel(
+              partyId: partyId,
+              loanType: loanType,
+              amount: amount,
+              remainingAmount: parseAmount(value(headers, row, ['remaining amount', 'remaining_amount', 'outstanding']))?.clamp(0, amount).toDouble() ?? amount,
+              walletId: walletId,
+              currency: partyCurrency,
+              lendingDate: date.toIso8601String().split('T').first,
+              dueDate: parseDate(value(headers, row, ['due date', 'due_date']))?.toIso8601String().split('T').first,
+              description: value(headers, row, ['description', 'title']),
+              notes: note,
+              createdAt: DateTime.now().toIso8601String(),
+            ));
+            final oldId = int.tryParse(value(headers, row, ['id', 'loan id', 'loan_id']));
+            if (oldId != null) importedLoanIds[oldId] = newId;
+            imported++;
+            continue;
+          }
+
+          if (isRepaymentReceived || isRepaymentMade) {
+            if (date == null || amount == null || amount <= 0) { skipped++; continue; }
+            final partyName = value(headers, row, ['party', 'party name', 'contact']);
+            final partyRows = await db.query('parties', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [partyName], limit: 1);
+            if (partyRows.isEmpty) throw Exception('Create or import the party before its repayments.');
+            final oldLoanId = int.tryParse(value(headers, row, ['loan_id', 'loan id']));
+            final mappedId = oldLoanId == null ? null : importedLoanIds[oldLoanId];
+            final expectedType = isRepaymentReceived ? 'given' : 'taken';
+            final loans = mappedId != null
+                ? await db.query('loans', where: 'id=?', whereArgs: [mappedId], limit: 1)
+                : await db.query('loans', where: "party_id=? AND loan_type=? AND COALESCE(source_type, '')=''", whereArgs: [partyRows.first['id'], expectedType], orderBy: 'id DESC');
+            final eligible = loans.where((loan) => ((loan['remaining_amount'] as num?)?.toDouble() ?? 0) >= amount).toList();
+            if (eligible.isEmpty) throw Exception('No open matching loan found for repayment.');
+            final walletName = value(headers, row, ['wallet', 'account', 'wallet name']);
+            if (walletName.isEmpty) throw Exception('Repayment wallet is required.');
+            final walletId = await getWallet(db, walletName, currency);
+            final walletRows = await db.query('wallets', columns: ['currency'], where: 'id=?', whereArgs: [walletId], limit: 1);
+            final walletCurrency = walletRows.first['currency']?.toString().toUpperCase() ?? currency;
+            final walletAmount = parseAmount(value(headers, row, ['wallet amount', 'wallet_amount'])) ?? amount;
+            await LoansService.addRepayment(RepaymentModel(
+              loanId: (eligible.first['id'] as num).toInt(),
+              amount: amount,
+              walletId: walletId,
+              repaymentDate: date.toIso8601String().split('T').first,
+              notes: note,
+              createdAt: DateTime.now().toIso8601String(),
+              walletCurrency: walletCurrency,
+              walletAmount: walletAmount,
+              exchangeRate: parseAmount(value(headers, row, ['exchange rate', 'exchange_rate'])) ?? 1,
+              isManualRate: value(headers, row, ['is manual rate', 'is_manual_rate']) == '1',
+              rateSource: value(headers, row, ['rate source', 'rate_source']).isEmpty ? 'Imported' : value(headers, row, ['rate source', 'rate_source']),
+              baseCurrencyAtTime: value(headers, row, ['base currency at time', 'base_currency_at_time']).isEmpty ? 'PKR' : value(headers, row, ['base currency at time', 'base_currency_at_time']),
+              baseExchangeRate: parseAmount(value(headers, row, ['base exchange rate', 'base_exchange_rate'])),
+              baseConvertedAmount: parseAmount(value(headers, row, ['base converted amount', 'base_converted_amount'])),
+              baseRateSource: value(headers, row, ['base rate source', 'base_rate_source']).isEmpty ? 'Imported' : value(headers, row, ['base rate source', 'base_rate_source']),
+            ));
+            imported++;
+            continue;
+          }
+
+          if (isIncrease) {
+            if (date == null || amount == null || amount <= 0) { skipped++; continue; }
+            final partyName = value(headers, row, ['party', 'party name', 'contact']);
+            final partyRows = await db.query('parties', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [partyName], limit: 1);
+            if (partyRows.isEmpty) throw Exception('Party is required for a loan adjustment.');
+            final oldLoanId = int.tryParse(value(headers, row, ['loan_id', 'loan id']));
+            final mappedId = oldLoanId == null ? null : importedLoanIds[oldLoanId];
+            final loanType = value(headers, row, ['loan type', 'loan_type']).toLowerCase().contains('taken') ? 'taken' : 'given';
+            final loans = mappedId != null
+                ? await db.query('loans', where: 'id=?', whereArgs: [mappedId], limit: 1)
+                : await db.query('loans', where: "party_id=? AND loan_type=? AND COALESCE(source_type, '')=''", whereArgs: [partyRows.first['id'], loanType], orderBy: 'id DESC', limit: 1);
+            if (loans.isEmpty) throw Exception('Related loan not found.');
+            final action = loanRaw.contains('interest') || value(headers, row, ['action type', 'action_type']).toLowerCase() == 'interest' ? 'interest' : 'increase';
+            final walletName = value(headers, row, ['wallet', 'account', 'wallet name']);
+            final walletId = action == 'interest' || walletName.isEmpty ? 0 : await getWallet(db, walletName, currency);
+            await LoansService.addLoanAdjustment(
+              loanId: (loans.first['id'] as num).toInt(),
+              actionType: action,
+              amount: amount,
+              walletId: walletId,
+              actionDate: date.toIso8601String().split('T').first,
+              notes: note,
+            );
+            imported++;
+            continue;
+          }
+
+          if (isAsset) {
+            if (date == null || amount == null || amount <= 0) { skipped++; continue; }
+            final paymentType = value(headers, row, ['payment type', 'payment_type']).toLowerCase() == 'loan' ? 'Loan' : 'Wallet';
+            final assetCurrency = currency;
+            int assetWalletId = 0;
+            int? assetPartyId;
+            if (paymentType == 'Loan') {
+              assetPartyId = await getPartyId(value(headers, row, ['party', 'party name', 'seller']), assetCurrency, row);
+            } else {
+              final walletName = value(headers, row, ['wallet', 'account', 'wallet name']);
+              if (walletName.isEmpty) throw Exception('Asset wallet is required.');
+              assetWalletId = await getWallet(db, walletName, assetCurrency);
+            }
+            final assetName = value(headers, row, ['name', 'asset', 'asset name', 'item']);
+            final assetService = AssetsService();
+            final assetId = await assetService.addAssetWithAttachments(AssetsModel(
+              name: assetName,
+              AssetType: value(headers, row, ['asset type', 'asset_type', 'category']).isEmpty ? 'Other' : value(headers, row, ['asset type', 'asset_type', 'category']),
+              purchasePrice: amount,
+              currentValue: parseAmount(value(headers, row, ['current value', 'current_value', 'valuation'])) ?? amount,
+              purchaseDate: date,
+              walletId: assetWalletId,
+              paymentType: paymentType,
+              partyId: assetPartyId,
+              currency: assetCurrency,
+              description: value(headers, row, ['description']),
+              notes: note,
+              includeInConsolidatedBalance: ['1', 'true', 'yes'].contains(value(headers, row, ['include in consolidated balance', 'include_in_consolidated_balance']).toLowerCase()),
+              createdAt: DateTime.now(),
+            ), const []);
+            final sold = ['1', 'true', 'yes'].contains(value(headers, row, ['is sold', 'is_sold']).toLowerCase());
+            if (sold) {
+              final salePrice = parseAmount(value(headers, row, ['sale price', 'sale_price']));
+              final saleDate = parseDate(value(headers, row, ['sale date', 'sale_date']));
+              if (salePrice == null || saleDate == null) throw Exception('Sold asset requires sale price and date.');
+              final saleLoan = value(headers, row, ['sale payment type', 'sale_payment_type']).toLowerCase() == 'loan';
+              int saleWalletId = 0;
+              int? buyerPartyId;
+              if (saleLoan) {
+                buyerPartyId = await getPartyId(value(headers, row, ['sale party', 'sale_party', 'buyer']), assetCurrency, row);
+              } else {
+                final saleWalletName = value(headers, row, ['sale wallet', 'sale_wallet']);
+                if (saleWalletName.isEmpty) throw Exception('Sale wallet is required.');
+                saleWalletId = await getWallet(db, saleWalletName, assetCurrency);
+              }
+              await assetService.sellAsset(
+                assetId: assetId,
+                salePrice: salePrice,
+                saleDate: saleDate,
+                saleWalletId: saleWalletId,
+                paymentType: saleLoan ? 'Loan' : 'Wallet',
+                partyId: buyerPartyId,
+                walletAmount: parseAmount(value(headers, row, ['sale wallet amount', 'sale_wallet_amount'])),
+                walletCurrency: value(headers, row, ['sale wallet currency', 'sale_wallet_currency']).isEmpty ? assetCurrency : value(headers, row, ['sale wallet currency', 'sale_wallet_currency']),
+                exchangeRate: parseAmount(value(headers, row, ['sale exchange rate', 'sale_exchange_rate'])) ?? 1,
+                isManualRate: value(headers, row, ['sale is manual rate', 'sale_is_manual_rate']) == '1',
+              );
+            }
+            imported++;
+            continue;
+          }
+
           if (type.isEmpty || date == null || amount == null || amount <= 0) { skipped++; continue; }
-          final currencyRaw = value(headers, row, ['currency', 'currency code', 'currency name', 'ccy']);
-          final currency = currencyRaw.isEmpty ? 'PKR' : currencyRaw.toUpperCase();
           final walletName = value(headers, row, ['wallet', 'account', 'account name', 'wallet name', 'account title', 'payment account']);
           final walletId = await getWallet(db, walletName, currency);
           int? destinationId;
@@ -214,12 +469,10 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
             destinationId = await getWallet(db, destName, currency);
           }
           final category = value(headers, row, ['category', 'subcategory', 'category name', 'expense category', 'income category']);
-          final note = value(headers, row, ['memo', 'notes', 'note', 'description', 'remark', 'comment', 'details']);
-          final dateText = date.toIso8601String().split('T').first;
           final duplicate = await db.query('transactions',
             columns: ['id'],
-            where: 'type = ? AND amount = ? AND wallet_id = ? AND date LIKE ? AND COALESCE(note, \'\') = ?',
-            whereArgs: [type, amount, walletId, dateText + '%', note], limit: 1);
+            where: 'type = ? AND amount = ? AND wallet_id = ? AND date LIKE ? AND COALESCE(note, '') = ?',
+            whereArgs: [type, amount, walletId, date.toIso8601String().split('T').first + '%', note], limit: 1);
           if (duplicate.isNotEmpty) { skipped++; continue; }
           if (category.isNotEmpty && type != 'Transfer') {
             final list = await CategoryService.getCategoryMaps(type);
@@ -237,7 +490,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
           imported++;
         } catch (_) { skipped++; }
       }
-      message('Imported ' + imported.toString() + ' record(s); ' + skipped.toString() + ' skipped. Wallets and categories were matched or created automatically.');
+      message('Imported $imported record(s); $skipped skipped. Transactions, wallets, parties, categories, loans, repayments and assets were mapped to their My Finance sections where the source file contained the required details.');
     } catch (e) { message('Import failed: ' + e.toString()); }
     finally { if (mounted) setState(() => busy = false); }
   }
@@ -280,7 +533,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
           const SizedBox(height: 12),
           SizedBox(height: 48, child: FilledButton.icon(onPressed: busy ? null : importFile, icon: const Icon(Icons.move_to_inbox_outlined), label: const Text('Import and Organize Records'))),
           const SizedBox(height: 10),
-          Text('Supported currently: Income, Expense and Transfer. Wallets and categories are matched or created automatically. Loan, asset and report formats need their own app-specific mapping and will not be imported as transactions.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+          Text('Supported: Income, Expense, Transfer, Wallets, Parties, Categories, Loans Given/Taken, Repayments, Loan Increase/Interest and Assets. Source columns are detected automatically; linked records require matching party, wallet and loan details. Unsupported or incomplete rows are skipped.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
         ],
       ),
     );

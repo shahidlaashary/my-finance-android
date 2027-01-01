@@ -904,7 +904,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                                     minimumSize: Size.zero,
                                                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                                   ),
-                                                  child: const Text('History', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+                                                  child: const Text('Ledger', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
                                                 ),
                                               ],
                                             ),

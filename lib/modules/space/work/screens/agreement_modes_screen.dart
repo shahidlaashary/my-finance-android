@@ -100,8 +100,19 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
   }
 
   Future<void> _load() async {
-    _config = await _service.getMode(widget.format);
-    _config.addAll(await _service.getScannedPdfEffect());
+    final loadTasks = <Future<Object?>>[
+      _service.getMode(widget.format),
+      _service.getScannedPdfEffect(),
+      if (widget.format == 'E-Stamp')
+        MySpaceService.instance.getEStampVendorCities(),
+    ];
+    final loaded = await Future.wait(loadTasks);
+    _config = Map<String, Object?>.from(loaded[0] as Map);
+    _config.addAll(Map<String, Object?>.from(loaded[1] as Map));
+    if (widget.format == 'E-Stamp') {
+      _eStampVendors =
+          List<Map<String, Object?>>.from(loaded[2] as List);
+    }
     _pageNumberLabelController.text =
         _config['pageNumberLabel']?.toString().trim().isNotEmpty == true
             ? _config['pageNumberLabel'].toString()
@@ -118,7 +129,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             : savedLabel;
     if (widget.format == 'E-Stamp') {
       _config['descriptionRequired'] ??= false;
-      _eStampVendors = await MySpaceService.instance.getEStampVendorCities();
       final savedDefaults = _vendorStampDefaults;
       _selectedVendorId = _eStampVendors
           .map((vendor) => vendor['id'] as int)
@@ -1565,7 +1575,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       future: _loading,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return Center(child: CircularProgressIndicator());
+          return Center(child: Text(appText(context, 'Preparing format…', 'Preparing format…')));
         }
         if (snapshot.hasError) return Center(child: Text(appText(context, "Unable to load format: ", "Unable to load format: ") + snapshot.error.toString()));
         final fields = _fields;
@@ -1719,7 +1729,7 @@ class _AgreementScannedPreviewScreenState
       future: _scannedPdfFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: Text(appText(context, 'Preparing PDF preview…', 'Preparing PDF preview…')));
         }
         if (snapshot.hasError || !snapshot.hasData) {
           return Center(
@@ -1747,18 +1757,33 @@ class _AgreementScannedPreviewScreenState
   );
 }
 
-class AgreementModePreviewScreen extends StatelessWidget {
+class AgreementModePreviewScreen extends StatefulWidget {
   const AgreementModePreviewScreen({super.key, required this.format});
   final String format;
 
   @override
+  State<AgreementModePreviewScreen> createState() =>
+      _AgreementModePreviewScreenState();
+}
+
+class _AgreementModePreviewScreenState
+    extends State<AgreementModePreviewScreen> {
+  late final Future<Map<String, Object?>> _sample;
+
+  @override
+  void initState() {
+    super.initState();
+    _sample = AgreementModeService.instance.sampleAgreement(widget.format);
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: Text(format + ' Preview')),
+    appBar: SpaceAppBar(title: Text(widget.format + ' Preview')),
     body: FutureBuilder<Map<String, Object?>>(
-      future: AgreementModeService.instance.sampleAgreement(format),
+      future: _sample,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return Center(child: CircularProgressIndicator());
+          return Center(child: Text(appText(context, 'Preparing preview…', 'Preparing preview…')));
         }
         if (snapshot.hasError) return Center(child: Text(appText(context, "Unable to prepare preview: ", "Unable to prepare preview: ") + snapshot.error.toString()));
         final sample = snapshot.data!;
@@ -1784,7 +1809,7 @@ class AgreementModePreviewScreen extends StatelessWidget {
           allowPrinting: false,
           allowSharing: false,
           canDebug: false,
-          pdfFileName: format.replaceAll(' ', '_') + '_Preview.pdf',
+          pdfFileName: widget.format.replaceAll(' ', '_') + '_Preview.pdf',
         );
       },
     ),

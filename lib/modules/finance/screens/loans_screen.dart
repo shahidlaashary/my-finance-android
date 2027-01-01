@@ -1240,9 +1240,7 @@ class LoansScreenState extends State<LoansScreen> {
     final overdueCount = _loans.where((loan) => loan.isOverdue).length;
     return Scaffold(
       // MainScreen owns the app bar for tab pages; avoid rendering a duplicate header here.
-      body: _loading
-          ? Center(child: CircularProgressIndicator())
-          : LayoutBuilder(
+      body: LayoutBuilder(
               builder: (context, constraints) => RefreshIndicator(
                 onRefresh: _loadData,
                 child: ListView(

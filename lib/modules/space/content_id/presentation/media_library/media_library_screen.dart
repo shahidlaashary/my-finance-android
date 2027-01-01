@@ -279,12 +279,6 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     future: MediaMetadataService().getForMedia(file.id),
                     builder: (context, snapshot) {
                       final tags = snapshot.data;
-                      if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8),
-                          child: LinearProgressIndicator(),
-                        );
-                      }
                       if (tags == null) {
                         return const _DetailRow(
                           label: 'Audio tags',

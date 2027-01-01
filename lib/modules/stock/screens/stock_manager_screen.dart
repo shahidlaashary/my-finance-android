@@ -11,7 +11,7 @@ class StockManagerScreen extends StatefulWidget {
   @override State<StockManagerScreen> createState()=>_StockManagerScreenState();
 }
 class _StockManagerScreenState extends State<StockManagerScreen>{
-  List<StockItem> _items=[]; bool _loading=true; bool _lowOnly=false; String _search='';
+  List<StockItem> _items=[]; bool _loading = false; bool _lowOnly=false; String _search='';
   @override void initState(){super.initState();AppRefreshController.revision.addListener(_onAppDataChanged);_load();}
   void _onAppDataChanged(){if(mounted)_load();}
   @override void dispose(){AppRefreshController.revision.removeListener(_onAppDataChanged);super.dispose();}

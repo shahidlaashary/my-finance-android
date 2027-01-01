@@ -775,6 +775,33 @@ class LoansService {
     );
   }
 
+  /// Multiple loans ki adjustments aik batched query mein deta hai.
+  static Future<Map<int, List<Map<String, dynamic>>>>
+      getLoanAdjustmentsForLoans(Iterable<int> loanIds) async {
+    final ids = loanIds.toSet().toList();
+    if (ids.isEmpty) return {};
+
+    final db = await _database;
+    final rows = <Map<String, Object?>>[];
+    for (var start = 0; start < ids.length; start += 900) {
+      final chunk = ids.skip(start).take(900).toList();
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      rows.addAll(await db.query(
+        'loan_adjustments',
+        where: 'loan_id IN ($placeholders)',
+        whereArgs: chunk,
+        orderBy: 'action_date DESC, id DESC',
+      ));
+    }
+
+    final grouped = <int, List<Map<String, dynamic>>>{};
+    for (final row in rows) {
+      final loanId = (row['loan_id'] as num).toInt();
+      (grouped[loanId] ??= []).add(Map<String, dynamic>.from(row));
+    }
+    return grouped;
+  }
+
   static Future<double?> _getCurrencyRate(Transaction txn, String currency) async {
     final normalized = currency.trim().toUpperCase();
     final settings = await txn.query('app_settings', columns: ['setting_value'],
@@ -1025,6 +1052,34 @@ class LoansService {
     );
 
     return rows.map(RepaymentModel.fromMap).toList();
+  }
+
+  /// Multiple loans ki repayments aik batched query mein deta hai.
+  static Future<Map<int, List<RepaymentModel>>> getRepaymentsForLoans(
+    Iterable<int> loanIds,
+  ) async {
+    final ids = loanIds.toSet().toList();
+    if (ids.isEmpty) return {};
+
+    final db = await _database;
+    final rows = <Map<String, Object?>>[];
+    for (var start = 0; start < ids.length; start += 900) {
+      final chunk = ids.skip(start).take(900).toList();
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      rows.addAll(await db.query(
+        'loan_repayments',
+        where: 'loan_id IN ($placeholders)',
+        whereArgs: chunk,
+        orderBy: 'repayment_date DESC, id DESC',
+      ));
+    }
+
+    final grouped = <int, List<RepaymentModel>>{};
+    for (final row in rows) {
+      final repayment = RepaymentModel.fromMap(row);
+      (grouped[repayment.loanId] ??= []).add(repayment);
+    }
+    return grouped;
   }
 
   /// Source wallet ki currency ke mutabiq baqi loan amounts deta hai.

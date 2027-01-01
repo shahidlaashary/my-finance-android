@@ -1390,7 +1390,7 @@ class AgreementPdfService {
     addParties();
     addWitness();
 
-    final headingFieldKey = _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'reason' : 'category';
+    const headingFieldKey = 'reason';
     return <pw.Widget>[
       if (_fieldVisible(data, headingFieldKey)) pw.Center(
         child: _agreementTemplateText(

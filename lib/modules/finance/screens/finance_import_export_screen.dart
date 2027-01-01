@@ -63,6 +63,10 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
     if (type == 'All Records' || type == 'Parties') tables.add('parties');
     if (type == 'All Records' || type == 'Wallets') tables.add('wallets');
     if (type == 'All Records' || type == 'Categories') tables.add('app_settings');
+    // Dependency records pehle export hon taa-ke restore/import ke waqt
+    // parties aur wallets ke naam se linked records resolve ho saken.
+    const dependencyOrder = ['wallets', 'parties', 'app_settings', 'loans', 'transactions', 'loan_adjustments', 'loan_repayments', 'assets'];
+    tables.sort((a, b) => dependencyOrder.indexOf(a).compareTo(dependencyOrder.indexOf(b)));
     final output = <Map<String,dynamic>>[];
     for (final table in tables.toSet()) {
       List<Map<String,Object?>> records;
@@ -257,6 +261,59 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
       } else {
         var count=0, skipped=0;final db=DatabaseManager.instance.database;
         for(final row in data.skip(1)){
+          final recordType = val(row, ['_record_type']).toLowerCase();
+          // All Records import mein master data pehle restore hota hai.
+          if (type == 'All Records' && recordType == 'wallets') {
+            final name = val(row, ['name']);
+            if (name.isEmpty) { skipped++; continue; }
+            final exists = await db.query('wallets', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [name], limit: 1);
+            if (exists.isEmpty) {
+              await db.insert('wallets', {
+                'name': name,
+                'type': val(row, ['type']).isEmpty ? 'Cash' : val(row, ['type']),
+                'currency': val(row, ['currency']).isEmpty ? 'PKR' : val(row, ['currency']).toUpperCase(),
+                'balance': double.tryParse(val(row, ['balance'])) ?? 0,
+                'opening_balance': double.tryParse(val(row, ['opening_balance'])) ?? double.tryParse(val(row, ['balance'])) ?? 0,
+                'notes': val(row, ['notes']),
+                'icon_code': int.tryParse(val(row, ['icon_code'])) ?? Icons.account_balance_wallet_outlined.codePoint,
+                'created_at': val(row, ['created_at']).isEmpty ? DateTime.now().toIso8601String() : val(row, ['created_at']),
+              });
+              count++;
+            }
+            continue;
+          }
+          if (type == 'All Records' && recordType == 'parties') {
+            final name = val(row, ['name']);
+            if (name.isEmpty) { skipped++; continue; }
+            final exists = await db.query('parties', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [name], limit: 1);
+            if (exists.isEmpty) {
+              await PartyService.addParty(
+                name: name,
+                phone: val(row, ['phone']),
+                currency: val(row, ['currency']).isEmpty ? 'PKR' : val(row, ['currency']),
+                notes: val(row, ['notes']),
+                email: val(row, ['email']),
+                city: val(row, ['city']),
+                address: val(row, ['address']),
+              );
+              count++;
+            }
+            continue;
+          }
+          if (type == 'All Records' && recordType == 'categories') {
+            final name = val(row, ['name']);
+            final categoryType = val(row, ['type']).toLowerCase();
+            if (name.isNotEmpty && (categoryType == 'income' || categoryType == 'expense')) {
+              final label = categoryType == 'income' ? 'Income' : 'Expense';
+              final items = await CategoryService.getCategoryMaps(label);
+              if (!items.any((x) => x['name'].toString().toLowerCase() == name.toLowerCase())) {
+                items.add({'name': name, 'icon': int.tryParse(val(row, ['icon'])) ?? Icons.category_outlined.codePoint});
+                await CategoryService.saveCategoryMaps(label, items);
+                count++;
+              }
+            }
+            continue;
+          }
           final amount=double.tryParse(val(row,['amount','purchase price']));
           final date=DateTime.tryParse(val(row,['date','lending date','repayment date','purchase date']));
           if(amount==null||amount<=0||date==null||!_dateOk({'date':date.toIso8601String()})){skipped++;continue;}

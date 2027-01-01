@@ -58,7 +58,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
   final List<PlatformFile> selectedNotePdfs = [];
 
   bool saving = false;
-  bool loading = true;
+  bool loading = false;
   bool transferFeeEnabled = false;
   bool foreignIncomeEnabled = false;
   bool loadingForeignRate = false;

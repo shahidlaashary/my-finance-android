@@ -108,7 +108,7 @@ class MySpaceService {
       CREATE TABLE IF NOT EXISTS work_agreements (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           title TEXT NOT NULL,
-          category TEXT NOT NULL DEFAULT '',
+          reason TEXT NOT NULL DEFAULT '',
           party_one TEXT NOT NULL DEFAULT '',
           release_id TEXT REFERENCES releases(id) ON DELETE SET NULL,
           cnic TEXT NOT NULL DEFAULT '',
@@ -367,7 +367,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final now = DateTime.now().toIso8601String();
     final values = <String, Object?>{
       'title': (record['title'] ?? '').toString().trim(),
-      'category': (record['category'] ?? '').toString().trim(),
+      'reason': (record['reason'] ?? '').toString().trim(),
       'party_one': (record['party_one'] ?? '').toString().trim(),
       'release_id': record['release_id']?.toString().trim().isNotEmpty == true
           ? record['release_id'].toString().trim()
@@ -549,7 +549,10 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       limit: 1,
     );
     if (agreements.isEmpty) return null;
-    return Map<String, Object?>.from(agreements.first);
+    return {
+      ...Map<String, Object?>.from(agreements.first),
+      'e_stamp_id': cleanId,
+    };
   }
 
   Future<List<Map<String, Object?>>> getEStampVendorCities() async {

@@ -33,6 +33,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
+  final Set<int> _initializedTabIndexes = {0};
   late final List<Widget> _pages;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
@@ -61,7 +62,10 @@ class _MainScreenState extends State<MainScreen> {
   void selectPage(int index) {
     if (index < 0 || index >= _pages.length || index == selectedIndex) return;
 
-    setState(() => selectedIndex = index);
+    setState(() {
+      _initializedTabIndexes.add(index);
+      selectedIndex = index;
+    });
   }
 
   void _onTabNavigationChanged() {
@@ -190,16 +194,18 @@ class _MainScreenState extends State<MainScreen> {
         index: selectedIndex,
         children: List.generate(
           _pages.length,
-          (index) => Navigator(
-            key: _tabNavigatorKeys[index],
-            observers: [_tabObservers[index]!],
-            onGenerateInitialRoutes: (navigator, initialRoute) => [
-              MaterialPageRoute<void>(
-                settings: RouteSettings(name: 'main-tab-$index'),
-                builder: (_) => _pages[index],
-              ),
-            ],
-          ),
+          (index) => _initializedTabIndexes.contains(index)
+              ? Navigator(
+                  key: _tabNavigatorKeys[index],
+                  observers: [_tabObservers[index]!],
+                  onGenerateInitialRoutes: (navigator, initialRoute) => [
+                    MaterialPageRoute<void>(
+                      settings: RouteSettings(name: 'main-tab-$index'),
+                      builder: (_) => _pages[index],
+                    ),
+                  ],
+                )
+              : const SizedBox.shrink(),
         ),
       ),
 

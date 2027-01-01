@@ -224,8 +224,9 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
 
     final saved = await BottomSheet.show<bool>(
       context: context,
-      useSharedSurface: true, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      title: party == null
+          ? appText(context, 'Add Party', 'پارٹی شامل کریں')
+          : appText(context, 'Edit Party', 'پارٹی میں ترمیم کریں'),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           final photo = pickedPhoto?.path ?? profilePath;
@@ -291,7 +292,8 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                           children: [
                             Expanded(
                               flex: 4,
-                              child: DropdownButtonFormField<String>(
+                              child: BottomSheet.validatedDropdownFormField<String>(
+                                context: context,
                                 value: partyType == 'Business' ? 'Business' : 'Individual',
                                 isExpanded: true,
                                 decoration: inputDecoration('Party Type', Icons.category_outlined),
@@ -316,7 +318,8 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                         const SizedBox(height: BottomSheet.fieldVerticalGap),
                         field(postalCode, 'Postal Code', Icons.markunread_mailbox_outlined),
                         pair(
-                          DropdownButtonFormField<String>(
+                          BottomSheet.validatedDropdownFormField<String>(
+                            context: context,
                             value: CurrencyCatalog.supported.contains(currency) ? currency : 'PKR',
                             isExpanded: true,
                             decoration: inputDecoration('Currency *', Icons.currency_exchange_rounded),

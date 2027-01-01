@@ -29,8 +29,8 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
   @override
   void initState() { super.initState(); _load(); }
 
-  Future<void> _load() async {
-    if (mounted) setState(() { _loading = true; _error = null; });
+  Future<void> _load({bool showLoading = false}) async {
+    if (mounted && showLoading) setState(() { _loading = true; _error = null; });
     try {
       final files = await _service.audioFiles();
       final history = await _service.history();
@@ -87,7 +87,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(
       title: Text(appText(context, 'Composition Match', 'کمپوزیشن کی مماثلت')),
-      actions: [IconButton(tooltip: appText(context, 'Refresh', 'تازہ کریں'), onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh_rounded))],
+      actions: [IconButton(tooltip: appText(context, 'Refresh', 'تازہ کریں'), onPressed: _busy ? null : () => _load(showLoading: true), icon: const Icon(Icons.refresh_rounded))],
     ),
     body: _loading
         ? const Center(child: CircularProgressIndicator())

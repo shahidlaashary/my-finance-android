@@ -141,6 +141,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   List<Map<String, Object?>> platforms = [];
   List<Map<String, Object?>> royalties = [];
   List<Map<String, Object?>> royaltyPayments = [];
+  Future<Map<String, Object?>>? royaltyBaseSummaryFuture;
   List<Map<String, dynamic>> wallets = [];
   List<Map<String, Object?>> recentActivity = [];
   bool selectionMode = false;
@@ -294,6 +295,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
         platforms = catalog['platforms'] as List<Map<String, Object?>>;
         royalties = catalog['royalties'] as List<Map<String, Object?>>;
         royaltyPayments = catalog['royaltyPayments'] as List<Map<String, Object?>>;
+        royaltyBaseSummaryFuture = null;
         recentActivity = catalog['recentActivity'] as List<Map<String, Object?>>;
         wallets = catalog['wallets'] as List<Map<String, dynamic>>;
         labels = partners['labels'] as List<Map<String, Object?>>;

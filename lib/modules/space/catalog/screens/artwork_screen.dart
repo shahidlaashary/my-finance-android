@@ -163,7 +163,7 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
         textSpans.add(TextSpan(text: artist, style: common.copyWith(fontSize: baseSize * .56, fontWeight: FontWeight.w500)));
       }
       if (additional.isNotEmpty) {
-        if (textSpans.isNotEmpty) textSpans.add(const TextSpan(text: '\\n'));
+        if (textSpans.isNotEmpty) textSpans.add(const TextSpan(text: '\n'));
         textSpans.add(TextSpan(text: additional, style: common.copyWith(fontSize: baseSize * .38, fontWeight: FontWeight.w400)));
       }
       if (textSpans.isNotEmpty) {
@@ -397,11 +397,11 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
               ),
               const SizedBox(height: 16),
               _sectionTitle('Text & Details'),
-              TextField(controller: _title, decoration: const InputDecoration(labelText: 'Release Title', border: OutlineInputBorder())),
+              TextField(controller: _title, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Release Title', border: OutlineInputBorder())),
               const SizedBox(height: 10),
-              TextField(controller: _artist, decoration: const InputDecoration(labelText: 'Artist Name', border: OutlineInputBorder())),
+              TextField(controller: _artist, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Artist Name', border: OutlineInputBorder())),
               const SizedBox(height: 10),
-              TextField(controller: _additionalText, decoration: const InputDecoration(labelText: 'Additional Text (Optional)', border: OutlineInputBorder())),
+              TextField(controller: _additionalText, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Additional Text (Optional)', border: OutlineInputBorder())),
               const SizedBox(height: 10),
               _choice('Text Placement', _placement, const ['Top', 'Center', 'Bottom', 'Custom'], (v) { if (v != null) setState(() => _placement = v); }),
               const SizedBox(height: 10),

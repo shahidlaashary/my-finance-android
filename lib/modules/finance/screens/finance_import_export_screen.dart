@@ -9,6 +9,11 @@ import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
+import 'package:my_finance/modules/finance/services/loans_service.dart';
+import 'package:my_finance/modules/finance/services/assets_service.dart';
+import 'package:my_finance/modules/finance/models/loans_model.dart';
+import 'package:my_finance/modules/finance/models/repayment_model.dart';
+import 'package:my_finance/modules/finance/models/assets_model.dart';
 import 'package:sqflite/sqflite.dart';
 
 class FinanceImportExportScreen extends StatefulWidget {
@@ -154,25 +159,74 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
         var count=0;for(final row in data.skip(1)){final name=val(row,['name','category']),t=val(row,['type']).toLowerCase();if(name.isEmpty||(t!='income'&&t!='expense'))continue;final label=t=='income'?'Income':'Expense';final items=await CategoryService.getCategoryMaps(label);if(items.any((x)=>x['name'].toString().toLowerCase()==name.toLowerCase()))continue;items.add({'name':name,'icon':Icons.category_outlined.codePoint});await CategoryService.saveCategoryMaps(label,items);count++;}_message('Imported $count categor(y/ies).');
       } else {
         var count=0, skipped=0;final db=DatabaseManager.instance.database;
-        await db.transaction((txn) async {
-          for(final row in data.skip(1)){
-            final amount=double.tryParse(val(row,['amount'])),date=DateTime.tryParse(val(row,['date']));
-            final raw=val(row,['type']).toLowerCase();final t=raw=='income'?'Income':raw=='expense'?'Expense':raw=='transfer'?'Transfer':'';
-            if(amount==null||amount<=0||date==null||t.isEmpty||(type!='All Records'&&type!=t)||!_dateOk({'date':date.toIso8601String()})){skipped++;continue;}
-            final walletName=val(row,['wallet']);final selectedId=wallet=='All Wallets'?null:int.tryParse(wallet);
-            final found=selectedId==null?await txn.query('wallets',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[walletName],limit:1):await txn.query('wallets',columns:['id'],where:'id=?',whereArgs:[selectedId],limit:1);
-            if(found.isEmpty){skipped++;continue;}
-            int? destinationId;
-            if(t=='Transfer'){
-              final destinationName=val(row,['destination wallet','to wallet','to_wallet']);
-              if(destinationName.isEmpty){skipped++;continue;}
-              final destination=await txn.query('wallets',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[destinationName],limit:1);
-              if(destination.isEmpty){skipped++;continue;}
-              destinationId=(destination.first['id'] as num).toInt();
-            }
-            try{await TransactionsService.createModuleLedgerEntry(txn,type:t,amount:amount,walletId:(found.first['id'] as num).toInt(),toWalletId:destinationId,category:val(row,['category']),note:val(row,['memo','notes']),date:date.toIso8601String());count++;}catch(_){skipped++;}
-          }
-        });
+        for(final row in data.skip(1)){
+          final amount=double.tryParse(val(row,['amount','purchase price']));
+          final date=DateTime.tryParse(val(row,['date','lending date','repayment date','purchase date']));
+          if(amount==null||amount<=0||date==null||!_dateOk({'date':date.toIso8601String()})){skipped++;continue;}
+          final raw=val(row,['type']).toLowerCase();
+          final walletName=val(row,['wallet']);
+          final selectedId=wallet=='All Wallets'?null:int.tryParse(wallet);
+          final walletRows=selectedId==null
+            ? await db.query('wallets',columns:['id','currency'],where:'LOWER(name)=LOWER(?)',whereArgs:[walletName],limit:1)
+            : await db.query('wallets',columns:['id','currency'],where:'id=?',whereArgs:[selectedId],limit:1);
+          final walletId=walletRows.isEmpty?0:(walletRows.first['id'] as num).toInt();
+          final walletCurrency=(walletRows.isEmpty?'':walletRows.first['currency']?.toString()??'PKR').toUpperCase();
+          try {
+            if(raw=='income'||raw=='expense'||raw=='transfer'){
+              final t=raw=='income'?'Income':raw=='expense'?'Expense':'Transfer';
+              if((type!='All Records'&&type!=t)||walletId<=0){skipped++;continue;}
+              final currency=val(row,['currency']).toUpperCase();
+              if(currency.isNotEmpty&&currency!=walletCurrency)throw Exception('Currency mismatch');
+              int? destinationId;
+              if(t=='Transfer'){
+                final destinationName=val(row,['destination wallet','to wallet','to_wallet']);
+                final dest=await db.query('wallets',columns:['id','currency'],where:'LOWER(name)=LOWER(?)',whereArgs:[destinationName],limit:1);
+                if(dest.isEmpty)throw Exception('Destination wallet missing');
+                destinationId=(dest.first['id'] as num).toInt();
+                if((val(row,['destination currency']).isNotEmpty)&&val(row,['destination currency']).toUpperCase()!=dest.first['currency'].toString().toUpperCase())throw Exception('Destination currency mismatch');
+              }
+              await db.transaction((txn) async => TransactionsService.createModuleLedgerEntry(txn,type:t,amount:amount,walletId:walletId,toWalletId:destinationId,category:val(row,['category']),note:val(row,['memo','notes']),date:date.toIso8601String()));
+              count++;
+            } else if(raw=='loan given'||raw=='loan taken'||raw=='given'||raw=='taken'||type=='Loan Given'||type=='Loan Taken'){
+              final loanType=(raw.contains('taken')||type=='Loan Taken')?'taken':'given';
+              if(type!='All Records'&&type!=(loanType=='given'?'Loan Given':'Loan Taken')){skipped++;continue;}
+              final partyName=val(row,['party','party name']);
+              final parties=await db.query('parties',columns:['id','currency'],where:'LOWER(name)=LOWER(?)',whereArgs:[partyName],limit:1);
+              if(parties.isEmpty||partyName.isEmpty)throw Exception('Party missing');
+              final currency=(val(row,['currency']).isEmpty?parties.first['currency'].toString():val(row,['currency'])).toUpperCase();
+              if(currency!=parties.first['currency'].toString().toUpperCase())throw Exception('Party currency mismatch');
+              final loan=LoansModel(partyId:(parties.first['id'] as num).toInt(),loanType:loanType,amount:amount,remainingAmount:amount,walletId:walletId,currency:currency,lendingDate:date.toIso8601String().split('T').first,dueDate:DateTime.tryParse(val(row,['due date']))?.toIso8601String().split('T').first,description:val(row,['description']),notes:val(row,['memo','notes']),createdAt:DateTime.now().toIso8601String());
+              await LoansService.addLoan(loan);count++;
+            } else if(raw=='loan increase'||raw=='increase'||raw=='interest'||type=='Loan Increase'){
+              if(type!='All Records'&&type!='Loan Increase'){skipped++;continue;}
+              final partyName=val(row,['party','party name']);
+              final parties=await db.query('parties',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[partyName],limit:1);
+              if(parties.isEmpty)throw Exception('Party missing');
+              final loanRows=await db.query('loans',where:'party_id=? AND loan_type=? AND COALESCE(source_type,\'\')=\'\'',whereArgs:[parties.first['id'],val(row,['loan type']).toLowerCase().contains('taken')?'taken':'given'],orderBy:'id DESC',limit:1);
+              if(loanRows.isEmpty)throw Exception('Related loan missing');
+              final action=raw=='interest'||val(row,['action type']).toLowerCase()=='interest'?'interest':'increase';
+              await LoansService.addLoanAdjustment(loanId:(loanRows.first['id'] as num).toInt(),actionType:action,amount:amount,walletId:action=='interest'?0:walletId,actionDate:date.toIso8601String().split('T').first,notes:val(row,['memo','notes']));count++;
+            } else if(raw=='loan repayment received'||raw=='loan repayment made'||type=='Loan Repayment Received'||type=='Loan Repayment Made'){
+              final expectedGiven=raw.contains('received')||type=='Loan Repayment Received';
+              if(type!='All Records'&&type!=(expectedGiven?'Loan Repayment Received':'Loan Repayment Made')){skipped++;continue;}
+              final partyName=val(row,['party','party name']);
+              final parties=await db.query('parties',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[partyName],limit:1);
+              if(parties.isEmpty||walletId<=0)throw Exception('Party or wallet missing');
+              final loanRows=await db.query('loans',where:'party_id=? AND loan_type=? AND COALESCE(source_type,\'\')=\'\'',whereArgs:[parties.first['id'],expectedGiven?'given':'taken'],orderBy:'id DESC');
+              final loanRow=loanRows.where((x)=>(x['remaining_amount'] as num).toDouble()>=amount).firstOrNull;
+              if(loanRow==null)throw Exception('Open matching loan missing');
+              if(walletCurrency!=(loanRow['currency']?.toString()??'PKR').toUpperCase())throw Exception('Repayment wallet currency mismatch');
+              await LoansService.addRepayment(RepaymentModel(loanId:(loanRow['id'] as num).toInt(),amount:amount,walletId:walletId,repaymentDate:date.toIso8601String().split('T').first,notes:val(row,['memo','notes']),createdAt:DateTime.now().toIso8601String(),walletCurrency:walletCurrency,walletAmount:amount));count++;
+            } else if(raw=='asset'||type=='Asset'){
+              if(type!='All Records'&&type!='Asset'){skipped++;continue;}
+              if(walletId<=0)throw Exception('Asset wallet missing');
+              final currency=val(row,['currency']).isEmpty?walletCurrency:val(row,['currency']).toUpperCase();
+              if(currency!=walletCurrency)throw Exception('Asset currency mismatch');
+              final asset=AssetsModel(name:val(row,['name','asset']),AssetType:val(row,['asset type','asset_type']).isEmpty?'Other':val(row,['asset type','asset_type']),purchasePrice:amount,currentValue:double.tryParse(val(row,['current value','value']))??amount,purchaseDate:date,walletId:walletId,paymentType:'Wallet',currency:currency,description:val(row,['description']),notes:val(row,['memo','notes']),createdAt:DateTime.now());
+              await AssetsService().addAssetWithAttachments(asset,const []);count++;
+            } else {skipped++;}
+          } catch(_){skipped++;}
+        }
         _message('Imported $count record(s); $skipped row(s) skipped.');
       }
     } catch(e){_message('Import failed: $e');} finally{if(mounted)setState(()=>busy=false);}

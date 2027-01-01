@@ -138,7 +138,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     final value = raw.trim().toUpperCase().replaceAll('.', '');
     if (RegExp(r'^[A-Z]{3}$').hasMatch(value)) return value;
     if (value.startsWith('RS') || value.contains('RUPEE')) return 'PKR';
-    if (value.contains('USD') || value.contains('DOLLAR') || value == r'\$') return 'USD';
+    if (value.contains('USD') || value.contains('DOLLAR') || value == String.fromCharCode(36)) return 'USD';
     if (value.contains('INR') || value.contains('INDIAN RUPEE')) return 'INR';
     if (value.contains('EUR') || value.contains('EURO')) return 'EUR';
     if (value.contains('GBP') || value.contains('POUND')) return 'GBP';
@@ -267,8 +267,9 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
           // Master data is imported first and matched by natural name.
           if (recordType == 'wallets' || rawType == 'wallet' || rawType == 'account' ||
               (value(headers, row, ['name', 'wallet', 'account']).isNotEmpty &&
-               headers.any((h) => ['balance', 'openingbalance'].contains(h)) &&
-               headers.contains('currency'))) {
+               headers.contains('currency') &&
+               (headers.any((h) => ['balance', 'openingbalance'].contains(h)) ||
+                (!headers.contains('date') && !headers.contains('amount'))))) {
             final walletName = value(headers, row, ['name', 'wallet', 'account', 'account name']);
             if (walletName.isEmpty) { skipped++; continue; }
             final exists = await db.query('wallets', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [walletName], limit: 1);

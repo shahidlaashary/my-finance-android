@@ -23,7 +23,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
   List<Map<String, Object?>> _rows = [];
   List<Map<String, Object?>> _deliveryRows = [];
   List<Map<String, Object?>> _attemptRows = [];
-  bool _loading = true;
+  bool _loading = false;
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {

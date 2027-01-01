@@ -176,14 +176,29 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Column(children: [
-                    SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'ai', icon: Icon(Icons.auto_awesome), label: Text('Generate with AI')),
-                        ButtonSegment(value: 'upload', icon: Icon(Icons.image_outlined), label: Text('Upload Image')),
-                        ButtonSegment(value: 'reference', icon: Icon(Icons.collections_outlined), label: Text('Reference')),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ChoiceChip(
+                          avatar: const Icon(Icons.auto_awesome, size: 18),
+                          label: const Text('Generate with AI'),
+                          selected: _source == 'ai',
+                          onSelected: (_) => setState(() => _source = 'ai'),
+                        ),
+                        ChoiceChip(
+                          avatar: const Icon(Icons.image_outlined, size: 18),
+                          label: const Text('Upload Image'),
+                          selected: _source == 'upload',
+                          onSelected: (_) => setState(() => _source = 'upload'),
+                        ),
+                        ChoiceChip(
+                          avatar: const Icon(Icons.collections_outlined, size: 18),
+                          label: const Text('Reference Image'),
+                          selected: _source == 'reference',
+                          onSelected: (_) => setState(() => _source = 'reference'),
+                        ),
                       ],
-                      selected: {_source},
-                      onSelectionChanged: (value) => setState(() => _source = value.first),
                     ),
                     if (_source == 'upload')
                       OutlinedButton.icon(onPressed: () => _pickImage(reference: false), icon: const Icon(Icons.upload_file), label: const Text('Choose Image'))

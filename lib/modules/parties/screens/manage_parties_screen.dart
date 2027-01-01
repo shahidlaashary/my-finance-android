@@ -36,7 +36,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
   Map<String, double> _receivableByCurrency = {};
   Map<String, double> _payableByCurrency = {};
   int _partiesWithBalance = 0;
-  bool _loading = true;
+  bool _loading = false;
   bool _searchVisible = false;
   bool _showArchived = false;
   String _search = '';

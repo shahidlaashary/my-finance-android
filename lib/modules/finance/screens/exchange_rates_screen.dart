@@ -88,7 +88,8 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
     return amount * fromRate / toRate;
   }
 
-  Future<bool> _hasInternet() => CurrencyService.isOnline();
+  Future<bool> _hasInternet({bool forceRefresh = false}) =>
+      CurrencyService.isOnline(forceRefresh: forceRefresh);
 
   Future<void> _addManualPair([Map<String, dynamic>? existing]) async {
     String from = existing?['from_currency']?.toString() ?? 'USD';
@@ -182,40 +183,46 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
 
   Future<void> _loadData({bool autoUpdateIfStale = false, bool showLoading = false}) async {
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<dynamic>([
         CurrencyService.getExchangeRates(),
         CurrencyService.getBaseCurrency(),
         CurrencyService.getManualCurrencyPairs(),
-        _hasInternet(),
       ]);
       final rates = results[0] as List<Map<String, dynamic>>;
       final baseCurrency = results[1] as String;
       final manualPairs = results[2] as List<Map<String, dynamic>>;
-      final online = results[3] as bool;
       if (!mounted) return;
       setState(() {
         _baseCurrency = baseCurrency;
-        if (_convertTo.isEmpty || !_currencies.contains(_convertTo)) _convertTo = baseCurrency;
+        if (_convertTo.isEmpty || !_currencies.contains(_convertTo)) {
+          _convertTo = baseCurrency;
+        }
         _rates = rates;
         _manualPairs = manualPairs;
-        _online = online;
         _loading = false;
       });
 
-      if (autoUpdateIfStale && online) {
-        final now = DateTime.now();
-        final isStale = _currencies.any((currency) {
-          final matching = rates.where(
-            (row) => row['currency'].toString().toUpperCase() == currency,
-          );
-          if (matching.isEmpty) return true;
-          final updatedAt = DateTime.tryParse(
-            matching.first['updated_at']?.toString() ?? '',
-          );
-          return updatedAt == null ||
-              now.difference(updatedAt) >= const Duration(hours: 24);
-        });
-        if (isStale) await _refreshAll(showSuccess: false);
+      // Local exchange-rate data is shown first. Network status and any
+      // stale-rate refresh happen afterwards without holding the page open.
+      if (autoUpdateIfStale) {
+        final online = await _hasInternet(forceRefresh: true);
+        if (!mounted) return;
+        setState(() => _online = online);
+        if (online) {
+          final now = DateTime.now();
+          final isStale = _currencies.any((currency) {
+            final matching = rates.where(
+              (row) => row['currency'].toString().toUpperCase() == currency,
+            );
+            if (matching.isEmpty) return true;
+            final updatedAt = DateTime.tryParse(
+              matching.first['updated_at']?.toString() ?? '',
+            );
+            return updatedAt == null ||
+                now.difference(updatedAt) >= const Duration(hours: 24);
+          });
+          if (isStale) await _refreshAll(showSuccess: false);
+        }
       }
     } catch (error) {
       if (!mounted) return;

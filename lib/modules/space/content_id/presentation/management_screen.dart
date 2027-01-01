@@ -35,6 +35,9 @@ class _ManagementScreenState extends State<ManagementScreen>
   bool _exportingReport = false;
   bool _cancelBatchRequested = false;
   String? _batchProgress;
+  StorageHealthReport? _healthReport;
+  bool _healthAuditRunning = false;
+  String? _healthAuditError;
 
   @override
   void initState() {
@@ -65,22 +68,33 @@ class _ManagementScreenState extends State<ManagementScreen>
   }
 
   Future<_Diagnostics> _loadDiagnostics() async {
-    final storage = StorageManager();
-    final mediaLibrary = MediaLibraryService();
-    final results = await Future.wait<Object>([
-      ReportsService().load(),
-      StorageHealthService(
-        storageManager: storage,
+    // The full integrity scan hashes every managed media/fingerprint file.
+    // Keep page opening lightweight and run that maintenance check on demand.
+    return _Diagnostics(await ReportsService().load());
+  }
+
+  Future<void> _runStorageHealthAudit() async {
+    if (_healthAuditRunning) return;
+    setState(() {
+      _healthAuditRunning = true;
+      _healthAuditError = null;
+    });
+    try {
+      final mediaLibrary = MediaLibraryService();
+      final report = await StorageHealthService(
+        storageManager: StorageManager(),
         mediaLibrary: mediaLibrary,
         fingerprintCatalog: FingerprintCatalogService(
           mediaLibrary: mediaLibrary,
         ),
-      ).inspect(),
-    ]);
-    return _Diagnostics(
-      results[0] as ReportSummary,
-      results[1] as StorageHealthReport,
-    );
+      ).inspect();
+      if (!mounted) return;
+      setState(() => _healthReport = report);
+    } catch (error) {
+      if (mounted) setState(() => _healthAuditError = error.toString());
+    } finally {
+      if (mounted) setState(() => _healthAuditRunning = false);
+    }
   }
 
   Future<void> _runLibraryBatch() async {
@@ -215,7 +229,11 @@ class _ManagementScreenState extends State<ManagementScreen>
 
   Future<void> _refreshDiagnostics() async {
     final next = _loadDiagnostics();
-    setState(() => _diagnostics = next);
+    setState(() {
+      _diagnostics = next;
+      _healthReport = null;
+      _healthAuditError = null;
+    });
     await next;
   }
 
@@ -451,7 +469,7 @@ class _ManagementScreenState extends State<ManagementScreen>
         }
         final data = snapshot.data!;
         final report = data.summary;
-        final health = data.health;
+        final health = _healthReport;
         return RefreshIndicator(
           onRefresh: _refreshDiagnostics,
           child: ListView(
@@ -460,76 +478,141 @@ class _ManagementScreenState extends State<ManagementScreen>
               Text(appText(context, 'System health', 'سسٹم کی صحت'),
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
-              _metric(context, 'Media records',
-                  health.registeredMediaCount.toString(),
-                  Icons.perm_media_outlined),
-              const SizedBox(height: 9),
-              _metric(context, 'Healthy media',
-                  health.healthyMediaCount.toString(),
-                  Icons.verified_outlined),
-              const SizedBox(height: 9),
-              _metric(context, 'Missing media files',
-                  health.missingMediaIds.length.toString(),
-                  Icons.link_off_rounded),
-              const SizedBox(height: 9),
-              _metric(context, 'Corrupt media files',
-                  health.corruptMediaIds.length.toString(),
-                  Icons.gpp_bad_outlined),
-              const SizedBox(height: 9),
-              _metric(context, 'Fingerprint records',
-                  health.registeredFingerprintCount.toString(),
-                  Icons.fingerprint_rounded),
-              const SizedBox(height: 9),
-              _metric(context, 'Healthy fingerprint artifacts',
-                  health.healthyFingerprintCount.toString(),
-                  Icons.verified_user_outlined),
-              const SizedBox(height: 9),
-              _metric(context, 'Missing fingerprint artifacts',
-                  health.missingFingerprintIds.length.toString(),
-                  Icons.broken_image_outlined),
-              const SizedBox(height: 9),
-              _metric(context, 'Corrupt fingerprint artifacts',
-                  health.corruptFingerprintIds.length.toString(),
-                  Icons.warning_amber_rounded),
-              const SizedBox(height: 9),
-              _metric(context, 'Orphaned fingerprint artifacts',
-                  health.orphanedFingerprintArtifactPaths.length.toString(),
-                  Icons.delete_sweep_outlined),
-              if (health.unavailableMediaIds.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                _metric(context, 'Unavailable media records',
-                    health.unavailableMediaIds.length.toString(),
+              if (health == null) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          appText(
+                            context,
+                            'Storage integrity scan',
+                            'Storage integrity scan',
+                          ),
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          appText(
+                            context,
+                            'The detailed check verifies media and fingerprint files. It is available when needed and does not run automatically every time this page opens.',
+                            'The detailed check verifies media and fingerprint files. It is available when needed and does not run automatically every time this page opens.',
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        if (_healthAuditError != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _healthAuditError!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        FilledButton.tonalIcon(
+                          onPressed: _healthAuditRunning
+                              ? null
+                              : _runStorageHealthAudit,
+                          icon: _healthAuditRunning
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.health_and_safety_outlined),
+                          label: Text(_healthAuditRunning
+                              ? appText(context, 'Checking storage…', 'Checking storage…')
+                              : appText(context, 'Run integrity check', 'Run integrity check')),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ] else ...[
+                _metric(context, 'Media records',
+                    health.registeredMediaCount.toString(),
+                    Icons.perm_media_outlined),
+                const SizedBox(height: 9),
+                _metric(context, 'Healthy media',
+                    health.healthyMediaCount.toString(),
+                    Icons.verified_outlined),
+                const SizedBox(height: 9),
+                _metric(context, 'Missing media files',
+                    health.missingMediaIds.length.toString(),
+                    Icons.link_off_rounded),
+                const SizedBox(height: 9),
+                _metric(context, 'Corrupt media files',
+                    health.corruptMediaIds.length.toString(),
+                    Icons.gpp_bad_outlined),
+                const SizedBox(height: 9),
+                _metric(context, 'Fingerprint records',
+                    health.registeredFingerprintCount.toString(),
+                    Icons.fingerprint_rounded),
+                const SizedBox(height: 9),
+                _metric(context, 'Healthy fingerprint artifacts',
+                    health.healthyFingerprintCount.toString(),
+                    Icons.verified_user_outlined),
+                const SizedBox(height: 9),
+                _metric(context, 'Missing fingerprint artifacts',
+                    health.missingFingerprintIds.length.toString(),
+                    Icons.broken_image_outlined),
+                const SizedBox(height: 9),
+                _metric(context, 'Corrupt fingerprint artifacts',
+                    health.corruptFingerprintIds.length.toString(),
                     Icons.warning_amber_rounded),
-              ],
-              if (health.unavailableFingerprintIds.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                _metric(context, 'Unavailable fingerprint artifacts',
-                    health.unavailableFingerprintIds.length.toString(),
-                    Icons.pending_outlined),
-              ],
-              if (health.missingMediaIds.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _issueCard(context, 'Missing media IDs', health.missingMediaIds),
-              ],
-              if (health.corruptMediaIds.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _issueCard(context, 'Corrupt or unmanaged media IDs',
-                    health.corruptMediaIds),
-              ],
-              if (health.missingFingerprintIds.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _issueCard(context, 'Missing fingerprint IDs',
-                    health.missingFingerprintIds),
-              ],
-              if (health.corruptFingerprintIds.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _issueCard(context, 'Corrupt or unmanaged fingerprint IDs',
-                    health.corruptFingerprintIds),
-              ],
-              if (health.orphanedFingerprintArtifactPaths.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _issueCard(context, 'Orphaned fingerprint files',
-                    health.orphanedFingerprintArtifactPaths),
+                const SizedBox(height: 9),
+                _metric(context, 'Orphaned fingerprint artifacts',
+                    health.orphanedFingerprintArtifactPaths.length.toString(),
+                    Icons.delete_sweep_outlined),
+                if (health.unavailableMediaIds.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _metric(context, 'Unavailable media records',
+                      health.unavailableMediaIds.length.toString(),
+                      Icons.warning_amber_rounded),
+                ],
+                if (health.unavailableFingerprintIds.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _metric(context, 'Unavailable fingerprint artifacts',
+                      health.unavailableFingerprintIds.length.toString(),
+                      Icons.pending_outlined),
+                ],
+                if (health.missingMediaIds.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _issueCard(context, 'Missing media IDs', health.missingMediaIds),
+                ],
+                if (health.corruptMediaIds.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _issueCard(context, 'Corrupt or unmanaged media IDs',
+                      health.corruptMediaIds),
+                ],
+                if (health.missingFingerprintIds.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _issueCard(context, 'Missing fingerprint IDs',
+                      health.missingFingerprintIds),
+                ],
+                if (health.corruptFingerprintIds.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _issueCard(context, 'Corrupt or unmanaged fingerprint IDs',
+                      health.corruptFingerprintIds),
+                ],
+                if (health.orphanedFingerprintArtifactPaths.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _issueCard(context, 'Orphaned fingerprint files',
+                      health.orphanedFingerprintArtifactPaths),
+                ],
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _healthAuditRunning
+                        ? null
+                        : _runStorageHealthAudit,
+                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                    label: Text(appText(context, 'Run check again', 'Run check again')),
+                  ),
+                ),
               ],
               const SizedBox(height: 12),
               Text(appText(context, 'Content ID activity', 'Content ID سرگرمی'),
@@ -846,8 +929,7 @@ class _ManagementScreenState extends State<ManagementScreen>
 }
 
 class _Diagnostics {
-  const _Diagnostics(this.summary, this.health);
+  const _Diagnostics(this.summary);
 
   final ReportSummary summary;
-  final StorageHealthReport health;
 }

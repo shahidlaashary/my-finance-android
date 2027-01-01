@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide BottomSheet;
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:intl/intl.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
@@ -510,6 +513,88 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
     }
   }
 
+  Future<void> _sharePartyStatement(Map<String, dynamic> party) async {
+    try {
+      final partyId = (party['id'] as num).toInt();
+      final loans = await PartyService.getLoansForParty(partyId);
+      if (!mounted) return;
+
+      final statementDate = DateFormat('dd MMM yyyy').format(DateTime.now());
+      final partyName = party['name']?.toString().trim().isNotEmpty == true
+          ? party['name'].toString().trim()
+          : 'Party';
+      final rows = loans.toList()
+        ..sort((a, b) => DateTime.tryParse(a.lendingDate)?.compareTo(
+              DateTime.tryParse(b.lendingDate) ?? DateTime(1970)) ?? 0);
+      final pdf = pw.Document();
+      pw.Widget cell(String value, {bool header = false, bool right = false}) =>
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(vertical: 7, horizontal: 5),
+            child: pw.Align(
+              alignment: right ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
+              child: pw.Text(value, style: pw.TextStyle(
+                fontSize: header ? 8 : 9,
+                fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
+              )),
+            ),
+          );
+      pdf.addPage(pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(34),
+        build: (_) => [
+          pw.Text('Party Statement', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 8),
+          pw.Text('Party: $partyName', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 4),
+          pw.Text('Statement Date: $statementDate', style: const pw.TextStyle(fontSize: 9)),
+          pw.SizedBox(height: 16),
+          if (rows.isEmpty)
+            pw.Text('No loan history is available for this party.', style: const pw.TextStyle(fontSize: 10))
+          else
+            pw.Table(
+              columnWidths: const {
+                0: pw.FlexColumnWidth(1.2),
+                1: pw.FlexColumnWidth(1.5),
+                2: pw.FlexColumnWidth(1.5),
+                3: pw.FlexColumnWidth(1.5),
+              },
+              border: pw.TableBorder(
+                top: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+                bottom: pw.BorderSide(color: PdfColor.fromInt(0xFFCBD4D4), width: 0.7),
+                horizontalInside: pw.BorderSide(color: PdfColor.fromInt(0xFFE2E8E8), width: 0.5),
+              ),
+              children: [
+                pw.TableRow(children: [
+                  cell('DATE', header: true),
+                  cell('TYPE', header: true),
+                  cell('TOTAL', header: true, right: true),
+                  cell('OUTSTANDING', header: true, right: true),
+                ]),
+                ...rows.map((loan) => pw.TableRow(children: [
+                  cell(DateFormat('dd MMM yyyy').format(DateTime.tryParse(loan.lendingDate) ?? DateTime(1970))),
+                  cell(loan.loanType == 'given' ? 'Loan Given' : 'Loan Taken'),
+                  cell('${loan.currency.toUpperCase()} ${loan.amount.toStringAsFixed(2)}', right: true),
+                  cell('${loan.currency.toUpperCase()} ${loan.remainingAmount.toStringAsFixed(2)}', right: true),
+                ])),
+              ],
+            ),
+          pw.SizedBox(height: 14),
+          pw.Text('This is a system-generated party statement.', style: const pw.TextStyle(fontSize: 8)),
+        ],
+      ));
+
+      await Printing.sharePdf(
+        bytes: await pdf.save(),
+        filename: 'party_statement_${partyId}.pdf',
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not share party statement: $error')),
+      );
+    }
+  }
+
   Future<void> _openLedger(Map<String, dynamic> party) async {
     final id = (party['id'] as num).toInt();
     final loans = await PartyService.getLoansForParty(id);
@@ -796,12 +881,14 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                                 padding: EdgeInsets.zero,
                                                 onSelected: (value) {
                                                   if (value == 'edit') _editParty(party);
+                                                  if (value == 'statement') _sharePartyStatement(party);
                                                   if (value == 'archive') _togglePartyArchive(party, archive: true);
                                                   if (value == 'restore') _togglePartyArchive(party, archive: false);
                                                   if (value == 'delete') _deleteParty(party);
                                                 },
                                                 itemBuilder: (_) => [
                                                   const PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+                                                  const PopupMenuItem(value: 'statement', child: ListTile(dense: true, leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Statement'))),
                                                   if (_showArchived)
                                                     PopupMenuItem(value: 'restore', child: ListTile(dense: true, leading: Icon(Icons.unarchive_outlined, color: Theme.of(context).colorScheme.primary), title: Text('Restore to Active')))
                                                   else

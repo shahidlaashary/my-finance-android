@@ -85,11 +85,17 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   Future<void> _loadData({bool showLoading = false}) async {
     if (showLoading && mounted) setState(() => _loading = true);
     try {
-      final hideBalances = await GeneralPreferences.instance.hideBalances;
-      final budgets = await BudgetsService.getBudgets();
-      final categoryItems = await CategoryService.getCategories('expense');
+      final results = await Future.wait<dynamic>([
+        GeneralPreferences.instance.hideBalances,
+        BudgetsService.getBudgets(),
+        CategoryService.getCategories('expense'),
+        WalletService.getWallets(includeArchived: true),
+      ]);
+      final hideBalances = results[0] as bool;
+      final budgets = results[1] as List<BudgetsModel>;
+      final categoryItems = results[2] as List;
       final categories = categoryItems.map((item) => {'name': item.name}).toList();
-      final wallets = await WalletService.getWallets(includeArchived: true);
+      final wallets = results[3] as List<Map<String, dynamic>>;
       final currencies = wallets
           .map((e) => e['currency']?.toString() ?? 'PKR')
           .toSet()

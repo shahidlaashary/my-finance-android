@@ -429,10 +429,6 @@ internal class AiMusicNativeEngine(
     }
 
     /**
-     * Read-only model-cache inventory. Model files are deliberately never
-     * removed by this screen: users asked to keep downloaded models.
-     */
-    /**
      * Generate a 512x512 artwork image entirely on-device. The diffusion model
      * is stored by QVAC in the same persistent AIModels cache as AI Music.
      */
@@ -453,6 +449,11 @@ internal class AiMusicNativeEngine(
         }
 
         val client = client()
+        val workerMemory = deviceStatus()
+        val workerAvailableRam = (workerMemory["availableRamBytes"] as? Number)?.toLong() ?: 0L
+        check(workerAvailableRam >= MINIMUM_IMAGE_GENERATION_RAM_BYTES) {
+            "The AI worker needs more free memory before loading the image model. Close other apps and retry."
+        }
         val model = Models.SDXS_512_TINYSDDISTILLED_0_4B_Q8_0
         val modelInfo = client.models.info(model.name).modelInfo
         check(modelInfo.expectedSize.toDouble() in 1.0..MAX_IMAGE_MODEL_BYTES.toDouble()) {
@@ -551,6 +552,10 @@ internal class AiMusicNativeEngine(
         }
     }
 
+    /**
+     * Read-only model-cache inventory. Model files are deliberately never
+     * removed by this screen: users asked to keep downloaded models.
+     */
     fun modelStorageStatus(): Map<String, Any> {
         val shared = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),

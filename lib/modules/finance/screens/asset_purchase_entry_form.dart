@@ -65,8 +65,12 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
     final previousWalletId = _walletId;
     final previousPartyId = _partyId;
     try {
-      final wallets = await WalletService.getWallets();
-      final parties = await PartyService.getParties();
+      final results = await Future.wait<dynamic>([
+        WalletService.getWallets(),
+        PartyService.getParties(),
+      ]);
+      final wallets = results[0] as List<Map<String, dynamic>>;
+      final parties = results[1] as List<Map<String, dynamic>>;
       if (!mounted) return;
       setState(() { _wallets = wallets; _parties = parties; if (wallets.isNotEmpty) { _walletId = wallets.any((w) => (w['id'] as num).toInt() == previousWalletId) ? previousWalletId : (wallets.first['id'] as num).toInt(); } _partyId = parties.any((p) => (p['id'] as num).toInt() == (preserveSelections ? previousPartyId : _partyId)) ? (preserveSelections ? previousPartyId : _partyId) : null; _loading = false; });
     } catch (e) { if (mounted && !preserveSelections) { setState(() => _loading = false); _msg(e); } }

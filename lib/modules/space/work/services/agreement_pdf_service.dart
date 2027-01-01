@@ -1554,7 +1554,7 @@ class AgreementPdfService {
       'issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'issue_date', v('issue_date', '')))],
       'validity': ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'validity', v('validity', '')))],
       'amount_words': ['Amount in Words', _value(data, 'amount_words', v('amount_words', 'One Hundred Rupees Only'))],
-      'reason': ['Reason', _value(data, 'reason', v('reason'))],
+      'reason': ['Reason', _value(data, 'reason', v('reason', ''))],
       'vendor': ['Vender Information', _value(data, 'vendor', v('vendor', '[Vendor Information]'))],
     };
     data['custom_field_values'] = _customFieldValues(data);

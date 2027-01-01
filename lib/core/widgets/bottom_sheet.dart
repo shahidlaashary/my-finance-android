@@ -384,6 +384,18 @@ abstract final class BottomSheet {
     );
   }
 
+  static Widget header({
+    required BuildContext context,
+    required String title,
+    Widget? leading,
+    VoidCallback? onBack,
+  }) => _buildHeader(
+        title: title,
+        leading: leading,
+        onBack: onBack,
+        onClose: () => Navigator.of(context).pop(),
+      );
+
   static Widget _buildHeader({
     Key? key,
     required String title,

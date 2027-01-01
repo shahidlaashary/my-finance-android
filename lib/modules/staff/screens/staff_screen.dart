@@ -18,10 +18,11 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
   late final TabController _tabs = TabController(length: 3, vsync: this);
   List<Map<String, dynamic>> _staff = [], _salaries = [], _attendance = [], _wallets = [];
   bool _loading = true;
+  int _loadRequestId = 0;
   bool _searchVisible = false;
   String _staffSearch = '';
   @override
-  void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
+  void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(showLoading: true); }
   void _onAppDataChanged() { if (mounted) _load(); }
   @override
   void dispose() { AppRefreshController.revision.removeListener(_onAppDataChanged); _tabs.dispose(); super.dispose(); }
@@ -59,18 +60,23 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     'Edit': 'ترمیم کریں',
   }[value] ?? value);
   /// Staff service se employees aur un ki summary load karta hai.
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  Future<void> _load({bool showLoading = false}) async {
+    final requestId = ++_loadRequestId;
+    // Initial page load shows the spinner. Background data refreshes update
+    // the existing lists in place so global app notifications do not blink
+    // the whole Staff Manager page.
+    if (showLoading && mounted) setState(() => _loading = true);
     try {
       await StaffService.ensureTables();
       final values = await Future.wait([
         StaffService.getStaff(), StaffService.getSalaries(),
         StaffService.getAttendance(), WalletService.getWallets(),
       ]);
-      if (!mounted) return;
+      if (!mounted || requestId != _loadRequestId) return;
       setState(() { _staff = values[0]; _salaries = values[1]; _attendance = values[2]; _wallets = values[3]; _loading = false; });
     } catch (e) {
-      if (mounted) setState(() => _loading = false);
+      if (!mounted || requestId != _loadRequestId) return;
+      setState(() => _loading = false);
       _message(e.toString());
     }
   }

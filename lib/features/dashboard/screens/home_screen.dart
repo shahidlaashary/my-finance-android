@@ -89,21 +89,52 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
   Future<void> loadDashboard({bool showLoading = false}) async {
     if (mounted && showLoading) setState(() => loading = true);
     try {
-      final hide = await GeneralPreferences.instance.hideBalances;
-      final format = await GeneralPreferences.instance.numberFormat;
-      final selectedBaseCurrency = await CurrencyService.getBaseCurrency();
-      final baseRate = await CurrencyService.getExchangeRate(selectedBaseCurrency) ?? 1.0;
-      final useManualRates = !await CurrencyService.isOnline();
+      final preferences = await Future.wait<dynamic>([
+        GeneralPreferences.instance.hideBalances,
+        GeneralPreferences.instance.numberFormat,
+        CurrencyService.getBaseCurrency(),
+      ]);
+      final hide = preferences[0] as bool;
+      final format = preferences[1] as String;
+      final selectedBaseCurrency = preferences[2] as String;
+      final rateSettings = await Future.wait<dynamic>([
+        CurrencyService.getExchangeRate(selectedBaseCurrency),
+        CurrencyService.isOnline(),
+      ]);
+      final baseRate = (rateSettings[0] as num?)?.toDouble() ?? 1.0;
+      final useManualRates = !(rateSettings[1] as bool);
       final now = DateTime.now();
       final monthStart = DateTime(now.year, now.month, 1);
       final nextMonth = DateTime(now.year, now.month + 1, 1);
-      final totals = await DashboardDataService.getMonthlyIncomeExpense(
-        baseRate: baseRate,
-        baseCurrency: selectedBaseCurrency,
-        useManualRates: useManualRates,
-        monthStart: monthStart,
-        nextMonth: nextMonth,
-      );
+      final dashboardData = await Future.wait<dynamic>([
+        DashboardDataService.getMonthlyIncomeExpense(
+          baseRate: baseRate,
+          baseCurrency: selectedBaseCurrency,
+          useManualRates: useManualRates,
+          monthStart: monthStart,
+          nextMonth: nextMonth,
+        ),
+        CurrencyService.getTotalBalanceInBaseCurrency(),
+        AssetsService().getConsolidatedIncludedCurrentValueByCurrency(),
+        DashboardDataService.getWalletTotalsByCurrency(),
+        AssetsService().getTotalCurrentValueByCurrency(),
+        LoansService.getTotalOutstandingByCurrency(),
+        BudgetsService.getBudgets(activeOnly: true),
+        GoalsService.getGoals(includeCompleted: false),
+        WalletService.getWalletCurrencyMap(),
+        DashboardDataService.getRecentTransactions(limit: 5),
+      ]);
+      final totals = dashboardData[0] as List<Map<String, dynamic>>;
+      final balance = dashboardData[1] as double;
+      final includedAssetValues = dashboardData[2] as Map<String, double>;
+      final walletTotalsByCurrency =
+          dashboardData[3] as Map<String, double>;
+      final assetsByCurrency = dashboardData[4] as Map<String, double>;
+      final outstandingLoans = dashboardData[5] as Map<String, double>;
+      final budgets = dashboardData[6] as List<BudgetsModel>;
+      final goals = dashboardData[7] as List<GoalsModel>;
+      final walletCurrencyMap = dashboardData[8] as Map<int, String>;
+      final recent = dashboardData[9] as List<Map<String, dynamic>>;
 
       double income = 0;
       double expense = 0;
@@ -113,19 +144,10 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
         if (row['type'] == 'EXPENSE') expense = value;
       }
 
-      final balance = await CurrencyService.getTotalBalanceInBaseCurrency();
-      final includedAssetValues = await AssetsService().getConsolidatedIncludedCurrentValueByCurrency();
-      final includedAssetsInBaseCurrency = await _convertValuesToPKR(includedAssetValues, baseRate);
-      final walletTotalsByCurrency =
-          await DashboardDataService.getWalletTotalsByCurrency();
       final baseCurrencyBalance =
           walletTotalsByCurrency[selectedBaseCurrency.trim().toUpperCase()] ?? 0;
       final foreignBalances = Map<String, double>.from(walletTotalsByCurrency)
         ..remove(selectedBaseCurrency.trim().toUpperCase());
-      final assetsByCurrency =
-          await AssetsService().getTotalCurrentValueByCurrency();
-      final outstandingLoans =
-          await LoansService.getTotalOutstandingByCurrency();
       final receivableByCurrency = <String, double>{};
       final payableByCurrency = <String, double>{};
       for (final entry in outstandingLoans.entries) {
@@ -141,20 +163,21 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               (payableByCurrency[currency] ?? 0) + entry.value;
         }
       }
-      final assetsValue = await _convertValuesToPKR(assetsByCurrency, baseRate);
-      final receivableValue =
-          await _convertValuesToPKR(receivableByCurrency, baseRate);
-      final payableValue =
-          await _convertValuesToPKR(payableByCurrency, baseRate);
-      final budgets = await BudgetsService.getBudgets(activeOnly: true);
-      final goals = await GoalsService.getGoals(includeCompleted: false);
-      final walletCurrencyMap = await WalletService.getWalletCurrencyMap();
+      final convertedValues = await Future.wait<double>([
+        _convertValuesToPKR(includedAssetValues, baseRate),
+        _convertValuesToPKR(assetsByCurrency, baseRate),
+        _convertValuesToPKR(receivableByCurrency, baseRate),
+        _convertValuesToPKR(payableByCurrency, baseRate),
+      ]);
+      final includedAssetsInBaseCurrency = convertedValues[0];
+      final assetsValue = convertedValues[1];
+      final receivableValue = convertedValues[2];
+      final payableValue = convertedValues[3];
       final activeGoals = goals
           .where((goal) => !goal.isCompleted && goal.targetAmount > goal.savedAmount)
           .toList()
         ..sort((a, b) => (b.createdAt ?? DateTime(2000))
             .compareTo(a.createdAt ?? DateTime(2000)));
-      final recent = await DashboardDataService.getRecentTransactions(limit: 5);
       final newBudgetNotifications = await _checkBudgetThresholds(budgets);
       final alerts = budgets
           .where((budget) =>

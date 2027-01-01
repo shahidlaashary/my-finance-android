@@ -12,7 +12,7 @@ import 'package:my_finance/modules/finance/models/loans_model.dart';
 import 'package:my_finance/modules/finance/models/repayment_model.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
-import 'package:my_finance/modules/parties/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
 import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dart';
 
 // Ye tests asset service ke database, linked loan aur recycle bin workflows verify karte hain.
@@ -961,7 +961,7 @@ void main() {
     expect(await LoansService.getLoanById(loanId), isNull);
 
     final archivedParty = (await RecycleBinService.getItems()).singleWhere(
-      (item) => item['source_table'] == 'loan_parties' &&
+      (item) => item['source_table'] == 'parties' &&
           item['source_id'].toString() == partyId.toString(),
     );
     await RecycleBinService.restore(archivedParty['id'] as int);
@@ -996,7 +996,7 @@ void main() {
           item['source_id'].toString() == loanId.toString(),
     );
     await DatabaseManager.instance.database.update(
-      'loan_parties',
+      'parties',
       {'currency': 'USD'},
       where: 'id = ?',
       whereArgs: [partyId],
@@ -1094,7 +1094,7 @@ void main() {
     expect(await assets.getAssets(), isEmpty);
 
     final partyArchive = (await RecycleBinService.getItems()).singleWhere(
-      (item) => item['source_table'] == 'loan_parties',
+      (item) => item['source_table'] == 'parties',
     );
     await RecycleBinService.restore(partyArchive['id'] as int);
     await RecycleBinService.restore(assetArchive['id'] as int);
@@ -1850,7 +1850,7 @@ void main() {
     expect(replacementId, isNot(partyId));
 
     final archivedParty = (await RecycleBinService.getItems()).singleWhere(
-      (item) => item['source_table'] == 'loan_parties' &&
+      (item) => item['source_table'] == 'parties' &&
           item['source_id'].toString() == partyId.toString(),
     );
     await expectLater(

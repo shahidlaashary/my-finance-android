@@ -202,18 +202,9 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
 
       final release = _selectedRelease;
       if (release != null) {
-        await _catalog.updateRelease(
+        await _catalog.updateReleaseArtwork(
           id: release['id'].toString(),
-          title: release['title']?.toString() ?? title,
-          releaseType: release['release_type']?.toString() ?? 'single',
-          releaseDate: release['release_date']?.toString(),
-          upc: release['upc']?.toString(),
-          labelId: release['label_id']?.toString(),
-          companyId: release['company_id']?.toString(),
-          distributorId: release['distributor_id']?.toString(),
-          notes: release['notes']?.toString(),
           artworkPath: saved.path,
-          mainArtistId: release['main_artist_id']?.toString(),
         );
       }
       await _loadGallery();

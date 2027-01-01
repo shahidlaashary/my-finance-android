@@ -121,30 +121,27 @@ class AssetsScreenState extends State<AssetsScreen> {
     }
 
     try {
-      final hideBalances = await GeneralPreferences.instance.hideBalances;
-      final assets = await _service.getAssets(
-        includeSold: _showSold,
-      );
-
-      final current =
-          await _service.getTotalCurrentValueByCurrency();
-
-      final purchase =
-          await _service.getTotalPurchaseValueByCurrency();
-
-      final wallets = await WalletService.getWallets(orderBy: 'name ASC');
-      final parties = await PartyService.getParties();
+      final results = await Future.wait<dynamic>([
+        GeneralPreferences.instance.hideBalances,
+        _service.getAssets(includeSold: _showSold),
+        _service.getTotalCurrentValueByCurrency(),
+        _service.getTotalPurchaseValueByCurrency(),
+        WalletService.getWallets(orderBy: 'name ASC'),
+        PartyService.getParties(),
+      ]);
+      final hideBalances = results[0] as bool;
+      final assets = results[1] as List<AssetsModel>;
+      final current = results[2] as Map<String, double>;
+      final purchase = results[3] as Map<String, double>;
+      final wallets = results[4] as List<Map<String, dynamic>>;
+      final parties = results[5] as List<Map<String, dynamic>>;
       final linkedLoanIds = <int>{
         for (final asset in assets)
           if (asset.linkedLoanId != null) asset.linkedLoanId!,
         for (final asset in assets)
           if (asset.saleLinkedLoanId != null) asset.saleLinkedLoanId!,
       };
-      final linkedLoans = <int, LoansModel>{};
-      for (final loanId in linkedLoanIds) {
-        final loan = await LoansService.getLoanById(loanId);
-        if (loan != null) linkedLoans[loanId] = loan;
-      }
+      final linkedLoans = await LoansService.getLoansByIds(linkedLoanIds);
 
       if (!mounted) return;
 

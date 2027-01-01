@@ -71,8 +71,77 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
         final row = Map<String,dynamic>.from(raw)..['_record_type'] = table;
         if (table == 'app_settings') {
           final key = row['setting_key']?.toString() ?? '';
-          if (type == 'Categories' && key != 'income_categories' && key != 'expense_categories') continue;
-          if (type == 'All Records' && !key.endsWith('_categories')) continue;
+          if (key != 'income_categories' && key != 'expense_categories') continue;
+          if (type != 'All Records' && type != 'Categories') continue;
+          try {
+            final decoded = jsonDecode(row['setting_value']?.toString() ?? '[]');
+            if (decoded is! List) continue;
+            for (final category in decoded.whereType<Map>()) {
+              final item = Map<String, dynamic>.from(category);
+              output.add({
+                '_record_type': 'categories',
+                'type': key == 'income_categories' ? 'income' : 'expense',
+                'name': item['name']?.toString() ?? '',
+                'icon': item['icon']?.toString() ?? '',
+              });
+            }
+          } catch (_) {}
+          continue;
+        }
+        // Export mein foreign-key IDs ke bajaye readable names bhi rakhein,
+        // taa-ke doosri device par records ko us device ke IDs se relink kiya ja sake.
+        if (table == 'transactions') {
+          final sourceWallet = await db.query('wallets', columns: ['name', 'currency'], where: 'id = ?', whereArgs: [row['wallet_id']], limit: 1);
+          if (sourceWallet.isNotEmpty) {
+            row['wallet'] = sourceWallet.first['name'];
+            row['currency'] = sourceWallet.first['currency'];
+          }
+          final destinationId = row['to_wallet_id'];
+          if (destinationId != null) {
+            final destination = await db.query('wallets', columns: ['name', 'currency'], where: 'id = ?', whereArgs: [destinationId], limit: 1);
+            if (destination.isNotEmpty) {
+              row['destination wallet'] = destination.first['name'];
+              row['destination currency'] = destination.first['currency'];
+            }
+          }
+        } else if (table == 'loans') {
+          row['type'] = row['loan_type'] == 'taken' ? 'Loan Taken' : 'Loan Given';
+          final party = await db.query('parties', columns: ['name'], where: 'id = ?', whereArgs: [row['party_id']], limit: 1);
+          if (party.isNotEmpty) row['party'] = party.first['name'];
+          final linkedWallet = await db.query('wallets', columns: ['name'], where: 'id = ?', whereArgs: [row['wallet_id']], limit: 1);
+          if (linkedWallet.isNotEmpty) row['wallet'] = linkedWallet.first['name'];
+        } else if (table == 'loan_repayments') {
+          final linkedLoans = await db.query('loans', columns: ['party_id', 'loan_type', 'currency'], where: 'id = ?', whereArgs: [row['loan_id']], limit: 1);
+          if (linkedLoans.isNotEmpty) {
+            final linkedLoan = linkedLoans.first;
+            row['type'] = linkedLoan['loan_type'] == 'taken' ? 'Loan Repayment Made' : 'Loan Repayment Received';
+            row['loan type'] = linkedLoan['loan_type'];
+            final party = await db.query('parties', columns: ['name'], where: 'id = ?', whereArgs: [linkedLoan['party_id']], limit: 1);
+            if (party.isNotEmpty) row['party'] = party.first['name'];
+          }
+          final linkedWallet = await db.query('wallets', columns: ['name', 'currency'], where: 'id = ?', whereArgs: [row['wallet_id']], limit: 1);
+          if (linkedWallet.isNotEmpty) {
+            row['wallet'] = linkedWallet.first['name'];
+            row['currency'] = linkedWallet.first['currency'];
+          }
+        } else if (table == 'loan_adjustments') {
+          final linkedLoans = await db.query('loans', columns: ['party_id', 'loan_type'], where: 'id = ?', whereArgs: [row['loan_id']], limit: 1);
+          if (linkedLoans.isNotEmpty) {
+            row['loan type'] = linkedLoans.first['loan_type'];
+            final party = await db.query('parties', columns: ['name'], where: 'id = ?', whereArgs: [linkedLoans.first['party_id']], limit: 1);
+            if (party.isNotEmpty) row['party'] = party.first['name'];
+          }
+          row['type'] = row['action_type'] == 'interest' ? 'interest' : 'increase';
+          final linkedWallet = await db.query('wallets', columns: ['name', 'currency'], where: 'id = ?', whereArgs: [row['wallet_id']], limit: 1);
+          if (linkedWallet.isNotEmpty) {
+            row['wallet'] = linkedWallet.first['name'];
+            row['currency'] = linkedWallet.first['currency'];
+          }
+        } else if (table == 'assets') {
+          row['type'] = 'Asset';
+          row['amount'] = row['purchase_price'];
+          final linkedWallet = await db.query('wallets', columns: ['name'], where: 'id = ?', whereArgs: [row['wallet_id']], limit: 1);
+          if (linkedWallet.isNotEmpty) row['wallet'] = linkedWallet.first['name'];
         }
         if (table == 'transactions' && type != 'All Records' && type != 'Reports' && row['type'] != type) continue;
         if (table == 'loans' && type == 'Loan Given' && row['loan_type'] != 'given') continue;

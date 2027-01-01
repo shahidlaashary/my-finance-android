@@ -107,7 +107,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
       reset();
     }
   }
-  bool loading = true;
+  bool loading = false;
   String royaltyRecordsTab = 'received';
   String creatorRoleTab = 'Artist';
   String royaltyReportType = 'All';
@@ -249,7 +249,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     }
   }
 
-  Future<void> loadRecords({bool showLoading = true}) {
+  Future<void> loadRecords({bool showLoading = false}) {
     final activeLoad = loadInProgress;
     if (activeLoad != null) return activeLoad;
     late final Future<void> nextLoad;

@@ -57,7 +57,6 @@ class PartyService {
     String notes = '',
     String currency = 'PKR',
     String email = '',
-    String partyType = 'Individual',
     String country = '',
     String city = '',
     String address = '',
@@ -78,13 +77,13 @@ class PartyService {
       final existing = await txn.query(
         'parties',
         columns: ['id'],
-        where: 'LOWER(TRIM(name)) = LOWER(?) AND LOWER(TRIM(party_type)) = LOWER(?)',
-        whereArgs: [normalizedName, partyType.trim()],
+        where: 'LOWER(TRIM(name)) = LOWER(?)',
+        whereArgs: [normalizedName],
         limit: 1,
       );
       if (existing.isNotEmpty) {
         throw Exception(
-          'A party with this name already exists under $partyType type.',
+          'A party with this name already exists.',
         );
       }
 
@@ -94,7 +93,6 @@ class PartyService {
         'currency': normalizedCurrency,
         'notes': notes.trim(),
         'email': email.trim(),
-        'party_type': partyType,
         'country': country.trim(),
         'city': city.trim(),
         'address': address.trim(),
@@ -117,7 +115,6 @@ class PartyService {
     String currency = 'PKR',
     String notes = '',
     String email = '',
-    String partyType = 'Individual',
     String country = '',
     String city = '',
     String address = '',
@@ -158,13 +155,13 @@ class PartyService {
       final duplicate = await txn.query(
         'parties',
         columns: ['id'],
-        where: 'id != ? AND LOWER(TRIM(name)) = LOWER(?) AND LOWER(TRIM(party_type)) = LOWER(?)',
-        whereArgs: [id, normalizedName, partyType.trim()],
+        where: 'id != ? AND LOWER(TRIM(name)) = LOWER(?)',
+        whereArgs: [id, normalizedName],
         limit: 1,
       );
       if (duplicate.isNotEmpty) {
         throw Exception(
-          'A party with this name already exists under $partyType type.',
+          'A party with this name already exists.',
         );
       }
 
@@ -176,8 +173,7 @@ class PartyService {
           'currency': normalizedCurrency,
           'notes': notes.trim(),
           'email': email.trim(),
-          'party_type': partyType,
-          'country': country.trim(),
+            'country': country.trim(),
           'city': city.trim(),
           'address': address.trim(),
           'opening_balance': openingBalance,
@@ -258,21 +254,19 @@ class PartyService {
       throw Exception('This Party already exists.');
     }
     final archivedName = (record['name']?.toString() ?? '').trim();
-    final archivedType =
-        (record['party_type']?.toString() ?? 'Individual').trim();
-    if (archivedName.isEmpty || archivedType.isEmpty) {
-      throw Exception('The archived Party has an invalid name or type.');
+    if (archivedName.isEmpty) {
+      throw Exception('The archived Party has an invalid name.');
     }
     final duplicate = await txn.query(
       'parties',
       columns: ['id'],
-      where: 'LOWER(TRIM(name)) = LOWER(?) AND LOWER(TRIM(party_type)) = LOWER(?)',
-      whereArgs: [archivedName, archivedType],
+      where: 'LOWER(TRIM(name)) = LOWER(?)',
+      whereArgs: [archivedName],
       limit: 1,
     );
     if (duplicate.isNotEmpty) {
       throw Exception(
-        'A party with this name already exists under $archivedType type.',
+        'A party with this name already exists.',
       );
     }
     await txn.insert('parties', record);

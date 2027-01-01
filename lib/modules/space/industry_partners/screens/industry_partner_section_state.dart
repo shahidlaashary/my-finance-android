@@ -76,7 +76,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
     return nextLoad;
   }
 
-  Future<void> _performLoadRecords({bool showLoading = true}) async {
+  Future<void> _performLoadRecords({bool showLoading = false}) async {
     if (!mounted) return;
     if (showLoading) updateView(() { loading = true; error = null; });
     try {

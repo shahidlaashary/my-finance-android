@@ -233,7 +233,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
           final recordType = value(headers, row, ['_record_type', 'record type', 'record_type']).toLowerCase();
           final rawType = value(headers, row, ['type', 'transaction type', 'income/expense', 'income expense', 'transactiontype', 'record type']).toLowerCase();
           final currencyRaw = value(headers, row, ['currency', 'currency code', 'currency name', 'ccy']);
-          final currency = currencyRaw.isEmpty ? 'PKR' : currencyRaw.toUpperCase();
+          var currency = currencyRaw.isEmpty ? 'PKR' : currencyRaw.toUpperCase();
           final name = value(headers, row, ['name', 'wallet', 'account', 'account name', 'party', 'party name']);
 
           // Master data is imported first and matched by natural name.

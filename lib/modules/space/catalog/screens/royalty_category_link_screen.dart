@@ -32,7 +32,7 @@ class RoyaltyCategoryLinkScreen extends StatefulWidget {
 class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
   static const _settingKey = 'royalty_category_links';
   final _rights = RightsManagementService();
-  bool _loading = true;
+  bool _loading = false;
   bool _saving = false;
   List<Map<String, dynamic>> _income = [];
   List<Map<String, dynamic>> _expense = [];

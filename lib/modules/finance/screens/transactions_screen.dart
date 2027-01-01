@@ -1587,10 +1587,26 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
 
 /// Selected transaction ki complete details aur available actions show karta hai.
-class TransactionDetailScreen extends StatelessWidget {
+class TransactionDetailScreen extends StatefulWidget {
   const TransactionDetailScreen({super.key, required this.transaction});
 
   final Map<String, dynamic> transaction;
+
+  @override
+  State<TransactionDetailScreen> createState() =>
+      _TransactionDetailScreenState();
+}
+
+class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
+  late final Future<List<Map<String, dynamic>>> _walletsFuture;
+
+  Map<String, dynamic> get transaction => widget.transaction;
+
+  @override
+  void initState() {
+    super.initState();
+    _walletsFuture = WalletService.getWallets(includeArchived: true);
+  }
 
   Future<void> _showLoanWhatsAppOptions(BuildContext context) async {
     try {
@@ -2064,7 +2080,7 @@ class TransactionDetailScreen extends StatelessWidget {
         ],
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: WalletService.getWallets(includeArchived: true),
+        future: _walletsFuture,
         builder: (context, snapshot) {
           final wallets = snapshot.data ?? const <Map<String, dynamic>>[];
           String walletName(dynamic id) {

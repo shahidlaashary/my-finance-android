@@ -98,7 +98,8 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       };
       // Load every matching media item in stable pages. The former
       // 200-item cap hid older files from Media Library and Content ID entry.
-      const pageSize = 200;
+      const pageSize = 500;
+      final storageBytesFuture = _storage.calculateTotalBytes();
       final results = <MediaFile>[];
       var offset = 0;
       while (true) {
@@ -113,7 +114,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
         if (page.length < pageSize) break;
         offset += page.length;
       }
-      final bytes = await _storage.calculateTotalBytes();
+      final bytes = await storageBytesFuture;
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _files = results;

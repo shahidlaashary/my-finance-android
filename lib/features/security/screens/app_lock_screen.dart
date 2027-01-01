@@ -13,7 +13,7 @@ class AppLockScreen extends StatefulWidget {
 }
 
 class _AppLockScreenState extends State<AppLockScreen> {
-  bool _loading = true;
+  bool _loading = false;
   bool _enabled = false;
   bool _hasPin = false;
   int _timeout = 0;

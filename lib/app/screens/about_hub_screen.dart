@@ -139,51 +139,71 @@ class _AppDetailsPage extends StatelessWidget{
     _SectionTitle('Our Approach'),_BodyText('The app is designed to keep your finance records organized on your device. You remain responsible for reviewing your entries and keeping backup copies of important information.'),
   ]);
 }
-class _WhatsNewPage extends StatelessWidget{
+class _WhatsNewPage extends StatelessWidget {
   const _WhatsNewPage();
 
   @override
-  Widget build(BuildContext context)=>const _InfoPage(
-    title:"What's New",
-    icon:Icons.new_releases_outlined,
-    children:[
-      _SectionTitle('Current app version • 1.0.0'),
-      _BodyText('This update brings together the latest Finance and Workspace improvements, with clearer account controls, expanded work tools and a more detailed in-app guide.'),
+  Widget build(BuildContext context) => const _InfoPage(
+    title: "What's New",
+    icon: Icons.apps_outlined,
+    children: [
+      _SectionTitle('My Finance • Version 1.0.0'),
+      _BodyText('This page is an overview of the features and modules currently included in the app. It describes the app as it exists today; it is not a release-improvements or future-features list.'),
 
-      _SectionTitle('Finance improvements'),
+      _SectionTitle('My Finance — Personal Finance'),
       _BulletList([
-        'Wallet management: edit, hide, archive and delete wallet records from the wallet actions.',
-        'Wallet overview: view your base-currency total separately from balances held in other currencies.',
-        'Transaction tracking: review transaction types and wallet activity with the available filters and summary shortcuts.',
-        'Profile controls: update your profile name and photo from the dedicated Profile screen, and choose whether to show the verified badge.',
-        'Financial records: manage income, expenses, transfers, loans, repayments, assets, budgets, savings goals and recurring transactions.',
+        'Home Dashboard: estimated net worth, assets, receivables, payables, income, expenses, savings, budget alerts, goal progress and recent transactions.',
+        'Wallets: multiple wallets and currencies, base-currency totals, separate foreign-currency balances, wallet management and balance adjustment.',
+        'Transactions: record Income, Expense and Transfer with categories, dates, descriptions, notes and attachments; review, filter, edit and delete transaction records.',
+        'Loans: Loan Given and Loan Taken, linked parties, Receive Repayment, Make Repayment, Increase and separately tracked Interest.',
+        'Assets: record and manage valuable assets, valuations, purchases, sales and related payment activity.',
+        'Budgets and Savings Goals: set spending limits, track budget usage, create savings targets, add savings and record withdrawals.',
+        'Stats and Reports: period-based financial summaries, charts, category and wallet breakdowns, PDF reports and wallet statements.',
+        'Categories and Recurring Transactions: organize income/expense categories and schedule repeating income, expenses or transfers.',
+        'Parties: maintain people and organizations, link them to loans and review party balances and loan activity.',
+        'Finance tools: global search, reminders, notifications, manual WhatsApp message sharing for supported loan actions, and record attachments.',
       ]),
 
-      _SectionTitle('Workspace improvements'),
+      _SectionTitle('Workspace — Work & Creative Tools'),
       _BulletList([
-        'Features & How It Works: browse the app guide and expand each topic on the same page to read its explanation.',
-        'Catalog: manage creators, releases, tracks, compositions, royalties, stores and distribution setup.',
-        'Rights: maintain rights holders, ownerships, licenses, claims, territories and reports.',
-        'Industry Partners: organize companies, labels, publishers and distributors.',
-        'Work: prepare General and E-Stamp agreements, edit agreement layouts and manage E-Stamp vendor and city details.',
-        'AI Music, C-ID and Docs remain available as dedicated Workspace areas for music creation, content identification and document management.',
+        'AI Music: create music projects using prompts, lyrics, instrumental mode, genres, languages, moods, voice profiles and supported instruments; review saved projects and use available recording and music-editing tools.',
+        'Catalog: manage artists and creators, releases, tracks, compositions, credits, royalties, stores/platforms, UPC and ISRC profiles, and distribution setup.',
+        'Rights: manage rights holders, ownership shares, licenses, claims, territories and Rights Reports.',
+        'C-ID (Content ID): manage media libraries and use Audio Match, Composition Match, Visual Match, Media Comparison, fingerprint/reference libraries and Content ID management tools.',
+        'Docs: maintain a document register with categories, identifying details, attachments, issue/expiry dates and reminders.',
+        'Work & Agreements: create General and E-Stamp agreements, link releases, manage agreement content and page sizes, use templates and modes, and maintain E-Stamp vendors and city details.',
+        'Industry Partners: maintain companies, labels, publishers and distributors for use across relevant Workspace records.',
+        'Workspace Operations Center: access Catalog, Royalties, Rights, Industry Partners, Import & Export, and Work setup tools.',
+        'Workspace Import & Export: export and import supported Catalog, Industry Partner and Rights records using JSON files.',
       ]),
 
-      _SectionTitle('App modules & settings'),
+      _SectionTitle('Optional Finance Modules'),
       _BulletList([
-        'Manage optional modules from App Modules and open their settings from the Settings card.',
-        'Exchange Rates is available as its own app area for reviewing and refreshing supported currency rates.',
-        'Use app settings for appearance, language, base currency, fonts, backup and restore, security, payment details, notifications and reminders.',
-        'Recycle Bin provides access to supported deleted records for review and recovery.',
+        'Committee: organize contribution plans, members, schedules and payments.',
+        'Installments: manage installment plans, advances, payment schedules and outstanding amounts.',
+        'My Partners: maintain partner profiles, opening balances, shared financial activity and profit-share details.',
+        'Properties: keep property, owner/tenant, contract, rent and maintenance records.',
+        'Staff: maintain staff profiles and supported attendance and salary records.',
+        'Stock: manage inventory items, purchases, quantities and stock levels.',
+        'Vehicles: maintain vehicle details, fuel records and related expenses.',
+        'Parties is available as a Finance record-management area. Optional modules can be enabled or disabled from App Modules.',
       ]),
 
-      _SectionTitle('Finance modules'),
+      _SectionTitle('Settings, Security & Data'),
       _BulletList([
-        'Optional modules include Committee, Installments, My Partners, Parties, Properties, Staff, Stock and Vehicles.',
-        'Their availability depends on which modules are enabled in App Modules.',
+        'Profile: update the displayed profile name and photo and control the verified badge.',
+        'App Modules: choose which supported optional modules are shown in the app.',
+        'Personalization: configure appearance, accent color, language, date and number formats, base currency, fonts and other app preferences.',
+        'Exchange Rates: review and refresh currency rates and use the currency converter.',
+        'Bank & QR Setup: maintain payment account details and QR codes.',
+        'App Lock & Security: configure PIN protection, supported biometric access and automatic lock behavior.',
+        'Notifications & Reminders: manage scheduled reminders and their notifications.',
+        'Backup & Restore: create and restore full app backup files; optional automatic local backups retain the seven newest backup files on the device.',
+        'Storage Information: review measured Finance and AI Music databases, Workspace files, Finance attachments, Content ID managed media and automatic local backup storage.',
+        'Recycle Bin: review supported deleted records and restore or permanently remove them where available.',
       ]),
 
-      _BodyText('Feature availability can vary by enabled module, device and platform. This page summarizes the current app build; it does not mean every feature requires a separate update to use.'),
+      _BodyText('The exact sections visible in navigation depend on the enabled App Modules and the tools available on the device. This overview describes the current app feature set; future improvements will be documented after the final app version is ready.'),
     ],
   );
 }

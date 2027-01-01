@@ -570,6 +570,10 @@ class LoansScreenState extends State<LoansScreen> {
 
   Future<void> _showLoanDetails(LoansModel loan) async {
     if (loan.id == null) return;
+    final loanId = loan.id!;
+    final attachmentsFuture = AttachmentService.getLoanAttachments(loanId);
+    final adjustmentsFuture = LoansService.getLoanAdjustments(loanId);
+    final repaymentsFuture = LoansService.getRepayments(loanId);
     final progress = loan.amount <= 0
         ? 0.0
         : (loan.repaidAmount / loan.amount).clamp(0.0, 1.0).toDouble();
@@ -736,7 +740,7 @@ class LoansScreenState extends State<LoansScreen> {
                           Text(loan.notes),
                         ],
                         FutureBuilder(
-                          future: AttachmentService.getLoanAttachments(loan.id!),
+                          future: attachmentsFuture,
                           builder: (context, snapshot) {
                             if (snapshot.connectionState != ConnectionState.done ||
                                 (snapshot.data?.isEmpty ?? true)) {
@@ -815,7 +819,7 @@ class LoansScreenState extends State<LoansScreen> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   )),
                   FutureBuilder<List<Map<String, dynamic>>>(
-                    future: LoansService.getLoanAdjustments(loan.id!),
+                    future: adjustmentsFuture,
                     builder: (context, snapshot) => Text(
                       snapshot.hasData ? '${snapshot.data!.length} entries' : '',
                       style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
@@ -928,7 +932,7 @@ class LoansScreenState extends State<LoansScreen> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   )),
                   FutureBuilder<List<RepaymentModel>>(
-                    future: LoansService.getRepayments(loan.id!),
+                    future: repaymentsFuture,
                     builder: (context, snapshot) => Text(
                       snapshot.hasData ? '${snapshot.data!.length} entries' : '',
                       style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),

@@ -112,6 +112,28 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(true)
                         }
                     }
+                    "generateArtwork" -> {
+                        if (aiMusicActiveJob?.isActive == true || stemActiveJob?.isActive == true || rvcActiveJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "Another on-device AI task is already running. Wait for it to finish.", null)
+                        } else {
+                            val prompt = call.argument<String>("prompt").orEmpty()
+                            val referenceImagePath = call.argument<String>("referenceImagePath")
+                            aiMusicActiveJob = aiMusicScope.launch {
+                                try {
+                                    val output = withContext(Dispatchers.IO) {
+                                        musicEngine().generateArtwork(prompt, referenceImagePath)
+                                    }
+                                    result.success(output)
+                                } catch (error: CancellationException) {
+                                    result.error("CANCELLED", "Artwork generation was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("ARTWORK_GENERATION_FAILED", error.message, null)
+                                } finally {
+                                    aiMusicActiveJob = null
+                                }
+                            }
+                        }
+                    }
                     "generateLyrics" -> {
                         if (aiMusicActiveJob?.isActive == true || stemActiveJob?.isActive == true || rvcActiveJob?.isActive == true) {
                             result.error("ENGINE_BUSY", "AI Music is already running.", null)

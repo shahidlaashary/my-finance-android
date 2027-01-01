@@ -30,7 +30,7 @@ class LoansScreenState extends State<LoansScreen> {
   List<Map<String, dynamic>> _parties = [];
   Map<int, String> _assetNames = {};
   Map<String, double> _outstandingByCurrency = {};
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool _hideBalances = false;
@@ -102,7 +102,7 @@ class LoansScreenState extends State<LoansScreen> {
     }
   }
 
-  Future<void> _loadData({bool showLoading = true}) async {
+  Future<void> _loadData({bool showLoading = false}) async {
     if (showLoading && mounted) setState(() => _loading = true);
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;

@@ -51,16 +51,11 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
     body: FutureBuilder<RightsReportSummary>(
       future: _future,
       builder: (context, snapshot) {
-        // Preserve the last report while a refresh is running to avoid
-        // flashing the loading state over the report or empty sections.
-        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
         if (snapshot.hasError) {
           return Center(child: TextButton.icon(onPressed: _refresh,
             icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'Unable to load reports. Retry', 'رپورٹس لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں'))));
         }
-        final data = snapshot.data!;
+        final data = snapshot.data ?? const RightsReportSummary(generatedAt: DateTime.fromMillisecondsSinceEpoch(0), holders: 0, ownerships: 0, licenses: 0, totalClaims: 0, openClaims: 0, resolvedClaims: 0, evidenceItems: 0, recentEvidence: []);
         return RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 24), children: [

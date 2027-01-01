@@ -153,7 +153,7 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
           for(final row in data.skip(1)){
             final amount=double.tryParse(val(row,['amount'])),date=DateTime.tryParse(val(row,['date']));
             final raw=val(row,['type']).toLowerCase();final t=raw=='income'?'Income':raw=='expense'?'Expense':raw=='transfer'?'Transfer':'';
-            if(amount==null||amount<=0||date==null||t.isEmpty||(type!='All Records'&&type!=t)){skipped++;continue;}
+            if(amount==null||amount<=0||date==null||t.isEmpty||t=='Transfer'||(type!='All Records'&&type!=t)||!_dateOk({'date':date.toIso8601String()})){skipped++;continue;}
             final walletName=val(row,['wallet']);final selectedId=wallet=='All Wallets'?null:int.tryParse(wallet);
             final found=selectedId==null?await txn.query('wallets',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[walletName],limit:1):await txn.query('wallets',columns:['id'],where:'id=?',whereArgs:[selectedId],limit:1);
             if(found.isEmpty){skipped++;continue;}

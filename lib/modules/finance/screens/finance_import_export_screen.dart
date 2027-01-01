@@ -161,17 +161,35 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
             final saleParty = await db.query('parties', columns: ['name'], where: 'id = ?', whereArgs: [salePartyId], limit: 1);
             if (saleParty.isNotEmpty) row['sale party'] = saleParty.first['name'];
           }
+          final linkedLoanIds = [row['linked_loan_id'], row['sale_linked_loan_id']]
+              .where((id) => id != null)
+              .map((id) => (id as num).toInt())
+              .toSet();
+          final linkedRepayments = <Map<String, dynamic>>[];
+          for (final linkedLoanId in linkedLoanIds) {
+            final repayments = await db.query('loan_repayments', where: 'loan_id = ?', whereArgs: [linkedLoanId], orderBy: 'repayment_date, id');
+            for (final repayment in repayments) {
+              final repaymentWallet = await db.query('wallets', columns: ['name'], where: 'id = ?', whereArgs: [repayment['wallet_id']], limit: 1);
+              linkedRepayments.add({
+                ...repayment,
+                'original_loan_id': linkedLoanId,
+                'wallet': repaymentWallet.isEmpty ? '' : repaymentWallet.first['name'],
+              });
+            }
+          }
+          row['linked_loan_repayments_json'] = jsonEncode(linkedRepayments);
         }
         if (table == 'transactions' && type != 'All Records' && type != 'Reports' && row['type'] != type) continue;
         if (table == 'loans' && type == 'Loan Given' && row['loan_type'] != 'given') continue;
         if (table == 'loans' && type == 'Loan Taken' && row['loan_type'] != 'taken') continue;
+        if (table == 'loans' && (row['source_type']?.toString().isNotEmpty ?? false)) continue;
         if (table == 'loan_repayments' && type == 'Loan Repayment Received') {
-          final loanRows = await db.query('loans', columns:['loan_type'], where:'id = ?', whereArgs:[row['loan_id']], limit:1);
-          if (loanRows.isEmpty || loanRows.first['loan_type'] != 'given') continue;
+          final loanRows = await db.query('loans', columns:['loan_type','source_type'], where:'id = ?', whereArgs:[row['loan_id']], limit:1);
+          if (loanRows.isEmpty || loanRows.first['loan_type'] != 'given' || (loanRows.first['source_type']?.toString().isNotEmpty ?? false)) continue;
         }
         if (table == 'loan_repayments' && type == 'Loan Repayment Made') {
           final loanRows = await db.query('loans', columns:['loan_type'], where:'id = ?', whereArgs:[row['loan_id']], limit:1);
-          if (loanRows.isEmpty || loanRows.first['loan_type'] != 'taken') continue;
+          if (loanRows.isEmpty || loanRows.first['loan_type'] != 'taken' || (loanRows.first['source_type']?.toString().isNotEmpty ?? false)) continue;
         }
         final selected = wallet == 'All Wallets' ? null : wallet;
         if (selected != null && ['transactions','loans','loan_repayments','loan_adjustments'].contains(table)) {

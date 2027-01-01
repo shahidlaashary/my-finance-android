@@ -936,12 +936,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
               ],
             ),
             SizedBox(height: 10),
-            if (loading)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-              )
-            else if (budgetAlerts.isEmpty)
+            if (budgetAlerts.isEmpty)
               Container(
                 height: 57,
                 padding: const EdgeInsets.symmetric(horizontal: 12),

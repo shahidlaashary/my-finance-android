@@ -203,7 +203,7 @@ class _WhatsNewPage extends StatelessWidget {
         'Recycle Bin: review supported deleted records and restore or permanently remove them where available.',
       ]),
 
-      _BodyText('The exact sections visible in navigation depend on the enabled App Modules and the tools available on the device. This overview describes the current app feature set; future improvements will be documented after the final app version is ready.'),
+      _BodyText('The exact sections visible in navigation depend on the enabled App Modules and the tools available on the device. This overview describes the current app feature set; release notes will be added after the final app version is ready.'),
     ],
   );
 }

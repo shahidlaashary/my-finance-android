@@ -360,63 +360,33 @@ class _FeaturesGuidePage extends StatelessWidget {
         ..._sections.map((section) => Card(
           margin: const EdgeInsets.only(bottom: 9),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => _GuideSectionDetailPage(section: section),
+          child: ExpansionTile(
+            leading: Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                section.icon,
+                color: Theme.of(context).colorScheme.primary,
+                size: 21,
               ),
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      section.icon,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 21,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          appText(context, section.title, section.title),
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          appText(context, section.description, section.description),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ],
+            title: Text(
+              appText(context, section.title, section.title),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
             ),
+            tilePadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _BodyText(section.description),
+            ],
           ),
         )),
         const SizedBox(height: 8),
@@ -437,20 +407,6 @@ class _GuideSection {
   const _GuideSection(this.title, this.description, this.icon);
 }
 
-class _GuideSectionDetailPage extends StatelessWidget {
-  final _GuideSection section;
-
-  const _GuideSectionDetailPage({super.key, required this.section});
-
-  @override
-  Widget build(BuildContext context) => _InfoPage(
-    title: section.title,
-    icon: section.icon,
-    children: [
-      _BodyText(section.description),
-    ],
-  );
-}
 class _PrivacyPage extends StatelessWidget{
   const _PrivacyPage();
   @override Widget build(BuildContext context)=>const _InfoPage(title:'Privacy Policy',icon:Icons.privacy_tip_outlined,children:[

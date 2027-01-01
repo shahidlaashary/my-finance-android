@@ -542,12 +542,13 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       limit: 1,
     );
     if (identifiers.isEmpty) return null;
-    final agreements = await db.query(
-      'work_agreements',
-      where: 'id = ?',
-      whereArgs: [identifiers.first['agreement_id']],
-      limit: 1,
-    );
+    final agreements = await db.rawQuery('''
+      SELECT wa.*, r.title AS release_title
+      FROM work_agreements wa
+      LEFT JOIN releases r ON r.id = wa.release_id
+      WHERE wa.id = ?
+      LIMIT 1
+    ''', [identifiers.first['agreement_id']]);
     if (agreements.isEmpty) return null;
     return {
       ...Map<String, Object?>.from(agreements.first),

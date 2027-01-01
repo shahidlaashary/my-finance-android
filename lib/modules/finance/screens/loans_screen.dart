@@ -824,12 +824,6 @@ class LoansScreenState extends State<LoansScreen> {
                 FutureBuilder<List<Map<String, dynamic>>>(
                   future: LoansService.getLoanAdjustments(loan.id!),
                   builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
                     if (snapshot.hasError) return Text('Could not load loan activity: ${snapshot.error}');
                     final actions = snapshot.data ?? [];
                     if (actions.isEmpty) {
@@ -943,12 +937,6 @@ class LoansScreenState extends State<LoansScreen> {
                 FutureBuilder<List<RepaymentModel>>(
                   future: LoansService.getRepayments(loan.id!),
                   builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
                     if (snapshot.hasError) {
                       return Text('${appText(context, 'Could not load payment entries', 'ادائیگیوں کے اندراجات لوڈ نہیں ہو سکے')}: ${snapshot.error}');
                     }

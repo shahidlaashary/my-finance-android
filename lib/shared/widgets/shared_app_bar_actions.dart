@@ -2,32 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/features/search/screens/global_search_screen.dart';
 import 'package:my_finance/app/screens/app_modules.dart';
 import 'package:my_finance/app/screens/app_settings_screen.dart';
+import 'package:my_finance/core/preferences/general_preferences.dart';
+import 'package:my_finance/modules/parties/screens/manage_parties_screen.dart';
 
 /// Har main section ke liye mushtarka navigation actions banata hai.
 List<Widget> buildSharedAppBarActions(BuildContext context) {
+  Widget compactAction({required String tooltip, required VoidCallback onPressed, required Widget icon}) => IconButton(tooltip: tooltip, constraints: const BoxConstraints(minWidth: 40, minHeight: 40), padding: EdgeInsets.zero, visualDensity: const VisualDensity(horizontal: -2, vertical: 0), onPressed: onPressed, icon: icon);
+
   return [
-    IconButton(
+    compactAction(
       tooltip: 'Global Search',
-      onPressed: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const GlobalSearchScreen()),
-      ),
+      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GlobalSearchScreen())),
       icon: const Icon(Icons.search_rounded),
     ),
-    IconButton(
+    compactAction(
+      tooltip: 'Parties',
+      onPressed: () async {
+        final hideBalances = await GeneralPreferences.instance.hideBalances;
+        if (!context.mounted) return;
+        await Navigator.push(context, MaterialPageRoute(builder: (_) => ManageParties(hideBalances: hideBalances, onLoanTap: (_) {})));
+      },
+      icon: const Icon(Icons.people_alt_outlined),
+    ),
+    compactAction(
       tooltip: 'App Modules',
-      onPressed: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const AppModules()),
-      ),
+      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppModules())),
       icon: const _AppModulesIcon(),
     ),
-    IconButton(
+    compactAction(
       tooltip: 'Settings',
-      onPressed: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const AppSettingsScreen()),
-      ),
+      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppSettingsScreen())),
       icon: const Icon(Icons.settings_outlined),
     ),
   ];

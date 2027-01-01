@@ -43,7 +43,7 @@ class AssetsScreenState extends State<AssetsScreen> {
   Map<String, double> _currentValues = {};
   Map<String, double> _purchaseValues = {};
 
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool _hideBalances = false;
@@ -115,7 +115,7 @@ class AssetsScreenState extends State<AssetsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData({bool showLoading = true}) async {
+  Future<void> _loadData({bool showLoading = false}) async {
     if (mounted && showLoading) {
       setState(() => _loading = true);
     }

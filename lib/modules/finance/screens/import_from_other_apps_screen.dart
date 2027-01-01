@@ -30,12 +30,19 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     var row = <String>[];
     final cell = StringBuffer();
     var quote = false;
+    final firstLine = source.split(RegExp(r'[\\r\\n]')).first;
+    var delimiter = ',';
+    var delimiterCount = firstLine.split(',').length;
+    for (final candidate in [';', '\\t']) {
+      final count = firstLine.split(candidate).length;
+      if (count > delimiterCount) { delimiter = candidate; delimiterCount = count; }
+    }
     for (var i = 0; i < source.length; i++) {
       final c = source[i];
       if (c == '"') {
         if (quote && i + 1 < source.length && source[i + 1] == '"') { cell.write('"'); i++; }
         else { quote = !quote; }
-      } else if (c == ',' && !quote) { row.add(cell.toString()); cell.clear(); }
+      } else if (c == delimiter && !quote) { row.add(cell.toString()); cell.clear(); }
       else if ((c == '\n' || c == '\r') && !quote) {
         if (c == '\r' && i + 1 < source.length && source[i + 1] == '\n') i++;
         row.add(cell.toString()); cell.clear();
@@ -108,8 +115,8 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     final first = int.parse(m.group(1)!);
     final second = int.parse(m.group(2)!);
     // Ambiguous dates follow the common day/month/year export convention.
-    final day = first > 12 ? first : first;
-    final month = first > 12 ? second : second;
+    final day = first;
+    final month = second;
     try {
       final parsed = DateTime(y, month, day);
       if (parsed.year != y || parsed.month != month || parsed.day != day) return null;

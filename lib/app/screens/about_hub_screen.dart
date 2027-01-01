@@ -149,88 +149,305 @@ class _WhatsNewPage extends StatelessWidget{
 class _FeaturesGuidePage extends StatelessWidget {
   const _FeaturesGuidePage();
 
+  static const List<_GuideSection> _sections = [
+    _GuideSection(
+      '1. Home Dashboard',
+      'The Home screen gives you a live overview based on the records saved in the app. Financial Snapshot shows your estimated net worth, assets, money receivable and money payable. The dashboard also summarizes this month’s income, expenses and net savings, highlights budget alerts, shows savings-goal progress and lists recent transactions. Tap a summary or View All action to open the related records. Foreign-currency wallet totals are shown separately and can be viewed in the selected base currency where exchange rates are available.',
+      Icons.dashboard_outlined,
+    ),
+    _GuideSection(
+      '2. Wallets & Multiple Currencies',
+      'Create separate wallets for cash, bank accounts or other places where you keep money. Give each wallet a name, choose its currency and enter its opening balance. You can maintain wallets in different currencies at the same time. The Wallets overview separates the total in your base currency from other currency balances. A wallet can be excluded from the combined total when needed. Manage Wallets lets you edit, hide, archive or delete wallets; hidden and archived wallets are kept out of the active wallet list.',
+      Icons.account_balance_wallet_outlined,
+    ),
+    _GuideSection(
+      '3. Income, Expenses & Transfers',
+      'Use the Add button to record Income, Expense or Transfer. Select the relevant wallet, enter the amount, category and date, and add a description, notes or supporting attachment when needed. Income increases the selected wallet balance; an expense decreases it. A transfer moves money between two wallets and records both sides of the movement, so it is not treated as income or an expense. Transaction history can be filtered and opened to view, edit or delete an entry. Deleting an entry reverses its effect on the wallet balance.',
+      Icons.swap_horiz_rounded,
+    ),
+    _GuideSection(
+      '4. Transaction History & Balance Adjustment',
+      'The Transactions screen keeps your financial entries in one list. Use the available type and wallet filters to narrow the list, open an item for full details, or edit and delete it. If a wallet balance needs to be corrected, use Adjust Balance and enter the new balance or a positive/negative adjustment with a description and date. The app records the correction as an adjustment transaction so the change remains visible in your history.',
+      Icons.receipt_long_outlined,
+    ),
+    _GuideSection(
+      '5. Loans, Parties & Repayments',
+      'Record money you lend as Loan Given and money you borrow as Loan Taken. Link a loan to a party, keep its amount, dates, due date, description and notes, and follow its remaining balance and repayment progress. For money you lent, record Receive Repayment; for money you borrowed, record Make Repayment. Loan activity also supports Increase and Interest entries. Increase changes the loan principal, while Interest is tracked separately as accrued interest rather than being treated as a wallet cash movement. Wallet impact can be selected for supported loan actions. Open a party to review its loan ledger and related payment history.',
+      Icons.handshake_outlined,
+    ),
+    _GuideSection(
+      '6. Assets',
+      'Add assets such as property, vehicles or other valuable items and record their purchase information, value, date and payment details. Open an asset to review its details and related entries. You can update its valuation over time, record a sale, and track credit purchases or credit-sale recoveries with their payment progress. Asset totals contribute to the asset overview and the estimated net-worth picture. Sold assets can be shown separately from active assets.',
+      Icons.real_estate_agent_outlined,
+    ),
+    _GuideSection(
+      '7. Budgets',
+      'Create a budget, choose its limit, currency and period, and monitor spending against that limit. As expense transactions are recorded, the budget usage and remaining amount update. The Home dashboard can show alerts when an active budget is approaching its limit. Open Budgets to review progress and manage your budget records.',
+      Icons.pie_chart_outline_rounded,
+    ),
+    _GuideSection(
+      '8. Savings Goals',
+      'Create a goal with a target amount and track how much you have saved toward it. Add Savings when you contribute money and use Withdraw when you take money back out. The goal screen shows the saved amount, target and completion percentage so you can follow progress. Active goal progress is also summarized on Home.',
+      Icons.flag_outlined,
+    ),
+    _GuideSection(
+      '9. Statistics & Reports',
+      'Stats presents visual summaries of income, expenses and financial activity for the selected period. Choose a preset period or a custom date range to change the figures and charts. Reports & Analytics provides a broader financial summary, current wallet balances, monthly income and expense trends, category-wise expenses, wallet-wise summaries and transaction history. Filter reports by currency and period, then export a PDF financial report or share a wallet statement.',
+      Icons.bar_chart_rounded,
+    ),
+    _GuideSection(
+      '10. Categories',
+      'Manage the categories used to classify income and expenses. Keeping categories organized makes transaction lists, spending breakdowns and reports easier to understand. Choose the appropriate category when entering a transaction and update your category list as your needs change.',
+      Icons.category_outlined,
+    ),
+    _GuideSection(
+      '11. Recurring Transactions',
+      'Create a schedule for a repeating Income, Expense or Transfer. Set its title, wallet or source and destination wallets where relevant, optional category, amount, frequency and start date; an optional end date can limit the schedule. Supported repeat intervals include daily, weekly, monthly and yearly. Review scheduled dates, edit a schedule, pause it temporarily, resume it or delete it. A schedule is a planning record; check the transaction list for entries actually recorded.',
+      Icons.event_repeat_outlined,
+    ),
+    _GuideSection(
+      '12. Exchange Rates & Currency Converter',
+      'Use Exchange Rates to view and refresh available currency rates and convert an amount between currencies. The converter calculates the result using the displayed rate. You can also add or edit a manual currency pair when you need a rate of your own, and remove manual pairs that are no longer required. Rate availability and freshness depend on the rate source and your connection.',
+      Icons.currency_exchange_rounded,
+    ),
+    _GuideSection(
+      '13. Search',
+      'Global Search helps you find saved records without opening each section separately. Search by a record name or relevant details, then open a matching result to view its information. Search results can include supported transactions, wallets, loans, parties, budgets, goals and assets.',
+      Icons.search_rounded,
+    ),
+    _GuideSection(
+      '14. Reminders & Notifications',
+      'Create a reminder by entering a title, optional notes and reminder type, then choose its date and time. Use reminders for bills, loan follow-ups or savings goals. Review your scheduled reminders in Notifications & Reminders and remove reminders that are no longer needed.',
+      Icons.notifications_none_rounded,
+    ),
+    _GuideSection(
+      '15. Attachments & Record Details',
+      'Where an attachment option is available, add a photo using the camera or gallery, or attach a PDF. Attachments help keep receipts and supporting documents alongside the relevant wallet, transaction, party or other record. Descriptions and notes provide additional context for future reference.',
+      Icons.attach_file_rounded,
+    ),
+    _GuideSection(
+      '16. Backup & Restore',
+      'Create a full backup ZIP containing the app databases and managed files, then save it to a location you choose. Restore lets you select an existing backup ZIP and restore its data. The app also offers an automatic local backup option that keeps the seven newest backups on the device; a due backup is attempted when the app starts. Keep a separate copy of important backups in a safe location, because a backup stored only on the same device may be lost with that device.',
+      Icons.backup_outlined,
+    ),
+    _GuideSection(
+      '17. App Lock & Security',
+      'Protect access to the app with a 4–8 digit PIN. When supported by your device, enable face or fingerprint unlock, with the PIN available as a backup. You can change your PIN and choose an automatic lock delay, including immediately, 30 seconds, one minute or five minutes. The PIN is stored as a salted hash in secure device storage.',
+      Icons.lock_outline_rounded,
+    ),
+    _GuideSection(
+      '18. Settings & App Modules',
+      'Use Settings to manage the app’s available preferences and personalization options. App Modules controls which supported modules appear in the app, allowing you to keep the navigation focused on the sections you use. Some optional modules and tools may be hidden until enabled.',
+      Icons.settings_outlined,
+    ),
+    _GuideSection(
+      '19. Local Data & Storage',
+      'Financial records are stored locally in the app’s SQLite database, while attached photos and documents are stored in the app’s local files area. Storage Information shows the measured database and attachment sizes and their storage paths. The current documented setup is device-local; do not assume that records automatically synchronize to a cloud account. Create backups before changing devices or removing app data.',
+      Icons.storage_outlined,
+    ),
+    _GuideSection(
+      '20. WhatsApp Sharing',
+      'For supported loan-related actions, you can prepare and share a WhatsApp message using the available manual message and template options. Review the message and send it yourself from WhatsApp. My Finance does not automatically send WhatsApp messages in the background.',
+      Icons.share_outlined,
+    ),
+    _GuideSection(
+      '21. Workspace Overview',
+      'Workspace is a separate work library with its own sections for AI Music, Catalog, C-ID (Content ID), Rights, Docs and Work. Use the bottom navigation to move between these areas. Each section keeps its own records and tools while sharing the Workspace search and data refresh system. Which tabs appear depends on the current Workspace navigation configuration.',
+      Icons.workspaces_outline_rounded,
+    ),
+    _GuideSection(
+      '22. AI Music',
+      'AI Music is the music creation workspace. Start a project by entering a title, describing the sound or idea in the prompt, adding your own lyrics or using the available AI lyrics mode, and selecting genre, language, mood and other generation settings. You can choose instrumental mode, duration, voice preferences and supported traditional instruments. Generate a track, review the result and save it as a project. Saved projects can be reopened and previewed. The section also includes voice profiles, recording tools and a music workspace/DAW for supported editing tasks. Required AI model assets may need to be downloaded and use device storage; generation time and available duration depend on device capability and model readiness.',
+      Icons.music_note_rounded,
+    ),
+    _GuideSection(
+      '23. Catalog',
+      'Catalog organizes music-industry metadata. Maintain artists and creators, releases, compositions, tracks, royalty records, and stores or platforms. Link tracks to their releases and compositions and maintain the relevant creator and credit information. Industry partner records such as companies, labels, distributors and publishers can be linked to catalog records. The Catalog overview highlights record totals and metadata checks, including missing release UPC, artwork, track ISRC and track links. Use Catalog Reports for summaries, and the available import/export tools to bring supported records into or out of Catalog. Review imported data before relying on it.',
+      Icons.library_music_outlined,
+    ),
+    _GuideSection(
+      '24. Rights',
+      'Rights is the Workspace area for recording and reviewing ownership and usage information. Its sections cover rights holders, ownership records, licenses, territories and claims. Use these records to document who controls a right, the relevant share or ownership details, where a right applies, and the license or claim associated with it. Rights Reports brings the saved rights information into report views. Keep supporting agreements and evidence in the related Workspace records where appropriate.',
+      Icons.copyright_outlined,
+    ),
+    _GuideSection(
+      '25. C-ID (Content ID)',
+      'Content ID provides media libraries and matching tools. Import audio, video or image files into the managed Media Library, then use Audio Match to generate audio fingerprints and search for matching audio in the library. Composition Match checks recordings for potential composition matches. Visual Match generates video fingerprints and scans the imported video library. Media Comparison compares two supported audio, video or image files; comparison history is saved separately. Reference Library lets you browse and manage generated fingerprints, while Content ID Manager provides processing, comparison and report management. Fingerprint matches are technical indicators and should be reviewed; they are not, by themselves, legal proof of ownership or infringement.',
+      Icons.fingerprint_rounded,
+    ),
+    _GuideSection(
+      '26. Docs',
+      'Docs is the Workspace document register. Add a document, select a category such as Personal, Vehicle, Education, Property, Financial, Bills & Receipts, Business, Book or Other, and enter the relevant identifying details. Attach photos or files, record issue and expiry information where applicable, and set reminders for documents that need renewal or follow-up. Filter the list by category and status, open a record to review its metadata and attachments, and update it when details change.',
+      Icons.folder_outlined,
+    ),
+    _GuideSection(
+      '27. Work & Agreements',
+      'Work contains the agreement register. Create either a General agreement or an E-Stamp agreement, complete the applicant and party information, and add the agreement description, reason, date, status and any linked release when relevant. E-Stamp workflows include vendor and stamp details, supported QR/barcode scanning and stamp-related information. General agreements support document page-size choices and editable agreement content. You can open saved agreements, filter them by status and format, edit their details, attach supporting files, and generate or view a PDF. Agreement templates and the template editor help reuse document layouts. Check the generated document carefully before signing or submitting it.',
+      Icons.description_outlined,
+    ),
+    _GuideSection(
+      '28. Properties',
+      'Properties manages property records and related people and activity. Use it to keep property details together with owner and tenant information, contracts, rent records and maintenance entries. Review the property-related financial activity and available reports, and use the supported reminders to keep track of scheduled rent or follow-up dates. Keep contract and supporting document copies attached to the relevant records when the option is available.',
+      Icons.apartment_rounded,
+    ),
+    _GuideSection(
+      '29. Staff',
+      'Staff keeps employee or staff-member details and their related records in one place. Use the staff section to maintain staff profiles, attendance information and salary-related records. Review each staff member’s saved information and update attendance or payment records as required.',
+      Icons.groups_outlined,
+    ),
+    _GuideSection(
+      '30. Stock',
+      'Stock is the inventory area. Add stock items, record purchases and quantity changes, and monitor current stock levels. Use the available low-stock indicators to identify items that may need replenishment. Keep item names and quantities accurate so the inventory view reflects the records entered.',
+      Icons.inventory_2_outlined,
+    ),
+    _GuideSection(
+      '31. Vehicles',
+      'Vehicles stores details about your vehicles and their related running costs. Add a vehicle and maintain its identifying information, then record fuel entries and other vehicle expenses supported by the screen. Open a vehicle to review its saved details and expense history.',
+      Icons.directions_car_outlined,
+    ),
+    _GuideSection(
+      '32. Installments',
+      'Installments tracks items or products given/sold on installments and items or products taken/bought on installments. Create a plan with the item, customer or seller, total price, advance payment, installment amount, frequency and relevant dates. Review paid and pending installment entries, update payments as they are received or made, and follow the remaining amount against the plan.',
+      Icons.payments_outlined,
+    ),
+    _GuideSection(
+      '33. Committee',
+      'Committee helps organize contribution plans and member payments. Create a committee with its name, contribution amount, frequency, member list, start date and first due date. Review the members and their contribution schedule, and record payments as installments become due. Use the saved entries to track which contributions are complete and which remain pending.',
+      Icons.groups_2_outlined,
+    ),
+    _GuideSection(
+      '34. My Partners',
+      'My Partners maintains business or personal partner records. Add a partner with contact details, notes, opening balance and, for business partners, a profit-share percentage. Open a partner record to review its shared financial information and related activity. Keep partner balances and profit-share details up to date so the saved records remain useful for review.',
+      Icons.people_alt_outlined,
+    ),
+    _GuideSection(
+      '35. Exchange Rates',
+      'Exchange Rates is also available from App Modules independently of the optional module switches. Use it to refresh available rates, review supported currency pairs and use the currency conversion tools. Rate data may depend on an internet connection and the external rate provider. For financial records, verify that the rate and date used are appropriate before relying on a converted figure.',
+      Icons.currency_exchange_rounded,
+    ),
+    _GuideSection(
+      '36. Profile & Personalization',
+      'Open the Profile option from Settings to change the displayed profile name, update or remove the profile photo, and choose whether the verified badge is shown. Other Settings options control app preferences and personalization. App Modules lets you enable or disable optional areas such as Workspace, Properties, Staff, Stock, Vehicles, Installments, Committee and My Partners. Exchange Rates remains available separately.',
+      Icons.person_outline_rounded,
+    ),
+    _GuideSection(
+      '37. Search Across Workspace',
+      'Workspace Search helps locate supported Workspace records without manually opening every tab. Search for a document, agreement or Catalog/industry-partner record, then open the matching result in its relevant section. The available result types depend on the record category and search support implemented for that area.',
+      Icons.manage_search_rounded,
+    ),
+    _GuideSection(
+      '38. Recycle Bin',
+      'Recycle Bin keeps supported deleted records in a temporary archive so you can review them before they are permanently removed. Open a deleted item to inspect its original details and deletion information. Use Restore to return a supported record to its relevant app section, or choose Delete permanently when you are sure it is no longer needed. Items are automatically permanently deleted after the 30-day retention period. Some record types may have different restore support; the app will report when a restore is unavailable.',
+      Icons.delete_outline_rounded,
+    ),
+  ];
+
   @override
-  Widget build(BuildContext context) => const _InfoPage(
-    title: 'Features & How It Works',
-    icon: Icons.auto_awesome_mosaic_outlined,
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(appText(context, 'Features & How It Works', 'Features & How It Works')),
+    ),
+    body: ListView(
+      padding: EdgeInsets.fromLTRB(
+        AppPagePadding.defaultHorizontal, 16,
+        AppPagePadding.defaultHorizontal, 20,
+      ),
+      children: [
+        const _BodyText(
+          'Explore the app guide below. Tap any section to open its explanation and learn how that feature works. Available options may depend on the modules enabled in App Modules.',
+        ),
+        const SizedBox(height: 8),
+        ..._sections.map((section) => Card(
+          margin: const EdgeInsets.only(bottom: 9),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => _GuideSectionDetailPage(section: section),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      section.icon,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 21,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          appText(context, section.title, section.title),
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          appText(context, section.description, section.description),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        )),
+        const SizedBox(height: 8),
+        const _SectionTitle('Helpful Note'),
+        const _BodyText(
+          'My Finance is a record-keeping and organization tool, not a bank or financial adviser. Review important entries, compare them with your actual statements and keep regular backups of your data.',
+        ),
+      ],
+    ),
+  );
+}
+
+class _GuideSection {
+  final String title;
+  final String description;
+  final IconData icon;
+
+  const _GuideSection(this.title, this.description, this.icon);
+}
+
+class _GuideSectionDetailPage extends StatelessWidget {
+  final _GuideSection section;
+
+  const _GuideSectionDetailPage({super.key, required this.section});
+
+  @override
+  Widget build(BuildContext context) => _InfoPage(
+    title: section.title,
+    icon: section.icon,
     children: [
-      _BodyText('My Finance brings your everyday money records together in one place. Use the sections below to understand what each feature does and how to work with it. Available options may depend on the modules enabled in App Modules.'),
-      _SectionTitle('1. Home Dashboard'),
-      _BodyText('The Home screen gives you a live overview based on the records saved in the app. Financial Snapshot shows your estimated net worth, assets, money receivable and money payable. The dashboard also summarizes this month’s income, expenses and net savings, highlights budget alerts, shows savings-goal progress and lists recent transactions. Tap a summary or View All action to open the related records. Foreign-currency wallet totals are shown separately and can be viewed in the selected base currency where exchange rates are available.'),
-      _SectionTitle('2. Wallets & Multiple Currencies'),
-      _BodyText('Create separate wallets for cash, bank accounts or other places where you keep money. Give each wallet a name, choose its currency and enter its opening balance. You can maintain wallets in different currencies at the same time. The Wallets overview separates the total in your base currency from other currency balances. A wallet can be excluded from the combined total when needed. Manage Wallets lets you edit, hide, archive or delete wallets; hidden and archived wallets are kept out of the active wallet list.'),
-      _SectionTitle('3. Income, Expenses & Transfers'),
-      _BodyText('Use the Add button to record Income, Expense or Transfer. Select the relevant wallet, enter the amount, category and date, and add a description, notes or supporting attachment when needed. Income increases the selected wallet balance; an expense decreases it. A transfer moves money between two wallets and records both sides of the movement, so it is not treated as income or an expense. Transaction history can be filtered and opened to view, edit or delete an entry. Deleting an entry reverses its effect on the wallet balance.'),
-      _SectionTitle('4. Transaction History & Balance Adjustment'),
-      _BodyText('The Transactions screen keeps your financial entries in one list. Use the available type and wallet filters to narrow the list, open an item for full details, or edit and delete it. If a wallet balance needs to be corrected, use Adjust Balance and enter the new balance or a positive/negative adjustment with a description and date. The app records the correction as an adjustment transaction so the change remains visible in your history.'),
-      _SectionTitle('5. Loans, Parties & Repayments'),
-      _BodyText('Record money you lend as Loan Given and money you borrow as Loan Taken. Link a loan to a party, keep its amount, dates, due date, description and notes, and follow its remaining balance and repayment progress. For money you lent, record Receive Repayment; for money you borrowed, record Make Repayment. Loan activity also supports Increase and Interest entries. Increase changes the loan principal, while Interest is tracked separately as accrued interest rather than being treated as a wallet cash movement. Wallet impact can be selected for supported loan actions. Open a party to review its loan ledger and related payment history.'),
-      _SectionTitle('6. Assets'),
-      _BodyText('Add assets such as property, vehicles or other valuable items and record their purchase information, value, date and payment details. Open an asset to review its details and related entries. You can update its valuation over time, record a sale, and track credit purchases or credit-sale recoveries with their payment progress. Asset totals contribute to the asset overview and the estimated net-worth picture. Sold assets can be shown separately from active assets.'),
-      _SectionTitle('7. Budgets'),
-      _BodyText('Create a budget, choose its limit, currency and period, and monitor spending against that limit. As expense transactions are recorded, the budget usage and remaining amount update. The Home dashboard can show alerts when an active budget is approaching its limit. Open Budgets to review progress and manage your budget records.'),
-      _SectionTitle('8. Savings Goals'),
-      _BodyText('Create a goal with a target amount and track how much you have saved toward it. Add Savings when you contribute money and use Withdraw when you take money back out. The goal screen shows the saved amount, target and completion percentage so you can follow progress. Active goal progress is also summarized on Home.'),
-      _SectionTitle('9. Statistics & Reports'),
-      _BodyText('Stats presents visual summaries of income, expenses and financial activity for the selected period. Choose a preset period or a custom date range to change the figures and charts. Reports & Analytics provides a broader financial summary, current wallet balances, monthly income and expense trends, category-wise expenses, wallet-wise summaries and transaction history. Filter reports by currency and period, then export a PDF financial report or share a wallet statement.'),
-      _SectionTitle('10. Categories'),
-      _BodyText('Manage the categories used to classify income and expenses. Keeping categories organized makes transaction lists, spending breakdowns and reports easier to understand. Choose the appropriate category when entering a transaction and update your category list as your needs change.'),
-      _SectionTitle('11. Recurring Transactions'),
-      _BodyText('Create a schedule for a repeating Income, Expense or Transfer. Set its title, wallet or source and destination wallets where relevant, optional category, amount, frequency and start date; an optional end date can limit the schedule. Supported repeat intervals include daily, weekly, monthly and yearly. Review scheduled dates, edit a schedule, pause it temporarily, resume it or delete it. A schedule is a planning record; check the transaction list for entries actually recorded.'),
-      _SectionTitle('12. Exchange Rates & Currency Converter'),
-      _BodyText('Use Exchange Rates to view and refresh available currency rates and convert an amount between currencies. The converter calculates the result using the displayed rate. You can also add or edit a manual currency pair when you need a rate of your own, and remove manual pairs that are no longer required. Rate availability and freshness depend on the rate source and your connection.'),
-      _SectionTitle('13. Search'),
-      _BodyText('Global Search helps you find saved records without opening each section separately. Search by a record name or relevant details, then open a matching result to view its information. Search results can include supported transactions, wallets, loans, parties, budgets, goals and assets.'),
-      _SectionTitle('14. Reminders & Notifications'),
-      _BodyText('Create a reminder by entering a title, optional notes and reminder type, then choose its date and time. Use reminders for bills, loan follow-ups or savings goals. Review your scheduled reminders in Notifications & Reminders and remove reminders that are no longer needed.'),
-      _SectionTitle('15. Attachments & Record Details'),
-      _BodyText('Where an attachment option is available, add a photo using the camera or gallery, or attach a PDF. Attachments help keep receipts and supporting documents alongside the relevant wallet, transaction, party or other record. Descriptions and notes provide additional context for future reference.'),
-      _SectionTitle('16. Backup & Restore'),
-      _BodyText('Create a full backup ZIP containing the app databases and managed files, then save it to a location you choose. Restore lets you select an existing backup ZIP and restore its data. The app also offers an automatic local backup option that keeps the seven newest backups on the device; a due backup is attempted when the app starts. Keep a separate copy of important backups in a safe location, because a backup stored only on the same device may be lost with that device.'),
-      _SectionTitle('17. App Lock & Security'),
-      _BodyText('Protect access to the app with a 4–8 digit PIN. When supported by your device, enable face or fingerprint unlock, with the PIN available as a backup. You can change your PIN and choose an automatic lock delay, including immediately, 30 seconds, one minute or five minutes. The PIN is stored as a salted hash in secure device storage.'),
-      _SectionTitle('18. Settings & App Modules'),
-      _BodyText('Use Settings to manage the app’s available preferences and personalization options. App Modules controls which supported modules appear in the app, allowing you to keep the navigation focused on the sections you use. Some optional modules and tools may be hidden until enabled.'),
-      _SectionTitle('19. Local Data & Storage'),
-      _BodyText('Financial records are stored locally in the app’s SQLite database, while attached photos and documents are stored in the app’s local files area. Storage Information shows the measured database and attachment sizes and their storage paths. The current documented setup is device-local; do not assume that records automatically synchronize to a cloud account. Create backups before changing devices or removing app data.'),
-      _SectionTitle('20. WhatsApp Sharing'),
-      _BodyText('For supported loan-related actions, you can prepare and share a WhatsApp message using the available manual message and template options. Review the message and send it yourself from WhatsApp. My Finance does not automatically send WhatsApp messages in the background.'),
-      _SectionTitle('21. Workspace Overview'),
-      _BodyText('Workspace is a separate work library with its own sections for AI Music, Catalog, C-ID (Content ID), Rights, Docs and Work. Use the bottom navigation to move between these areas. Each section keeps its own records and tools while sharing the Workspace search and data refresh system. Which tabs appear depends on the current Workspace navigation configuration.'),
-      _SectionTitle('22. AI Music'),
-      _BodyText('AI Music is the music creation workspace. Start a project by entering a title, describing the sound or idea in the prompt, adding your own lyrics or using the available AI lyrics mode, and selecting genre, language, mood and other generation settings. You can choose instrumental mode, duration, voice preferences and supported traditional instruments. Generate a track, review the result and save it as a project. Saved projects can be reopened and previewed. The section also includes voice profiles, recording tools and a music workspace/DAW for supported editing tasks. Required AI model assets may need to be downloaded and use device storage; generation time and available duration depend on device capability and model readiness.'),
-      _SectionTitle('23. Catalog'),
-      _BodyText('Catalog organizes music-industry metadata. Maintain artists and creators, releases, compositions, tracks, royalty records, and stores or platforms. Link tracks to their releases and compositions and maintain the relevant creator and credit information. Industry partner records such as companies, labels, distributors and publishers can be linked to catalog records. The Catalog overview highlights record totals and metadata checks, including missing release UPC, artwork, track ISRC and track links. Use Catalog Reports for summaries, and the available import/export tools to bring supported records into or out of Catalog. Review imported data before relying on it.'),
-      _SectionTitle('24. Rights'),
-      _BodyText('Rights is the Workspace area for recording and reviewing ownership and usage information. Its sections cover rights holders, ownership records, licenses, territories and claims. Use these records to document who controls a right, the relevant share or ownership details, where a right applies, and the license or claim associated with it. Rights Reports brings the saved rights information into report views. Keep supporting agreements and evidence in the related Workspace records where appropriate.'),
-      _SectionTitle('25. C-ID (Content ID)'),
-      _BodyText('Content ID provides media libraries and matching tools. Import audio, video or image files into the managed Media Library, then use Audio Match to generate audio fingerprints and search for matching audio in the library. Composition Match checks recordings for potential composition matches. Visual Match generates video fingerprints and scans the imported video library. Media Comparison compares two supported audio, video or image files; comparison history is saved separately. Reference Library lets you browse and manage generated fingerprints, while Content ID Manager provides processing, comparison and report management. Fingerprint matches are technical indicators and should be reviewed; they are not, by themselves, legal proof of ownership or infringement.'),
-      _SectionTitle('26. Docs'),
-      _BodyText('Docs is the Workspace document register. Add a document, select a category such as Personal, Vehicle, Education, Property, Financial, Bills & Receipts, Business, Book or Other, and enter the relevant identifying details. Attach photos or files, record issue and expiry information where applicable, and set reminders for documents that need renewal or follow-up. Filter the list by category and status, open a record to review its metadata and attachments, and update it when details change.'),
-      _SectionTitle('27. Work & Agreements'),
-      _BodyText('Work contains the agreement register. Create either a General agreement or an E-Stamp agreement, complete the applicant and party information, and add the agreement description, reason, date, status and any linked release when relevant. E-Stamp workflows include vendor and stamp details, supported QR/barcode scanning and stamp-related information. General agreements support document page-size choices and editable agreement content. You can open saved agreements, filter them by status and format, edit their details, attach supporting files, and generate or view a PDF. Agreement templates and the template editor help reuse document layouts. Check the generated document carefully before signing or submitting it.'),
-      _SectionTitle('28. Properties'),
-      _BodyText('Properties manages property records and related people and activity. Use it to keep property details together with owner and tenant information, contracts, rent records and maintenance entries. Review the property-related financial activity and available reports, and use the supported reminders to keep track of scheduled rent or follow-up dates. Keep contract and supporting document copies attached to the relevant records when the option is available.'),
-      _SectionTitle('29. Staff'),
-      _BodyText('Staff keeps employee or staff-member details and their related records in one place. Use the staff section to maintain staff profiles, attendance information and salary-related records. Review each staff member’s saved information and update attendance or payment records as required.'),
-      _SectionTitle('30. Stock'),
-      _BodyText('Stock is the inventory area. Add stock items, record purchases and quantity changes, and monitor current stock levels. Use the available low-stock indicators to identify items that may need replenishment. Keep item names and quantities accurate so the inventory view reflects the records entered.'),
-      _SectionTitle('31. Vehicles'),
-      _BodyText('Vehicles stores details about your vehicles and their related running costs. Add a vehicle and maintain its identifying information, then record fuel entries and other vehicle expenses supported by the screen. Open a vehicle to review its saved details and expense history.'),
-      _SectionTitle('32. Installments'),
-      _BodyText('Installments tracks items or products given/sold on installments and items or products taken/bought on installments. Create a plan with the item, customer or seller, total price, advance payment, installment amount, frequency and relevant dates. Review paid and pending installment entries, update payments as they are received or made, and follow the remaining amount against the plan.'),
-      _SectionTitle('33. Committee'),
-      _BodyText('Committee helps organize contribution plans and member payments. Create a committee with its name, contribution amount, frequency, member list, start date and first due date. Review the members and their contribution schedule, and record payments as installments become due. Use the saved entries to track which contributions are complete and which remain pending.'),
-      _SectionTitle('34. My Partners'),
-      _BodyText('My Partners maintains business or personal partner records. Add a partner with contact details, notes, opening balance and, for business partners, a profit-share percentage. Open a partner record to review its shared financial information and related activity. Keep partner balances and profit-share details up to date so the saved records remain useful for review.'),
-      _SectionTitle('35. Exchange Rates'),
-      _BodyText('Exchange Rates is also available from App Modules independently of the optional module switches. Use it to refresh available rates, review supported currency pairs and use the currency conversion tools. Rate data may depend on an internet connection and the external rate provider. For financial records, verify that the rate and date used are appropriate before relying on a converted figure.'),
-      _SectionTitle('36. Profile & Personalization'),
-      _BodyText('Open the Profile option from Settings to change the displayed profile name, update or remove the profile photo, and choose whether the verified badge is shown. Other Settings options control app preferences and personalization. App Modules lets you enable or disable optional areas such as Workspace, Properties, Staff, Stock, Vehicles, Installments, Committee and My Partners. Exchange Rates remains available separately.'),
-      _SectionTitle('37. Search Across Workspace'),
-      _BodyText('Workspace Search helps locate supported Workspace records without manually opening every tab. Search for a document, agreement or Catalog/industry-partner record, then open the matching result in its relevant section. The available result types depend on the record category and search support implemented for that area.'),
-      _SectionTitle('Helpful Note'),
-      _BodyText('My Finance is a record-keeping and organization tool, not a bank or financial adviser. Review important entries, compare them with your actual statements and keep regular backups of your data.'),
+      _BodyText(section.description),
     ],
   );
 }

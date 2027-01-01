@@ -1074,11 +1074,15 @@ class LoansService {
     if (ids.isEmpty) return {};
 
     final db = await _database;
-    final placeholders = List.filled(ids.length, '?').join(',');
-    final rows = await db.rawQuery(
-      'SELECT * FROM loans WHERE id IN ($placeholders)',
-      ids,
-    );
+    final rows = <Map<String, Object?>>[];
+    for (var start = 0; start < ids.length; start += 900) {
+      final chunk = ids.skip(start).take(900).toList();
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      rows.addAll(await db.rawQuery(
+        'SELECT * FROM loans WHERE id IN ($placeholders)',
+        chunk,
+      ));
+    }
 
     return {
       for (final row in rows)

@@ -24,7 +24,7 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
   List<Map<String, Object?>> _historyRows = [];
   String? _first, _second, _error;
   MediaComparisonResult? _result;
-  bool _loading = true, _busy = false;
+  bool _loading = false, _busy = false;
   int _progress = 0;
   String _progressLabel = 'Preparing comparison…';
 
@@ -33,7 +33,7 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
   @override
   void initState() { super.initState(); _load(); }
 
-  Future<void> _load({bool showLoading = true}) async {
+  Future<void> _load({bool showLoading = false}) async {
     if (showLoading) {
       setState(() { _loading = true; _error = null; });
     }

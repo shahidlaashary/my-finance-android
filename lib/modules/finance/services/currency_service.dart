@@ -12,6 +12,10 @@ class CurrencyService {
 
   static Database get _db => DatabaseManager.instance.database;
 
+  static DateTime? _onlineStatusCheckedAt;
+  static bool? _cachedOnlineStatus;
+  static Future<bool>? _onlineStatusCheck;
+
   static Future<double?> getExchangeRate(String currency) async {
     final normalized = currency.trim().toUpperCase();
     if (normalized == await getBaseCurrency()) return 1.0;
@@ -309,14 +313,52 @@ class CurrencyService {
     }
   }
 
-  /// Network state ke mutabiq conversion source select karta hai.
-  static Future<bool> isOnline() async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  /// Network status ko short period ke liye cache karta hai, taa-ke har page
+  /// open par repeated HTTP probe na ho.
+  static Future<bool> isOnline({bool forceRefresh = false}) async {
+    final now = DateTime.now();
+    if (!forceRefresh &&
+        _cachedOnlineStatus != null &&
+        _onlineStatusCheckedAt != null &&
+        now.difference(_onlineStatusCheckedAt!) <
+            const Duration(seconds: 30)) {
+      return _cachedOnlineStatus!;
+    }
+
+    final pending = _onlineStatusCheck;
+    if (pending != null) return pending;
+
+    final check = _probeOnlineStatus();
+    _onlineStatusCheck = check;
+    check.then((online) {
+      _cachedOnlineStatus = online;
+      _onlineStatusCheckedAt = DateTime.now();
+    }).whenComplete(() {
+      if (identical(_onlineStatusCheck, check)) {
+        _onlineStatusCheck = null;
+      }
+    });
+
+    return check.timeout(
+      const Duration(seconds: 2),
+      onTimeout: () {
+        _cachedOnlineStatus = false;
+        _onlineStatusCheckedAt = DateTime.now();
+        return false;
+      },
+    );
+  }
+
+  static Future<bool> _probeOnlineStatus() async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 2);
     try {
-      final request = await client.getUrl(Uri.parse('https://open.er-api.com/v6/latest/USD'))
-          .timeout(const Duration(seconds: 4));
-      final response = await request.close().timeout(const Duration(seconds: 4));
-      await response.drain<void>();
+      final request = await client
+          .getUrl(Uri.parse('https://open.er-api.com/v6/latest/USD'))
+          .timeout(const Duration(seconds: 2));
+      final response =
+          await request.close().timeout(const Duration(seconds: 2));
+      await response.drain<void>().timeout(const Duration(seconds: 1));
       return response.statusCode == HttpStatus.ok;
     } catch (_) {
       return false;
@@ -344,20 +386,44 @@ class CurrencyService {
     return pairRate.isFinite && pairRate > 0 ? pairRate : null;
   }
 
-  static Future<double> getTotalBalanceInBaseCurrency() async {
-    final baseCurrency = await getBaseCurrency();
-    final online = await isOnline();
-    final wallets = await _db.query('wallets', where: 'exclude_total = 0');
+  static Future<double> getTotalBalanceInBaseCurrency({
+    bool? online,
+  }) async {
+    final values = await Future.wait<dynamic>([
+      getBaseCurrency(),
+      _db.query('wallets', where: 'exclude_total = 0'),
+    ]);
+    final baseCurrency = values[0] as String;
+    final wallets = values[1] as List<Map<String, Object?>>;
+    final useAutomaticRates = online ?? await isOnline();
+    final currencies = wallets
+        .map((wallet) => (wallet['currency'] as String).toUpperCase())
+        .toSet()
+        .toList();
+    final rateValues = await Future.wait<double?>(
+      currencies.map((currency) => getEffectivePairRate(
+        currency,
+        baseCurrency,
+        online: useAutomaticRates,
+      )),
+    );
+    final ratesByCurrency = <String, double?>{
+      for (var index = 0; index < currencies.length; index++)
+        currencies[index]: rateValues[index],
+    };
+
     double total = 0;
     for (final wallet in wallets) {
       final currency = (wallet['currency'] as String).toUpperCase();
       final balance = (wallet['balance'] as num).toDouble();
-      final rate = await getEffectivePairRate(currency, baseCurrency, online: online);
+      final rate = ratesByCurrency[currency];
       if (rate == null) {
-        throw Exception('Manual/automatic rate for $currency → $baseCurrency is missing.');
+        throw Exception(
+          'Manual/automatic rate for $currency → $baseCurrency is missing.',
+        );
       }
       total += balance * rate;
     }
     return total;
-}
+  }
 }

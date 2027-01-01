@@ -306,7 +306,7 @@ class AgreementPdfService {
       (_modeConfig(data)['lineSpacing'] as num?)?.toDouble() ?? 3.0;
 
   bool _isCompactTemplate(Map<String, Object?> data) {
-    final reason = _value(data, 'reason', _value(data, 'category'));
+    final reason = _value(data, 'reason');
     return reason.isNotEmpty && reason != 'Music Rights Agreement';
   }
 
@@ -1056,7 +1056,7 @@ class AgreementPdfService {
       }
     }
     generalData['agreement_heading'] = _value(
-      generalData, 'agreement_heading', _value(generalData, 'category', 'Agreement'));
+      generalData, 'agreement_heading', _value(generalData, 'reason', 'Agreement'));
     final templateUrduFont = await _templateUrduFont(generalData);
 
     document.addPage(pw.MultiPage(
@@ -1089,7 +1089,7 @@ class AgreementPdfService {
       ..['template_body_snapshot'] = _value(data, 'agreement_clauses',
           'Agreement clauses have not been added.');
     final heading = _value(data, 'agreement_heading',
-        _value(data, 'category', 'Agreement'));
+        _value(data, 'reason', 'Agreement'));
     final clauses = _fieldVisible(data, 'agreement_clauses') ? renderClauses(clauseData) : '';
     final rawTrackDetails = _value(data, 'track_details');
     final List<Map<String, String>> trackRows = [];
@@ -1554,7 +1554,7 @@ class AgreementPdfService {
       'issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'issue_date', v('issue_date', '')))],
       'validity': ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'validity', v('validity', '')))],
       'amount_words': ['Amount in Words', _value(data, 'amount_words', v('amount_words', 'One Hundred Rupees Only'))],
-      'reason': ['Reason', _value(data, 'reason', v('reason', _value(data, 'category')))],
+      'reason': ['Reason', _value(data, 'reason', v('reason'))],
       'vendor': ['Vender Information', _value(data, 'vendor', v('vendor', '[Vendor Information]'))],
     };
     data['custom_field_values'] = _customFieldValues(data);

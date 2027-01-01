@@ -259,11 +259,13 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
 
   Future<void> _load() async {
     try{
-      final values=await Future.wait([
-        CommitteeService.getMembers(id),CommitteeService.getEntries(id),
+      final values=await Future.wait<dynamic>([
+        CommitteeService.getMembers(id),
+        CommitteeService.getEntries(id),
         WalletService.getWallets(),
+        CommitteeService.getCommittees(),
       ]);
-      final currentCommittees=await CommitteeService.getCommittees();
+      final currentCommittees = values[3] as List<Map<String, dynamic>>;
       final current=currentCommittees.where((item)=>(item['id'] as num).toInt()==id);
       if(current.isNotEmpty) committeeData=Map<String,dynamic>.from(current.first);
       if(mounted)setState((){

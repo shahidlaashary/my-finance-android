@@ -1851,7 +1851,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       children: [
                         const Icon(Icons.edit_outlined, size: 20),
                         const SizedBox(width: 12),
-                        Text(appText(context, 'Edit Wallet', 'والٹ میں ترمیم کریں')),
+                        Text(appText(context, 'Edit', 'ترمیم کریں')),
                       ],
                     ),
                   ),
@@ -1862,7 +1862,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       children: [
                         Icon(Icons.delete_outline, size: 20, color: Theme.of(context).colorScheme.error),
                         const SizedBox(width: 12),
-                        Text(appText(context, 'Delete Wallet', 'والٹ حذف کریں')),
+                        Text(appText(context, 'Delete', 'حذف کریں')),
                       ],
                     ),
                   ),
@@ -1873,7 +1873,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       children: [
                         Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20),
                         const SizedBox(width: 12),
-                        Text(hidden ? 'Unhide Wallet' : 'Hide Wallet'),
+                        Text(hidden ? 'Unhide' : 'Hide'),
                       ],
                     ),
                   ),
@@ -1884,7 +1884,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       children: [
                         Icon(archived ? Icons.unarchive_outlined : Icons.archive_outlined, size: 20),
                         const SizedBox(width: 12),
-                        Text(archived ? 'Unarchive Wallet' : 'Archive Wallet'),
+                        Text(archived ? 'Unarchive' : 'Archive'),
                       ],
                     ),
                   ),

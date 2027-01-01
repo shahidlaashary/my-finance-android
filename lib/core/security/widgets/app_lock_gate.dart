@@ -196,8 +196,9 @@ class _AppLockGateState extends State<AppLockGate>
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Material(
-        child: Center(child: CircularProgressIndicator()),
+      return Material(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: const SizedBox.expand(),
       );
     }
 

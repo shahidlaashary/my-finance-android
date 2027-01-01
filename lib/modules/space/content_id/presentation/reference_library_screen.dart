@@ -37,7 +37,7 @@ class _ReferenceLibraryScreenState
   int _nextOffset = 0;
   bool _hasMore = true;
   bool _loadingMore = false;
-  bool _loading = true;
+  bool _loading = false;
   String? _error;
 
   @override
@@ -60,7 +60,7 @@ class _ReferenceLibraryScreenState
     super.dispose();
   }
 
-  Future<void> _load({bool showLoading = true}) async {
+  Future<void> _load({bool showLoading = false}) async {
     if (!mounted) return;
     setState(() {
       if (showLoading) {

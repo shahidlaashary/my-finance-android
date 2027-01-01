@@ -39,7 +39,7 @@ class _WhatsAppMessageSettingsScreenState
       BankQrSetupService.getPaymentQrType(),
       BankQrSetupService.getPaymentQrImage(),
     ]);
-    final account = values[0] as BankAccountDetails;
+    final account = values[0] as BankPaymentAccountDetails;
     final qrType = values[1] as String;
     final qrImage = values[2] as Uint8List?;
     if (!mounted) return;

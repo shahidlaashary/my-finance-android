@@ -33,6 +33,7 @@ class ManageParties extends StatefulWidget {
 
 class _ManagePartiesState extends State<ManageParties> with SingleTickerProviderStateMixin {
   List<Map<String, dynamic>> _parties = [];
+  Map<int, Map<String, dynamic>> _partySummaries = {};
   Map<String, double> _receivableByCurrency = {};
   Map<String, double> _payableByCurrency = {};
   int _partiesWithBalance = 0;
@@ -60,14 +61,21 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
   }
 
   Future<void> _loadParties() async {
-    final parties = await PartyService.getParties(includeArchived: true);
+    final results = await Future.wait<dynamic>([
+      PartyService.getParties(includeArchived: true),
+      PartyService.getPartySummaries(),
+    ]);
+    final parties = results[0] as List<Map<String, dynamic>>;
+    final summaries =
+        results[1] as Map<int, Map<String, dynamic>>;
     final receivable = <String, double>{};
     final payable = <String, double>{};
     var partiesWithBalance = 0;
     for (final party in parties) {
       if ((party['is_archived'] as num?)?.toInt() == 1) continue;
-      final summary = await PartyService.getPartySummary((party['id'] as num).toInt());
-      final balances = (summary['balances'] as List<dynamic>?) ?? [];
+      final partyId = (party['id'] as num).toInt();
+      final balances =
+          (summaries[partyId]?['balances'] as List<dynamic>?) ?? [];
       var hasBalance = false;
       for (final item in balances) {
         final currency = item['currency']?.toString().toUpperCase() ?? 'PKR';
@@ -82,6 +90,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
     if (!mounted) return;
     setState(() {
       _parties = parties;
+      _partySummaries = summaries;
       _receivableByCurrency = receivable;
       _payableByCurrency = payable;
       _partiesWithBalance = partiesWithBalance;
@@ -712,10 +721,10 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                         separatorBuilder: (_, __) => const SizedBox(height: BottomSheet.fieldVerticalGap),
                         itemBuilder: (context, index) {
                           final party = filtered[index];
-                          return FutureBuilder<Map<String, dynamic>>(
-                            future: PartyService.getPartySummary((party['id'] as num).toInt()),
-                            builder: (context, snapshot) {
-                              final balances = (snapshot.data?['balances'] as List<dynamic>?) ?? [];
+                          final summary =
+                              _partySummaries[(party['id'] as num).toInt()];
+                          final balances =
+                              (summary?['balances'] as List<dynamic>?) ?? [];
                               final phone = (party['phone'] ?? '').toString().trim();
                               final email = (party['email'] ?? '').toString().trim();
                               final city = (party['city'] ?? '').toString().trim();
@@ -863,8 +872,6 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                   ),
                                 ),
                               );
-                            },
-                          );
                         },
                       ),
           ),

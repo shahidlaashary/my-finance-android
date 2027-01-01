@@ -33,7 +33,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   String? _selectedCurrency;
 
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool _hideBalances = false;
@@ -85,7 +85,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadReports({bool showLoading = true}) async {
+  Future<void> _loadReports({bool showLoading = false}) async {
     if (!mounted) return;
 
     if (showLoading) {

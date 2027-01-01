@@ -179,14 +179,24 @@ class _StatsScreenState extends State<StatsScreen> {
       setState(() { _loading = true; _error = null; });
     }
     try {
-      final hideBalances = await GeneralPreferences.instance.hideBalances;
-      final currencies = await _reports.getAvailableCurrencies();
-      final assets = await AssetsService().getAssets();
-      final budgets = await BudgetsService.getBudgets();
-      final goals = await GoalsService.getGoals();
-      final loans = await LoansService.getLoans();
-      final wallets = await WalletService.getWallets(includeArchived: true);
-      final balances = await _reports.getBalancesByCurrency();
+      final results = await Future.wait<dynamic>([
+        GeneralPreferences.instance.hideBalances,
+        _reports.getAvailableCurrencies(),
+        AssetsService().getAssets(),
+        BudgetsService.getBudgets(),
+        GoalsService.getGoals(),
+        LoansService.getLoans(),
+        WalletService.getWallets(includeArchived: true),
+        _reports.getBalancesByCurrency(),
+      ]);
+      final hideBalances = results[0] as bool;
+      final currencies = results[1] as List<String>;
+      final assets = results[2] as List<AssetsModel>;
+      final budgets = results[3] as List<BudgetsModel>;
+      final goals = results[4] as List<GoalsModel>;
+      final loans = results[5] as List<LoansModel>;
+      final wallets = results[6] as List<Map<String, dynamic>>;
+      final balances = results[7] as List<Map<String, dynamic>>;
       final allCurrencies = <String>{
         ...currencies,
         ...balances.map((row) => row['currency'].toString()),
@@ -199,22 +209,27 @@ class _StatsScreenState extends State<StatsScreen> {
 
       final start = _startDate;
       final end = _endDate;
-      final totals = await _reports.getIncomeExpenseTotals(
-        startDate: start,
-        endDate: end,
-        currency: selected,
-      );
-      final trend = await _reports.getMonthlyTrend(
-        startDate: start,
-        endDate: end,
-        currency: selected,
-      );
-      final categories = await _reports.getCategoryBreakdown(
-        startDate: start,
-        endDate: end,
-        type: 'expense',
-        currency: selected,
-      );
+      final reportResults = await Future.wait<dynamic>([
+        _reports.getIncomeExpenseTotals(
+          startDate: start,
+          endDate: end,
+          currency: selected,
+        ),
+        _reports.getMonthlyTrend(
+          startDate: start,
+          endDate: end,
+          currency: selected,
+        ),
+        _reports.getCategoryBreakdown(
+          startDate: start,
+          endDate: end,
+          type: 'expense',
+          currency: selected,
+        ),
+      ]);
+      final totals = reportResults[0] as Map<String, double>;
+      final trend = reportResults[1] as List<Map<String, dynamic>>;
+      final categories = reportResults[2] as List<Map<String, dynamic>>;
 
       if (!mounted) return;
       setState(() {

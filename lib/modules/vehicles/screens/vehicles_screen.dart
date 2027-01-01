@@ -72,20 +72,23 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   /// Vehicle service se vehicles aur un ki latest details load karta hai.
   Future<void> _load() async {
     try {
-      final hideBalances = await GeneralPreferences.instance.hideBalances;
-      final values = await Future.wait([
-        VehicleService.getVehicles(), VehicleService.getFuelLogs(),
-        VehicleService.getExpenses(), VehicleService.getReminders(),
+      final values = await Future.wait<dynamic>([
+        GeneralPreferences.instance.hideBalances,
+        VehicleService.getVehicles(),
+        VehicleService.getFuelLogs(),
+        VehicleService.getExpenses(),
+        VehicleService.getReminders(),
         WalletService.getWallets(),
       ]);
+      final hideBalances = values[0] as bool;
       if (!mounted) return;
       setState(() {
         _hideBalances = hideBalances;
-        _vehicles = values[0];
-        _fuel = values[1];
-        _expenses = values[2];
-        _reminders = values[3];
-        _wallets = values[4];
+        _vehicles = values[1];
+        _fuel = values[2];
+        _expenses = values[3];
+        _reminders = values[4];
+        _wallets = values[5];
         _loading = false;
       });
     } catch (e) {

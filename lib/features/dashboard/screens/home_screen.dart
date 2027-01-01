@@ -252,15 +252,24 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
   Future<List<String>> _checkBudgetThresholds(
     List<BudgetsModel> budgets,
   ) async {
+    final activeBudgets = budgets
+        .where((budget) =>
+            budget.isCurrentlyActive &&
+            budget.id != null &&
+            budget.limitAmount > 0)
+        .toList();
+    if (activeBudgets.isEmpty) return [];
+
+    final previousLevels = await Future.wait<int>(
+      activeBudgets.map(
+        (budget) => DashboardDataService.getBudgetAlertLevel(budget.id!),
+      ),
+    );
     final notifications = <String>[];
+    final updates = <Future<void>>[];
 
-    for (final budget in budgets) {
-      if (!budget.isCurrentlyActive ||
-          budget.id == null ||
-          budget.limitAmount <= 0) {
-        continue;
-      }
-
+    for (var index = 0; index < activeBudgets.length; index++) {
+      final budget = activeBudgets[index];
       final percent = budget.spentAmount / budget.limitAmount * 100;
       final currentLevel = percent >= 100
           ? 100
@@ -271,8 +280,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                   : percent >= 50
                       ? 50
                       : 0;
-      final previousLevel =
-          await DashboardDataService.getBudgetAlertLevel(budget.id!);
+      final previousLevel = previousLevels[index];
 
       if (currentLevel > previousLevel) {
         final status = currentLevel >= 100
@@ -282,12 +290,13 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
       }
 
       if (currentLevel != previousLevel) {
-        await DashboardDataService.saveBudgetAlertLevel(
+        updates.add(DashboardDataService.saveBudgetAlertLevel(
           budget.id!,
           currentLevel,
-        );
+        ));
       }
     }
+    await Future.wait(updates);
     return notifications;
   }
 

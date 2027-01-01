@@ -6,6 +6,7 @@ import 'package:my_finance/core/database/database_manager.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
+import 'package:sqflite/sqflite.dart';
 
 class ImportFromOtherAppsScreen extends StatefulWidget {
   const ImportFromOtherAppsScreen({super.key});
@@ -19,6 +20,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
   String detected = 'Not selected';
   int rowCount = 0;
   List<String> shownHeaders = [];
+  List<List<String>> selectedRows = [];
 
   String norm(String s) => s.toLowerCase().trim().replaceAll(RegExp(r'[^a-z0-9]'), '');
   String decode(String s) => s.replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&apos;', "'");
@@ -132,6 +134,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     detected = h.contains('wallet') || h.contains('account') ? 'Money Manager / compatible finance CSV' : 'Generic finance CSV / Excel';
     rowCount = rows.length - 1;
     shownHeaders = rows.first;
+    selectedRows = rows;
     return rows;
   }
 
@@ -148,7 +151,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     setState(() => busy = true);
     var imported = 0, skipped = 0;
     try {
-      final rows = await readFile();
+      final rows = selectedRows.isNotEmpty ? selectedRows : await readFile();
       if (rows.isEmpty) return;
       final headers = rows.first.map(norm).toList();
       final db = DatabaseManager.instance.database;

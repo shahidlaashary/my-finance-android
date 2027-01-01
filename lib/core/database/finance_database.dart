@@ -485,7 +485,7 @@ CREATE TABLE IF NOT EXISTS parties (
         party_type TEXT NOT NULL DEFAULT 'Individual',
         country TEXT NOT NULL DEFAULT '',
         city TEXT NOT NULL DEFAULT '',
-        postal_code TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
         opening_balance REAL NOT NULL DEFAULT 0,
         cnic TEXT NOT NULL DEFAULT '',
         business_name TEXT NOT NULL DEFAULT '',

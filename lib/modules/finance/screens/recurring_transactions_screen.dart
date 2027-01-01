@@ -1018,7 +1018,7 @@ class _RecurringTransactionDialogState
               BottomSheet.validatedTextFormField(context: context,
                 controller: _transferFeeController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: _decoration('Fee Amount (${widget.wallets.firstWhere((a) => a['id'] == _walletId, orElse: () => {'currency': ''})['currency'] ?? ''})', icon: Icons.payments_outlined),
+                decoration: _decoration('Fee Amount', icon: Icons.payments_outlined),
                 validator: (value) {
                   if (!_transferFeeEnabled) return null;
                   final fee = double.tryParse(value ?? '');

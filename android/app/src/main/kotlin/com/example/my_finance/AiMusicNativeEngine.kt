@@ -26,6 +26,8 @@ import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequestReferenceAudio
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequestReferenceAudioFilePath
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamResponseProgress
 import io.tether.qvac.sdk.generated.schema.DownloadAssetResponse
+import io.tether.qvac.sdk.generated.schema.DiffusionStreamRequest
+import io.tether.qvac.sdk.generated.schema.DiffusionStreamRequestSamplingMethod
 import io.tether.qvac.sdk.generated.schema.LoadModelResponse
 import io.tether.qvac.sdk.generated.schema.ModelProgressResponse
 import io.tether.qvac.sdk.media
@@ -430,6 +432,126 @@ internal class AiMusicNativeEngine(
      * Read-only model-cache inventory. Model files are deliberately never
      * removed by this screen: users asked to keep downloaded models.
      */
+    /**
+     * Generate a 512x512 artwork image entirely on-device. The diffusion model
+     * is stored by QVAC in the same persistent AIModels cache as AI Music.
+     */
+    suspend fun generateArtwork(prompt: String, referenceImagePath: String? = null): Map<String, Any> {
+        require(prompt.isNotBlank()) { "Describe the artwork before generating." }
+        configurePersistentModelCache()
+        val status = deviceStatus()
+        check(status["supported"] == true) {
+            "On-device image generation requires Android 10 or newer on an ARM64 phone."
+        }
+        val availableRam = (status["availableRamBytes"] as? Number)?.toLong() ?: 0L
+        check(availableRam >= MINIMUM_IMAGE_GENERATION_RAM_BYTES) {
+            "Image generation needs at least 2 GB of free RAM. Close other apps and try again."
+        }
+        val freeStorage = (status["freeStorageBytes"] as? Number)?.toLong() ?: 0L
+        check(freeStorage >= MINIMUM_IMAGE_GENERATION_STORAGE_BYTES) {
+            "At least 1.5 GB of free phone storage is required for the image model."
+        }
+
+        val client = client()
+        val model = Models.SDXS_512_TINYSDDISTILLED_0_4B_Q8_0
+        val modelInfo = client.models.info(model.name).modelInfo
+        check(modelInfo.expectedSize.toDouble() in 1.0..MAX_IMAGE_MODEL_BYTES.toDouble()) {
+            "The image model is larger than the approved on-device download limit."
+        }
+
+        onProgress(mapOf(
+            "stage" to "image_model",
+            "percent" to 0,
+            "message" to "Preparing the on-device artwork model...",
+        ))
+        var loaded: LoadModelResponse? = null
+        client.models.loadWithProgress(
+            source = model.src,
+            modelType = model.engine,
+            modelName = model.name,
+            modelConfig = kotlinx.serialization.json.buildJsonObject {
+                put("prediction", "v")
+                put("device", "cpu")
+                put("threads", minOf(4, Runtime.getRuntime().availableProcessors()).coerceAtLeast(1))
+            },
+        ).collect { event ->
+            when (event) {
+                is QvacProgressEvent.Progress -> publishModelProgress(
+                    event.value,
+                    "image_model_download",
+                    "Downloading artwork model",
+                )
+                is QvacProgressEvent.Result -> loaded = event.value
+            }
+        }
+        val modelId = checkNotNull(loaded) {
+            "The artwork model did not finish loading."
+        }.modelId ?: error(loaded?.error ?: "The artwork model could not be loaded.")
+
+        try {
+            val referenceBase64 = referenceImagePath?.let { path ->
+                val file = File(path)
+                check(file.isFile && file.length() in 1..(20L * 1024L * 1024L)) {
+                    "The selected reference image is missing or exceeds 20 MB."
+                }
+                Base64.getEncoder().encodeToString(file.readBytes())
+            }
+            onProgress(mapOf(
+                "stage" to "image_generation",
+                "percent" to 0,
+                "message" to "Generating artwork on this phone...",
+            ))
+            val run = client.media.diffusion(
+                DiffusionStreamRequest(
+                    modelId = modelId,
+                    prompt = prompt,
+                    initImage = referenceBase64,
+                    width = 512,
+                    height = 512,
+                    steps = 1,
+                    cfgScale = 1.0,
+                    samplingMethod = DiffusionStreamRequestSamplingMethod.EULER,
+                    seed = (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
+                ),
+            )
+            run.events.collect { event ->
+                val step = event.step?.toDouble() ?: 0.0
+                val total = event.totalSteps?.toDouble() ?: 1.0
+                val percent = if (total > 0) (step * 100.0 / total).toInt().coerceIn(0, 100) else 0
+                onProgress(mapOf(
+                    "stage" to "image_generation",
+                    "percent" to percent,
+                    "message" to "Generating artwork · $percent%",
+                ))
+            }
+            val response = run.final.await()
+            val image = response.data.firstOrNull()
+                ?: error("The image model returned an empty result.")
+            val pngBytes = Base64.getDecoder().decode(image)
+            check(pngBytes.size >= 8 &&
+                pngBytes[0] == 0x89.toByte() &&
+                pngBytes[1] == 0x50.toByte() &&
+                pngBytes[2] == 0x4E.toByte() &&
+                pngBytes[3] == 0x47.toByte()) {
+                "The image model returned an invalid PNG."
+            }
+            onProgress(mapOf(
+                "stage" to "complete",
+                "percent" to 100,
+                "message" to "Artwork generated successfully.",
+            ))
+            return mapOf(
+                "pngBytes" to pngBytes,
+                "width" to 512,
+                "height" to 512,
+                "model" to model.name,
+                "offline" to true,
+            )
+        } finally {
+            client.models.unload(modelId, clearStorage = false)
+        }
+    }
+
     fun modelStorageStatus(): Map<String, Any> {
         val shared = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
@@ -995,6 +1117,9 @@ internal class AiMusicNativeEngine(
         // Strictly below 2 GiB per individual asset; the combined model pack may be larger.
         const val MAX_MODEL_ASSET_BYTES = 2L * 1024L * 1024L * 1024L
         const val MINIMUM_AVAILABLE_RAM_BYTES = 768L * 1024L * 1024L
+        const val MINIMUM_IMAGE_GENERATION_RAM_BYTES = 2L * 1024L * 1024L * 1024L
+        const val MINIMUM_IMAGE_GENERATION_STORAGE_BYTES = 1536L * 1024L * 1024L
+        const val MAX_IMAGE_MODEL_BYTES = 1536L * 1024L * 1024L
         const val LOW_RAM_DEVICE_BYTES = 5L * 1024L * 1024L * 1024L
         const val HIGH_MEMORY_LYRICS_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L
         const val BALANCED_RAM_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L

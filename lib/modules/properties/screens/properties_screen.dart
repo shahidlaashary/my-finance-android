@@ -19,7 +19,7 @@ class PropertiesScreen extends StatefulWidget {
 }
 class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabs;
-  bool loading=true;
+  bool loading=false;
   List<Map<String,dynamic>> properties=[], tenants=[], contracts=[], owners=[], rentPayments=[], maintenanceItems=[], reportRows=[];
   String reportCurrency='PKR';
   DateTimeRange? reportRange;
@@ -118,8 +118,8 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   }[s] ?? s);
   @override void initState(){super.initState();_tabs=TabController(length:7,vsync:this);_tabs.addListener((){if(mounted)setState((){});});load();}
   @override void dispose(){_tabs.dispose();super.dispose();}
-  Future<void> load() async {
-    setState(()=>loading=true);
+  Future<void> load({bool showLoading = false}) async {
+    if (showLoading) setState(()=>loading=true);
     try { await PropertiesService.generateScheduledRentPayments(); final v=await Future.wait([PropertiesService.properties(),PropertiesService.tenants(),PropertiesService.contracts(),PropertiesService.owners(),PropertiesService.rentPayments(),PropertiesService.maintenance(),PropertiesService.financialReport(fromDate:reportRange==null?null:_dateKey(reportRange!.start),toDate:reportRange==null?null:_dateKey(reportRange!.end))]);
       final baseCurrency=await CurrencyService.getBaseCurrency();
       try { await _syncPropertyReminders(contracts:v[2],payments:v[4],maintenance:v[5]); } catch (_) { /* Reminder permission/service errors must not block Properties data. */ }
@@ -594,7 +594,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   }
   @override Widget build(BuildContext context){
     final pages=[overview(),listing(properties,'Properties'),listing(tenants,'Tenants'),listing(contracts,'Contracts'),listing(owners,'Owners'),listing(maintenanceItems,'Maintenance'),reports()];
-    return Scaffold(appBar:AppBar(title:Text(tr('Properties Manager')),actions:[IconButton(tooltip:tr('Financial Reports'),onPressed:()=>_tabs.index=6,icon:const Icon(Icons.assessment_outlined)),IconButton(onPressed:load,icon:const Icon(Icons.refresh))]),
+    return Scaffold(appBar:AppBar(title:Text(tr('Properties Manager')),actions:[IconButton(tooltip:tr('Financial Reports'),onPressed:()=>_tabs.index=6,icon:const Icon(Icons.assessment_outlined)),IconButton(onPressed:()=>load(showLoading:true),icon:const Icon(Icons.refresh))]),
       body:loading?const Center(child:CircularProgressIndicator()):TabBarView(controller:_tabs,children:pages),
       bottomNavigationBar:Container(
         color:Theme.of(context).colorScheme.surface,

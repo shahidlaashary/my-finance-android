@@ -168,7 +168,6 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             : '${parsedAgreementDate.day.toString().padLeft(2, '0')}/${parsedAgreementDate.month.toString().padLeft(2, '0')}/${parsedAgreementDate.year}';
         final fields = <(String, String)>[
           ('Agreement ID', agreement['e_stamp_id']?.toString() ?? scanned.value),
-          ('Agreement Mode', agreementMode),
           ('Reason', agreement['reason']?.toString().trim() ?? ''),
           ('Applicant', applicant),
           ('First Party', firstParty),

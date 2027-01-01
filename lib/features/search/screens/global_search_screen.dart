@@ -422,6 +422,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           );
         };
       }
+    }
 
     financeNavigator(context).push(
       MaterialPageRoute(

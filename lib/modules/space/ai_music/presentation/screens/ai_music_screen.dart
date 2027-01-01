@@ -36,6 +36,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   final _lyrics = TextEditingController();
   final _excluded = TextEditingController();
   int _selectedSectionIndex = 0;
+  final Set<int> _initializedSectionIndexes = {0};
 
   static const _genres = ['Pop','Rock','Classical','Qawwali','Folk','Saraiki Folk','Saraiki Sufi','Ghazal','Hip-hop','Electronic','Acoustic','Cinematic','Other'];
   static const _languages = ['Saraiki','Urdu','Punjabi','English','Arabic','Other'];
@@ -47,7 +48,10 @@ class AiMusicScreenState extends State<AiMusicScreen> {
 
   void selectSection(int index) {
     if (index == _selectedSectionIndex) return;
-    setState(() => _selectedSectionIndex = index);
+    setState(() {
+      _initializedSectionIndexes.add(index);
+      _selectedSectionIndex = index;
+    });
   }
 
   bool get isHomeSection => _selectedSectionIndex == 0;
@@ -1314,12 +1318,24 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             ])))
           : IndexedStack(index: _selectedSectionIndex, children: [
               _homeTab(context),
-              _createTab(context),
-              _studioTab(context),
-              const RecordingScreen(embedded: true),
-              _libraryTab(context),
-              _voicesTab(context),
-              _toolsTab(context),
+              _initializedSectionIndexes.contains(1)
+                  ? _createTab(context)
+                  : const SizedBox.shrink(),
+              _initializedSectionIndexes.contains(2)
+                  ? _studioTab(context)
+                  : const SizedBox.shrink(),
+              _initializedSectionIndexes.contains(3)
+                  ? const RecordingScreen(embedded: true)
+                  : const SizedBox.shrink(),
+              _initializedSectionIndexes.contains(4)
+                  ? _libraryTab(context)
+                  : const SizedBox.shrink(),
+              _initializedSectionIndexes.contains(5)
+                  ? _voicesTab(context)
+                  : const SizedBox.shrink(),
+              _initializedSectionIndexes.contains(6)
+                  ? _toolsTab(context)
+                  : const SizedBox.shrink(),
             ]));
   }
 }

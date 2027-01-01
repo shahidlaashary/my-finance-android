@@ -23,7 +23,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
   final NumberFormat _numberFormat = NumberFormat('#,##0.00');
   List<GoalsModel> _goals = [];
   List<Map<String, dynamic>> _wallets = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool _hideBalances = false;
@@ -77,7 +77,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData({bool showLoading = true}) async {
+  Future<void> _loadData({bool showLoading = false}) async {
     if (mounted && showLoading) setState(() => _loading = true);
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;

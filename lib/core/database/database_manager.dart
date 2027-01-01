@@ -48,6 +48,11 @@ class DatabaseManager {
     return openDatabase(
       fullPath,
       version: 1,
+      onConfigure: (db) async {
+        // WAL allows readers to continue while a write transaction is active.
+        await db.execute('PRAGMA journal_mode = WAL');
+        await db.execute('PRAGMA busy_timeout = 5000');
+      },
       onCreate: onCreate,
     );
   }

@@ -66,7 +66,8 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
       _selectedRelease = release;
       _title.text = release?['title']?.toString() ?? '';
       final creatorId = release?['main_artist_id']?.toString();
-      final creator = _creators.where((item) => item['id']?.toString() == creatorId).firstOrNull;
+      final matches = _creators.where((item) => item['id']?.toString() == creatorId).toList();
+    final creator = matches.isEmpty ? null : matches.first;
       _artist.text = creator?['display_name']?.toString() ?? '';
     });
   }
@@ -238,9 +239,10 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
                   value: release['id']?.toString(),
                   child: Text(release['title']?.toString() ?? '', overflow: TextOverflow.ellipsis),
                 )).toList(),
-                onChanged: (id) => _selectRelease(
-                  _releases.where((release) => release['id']?.toString() == id).firstOrNull,
-                ),
+                onChanged: (id) {
+                  final matches = _releases.where((release) => release['id']?.toString() == id).toList();
+                  _selectRelease(matches.isEmpty ? null : matches.first);
+                },
               ),
               const SizedBox(height: 16),
               _sectionTitle('Text & Details'),

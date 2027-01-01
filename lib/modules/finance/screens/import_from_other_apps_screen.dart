@@ -30,10 +30,10 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     var row = <String>[];
     final cell = StringBuffer();
     var quote = false;
-    final firstLine = source.split(RegExp(r'[\\r\\n]')).first;
+    final firstLine = source.split(RegExp(r'[\r\n]')).first;
     var delimiter = ',';
     var delimiterCount = firstLine.split(',').length;
-    for (final candidate in [';', '\\t']) {
+    for (final candidate in [';', '\t']) {
       final count = firstLine.split(candidate).length;
       if (count > delimiterCount) { delimiter = candidate; delimiterCount = count; }
     }

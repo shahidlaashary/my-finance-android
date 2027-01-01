@@ -29,7 +29,7 @@ class _GoalEntryFormState extends State<GoalEntryForm> {
   List<Map<String, dynamic>> _wallets = [];
   int? _walletId;
   DateTime _start = DateTime.now(), _targetDate = DateTime.now().add(const Duration(days: 30));
-  bool _loading = true, _saving = false;
+  bool _loading = false, _saving = false;
 
   @override
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }

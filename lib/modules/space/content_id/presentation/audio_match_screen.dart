@@ -26,7 +26,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
   List<MediaFile> _files = [];
   List<AudioCandidate> _candidates = [];
   List<Map<String, Object?>> _history = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _processing = false;
   bool _cancelScan = false;
   String? _scanSummary;

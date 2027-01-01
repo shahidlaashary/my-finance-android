@@ -34,7 +34,7 @@ class _RecurringTransactionsScreenState
   List<Map<String, dynamic>> _wallets = [];
   List<Map<String, dynamic>> _categories = [];
 
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
   bool _hideBalances = false;
@@ -69,7 +69,7 @@ class _RecurringTransactionsScreenState
     }
   }
 
-  Future<void> _loadData({bool showLoading = true}) async {
+  Future<void> _loadData({bool showLoading = false}) async {
     try {
       final hideBalances = await GeneralPreferences.instance.hideBalances;
       final wallets = await WalletService.getWallets(orderBy: 'name ASC');

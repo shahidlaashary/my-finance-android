@@ -68,11 +68,15 @@ class AssetsService {
     
     
   }
-  Future<void> _ensureTables(Database db) async {
-    await _createTables(db);
-    // Asset ke linked loans LoansService manage karta hai; uska schema bhi wahi initialize kare.
-    await LoansService.ensureTables(db);
-    
+  static Database? _schemaDatabase;
+  static Future<void>? _schemaReady;
+
+  Future<void> _ensureTables(Database db) {
+    if (!identical(_schemaDatabase, db) || _schemaReady == null) {
+      _schemaDatabase = db;
+      _schemaReady = _createTables(db);
+    }
+    return _schemaReady!;
   }
   Future<Map<String, dynamic>> _getWallet(
     Transaction txn,

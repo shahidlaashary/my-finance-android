@@ -55,7 +55,10 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
   Future<List<Map<String,dynamic>>> _getRows(DatabaseExecutor db) async {
     final tables = <String>[];
     if (type == 'All Records' || ['Income','Expense','Transfer','Reports'].contains(type) || type.startsWith('Loan ')) tables.add('transactions');
-    if (type == 'All Records' || type.startsWith('Loan ')) tables.addAll(['loans','loan_repayments']);
+    if (type == 'All Records') tables.addAll(['loans','loan_repayments','loan_adjustments']);
+    if (type == 'Loan Given' || type == 'Loan Taken') tables.add('loans');
+    if (type == 'Loan Repayment Received' || type == 'Loan Repayment Made') tables.add('loan_repayments');
+    if (type == 'Loan Increase') tables.add('loan_adjustments');
     if (type == 'All Records' || type == 'Asset') tables.add('assets');
     if (type == 'All Records' || type == 'Parties') tables.add('parties');
     if (type == 'All Records' || type == 'Wallets') tables.add('wallets');
@@ -72,10 +75,21 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
           if (type == 'All Records' && !key.endsWith('_categories')) continue;
         }
         if (table == 'transactions' && type != 'All Records' && type != 'Reports' && row['type'] != type) continue;
+        if (table == 'loans' && type == 'Loan Given' && row['loan_type'] != 'given') continue;
+        if (table == 'loans' && type == 'Loan Taken' && row['loan_type'] != 'taken') continue;
+        if (table == 'loan_repayments' && type == 'Loan Repayment Received') {
+          final loanRows = await db.query('loans', columns:['loan_type'], where:'id = ?', whereArgs:[row['loan_id']], limit:1);
+          if (loanRows.isEmpty || loanRows.first['loan_type'] != 'given') continue;
+        }
+        if (table == 'loan_repayments' && type == 'Loan Repayment Made') {
+          final loanRows = await db.query('loans', columns:['loan_type'], where:'id = ?', whereArgs:[row['loan_id']], limit:1);
+          if (loanRows.isEmpty || loanRows.first['loan_type'] != 'taken') continue;
+        }
         final selected = wallet == 'All Wallets' ? null : wallet;
-        if (selected != null && ['transactions','loans','loan_repayments'].contains(table)) {
+        if (selected != null && ['transactions','loans','loan_repayments','loan_adjustments'].contains(table)) {
           if (row['wallet_id']?.toString() != selected && row['to_wallet_id']?.toString() != selected) continue;
         }
+        if (table == 'loan_adjustments' && type == 'Loan Increase' && row['action_type'] != 'increase') continue;
         if (table == 'wallets' && selected != null && row['id']?.toString() != selected) continue;
         if (_dateOk(row)) output.add(row);
       }

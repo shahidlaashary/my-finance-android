@@ -578,7 +578,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                       ),
                                       const SizedBox(width: 5),
                                       Transform.translate(
-                                        offset: const Offset(6, -5),
+                                        offset: const Offset(-2, -5),
                                         child: Icon(
                                           Icons.verified_rounded,
                                           size: 19,

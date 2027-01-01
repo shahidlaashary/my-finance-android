@@ -13,7 +13,7 @@ class GeneralAppPreferencesScreen extends StatefulWidget {
 
 class _GeneralAppPreferencesScreenState extends State<GeneralAppPreferencesScreen> {
   final _preferences = GeneralPreferences.instance;
-  bool _loading = true;
+  bool _loading = false;
   String _dateFormat = 'dd/MM/yyyy';
   String _weekStart = 'Monday';
   String _numberFormat = '1,234.56';

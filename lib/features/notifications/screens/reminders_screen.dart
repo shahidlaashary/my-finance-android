@@ -18,7 +18,7 @@ class RemindersScreen extends StatefulWidget {
 class _RemindersScreenState extends State<RemindersScreen> {
   final _service = ReminderService.instance;
   List<Map<String, dynamic>> _items = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _saving = false;
 
   @override

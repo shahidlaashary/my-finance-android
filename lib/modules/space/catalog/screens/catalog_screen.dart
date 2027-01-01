@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/artwork_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_identifier_controls_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';
@@ -697,6 +698,7 @@ class CatalogScreen extends StatelessWidget {
 
   Widget _pageForKey(String key) => switch (key) {
     'artists' => const ArtistsScreen(),
+    'artwork' => const ArtworkScreen(),
     'compositions' => const CompositionsScreen(),
     'releases' => const ReleasesScreen(),
     'tracks' => const TracksScreen(),
@@ -709,6 +711,7 @@ class CatalogScreen extends StatelessWidget {
     (title: 'Creators', subtitle: 'Manage creator profiles', pageKey: 'artists', icon: Icons.person_outline_rounded),
     (title: 'Compositions', subtitle: 'Manage compositions and credits', pageKey: 'compositions', icon: Icons.library_music_outlined),
     (title: 'Releases', subtitle: 'Manage releases and their details', pageKey: 'releases', icon: Icons.album_outlined),
+    (title: 'Artwork', subtitle: 'Create and manage music release artwork', pageKey: 'artwork', icon: Icons.image_outlined),
     (title: 'Tracks', subtitle: 'Manage tracks within releases', pageKey: 'tracks', icon: Icons.audiotrack_outlined),
     (title: 'Stores / Platforms', subtitle: 'Manage music, video and download platforms', pageKey: 'stores_platforms', icon: Icons.public_outlined),
     (title: 'Identifier', subtitle: 'UPC and ISRC profile settings', pageKey: 'identifier', icon: Icons.qr_code_2_outlined),

@@ -60,12 +60,9 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     'Edit': 'ترمیم کریں',
   }[value] ?? value);
   /// Staff service se employees aur un ki summary load karta hai.
-  Future<void> _load({bool showLoading = false}) async {
+  Future<void> _load() async {
     final requestId = ++_loadRequestId;
-    // Initial page load shows the spinner. Background data refreshes update
-    // the existing lists in place so global app notifications do not blink
-    // the whole Staff Manager page.
-    if (showLoading && mounted) setState(() => _loading = true);
+    // Load and refresh data in place; never block the page with a loading spinner.
     try {
       await StaffService.ensureTables();
       final values = await Future.wait([
@@ -73,10 +70,9 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
         StaffService.getAttendance(), WalletService.getWallets(),
       ]);
       if (!mounted || requestId != _loadRequestId) return;
-      setState(() { _staff = values[0]; _salaries = values[1]; _attendance = values[2]; _wallets = values[3]; _loading = false; });
+      setState(() { _staff = values[0]; _salaries = values[1]; _attendance = values[2]; _wallets = values[3]; });
     } catch (e) {
       if (!mounted || requestId != _loadRequestId) return;
-      setState(() => _loading = false);
       _message(e.toString());
     }
   }
@@ -251,7 +247,7 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       ],
       bottom: TabBar(controller: _tabs, tabs: [Tab(text: tr('Staff')), Tab(text: tr('Salary')), Tab(text: tr('Attendance'))]),
     ),
-    body: _loading ? const Center(child: CircularProgressIndicator()) : TabBarView(controller: _tabs, children: [
+    body: TabBarView(controller: _tabs, children: [
       _filteredStaff.isEmpty ? _empty(_staff.isEmpty ? 'No staff added yet' : 'No matching staff found') : ListView.builder(padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 0, AppPagePadding.defaultHorizontal, 16), itemCount: _filteredStaff.length, itemBuilder: (context, i) { final s = _filteredStaff[i]; return _compactRecordCard(
         icon: Icons.person_outline_rounded,
         title: s['name'].toString(),

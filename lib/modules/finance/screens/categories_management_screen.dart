@@ -19,7 +19,7 @@ class CategoriesPage extends StatefulWidget {
 class _CategoriesPageState extends State<CategoriesPage> {
   String selectedType = 'Income';
   List<Map<String, dynamic>> categories = [];
-  bool loading = true;
+  bool loading = false;
   bool _refreshInProgress = false;
   bool _refreshPending = false;
 
@@ -79,7 +79,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
     super.dispose();
   }
 
-  Future<void> loadCategories({bool showLoading = true}) async {
+  Future<void> loadCategories({bool showLoading = false}) async {
     if (showLoading) setState(() => loading = true);
     final result = await CategoryService.getCategoryMaps(selectedType);
     if (!mounted) return;

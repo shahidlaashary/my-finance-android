@@ -46,7 +46,7 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
   }
   bool _dateOk(Map<String,dynamic> row) {
     if (range == 'All Time') return true;
-    final raw = row['date'] ?? row['lending_date'] ?? row['repayment_date'] ?? row['purchase_date'] ?? row['created_at'];
+    final raw = row['date'] ?? row['lending_date'] ?? row['repayment_date'] ?? row['purchase_date'] ?? row['action_date'] ?? row['created_at'];
     final date = DateTime.tryParse(raw?.toString() ?? '');
     if (date == null) return false;
     final d = _dates();

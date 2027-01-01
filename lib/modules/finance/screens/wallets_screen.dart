@@ -466,8 +466,12 @@ class _WalletsPageState extends State<WalletsPage> {
                     duration: const Duration(milliseconds: 650),
                     curve: Curves.easeInOutCubic,
                     alignment: Alignment.topCenter,
-                    child: _walletsExpanded
-                      ? wallets.isEmpty
+                    clipBehavior: Clip.hardEdge,
+                    child: ClipRect(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        heightFactor: _walletsExpanded ? 1 : 0,
+                        child: wallets.isEmpty
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: Center(
@@ -617,8 +621,9 @@ class _WalletsPageState extends State<WalletsPage> {
                         ),
                       );
                             },
-                          )
-                      : const SizedBox.shrink(),
+                          ),
+                      ),
+                    ),
                   ),
                 ),
                   ],

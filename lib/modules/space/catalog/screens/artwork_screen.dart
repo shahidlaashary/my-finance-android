@@ -345,7 +345,6 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
       if (!mounted) return;
       setState(() {
         _artworkImage = XFile(target.path);
-        _source = 'upload';
       });
       await _loadGallery();
       if (mounted) {

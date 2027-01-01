@@ -32,7 +32,7 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
   List<Map<String, dynamic>> _wallets = [];
   int? _walletId;
   DateTime _date = DateTime.now();
-  bool _loading = true, _saving = false, _useManualRate = false;
+  bool _loading = false, _saving = false, _useManualRate = false;
   double? _loanRate, _walletRate;
   LoansModel get _loan => widget.loan;
 

@@ -154,14 +154,37 @@ extension RoyaltiesRead on CatalogSectionState {
           ((row['amount'] as num?)?.toDouble() ?? 0);
     }
     Future<Map<String, Object?>> loadBaseSummary() async {
-      final baseCurrency = await CurrencyService.getBaseCurrency();
-      final online = await CurrencyService.isOnline();
+      final settings = await Future.wait<dynamic>([
+        CurrencyService.getBaseCurrency(),
+        CurrencyService.isOnline(),
+      ]);
+      final baseCurrency = settings[0] as String;
+      final online = settings[1] as bool;
+      final currencies = <String>{
+        ...received.map((row) =>
+            (row['currency_code'] ?? '').toString().toUpperCase()),
+        ...royaltyPayments.map((row) =>
+            (row['currency_code'] ?? '').toString().toUpperCase()),
+      }.where((currency) => currency.isNotEmpty).toList();
+      final rateValues = await Future.wait<double?>(
+        currencies.map((currency) =>
+            CurrencyService.getEffectivePairRate(
+              currency,
+              baseCurrency,
+              online: online,
+            )),
+      );
+      final rates = <String, double?>{
+        for (var index = 0; index < currencies.length; index++)
+          currencies[index]: rateValues[index],
+      };
+
       double receivedBase = 0;
       double paidBase = 0;
       final missing = <String>{};
       for (final row in received) {
         final currency = (row['currency_code'] ?? '').toString().toUpperCase();
-        final rate = await CurrencyService.getEffectivePairRate(currency, baseCurrency, online: online);
+        final rate = rates[currency];
         if (rate == null) {
           missing.add(currency);
         } else {
@@ -170,7 +193,7 @@ extension RoyaltiesRead on CatalogSectionState {
       }
       for (final row in royaltyPayments) {
         final currency = (row['currency_code'] ?? '').toString().toUpperCase();
-        final rate = await CurrencyService.getEffectivePairRate(currency, baseCurrency, online: online);
+        final rate = rates[currency];
         if (rate == null) {
           missing.add(currency);
         } else {
@@ -184,6 +207,9 @@ extension RoyaltiesRead on CatalogSectionState {
         'missing': missing.toList()..sort(),
       };
     }
+
+    final baseSummaryFuture =
+        royaltyBaseSummaryFuture ??= loadBaseSummary();
 
     void openRoyaltyDetails(Map<String, Object?> row, {required bool paid}) {
       final partyName = paid
@@ -371,7 +397,7 @@ extension RoyaltiesRead on CatalogSectionState {
                       const Divider(height: 1),
                       const SizedBox(height: 4),
                                 FutureBuilder<Map<String, Object?>>(
-                                  future: loadBaseSummary(),
+                                  future: baseSummaryFuture,
                                   builder: (context, snapshot) {
                                     if (snapshot.hasError || !snapshot.hasData) {
                                       return Padding(

@@ -177,7 +177,6 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
         if (selected != null && ['transactions','loans','loan_repayments','loan_adjustments'].contains(table)) {
           if (row['wallet_id']?.toString() != selected && row['to_wallet_id']?.toString() != selected) continue;
         }
-        if (table == 'loan_adjustments' && type == 'Loan Increase' && row['action_type'] != 'increase') continue;
         if (table == 'wallets' && selected != null && row['id']?.toString() != selected) continue;
         if (_dateOk(row)) output.add(row);
       }

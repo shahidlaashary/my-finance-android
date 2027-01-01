@@ -92,24 +92,26 @@ class FontLibraryService {
     );
   }
 
-  /// Loads the bundled font whose family is named after the selected app language.
-  /// English continues to use the platform font.
-  static Future<String?> loadAppLanguageFont(String languageCode) async {
-    if (languageCode == 'en') return null;
+  static final Map<String, Future<String?>> _appLanguageFontLoads = {};
 
-    final preferredFamily = switch (languageCode) {
-      'ur' => 'Urdu',
-      'skr' => 'Saraiki',
-      'ar' => 'Arabic',
-      'hi' => 'Hindi',
-      _ => 'Nafees',
-    };
-    final font = builtInFonts.firstWhere(
-      (item) => item.family == preferredFamily,
-    );
-    await registerBuiltInFont(font);
-    return font.family;
-  }
+  /// Loads each app-language font once and reuses the same future across rebuilds.
+  static Future<String?> loadAppLanguageFont(String languageCode) =>
+      _appLanguageFontLoads.putIfAbsent(languageCode, () async {
+        if (languageCode == 'en') return null;
+
+        final preferredFamily = switch (languageCode) {
+          'ur' => 'Urdu',
+          'skr' => 'Saraiki',
+          'ar' => 'Arabic',
+          'hi' => 'Hindi',
+          _ => 'Nafees',
+        };
+        final font = builtInFonts.firstWhere(
+          (item) => item.family == preferredFamily,
+        );
+        await registerBuiltInFont(font);
+        return font.family;
+      });
 
   static final Map<String, Future<void>> _builtInFontLoads = {};
 

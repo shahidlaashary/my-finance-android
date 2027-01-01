@@ -3976,7 +3976,8 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     required double overlayWidth,
     required ColorScheme colors,
   }) async {
-    if (items.isEmpty || onChanged == null) return;
+    if (items.isEmpty || onChanged == null || !context.mounted) return;
+
     const itemHeight = 42.0;
     const menuVerticalPadding = 8.0;
     const screenHeightFraction = .65;
@@ -3993,8 +3994,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
       overlayHeight * screenHeightFraction,
     );
 
-    // Upper fields prefer opening down; lower fields prefer opening up.
-    // A center field chooses the side with more available room.
     final centerBand = overlayHeight * .10;
     final isCenterRegion =
         (fieldRect.center.dy - overlayHeight / 2).abs() <= centerBand;
@@ -4003,10 +4002,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
             ? availableAbove > availableBelow
             : fieldRect.center.dy > overlayHeight / 2);
 
-    // If the preferred side cannot fit the requested menu height but the
-    // opposite side has more room, switch sides instead of clipping a menu
-    // unnecessarily. Explicit openBelow fields stay below whenever they
-    // can show at least one complete row.
     final preferredSpace = openAbove ? availableAbove : availableBelow;
     final alternateSpace = openAbove ? availableBelow : availableAbove;
     final shouldUseAlternate = openBelow
@@ -4022,23 +4017,64 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
       math.max(0.0, availableOnChosenSide),
     );
     final menuHeight = math.min(desiredMenuHeight, maxMenuHeight);
-    if (menuHeight <= 0) return;
+    if (menuHeight <= 0 || !context.mounted) return;
 
-    final selectedValue = await Navigator.of(context).push<T>(
-      _AnchoredDropdownMenuRoute<T>(
-        items: items,
-        selectedValue: value,
-        fieldRect: fieldRect,
-        overlayHeight: overlayHeight,
-        maxMenuHeight: maxMenuHeight,
-        menuHeight: menuHeight,
-        menuWidth: math.min(fieldRect.width, math.max(0.0, overlayWidth - 16)),
-        openAbove: openAbove,
-        colors: colors,
-        barrierLabel: MaterialLocalizations.of(context).menuDismissLabel,
-      ),
+    final menuWidth = math.min(
+      fieldRect.width,
+      math.max(0.0, overlayWidth - screenEdgeGap * 2),
     );
-    if (selectedValue != null) onChanged?.call(selectedValue);
+    final position = RelativeRect.fromLTRB(
+      fieldRect.left,
+      fieldRect.top,
+      math.max(0.0, overlayWidth - fieldRect.right),
+      math.max(0.0, overlayHeight - fieldRect.bottom),
+    );
+
+    // Use Flutter's native popup route instead of manually pushing a custom
+    // PopupRoute. The native route owns barrier handling, hit testing,
+    // animation and dismissal reliably above the root shared bottom sheet.
+    final selectedValue = await showMenu<T>(
+      context: context,
+      useRootNavigator: true,
+      position: position,
+      color: colors.surface,
+      elevation: 8,
+      constraints: BoxConstraints(
+        minWidth: menuWidth,
+        maxWidth: menuWidth,
+        maxHeight: menuHeight,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(13),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: .8)),
+      ),
+      items: items.map((item) {
+        final isSelected = item.value == value;
+        return PopupMenuItem<T>(
+          value: item.value,
+          enabled: item.enabled,
+          height: itemHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: IconTheme.merge(
+              data: IconThemeData(
+                color: isSelected ? colors.primary : colors.onSurface,
+              ),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: isSelected ? colors.primary : colors.onSurface,
+                ),
+                child: item.child,
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+    if (selectedValue != null && context.mounted) {
+      onChanged?.call(selectedValue);
+    }
   }
 
   @override

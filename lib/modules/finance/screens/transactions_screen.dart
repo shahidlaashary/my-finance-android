@@ -1360,7 +1360,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                               ? (description.isNotEmpty ? description : 'Expense')
                                               : isTransfer
                                                   ? (description.isNotEmpty ? description : 'Transfer')
-                                                  : (note.isNotEmpty ? note : 'Transfer');
+                                                  : item['loan_entry'] == true
+                                                      ? (description.isNotEmpty
+                                                          ? description
+                                                          : ((item['party_name']?.toString().trim().isNotEmpty ?? false) &&
+                                                                  item['party_name']?.toString() != '—'
+                                                              ? item['party_name'].toString()
+                                                              : 'Loan'))
+                                                      : (note.isNotEmpty ? note : 'Transfer');
                               final category = item['category']?.toString().trim() ?? '';
                               final currency = item['wallet_currency']?.toString() ?? '';
                               final amount = (item['amount'] as num?)?.toDouble() ?? 0.0;

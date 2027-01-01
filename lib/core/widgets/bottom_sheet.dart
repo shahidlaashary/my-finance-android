@@ -246,6 +246,8 @@ abstract final class BottomSheet {
     required BuildContext context,
     required WidgetBuilder builder,
     String? title,
+    Widget? leading,
+    VoidCallback? onBack,
     Color? backgroundColor,
     Color? barrierColor,
     double? elevation,
@@ -301,6 +303,8 @@ abstract final class BottomSheet {
             children: [
               _buildHeader(
                 title: title,
+                leading: leading,
+                onBack: onBack,
                 onClose: () => Navigator.of(sheetContext).pop(),
               ),
               Flexible(fit: FlexFit.loose, child: content),
@@ -384,6 +388,8 @@ abstract final class BottomSheet {
     Key? key,
     required String title,
     required VoidCallback? onClose,
+    Widget? leading,
+    VoidCallback? onBack,
     String closeTooltip = 'Close',
   }) {
     return Builder(
@@ -428,6 +434,15 @@ abstract final class BottomSheet {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  if (leading != null && onBack != null)
+                    IconButton(
+                      tooltip: 'Back',
+                      onPressed: onBack,
+                      visualDensity: VisualDensity.standard,
+                      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                      padding: EdgeInsets.zero,
+                      icon: leading,
+                    ),
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,

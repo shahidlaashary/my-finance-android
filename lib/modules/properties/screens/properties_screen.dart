@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:my_finance/shared/widgets/local_attachment_preview_grid.dart';
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
@@ -120,10 +121,39 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   @override void dispose(){_tabs.dispose();super.dispose();}
   Future<void> load({bool showLoading = false}) async {
     if (showLoading) setState(()=>loading=true);
-    try { await PropertiesService.generateScheduledRentPayments(); final v=await Future.wait([PropertiesService.properties(),PropertiesService.tenants(),PropertiesService.contracts(),PropertiesService.owners(),PropertiesService.rentPayments(),PropertiesService.maintenance(),PropertiesService.financialReport(fromDate:reportRange==null?null:_dateKey(reportRange!.start),toDate:reportRange==null?null:_dateKey(reportRange!.end))]);
-      final baseCurrency=await CurrencyService.getBaseCurrency();
-      try { await _syncPropertyReminders(contracts:v[2],payments:v[4],maintenance:v[5]); } catch (_) { /* Reminder permission/service errors must not block Properties data. */ }
-      if(mounted)setState(() { properties=v[0]; tenants=v[1]; contracts=v[2]; owners=v[3]; rentPayments=v[4]; maintenanceItems=v[5]; reportRows=v[6]; reportCurrency=baseCurrency; loading=false; });
+    try {
+      await PropertiesService.generateScheduledRentPayments();
+      final v = await Future.wait<dynamic>([
+        PropertiesService.properties(),
+        PropertiesService.tenants(),
+        PropertiesService.contracts(),
+        PropertiesService.owners(),
+        PropertiesService.rentPayments(),
+        PropertiesService.maintenance(),
+        PropertiesService.financialReport(
+          fromDate: reportRange == null ? null : _dateKey(reportRange!.start),
+          toDate: reportRange == null ? null : _dateKey(reportRange!.end),
+        ),
+        CurrencyService.getBaseCurrency(),
+      ]);
+      if (mounted) {
+        setState(() {
+          properties = v[0];
+          tenants = v[1];
+          contracts = v[2];
+          owners = v[3];
+          rentPayments = v[4];
+          maintenanceItems = v[5];
+          reportRows = v[6];
+          reportCurrency = v[7] as String;
+          loading = false;
+        });
+      }
+      unawaited(_syncPropertyReminders(
+        contracts: v[2],
+        payments: v[4],
+        maintenance: v[5],
+      ).catchError((_) {}));
     } catch(e){if(mounted)setState(()=>loading=false);message(e.toString());}
   }
   void message(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}

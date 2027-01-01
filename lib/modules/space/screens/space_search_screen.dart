@@ -161,7 +161,11 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             : (agreement['vendor_name']?.toString().trim().isNotEmpty == true ? 'E-Stamp' : 'General');
         final firstParty = agreement['party_one']?.toString().trim() ?? '';
         if (applicant.isEmpty && agreementMode == 'E-Stamp') applicant = firstParty;
-        final agreementDate = agreement['agreement_date']?.toString().trim() ?? '';
+        final rawAgreementDate = agreement['agreement_date']?.toString().trim() ?? '';
+        final parsedAgreementDate = DateTime.tryParse(rawAgreementDate);
+        final agreementDate = parsedAgreementDate == null
+            ? rawAgreementDate
+            : '${parsedAgreementDate.day.toString().padLeft(2, '0')}/${parsedAgreementDate.month.toString().padLeft(2, '0')}/${parsedAgreementDate.year}';
         final fields = <(String, String)>[
           ('Agreement ID', agreement['e_stamp_id']?.toString() ?? scanned.value),
           ('Agreement Mode', agreementMode),
@@ -202,10 +206,10 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                       ),
                   const SizedBox(height: 4),
                   FilledButton.icon(
-                    onPressed: () {
+                    onPressed: () async {
                       Navigator.pop(sheetContext);
                       Navigator.pop(context);
-                      widget.onOpenAgreement(agreement);
+                      await widget.onOpenAgreement(agreement);
                     },
                     icon: const Icon(Icons.picture_as_pdf_outlined),
                     label: Text(appText(context, 'View Agreement / PDF', 'معاہدہ / PDF دیکھیں')),

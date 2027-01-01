@@ -105,9 +105,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
     body: FutureBuilder<CatalogReportSummary>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
         if (snapshot.hasError) {
           return Center(
             child: TextButton.icon(
@@ -117,7 +114,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ),
           );
         }
-        final data = snapshot.data!;
+        final data = snapshot.data ?? CatalogReportSummary(generatedAt: DateTime.fromMillisecondsSinceEpoch(0), creators: 0, releases: 0, tracks: 0, compositions: 0, platforms: 0, activePlatforms: 0, missingUpc: 0, missingArtwork: 0, missingIsrc: 0, releasesWithoutTracks: 0, receivedRoyaltyCount: 0, paidRoyaltyCount: 0, receivedByCurrency: const [], paidByCurrency: const [], recentReleases: const []);
         return RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(

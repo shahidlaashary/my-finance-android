@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -45,7 +46,8 @@ class _ManagementScreenState extends State<ManagementScreen>
     _tabs = TabController(length: 2, vsync: this);
     AppRefreshController.revision.addListener(_onAppDataChanged);
     _diagnostics = _loadDiagnostics();
-    _jobs = _recoverAndLoadJobs();
+    _jobs = _queue.jobs();
+    unawaited(_recoverJobsInBackground());
   }
 
   void _onAppDataChanged() {
@@ -62,9 +64,25 @@ class _ManagementScreenState extends State<ManagementScreen>
     super.dispose();
   }
 
-  Future<List<Map<String, Object?>>> _recoverAndLoadJobs() async {
-    await _queue.recoverInterruptedJobs();
-    return _queue.jobs();
+  Future<void> _recoverJobsInBackground() async {
+    try {
+      final recovered = await _queue.recoverInterruptedJobs();
+      if (!mounted || recovered == 0) return;
+      await Future.wait([
+        _refreshJobs(),
+        _refreshDiagnostics(),
+      ]);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${appText(context, 'Could not resume processing jobs', 'Could not resume processing jobs')}: $error',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Future<_Diagnostics> _loadDiagnostics() async {

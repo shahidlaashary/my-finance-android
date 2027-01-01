@@ -64,7 +64,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   List<Map<String, Object?>> _tracks = [];
   final Map<String, String> _waveforms = {};
   final List<Map<String, int>> _notes = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _exporting = false;
   bool _regeneratingSection = false;
   int _midiPitch = 60;

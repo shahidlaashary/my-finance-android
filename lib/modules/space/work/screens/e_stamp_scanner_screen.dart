@@ -88,9 +88,7 @@ class _EStampScannerScreenState extends State<EStampScannerScreen> {
                 Text(
                   'Barcode opens Vendor Information. QR code opens the Agreement and PDF.',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],
             ),

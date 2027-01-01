@@ -36,8 +36,7 @@ class _ModulesSettingsState extends State<ModulesSettings> {
       body: FutureBuilder<Map<String, bool>>(
         future: _modulesFuture,
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-          final values = snapshot.data!;
+          final values = snapshot.data ?? const <String, bool>{'workspace': true};
           final modules = [...AppModulesSettingsService.modules]
             ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
           return ListView.builder(

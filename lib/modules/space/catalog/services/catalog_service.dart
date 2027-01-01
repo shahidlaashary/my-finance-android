@@ -1005,6 +1005,37 @@ class CatalogService {
         ORDER BY rt.created_at, rt.id
       ''',[releaseId]);
 
+  Future<Map<String, List<Map<String, Object?>>>>
+      releaseTracksForReleases(Iterable<String> releaseIds) async {
+    final ids = releaseIds.toSet().toList();
+    if (ids.isEmpty) return {};
+
+    final db = await _db;
+    final grouped = <String, List<Map<String, Object?>>>{};
+    for (var start = 0; start < ids.length; start += 900) {
+      final chunk = ids.skip(start).take(900).toList();
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      final rows = await db.rawQuery('''
+        SELECT rt.*, r.main_artist_id, r.release_type,
+          CASE
+            WHEN r.release_type = 'compilation' AND rt.artist_source = 'other'
+              THEN rt.artist_id
+            ELSE r.main_artist_id
+          END AS effective_artist_id
+        FROM release_tracks rt
+        INNER JOIN releases r ON r.id = rt.release_id
+        WHERE rt.release_id IN ($placeholders)
+        ORDER BY rt.release_id, rt.created_at, rt.id
+      ''', chunk);
+      for (final row in rows) {
+        final releaseId = row['release_id']?.toString();
+        if (releaseId == null) continue;
+        (grouped[releaseId] ??= []).add(row);
+      }
+    }
+    return grouped;
+  }
+
   Future<List<Map<String,Object?>>> royalties() async =>
       (await _db).query('royalty_records', orderBy: 'created_at DESC');
 

@@ -192,7 +192,7 @@ Future<void> showArtist(Map<String,Object?> artist) async {
                   overflow: TextOverflow.ellipsis,
                 ),
                 subtitle: Text([
-                  agreement['category']?.toString() ?? '',
+                  agreement['reason']?.toString() ?? '',
                   agreement['status']?.toString() ?? '',
                 ].where((value) => value.trim().isNotEmpty).join(' • ')),
               )),

@@ -18,7 +18,7 @@ class BaseCurrencyScreen extends StatefulWidget {
 }
 
 class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
-  bool _loading = true;
+  bool _loading = false;
   bool _saving = false;
   String _selected = 'PKR';
   String _referenceCurrency = 'PKR';

@@ -823,7 +823,8 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                                       runSpacing: 4,
                                                       crossAxisAlignment: WrapCrossAlignment.center,
                                                       children: [
-                                                                Text('Currency: $currency',
+                                                        if (phone.isNotEmpty) _partyInfo(Icons.phone_outlined, phone),
+                                                        Text('Currency: $currency',
                                                           style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
                                                       ],
                                                     ),
@@ -856,7 +857,6 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                             Wrap(
                                               spacing: 13, runSpacing: 6,
                                               children: [
-                                                if (phone.isNotEmpty) _partyInfo(Icons.phone_outlined, phone),
                                                 if (email.isNotEmpty) _partyInfo(Icons.mail_outline_rounded, email),
                                                 if (city.isNotEmpty || country.isNotEmpty) _partyInfo(Icons.location_on_outlined, [city, country].where((v) => v.isNotEmpty).join(', ')),
                                               ],

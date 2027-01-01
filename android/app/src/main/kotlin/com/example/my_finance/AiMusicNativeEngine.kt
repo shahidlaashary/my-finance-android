@@ -466,9 +466,9 @@ internal class AiMusicNativeEngine(
         ))
         var loaded: LoadModelResponse? = null
         client.models.loadWithProgress(
-            source = model.src,
-            modelType = model.engine,
-            modelName = model.name,
+            model.src,
+            model.engine,
+            model.name,
             modelConfig = kotlinx.serialization.json.buildJsonObject {
                 put("prediction", "v")
                 put("device", "cpu")

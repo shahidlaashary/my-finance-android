@@ -20,8 +20,8 @@ import 'package:my_finance/modules/finance/screens/asset_valuation_entry_form.da
 import 'package:my_finance/modules/finance/screens/asset_purchase_entry_form.dart';
 import 'package:my_finance/modules/finance/screens/asset_sale_entry_form.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
-import 'package:my_finance/modules/parties/services/party_service.dart';
-import 'package:my_finance/modules/parties/screens/manage_parties_screen.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
+import 'package:my_finance/modules/finance/screens/manage_parties_screen.dart';
 import 'package:my_finance/modules/finance/screens/finance_graph_screens.dart';
 
 /// Assets list, filters aur asset-related actions ki main screen hai.

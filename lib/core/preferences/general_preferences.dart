@@ -56,70 +56,62 @@ class GeneralPreferences {
     _notifyChanged();
   }
 
-  Future<Map<String, Object>> _loadProfileHeaderData() async {
-    final values = await Future.wait<Object>([
-      profileName,
-      profilePhotoPath,
-      profileVerifiedBadge,
-    ]);
-    return {
-      'name': values[0] as String,
-      'photoPath': values[1] as String,
-      'showVerifiedBadge': values[2] as bool,
-    };
-  }
-
   Widget personalizedHeaderTitle(BuildContext context, Widget fallback) =>
       ValueListenableBuilder<int>(
         valueListenable: revision,
-        builder: (context, _, __) => FutureBuilder<Map<String, Object>>(
-          future: _loadProfileHeaderData(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) return fallback;
-            final data = snapshot.data!;
-            final name = (data['name'] as String).trim();
+        builder: (context, _, __) => FutureBuilder<String>(
+          future: profileName,
+          builder: (context, nameSnapshot) {
+            final name = nameSnapshot.data?.trim() ?? '';
             if (name.isEmpty) return fallback;
-            final photoPath = data['photoPath'] as String;
-            final hasPhoto = photoPath.isNotEmpty && File(photoPath).existsSync();
-            final showVerifiedBadge = data['showVerifiedBadge'] as bool;
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 15,
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                  backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
-                  child: hasPhoto ? null : Icon(
-                    Icons.person_rounded,
-                    size: 18,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-                        ),
+            return FutureBuilder<String>(
+              future: profilePhotoPath,
+              builder: (context, photoSnapshot) {
+                final photoPath = photoSnapshot.data ?? '';
+                final hasPhoto = photoPath.isNotEmpty && File(photoPath).existsSync();
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      radius: 15,
+                      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                      backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
+                      child: hasPhoto ? null : Icon(
+                        Icons.person_rounded,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
-                      if (showVerifiedBadge) ...[
-                        const SizedBox(width: 5),
-                        Icon(
-                          Icons.verified_rounded,
-                          size: 17,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                    const SizedBox(width: 9),
+                    Flexible(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          FutureBuilder<bool>(
+                            future: profileVerifiedBadge,
+                            builder: (context, badgeSnapshot) => badgeSnapshot.data == true
+                                ? Icon(
+                                    Icons.verified_rounded,
+                                    size: 17,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             );
           },
         ),

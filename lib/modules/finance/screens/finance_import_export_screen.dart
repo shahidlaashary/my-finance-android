@@ -262,6 +262,7 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
       if(data.length<2) throw Exception('No data rows found.');
       final headers=data.first.map((s)=>s.trim().toLowerCase()).toList();
       String val(List<String> row,List<String> keys){for(final k in keys){final i=headers.indexOf(k);if(i>=0&&i<row.length)return row[i].trim();}return '';}
+      final importedLoanIds = <int, int>{};
       if(type=='Wallets'){
         var count=0;final db=DatabaseManager.instance.database;
         for(final row in data.skip(1)){final name=val(row,['name','wallet']);if(name.isEmpty)continue;
@@ -365,13 +366,20 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
               final currency=(val(row,['currency']).isEmpty?parties.first['currency'].toString():val(row,['currency'])).toUpperCase();
               if(currency!=parties.first['currency'].toString().toUpperCase())throw Exception('Party currency mismatch');
               final loan=LoansModel(partyId:(parties.first['id'] as num).toInt(),loanType:loanType,amount:amount,remainingAmount:amount,walletId:walletId,currency:currency,lendingDate:date.toIso8601String().split('T').first,dueDate:DateTime.tryParse(val(row,['due date']))?.toIso8601String().split('T').first,description:val(row,['description']),notes:val(row,['memo','notes']),createdAt:DateTime.now().toIso8601String());
-              await LoansService.addLoan(loan);count++;
+              final newLoanId = await LoansService.addLoan(loan);
+              final oldLoanId = int.tryParse(val(row, ['id']));
+              if (oldLoanId != null) importedLoanIds[oldLoanId] = newLoanId;
+              count++;
             } else if(raw=='loan increase'||raw=='increase'||raw=='interest'||type=='Loan Increase'){
               if(type!='All Records'&&type!='Loan Increase'){skipped++;continue;}
               final partyName=val(row,['party','party name']);
               final parties=await db.query('parties',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[partyName],limit:1);
               if(parties.isEmpty)throw Exception('Party missing');
-              final loanRows=await db.query('loans',where:'party_id=? AND loan_type=? AND COALESCE(source_type,\'\')=\'\'',whereArgs:[parties.first['id'],val(row,['loan type']).toLowerCase().contains('taken')?'taken':'given'],orderBy:'id DESC',limit:1);
+              final originalLoanId = int.tryParse(val(row, ['loan_id']));
+              final mappedLoanId = originalLoanId == null ? null : importedLoanIds[originalLoanId];
+              final loanRows = mappedLoanId != null
+                  ? await db.query('loans', where: 'id = ?', whereArgs: [mappedLoanId], limit: 1)
+                  : await db.query('loans', where: 'party_id=? AND loan_type=? AND COALESCE(source_type,\\'\\')=\\'\\'', whereArgs: [parties.first['id'], val(row,['loan type']).toLowerCase().contains('taken')?'taken':'given'], orderBy: 'id DESC', limit: 1);
               if(loanRows.isEmpty)throw Exception('Related loan missing');
               final action=raw=='interest'||val(row,['action type']).toLowerCase()=='interest'?'interest':'increase';
               await LoansService.addLoanAdjustment(loanId:(loanRows.first['id'] as num).toInt(),actionType:action,amount:amount,walletId:action=='interest'?0:walletId,actionDate:date.toIso8601String().split('T').first,notes:val(row,['memo','notes']));count++;
@@ -381,10 +389,14 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
               final partyName=val(row,['party','party name']);
               final parties=await db.query('parties',columns:['id'],where:'LOWER(name)=LOWER(?)',whereArgs:[partyName],limit:1);
               if(parties.isEmpty||walletId<=0)throw Exception('Party or wallet missing');
-              final loanRows=await db.query('loans',where:'party_id=? AND loan_type=? AND COALESCE(source_type,\'\')=\'\'',whereArgs:[parties.first['id'],expectedGiven?'given':'taken'],orderBy:'id DESC');
-              final matchingLoans=loanRows.where((x)=>(x['remaining_amount'] as num).toDouble()>=amount).toList();
-              if(matchingLoans.isEmpty)throw Exception('Open matching loan missing');
-              final loanRow=matchingLoans.first;
+              final originalLoanId = int.tryParse(val(row, ['loan_id']));
+              final mappedLoanId = originalLoanId == null ? null : importedLoanIds[originalLoanId];
+              final loanRows = mappedLoanId != null
+                  ? await db.query('loans', where: 'id = ?', whereArgs: [mappedLoanId], limit: 1)
+                  : await db.query('loans', where: 'party_id=? AND loan_type=? AND COALESCE(source_type,\\'\\')=\\'\\'', whereArgs: [parties.first['id'], expectedGiven?'given':'taken'], orderBy: 'id DESC');
+              final matchingLoans = loanRows.where((x) => (x['remaining_amount'] as num).toDouble() >= amount).toList();
+              if (matchingLoans.isEmpty) throw Exception('Open matching loan missing');
+              final loanRow = matchingLoans.first;
               final savedWalletCurrency = val(row, ['wallet_currency']).isEmpty
                   ? walletCurrency
                   : val(row, ['wallet_currency']).toUpperCase();

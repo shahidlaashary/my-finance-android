@@ -80,9 +80,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
   Future<void> _loadData({bool showLoading = false}) async {
     if (mounted && showLoading) setState(() => _loading = true);
     try {
-      final hideBalances = await GeneralPreferences.instance.hideBalances;
-      final wallets = await WalletService.getWallets(orderBy: 'name ASC');
-      final goals = await GoalsService.getGoals();
+      final results = await Future.wait<dynamic>([
+        GeneralPreferences.instance.hideBalances,
+        WalletService.getWallets(orderBy: 'name ASC'),
+        GoalsService.getGoals(),
+      ]);
+      final hideBalances = results[0] as bool;
+      final wallets = results[1] as List<Map<String, dynamic>>;
+      final goals = results[2] as List<GoalsModel>;
       if (!mounted) return;
       setState(() {
         _hideBalances = hideBalances;

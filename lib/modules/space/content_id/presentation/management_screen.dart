@@ -65,19 +65,22 @@ class _ManagementScreenState extends State<ManagementScreen>
   }
 
   Future<_Diagnostics> _loadDiagnostics() async {
-    final summary = await ReportsService().load();
     final storage = StorageManager();
     final mediaLibrary = MediaLibraryService();
-    final health = await StorageHealthService(
-      storageManager: storage,
-      mediaLibrary: mediaLibrary,
-      fingerprintCatalog: FingerprintCatalogService(
+    final results = await Future.wait<Object>([
+      ReportsService().load(),
+      StorageHealthService(
+        storageManager: storage,
         mediaLibrary: mediaLibrary,
-      ),
-    ).inspect();
-    // Loading the report requires a successful database connection, so a
-    // completed diagnostics snapshot confirms the database is connected.
-    return _Diagnostics(summary, health);
+        fingerprintCatalog: FingerprintCatalogService(
+          mediaLibrary: mediaLibrary,
+        ),
+      ).inspect(),
+    ]);
+    return _Diagnostics(
+      results[0] as ReportSummary,
+      results[1] as StorageHealthReport,
+    );
   }
 
   Future<void> _runLibraryBatch() async {
@@ -440,7 +443,7 @@ class _ManagementScreenState extends State<ManagementScreen>
         // Keep the last diagnostics visible while a background refresh runs.
         // Replacing this tab with a loader made its contents flash on refresh.
         if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: Text(appText(context, 'Loading system health…', 'Loading system health…')));
         }
         if (snapshot.hasError) {
           return _errorState('Diagnostics failed: ${snapshot.error}',
@@ -648,7 +651,7 @@ class _ManagementScreenState extends State<ManagementScreen>
       builder: (context, snapshot) {
         // Keep the last queue state visible while a background refresh runs.
         if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: Text(appText(context, 'Loading processing queue…', 'Loading processing queue…')));
         }
         if (snapshot.hasError) {
           return _errorState('Queue could not be loaded: ${snapshot.error}',

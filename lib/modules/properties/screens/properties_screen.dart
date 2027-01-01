@@ -122,37 +122,41 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
   Future<void> load({bool showLoading = false}) async {
     if (showLoading) setState(()=>loading=true);
     try {
-      await PropertiesService.generateScheduledRentPayments();
-      final v = await Future.wait<dynamic>([
+      final generationFuture =
+          PropertiesService.generateScheduledRentPayments();
+      final initial = await Future.wait<dynamic>([
         PropertiesService.properties(),
         PropertiesService.tenants(),
         PropertiesService.contracts(),
         PropertiesService.owners(),
-        PropertiesService.rentPayments(),
         PropertiesService.maintenance(),
+        CurrencyService.getBaseCurrency(),
+      ]);
+      await generationFuture;
+      final financial = await Future.wait<dynamic>([
+        PropertiesService.rentPayments(),
         PropertiesService.financialReport(
           fromDate: reportRange == null ? null : _dateKey(reportRange!.start),
           toDate: reportRange == null ? null : _dateKey(reportRange!.end),
         ),
-        CurrencyService.getBaseCurrency(),
       ]);
       if (mounted) {
         setState(() {
-          properties = v[0];
-          tenants = v[1];
-          contracts = v[2];
-          owners = v[3];
-          rentPayments = v[4];
-          maintenanceItems = v[5];
-          reportRows = v[6];
-          reportCurrency = v[7] as String;
+          properties = initial[0];
+          tenants = initial[1];
+          contracts = initial[2];
+          owners = initial[3];
+          maintenanceItems = initial[4];
+          reportCurrency = initial[5] as String;
+          rentPayments = financial[0];
+          reportRows = financial[1];
           loading = false;
         });
       }
       unawaited(_syncPropertyReminders(
-        contracts: v[2],
-        payments: v[4],
-        maintenance: v[5],
+        contracts: initial[2],
+        payments: financial[0],
+        maintenance: initial[4],
       ).catchError((_) {}));
     } catch(e){if(mounted)setState(()=>loading=false);message(e.toString());}
   }

@@ -393,7 +393,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final iconCode = (wallet['icon_code'] as num?)?.toInt() ??
         Icons.account_balance_wallet_outlined.codePoint;
     return Container(
-      margin: const EdgeInsets.fromLTRB(0, 8, 0, 4),
+      margin: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: AppTheme.sectionCardGradient(context),

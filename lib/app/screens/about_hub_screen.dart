@@ -134,17 +134,57 @@ class _AppDetailsPage extends StatelessWidget{
   const _AppDetailsPage();
   @override Widget build(BuildContext context)=>const _InfoPage(title:'App Details',icon:Icons.account_balance_wallet_rounded,children:[
     _SectionTitle('My Finance'),_BodyText('My Finance is a personal finance management app designed to help organize wallets, income, expenses, budgets, savings goals, loans, assets, recurring transactions, documents and other financial records.'),
-    _SectionTitle('Application Information'),_InfoLine('App name','My Finance'),_InfoLine('Version','1.0.0'),_InfoLine('Developer','Shahid Laashary'),_InfoLine('Platform','Flutter • Android'),_InfoLine('Data storage','Local SQLite database'),
+    _SectionTitle('Application Information'),_InfoLine('App name','My Finance'),_InfoLine('Version','1.0.1'),_InfoLine('Developer','Shahid Laashary'),_InfoLine('Platform','Flutter • Android'),_InfoLine('Data storage','Local SQLite database'),
     _SectionTitle('Our Approach'),_BodyText('The app is designed to keep your finance records organized on your device. You remain responsible for reviewing your entries and keeping backup copies of important information.'),
   ]);
 }
 class _WhatsNewPage extends StatelessWidget{
   const _WhatsNewPage();
-  @override Widget build(BuildContext context)=>const _InfoPage(title:"What's New",icon:Icons.new_releases_outlined,children:[
-    _SectionTitle('Current app version • 1.0.0'),_BodyText('This section is reserved for version-by-version release notes. Updates will be listed here as they are included in published app releases.'),
-    _SectionTitle('Main app areas'),_BulletList(['Multi-currency wallets','Income, expense and transfer tracking','Budgets, savings goals and reports','Loans and repayments','Assets, vehicles and recurring transactions','Documents and local attachments']),
-    _BodyText('Note: Features shown in development builds may change before a public release.'),
-  ]);
+
+  @override
+  Widget build(BuildContext context)=>const _InfoPage(
+    title:"What's New",
+    icon:Icons.new_releases_outlined,
+    children:[
+      _SectionTitle('Current app version • 1.0.1'),
+      _BodyText('This update brings together the latest Finance and Workspace improvements, with clearer account controls, expanded work tools and a more detailed in-app guide.'),
+
+      _SectionTitle('Finance improvements'),
+      _BulletList([
+        'Wallet management: edit, hide, archive and delete wallet records from the wallet actions.',
+        'Wallet overview: view your base-currency total separately from balances held in other currencies.',
+        'Transaction tracking: review transaction types and wallet activity with the available filters and summary shortcuts.',
+        'Profile controls: update your profile name and photo from the dedicated Profile screen, and choose whether to show the verified badge.',
+        'Financial records: manage income, expenses, transfers, loans, repayments, assets, budgets, savings goals and recurring transactions.',
+      ]),
+
+      _SectionTitle('Workspace improvements'),
+      _BulletList([
+        'Features & How It Works: browse the app guide and expand each topic on the same page to read its explanation.',
+        'Catalog: manage creators, releases, tracks, compositions, royalties, stores and distribution setup.',
+        'Rights: maintain rights holders, ownerships, licenses, claims, territories and reports.',
+        'Industry Partners: organize companies, labels, publishers and distributors.',
+        'Work: prepare General and E-Stamp agreements, edit agreement layouts and manage E-Stamp vendor and city details.',
+        'AI Music, C-ID and Docs remain available as dedicated Workspace areas for music creation, content identification and document management.',
+      ]),
+
+      _SectionTitle('App modules & settings'),
+      _BulletList([
+        'Manage optional modules from App Modules and open their settings from the Settings card.',
+        'Exchange Rates is available as its own app area for reviewing and refreshing supported currency rates.',
+        'Use app settings for appearance, language, base currency, fonts, backup and restore, security, payment details, notifications and reminders.',
+        'Recycle Bin provides access to supported deleted records for review and recovery.',
+      ]),
+
+      _SectionTitle('Finance modules'),
+      _BulletList([
+        'Optional modules include Committee, Installments, My Partners, Parties, Properties, Staff, Stock and Vehicles.',
+        'Their availability depends on which modules are enabled in App Modules.',
+      ]),
+
+      _BodyText('Feature availability can vary by enabled module, device and platform. This page summarizes the current app build; it does not mean every feature requires a separate update to use.'),
+    ],
+  );
 }
 class _FeaturesGuidePage extends StatelessWidget {
   const _FeaturesGuidePage();

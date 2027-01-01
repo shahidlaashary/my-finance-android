@@ -5,6 +5,7 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 /// App version, developer aur application information dikhane ki screen.
 class AboutHubScreen extends StatelessWidget {
@@ -508,34 +509,318 @@ class _TermsPage extends StatelessWidget{
     _BodyText('Last updated: November 2026.'),
   ]);
 }
-class _StoragePage extends StatefulWidget{const _StoragePage();@override State<_StoragePage> createState()=>_StoragePageState();}
-class _StoragePageState extends State<_StoragePage>{
-  bool _loading=false;String? _dbPath,_attachmentPath;int _dbBytes=0,_attachmentBytes=0,_attachmentFiles=0;String? _error;
-  @override void initState(){super.initState();_load();}
-  Future<int> _folderSize(Directory dir) async {
-    if (!await dir.exists()) return 0;
-    final entries = await dir
-        .list(recursive: true, followLinks: false)
-        .where((entry) => entry is File)
-        .toList();
-    final files = entries.whereType<File>().toList();
-    _attachmentFiles = files.length;
-    final sizes = await Future.wait<int>(
-      files.map((file) => file.length().catchError((_) => 0)),
-    );
-    return sizes.fold<int>(0, (total, size) => total + size);
-  }
-  String _size(int n){if(n<1024)return '$n B';if(n<1024*1024)return '${(n/1024).toStringAsFixed(1)} KB';if(n<1024*1024*1024)return '${(n/1024/1024).toStringAsFixed(2)} MB';return '${(n/1024/1024/1024).toStringAsFixed(2)} GB';}
-  Future<void> _refresh()async{setState((){_loading=true;_dbBytes=0;_attachmentBytes=0;_attachmentFiles=0;_error=null;});await _load();}
-  Future<void> _load()async{try{final dbDir=await getDatabasesPath();final dbPath=p.join(dbDir,'finance.db');final dbFile=File(dbPath);final docs=await getApplicationDocumentsDirectory();final attach=Directory(p.join(docs.path,'my_finance_attachments'));final bytes=await _folderSize(attach);if(mounted)setState(()=>_dbPath=dbPath);if(mounted)setState(()=>_attachmentPath=attach.path);if(await dbFile.exists())_dbBytes=await dbFile.length();_attachmentBytes=bytes;}catch(e){_error=e.toString();}finally{if(mounted)setState(()=>_loading=false);}}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(appText(context, "Storage Information", "Storage Information")),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),body:_loading?const Center(child:CircularProgressIndicator()):ListView(padding:EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal,18,AppPagePadding.defaultHorizontal,18),children:[
-    if(_error!=null)Text('${appText(context, 'Could not read storage information', 'Could not read storage information')}: $_error'),
-    _SectionTitle('Storage Summary'),_InfoLine('Database size',_size(_dbBytes)),_InfoLine('Attachments size',_size(_attachmentBytes)),_InfoLine('Attachment files','$_attachmentFiles'),_InfoLine('Total measured size',_size(_dbBytes+_attachmentBytes)),
-    const SizedBox(height:16),_SectionTitle('Database Storage'),_BodyText('Financial records are stored in the app’s local SQLite database.'),_PathCard(path:_dbPath??'Not available'),
-    const SizedBox(height:16),_SectionTitle('Attachments Storage'),_BodyText('Photos and documents attached to records are stored separately in the app documents folder.'),_PathCard(path:_attachmentPath??'Not available'),
-    const SizedBox(height:16),const _BodyText('These figures cover the database file and the app attachment folder only. They do not include temporary files, cached files or backups exported to another location. Storage details are read-only here; no files are deleted from this screen.'),
-  ]));
+class _StoragePage extends StatefulWidget {
+  const _StoragePage();
+
+  @override
+  State<_StoragePage> createState() => _StoragePageState();
 }
+
+class _StoragePageState extends State<_StoragePage> {
+  bool _refreshing = false;
+  bool _hasLoaded = false;
+  String? _error;
+  Map<String, _StorageUsage> _usage = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<_StorageUsage> _measureFiles(List<File> files) async {
+    var bytes = 0;
+    var count = 0;
+    for (final file in files) {
+      if (!await file.exists()) continue;
+      try {
+        bytes += await file.length();
+        count++;
+      } catch (_) {}
+    }
+    return _StorageUsage(bytes: bytes, files: count);
+  }
+
+  Future<_StorageUsage> _measureDatabase(File database) {
+    return _measureFiles([
+      database,
+      File('${database.path}-wal'),
+      File('${database.path}-shm'),
+      File('${database.path}-journal'),
+    ]);
+  }
+
+  Future<_StorageUsage> _measureDirectory(Directory directory) async {
+    if (!await directory.exists()) {
+      return const _StorageUsage(bytes: 0, files: 0);
+    }
+
+    var bytes = 0;
+    var count = 0;
+    await for (final entity in directory.list(recursive: true, followLinks: false)) {
+      if (entity is! File) continue;
+      try {
+        bytes += await entity.length();
+        count++;
+      } catch (_) {}
+    }
+    return _StorageUsage(bytes: bytes, files: count);
+  }
+
+  Future<void> _load() async {
+    if (mounted) {
+      setState(() {
+        _refreshing = true;
+        _error = null;
+      });
+    }
+
+    try {
+      final databaseDirectory = Directory(await getDatabasesPath());
+      final documentsDirectory = await getApplicationDocumentsDirectory();
+      final supportDirectory = await getApplicationSupportDirectory();
+
+      final financeDatabase = File(p.join(databaseDirectory.path, 'finance.db'));
+      final aiMusicDatabase = File(p.join(databaseDirectory.path, 'ai_music.db'));
+      final workspaceDirectory = Directory(
+        p.join(documentsDirectory.path, 'workspace'),
+      );
+      final financeAttachments = Directory(
+        p.join(documentsDirectory.path, 'my_finance_attachments'),
+      );
+      final contentIdMedia = await StorageManager().rootDirectory;
+      final automaticBackups = Directory(
+        p.join(supportDirectory.path, 'automatic_backups'),
+      );
+
+      final results = await Future.wait<_StorageUsage>([
+        _measureDatabase(financeDatabase),
+        _measureDatabase(aiMusicDatabase),
+        _measureDirectory(workspaceDirectory),
+        _measureDirectory(financeAttachments),
+        _measureDirectory(contentIdMedia),
+        _measureDirectory(automaticBackups),
+      ]);
+
+      if (!mounted) return;
+      setState(() {
+        _usage = {
+          'finance': results[0],
+          'ai_music': results[1],
+          'workspace': results[2],
+          'attachments': results[3],
+          'content_id': results[4],
+          'backups': results[5],
+        };
+        _hasLoaded = true;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString();
+          _hasLoaded = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  int get _totalBytes =>
+      _usage.values.fold<int>(0, (total, item) => total + item.bytes);
+
+  int get _totalFiles =>
+      _usage.values.fold<int>(0, (total, item) => total + item.files);
+
+  String _size(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    }
+    if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / 1024 / 1024).toStringAsFixed(2)} MB';
+    }
+    return '${(bytes / 1024 / 1024 / 1024).toStringAsFixed(2)} GB';
+  }
+
+  String _value(String key) =>
+      _hasLoaded ? _size(_usage[key]?.bytes ?? 0) : 'Calculating…';
+
+  String _files(String key) =>
+      _hasLoaded ? '${_usage[key]?.files ?? 0}' : '—';
+
+  Widget _storageCard(
+    BuildContext context, {
+    required String title,
+    required String description,
+    required String keyName,
+    required String path,
+  }) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 9),
+      child: Padding(
+        padding: const EdgeInsets.all(13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            )),
+            const SizedBox(height: 3),
+            Text(description, style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            )),
+            const SizedBox(height: 9),
+            _InfoLine('Storage used', _value(keyName)),
+            _InfoLine('Files', _files(keyName)),
+            const SizedBox(height: 5),
+            Text('Location', style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            )),
+            const SizedBox(height: 3),
+            SelectableText(
+              path,
+              style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final databasePath = getDatabasesPath();
+    final documentsPath = getApplicationDocumentsDirectory();
+    final supportPath = getApplicationSupportDirectory();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(appText(context, 'Storage Information', 'Storage Information')),
+        actions: [
+          IconButton(
+            tooltip: appText(context, 'Refresh storage information', 'Refresh storage information'),
+            onPressed: _refreshing ? null : _load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: FutureBuilder<List<String>>(
+        future: Future.wait([
+          databasePath,
+          documentsPath.then((value) => value.path),
+          supportPath.then((value) => value.path),
+        ]),
+        builder: (context, snapshot) {
+          final paths = snapshot.data ?? const <String>[];
+          final databaseRoot = paths.isNotEmpty ? paths[0] : 'Loading location…';
+          final documentsRoot = paths.length > 1 ? paths[1] : 'Loading location…';
+          final supportRoot = paths.length > 2 ? paths[2] : 'Loading location…';
+
+          return ListView(
+            padding: EdgeInsets.fromLTRB(
+              AppPagePadding.defaultHorizontal, 16,
+              AppPagePadding.defaultHorizontal, 20,
+            ),
+            children: [
+              const _BodyText(
+                'View the space used by My Finance databases, Workspace files, attachments, Content ID media and automatic local backups. Values are measured from the app’s current storage folders.',
+              ),
+              const SizedBox(height: 5),
+              Card(
+                margin: const EdgeInsets.only(bottom: 14),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _SectionTitle('Storage Summary'),
+                      _InfoLine('Total measured data', _hasLoaded ? _size(_totalBytes) : 'Calculating…'),
+                      _InfoLine('Total files', _hasLoaded ? '$_totalFiles' : '—'),
+                      if (_refreshing)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 7),
+                          child: Text(
+                            'Updating storage information…',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_error != null) ...[
+                _SectionTitle('Storage read issue'),
+                _BodyText('Some storage information could not be read: $_error'),
+              ],
+              _SectionTitle('Finance Database'),
+              _storageCard(
+                context,
+                title: 'Finance',
+                description: 'Main financial records, wallets, transactions, budgets, loans and related data.',
+                keyName: 'finance',
+                path: p.join(databaseRoot, 'finance.db'),
+              ),
+              _storageCard(
+                context,
+                title: 'AI Music Database',
+                description: 'AI Music settings, saved projects and related music data.',
+                keyName: 'ai_music',
+                path: p.join(databaseRoot, 'ai_music.db'),
+              ),
+              _SectionTitle('Workspace & Files'),
+              _storageCard(
+                context,
+                title: 'Workspace Data',
+                description: 'Workspace database and files stored in the Workspace directory.',
+                keyName: 'workspace',
+                path: p.join(documentsRoot, 'workspace'),
+              ),
+              _storageCard(
+                context,
+                title: 'Finance Attachments',
+                description: 'Photos and documents attached to supported Finance records.',
+                keyName: 'attachments',
+                path: p.join(documentsRoot, 'my_finance_attachments'),
+              ),
+              _storageCard(
+                context,
+                title: 'Content ID Managed Media',
+                description: 'Managed audio, video, images, thumbnails, fingerprints and evidence files.',
+                keyName: 'content_id',
+                path: p.join(supportRoot, 'studio'),
+              ),
+              _SectionTitle('Backups'),
+              _storageCard(
+                context,
+                title: 'Automatic Local Backups',
+                description: 'On-device automatic backup ZIP files. The app retains the seven newest automatic backups.',
+                keyName: 'backups',
+                path: p.join(supportRoot, 'automatic_backups'),
+              ),
+              const SizedBox(height: 5),
+              const _BodyText(
+                'The total includes the storage folders listed above. It does not include the installed app size, operating-system data, temporary files, cache or backups exported to another location. Manual backups saved outside the app are not included.',
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _StorageUsage {
+  final int bytes;
+  final int files;
+
+  const _StorageUsage({required this.bytes, required this.files});
+}
+
 class _PathCard extends StatelessWidget{final String path;const _PathCard({required this.path});@override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(12),child:SelectableText(path == 'Not available' ? appText(context, 'Not available', 'Not available') : path,style:Theme.of(context).textTheme.bodySmall)));}
 class _SectionTitle extends StatelessWidget{final String text;const _SectionTitle(this.text);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(top:14,bottom:7),child:Text(appText(context, text, text),style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w800)));}
 class _BodyText extends StatelessWidget{final String text;const _BodyText(this.text);@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Text(appText(context, text, text),style:Theme.of(context).textTheme.bodyMedium?.copyWith(height:1.5)));}

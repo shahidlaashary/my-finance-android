@@ -577,10 +577,13 @@ class _WalletsPageState extends State<WalletsPage> {
                                         ),
                                       ),
                                       const SizedBox(width: 5),
-                                      Icon(
-                                        Icons.verified_rounded,
-                                        size: 19,
-                                        color: Theme.of(context).colorScheme.primary,
+                                      Transform.translate(
+                                        offset: const Offset(6, -5),
+                                        child: Icon(
+                                          Icons.verified_rounded,
+                                          size: 19,
+                                          color: Theme.of(context).colorScheme.primary,
+                                        ),
                                       ),
                                       if (excluded) Padding(
                                         padding: const EdgeInsets.only(bottom: 8),

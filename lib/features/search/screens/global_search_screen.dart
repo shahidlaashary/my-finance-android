@@ -13,7 +13,7 @@ import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/goals_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
-import 'package:my_finance/modules/parties/services/party_service.dart';
+import 'package:my_finance/modules/finance/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/committee/services/committee_service.dart';
 import 'package:my_finance/modules/installments/services/installment_service.dart';
@@ -228,7 +228,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             query: query,
             type: 'Loans',
             title: party['name']?.toString() ?? appText(context, 'Party', 'پارٹی'),
-            subtitle: '${appText(context, 'Loan party', 'قرض کی پارٹی')}  ·  ${party['phone'] ?? ''}',
+            subtitle: '${appText(context, 'Party', 'پارٹی')}  ·  ${party['phone'] ?? ''}',
             icon: Icons.people_outline,
             data: data,
           );

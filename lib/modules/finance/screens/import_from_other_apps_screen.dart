@@ -166,7 +166,9 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
       final candidate = rows[i].map(norm).toSet();
       final hasDate = ['date', 'transactiondate', 'entrydate', 'datetime', 'time'].any(candidate.contains);
       final hasValue = ['amount', 'value', 'transactionamount', 'income', 'expense', 'credit', 'debit', 'moneyin', 'moneyout'].any(candidate.contains);
-      if (hasDate && hasValue) { headerIndex = i; break; }
+      final hasName = ['name', 'wallet', 'account', 'party', 'partyname', 'category'].any(candidate.contains);
+      final hasMasterFields = ['balance', 'openingbalance', 'phone', 'mobile', 'email', 'address', 'categorytype'].any(candidate.contains);
+      if ((hasDate && hasValue) || (hasName && hasMasterFields)) { headerIndex = i; break; }
     }
     if (headerIndex < 0) throw Exception('Could not identify a header row containing Date and an amount, Income or Expense column.');
     final normalizedRows = rows.sublist(headerIndex);
@@ -250,7 +252,10 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
           final name = value(headers, row, ['name', 'wallet', 'account', 'account name', 'party', 'party name']);
 
           // Master data is imported first and matched by natural name.
-          if (recordType == 'wallets' || rawType == 'wallet' || rawType == 'account') {
+          if (recordType == 'wallets' || rawType == 'wallet' || rawType == 'account' ||
+              (value(headers, row, ['name', 'wallet', 'account']).isNotEmpty &&
+               headers.any((h) => ['balance', 'openingbalance'].contains(h)) &&
+               headers.contains('currency'))) {
             final walletName = value(headers, row, ['name', 'wallet', 'account', 'account name']);
             if (walletName.isEmpty) { skipped++; continue; }
             final exists = await db.query('wallets', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [walletName], limit: 1);
@@ -269,7 +274,9 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
             imported++;
             continue;
           }
-          if (recordType == 'parties' || rawType == 'party' || rawType == 'contact') {
+          if (recordType == 'parties' || rawType == 'party' || rawType == 'contact' ||
+              (value(headers, row, ['name', 'party', 'party name']).isNotEmpty &&
+               headers.any((h) => ['phone', 'mobile', 'email', 'address', 'city'].contains(h)))) {
             final partyName = value(headers, row, ['name', 'party', 'party name', 'contact']);
             if (partyName.isEmpty) { skipped++; continue; }
             final exists = await db.query('parties', columns: ['id'], where: 'LOWER(name)=LOWER(?)', whereArgs: [partyName], limit: 1);
@@ -287,7 +294,8 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
             imported++;
             continue;
           }
-          if (recordType == 'categories' || rawType == 'category') {
+          if (recordType == 'categories' || rawType == 'category' ||
+              (value(headers, row, ['name', 'category', 'category name']).isNotEmpty && headers.contains('categorytype'))) {
             final category = value(headers, row, ['name', 'category', 'category name']);
             final categoryType = value(headers, row, ['category type', 'transaction type', 'type']).toLowerCase();
             final label = categoryType.contains('income') ? 'Income' : 'Expense';

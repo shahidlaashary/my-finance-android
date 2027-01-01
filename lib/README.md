@@ -13,8 +13,7 @@ This directory contains the Flutter application source code, organized into appl
 
 ## Domain Modules
 
-- `modules/finance/` — wallets, transactions, categories, loans, assets, budgets, goals, recurring schedules, statistics, reports, exchange rates and WhatsApp automation.
-- `modules/parties/` — centralized party management and party records shared by Finance and other current or future modules.
+- `modules/finance/` — wallets, transactions, parties, categories, loans, assets, budgets, goals, recurring schedules, statistics, reports, exchange rates and WhatsApp automation.
 - `modules/committee/` — committee cycles, members, installments and payouts.
 - `modules/installments/` — installment contracts and payments.
 - `modules/partners/` — partner profiles and linked financial records.
@@ -27,7 +26,7 @@ This directory contains the Flutter application source code, organized into appl
 - `modules/vehicles/` — vehicle records, fuel, expenses and related reports.
 - `modules/properties/` — property records, tenants, contracts and property-related services.
 
-The Parties module is the shared source for party-management screens and party operations. Other modules should integrate with it rather than creating separate party records or duplicate party-management systems.
+Party management screens and operations live inside Finance (`modules/finance/screens/` and `modules/finance/services/`). All Finance features use this single shared party record system rather than creating duplicate party records.
 
 ## App-wide Features
 

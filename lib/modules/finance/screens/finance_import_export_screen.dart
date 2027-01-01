@@ -370,8 +370,32 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
               final matchingLoans=loanRows.where((x)=>(x['remaining_amount'] as num).toDouble()>=amount).toList();
               if(matchingLoans.isEmpty)throw Exception('Open matching loan missing');
               final loanRow=matchingLoans.first;
-              if(walletCurrency!=(loanRow['currency']?.toString()??'PKR').toUpperCase())throw Exception('Repayment wallet currency mismatch');
-              await LoansService.addRepayment(RepaymentModel(loanId:(loanRow['id'] as num).toInt(),amount:amount,walletId:walletId,repaymentDate:date.toIso8601String().split('T').first,notes:val(row,['memo','notes']),createdAt:DateTime.now().toIso8601String(),walletCurrency:walletCurrency,walletAmount:amount));count++;
+              final savedWalletCurrency = val(row, ['wallet_currency']).isEmpty
+                  ? walletCurrency
+                  : val(row, ['wallet_currency']).toUpperCase();
+              if (walletCurrency != savedWalletCurrency) {
+                throw Exception('Repayment wallet currency does not match the exported record.');
+              }
+              final exportedWalletAmount = double.tryParse(val(row, ['wallet_amount']));
+              final exportedRate = double.tryParse(val(row, ['exchange_rate']));
+              await LoansService.addRepayment(RepaymentModel(
+                loanId: (loanRow['id'] as num).toInt(),
+                amount: amount,
+                walletId: walletId,
+                repaymentDate: date.toIso8601String().split('T').first,
+                notes: val(row, ['memo','notes']),
+                createdAt: DateTime.now().toIso8601String(),
+                walletCurrency: walletCurrency,
+                walletAmount: exportedWalletAmount ?? amount,
+                exchangeRate: exportedRate ?? 1.0,
+                isManualRate: exportedWalletAmount != null && exportedRate != null,
+                rateSource: val(row, ['rate_source']).isEmpty ? 'Imported' : val(row, ['rate_source']),
+                baseCurrencyAtTime: val(row, ['base_currency_at_time']).isEmpty ? 'PKR' : val(row, ['base_currency_at_time']),
+                baseExchangeRate: double.tryParse(val(row, ['base_exchange_rate'])),
+                baseConvertedAmount: double.tryParse(val(row, ['base_converted_amount'])),
+                baseRateSource: val(row, ['base_rate_source']).isEmpty ? 'Imported' : val(row, ['base_rate_source']),
+              ));
+              count++;
             } else if(raw=='asset'||type=='Asset'){
               if(type!='All Records'&&type!='Asset'){skipped++;continue;}
               if(walletId<=0)throw Exception('Asset wallet missing');

@@ -514,14 +514,83 @@ class _SettingsInfoTile extends StatelessWidget {
 }
 
 
-class _ProfileSettingsTile extends StatefulWidget {
+class _ProfileSettingsTile extends StatelessWidget {
   const _ProfileSettingsTile();
 
   @override
-  State<_ProfileSettingsTile> createState() => _ProfileSettingsTileState();
+  Widget build(BuildContext context) {
+    final preferences = GeneralPreferences.instance;
+    return ValueListenableBuilder<int>(
+      valueListenable: preferences.revision,
+      builder: (context, _, __) => FutureBuilder<String>(
+        future: preferences.profileName,
+        builder: (context, nameSnapshot) => FutureBuilder<String>(
+          future: preferences.profilePhotoPath,
+          builder: (context, photoSnapshot) {
+            final name = nameSnapshot.data?.trim() ?? '';
+            final photoPath = photoSnapshot.data ?? '';
+            final hasPhoto = photoPath.isNotEmpty && File(photoPath).existsSync();
+            final colors = Theme.of(context).colorScheme;
+            return Card(
+              margin: const EdgeInsets.only(bottom: 9),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const _ProfileSettingsScreen()),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(12)),
+                        clipBehavior: Clip.antiAlias,
+                        child: hasPhoto
+                            ? Image.file(File(photoPath), fit: BoxFit.cover, width: 42, height: 42)
+                            : Icon(Icons.person_rounded, size: 22, color: colors.primary),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(appText(context, 'Profile', 'پروفائل'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 2),
+                            Text(
+                              name.isEmpty ? appText(context, 'Name not set', 'نام درج نہیں کیا گیا') : name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
 
-class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
+class _ProfileSettingsScreen extends StatefulWidget {
+  const _ProfileSettingsScreen();
+
+  @override
+  State<_ProfileSettingsScreen> createState() => _ProfileSettingsScreenState();
+}
+
+class _ProfileSettingsScreenState extends State<_ProfileSettingsScreen> {
   final _preferences = GeneralPreferences.instance;
   final _picker = ImagePicker();
 
@@ -562,23 +631,19 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
 
   Future<void> _choosePhoto(ImageSource source) async {
     try {
-      final selected = await _picker.pickImage(
-        source: source,
-        imageQuality: 85,
-        maxWidth: 1000,
-      );
+      final selected = await _picker.pickImage(imageQuality: 85, maxWidth: 1000, source: source);
       if (selected == null) return;
       final docs = await getApplicationDocumentsDirectory();
       final folder = Directory(p.join(docs.path, 'profile'));
       if (!await folder.exists()) await folder.create(recursive: true);
       final extension = p.extension(selected.path);
-      final fileName = 'profile_photo_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}';
+      final fileName = 'profile_photo_' + DateTime.now().microsecondsSinceEpoch.toString() + (extension.isEmpty ? '.jpg' : extension);
       final savedFile = await File(selected.path).copy(p.join(folder.path, fileName));
       await _preferences.setProfilePhotoPath(savedFile.path);
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${appText(context, 'Unable to update profile photo', 'پروفائل تصویر تبدیل نہیں ہو سکی')}: $error')),
+        SnackBar(content: Text(appText(context, 'Unable to update profile photo', 'پروفائل تصویر تبدیل نہیں ہو سکی') + ': ' + error.toString())),
       );
     }
   }
@@ -626,120 +691,128 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<int>(
-    valueListenable: _preferences.revision,
-    builder: (context, _, __) => FutureBuilder<String>(
-      future: _preferences.profileName,
-      builder: (context, nameSnapshot) => FutureBuilder<String>(
-        future: _preferences.profilePhotoPath,
-        builder: (context, photoSnapshot) {
-          final name = nameSnapshot.data?.trim() ?? '';
-          final photoPath = photoSnapshot.data ?? '';
-          final hasPhoto = photoPath.isNotEmpty && File(photoPath).existsSync();
-          final colors = Theme.of(context).colorScheme;
-          return Card(
-            margin: const EdgeInsets.only(bottom: 9),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InkWell(
-                  onTap: _changeName,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 13, 14, 8),
-                    child: Row(
-                  children: [
-                    InkWell(
-                      onTap: () => _showPhotoOptions(hasPhoto),
-                      customBorder: const CircleBorder(),
-                      child: Stack(
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(appText(context, 'Profile', 'پروفائل'), style: const TextStyle(fontWeight: FontWeight.bold)),
+    ),
+    body: ListView(
+      padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
+      children: [
+        ValueListenableBuilder<int>(
+          valueListenable: _preferences.revision,
+          builder: (context, _, __) => FutureBuilder<String>(
+            future: _preferences.profileName,
+            builder: (context, nameSnapshot) => FutureBuilder<String>(
+              future: _preferences.profilePhotoPath,
+              builder: (context, photoSnapshot) {
+                final name = nameSnapshot.data?.trim() ?? '';
+                final photoPath = photoSnapshot.data ?? '';
+                final hasPhoto = photoPath.isNotEmpty && File(photoPath).existsSync();
+                final colors = Theme.of(context).colorScheme;
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 9),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: _changeName,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                      child: Row(
                         children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: colors.primaryContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: hasPhoto
-                                ? Image.file(
-                                    File(photoPath),
-                                    fit: BoxFit.cover,
-                                    width: 42,
-                                    height: 42,
-                                  )
-                                : Icon(
-                                    Icons.person_rounded,
-                                    size: 22,
-                                    color: colors.primary,
+                          InkWell(
+                            onTap: () => _showPhotoOptions(hasPhoto),
+                            customBorder: const CircleBorder(),
+                            child: Stack(
+                              children: [
+                                Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(12)),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: hasPhoto
+                                      ? Image.file(File(photoPath), fit: BoxFit.cover, width: 42, height: 42)
+                                      : Icon(Icons.person_rounded, size: 22, color: colors.primary),
+                                ),
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: BoxDecoration(
+                                      color: colors.primary,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: colors.surface, width: 1.5),
+                                    ),
+                                    child: Icon(Icons.camera_alt_rounded, size: 10, color: colors.onPrimary),
                                   ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: Container(
-                              width: 18,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                color: colors.primary,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: colors.surface, width: 1.5),
-                              ),
-                              child: Icon(Icons.camera_alt_rounded, size: 10, color: colors.onPrimary),
+                                ),
+                              ],
                             ),
                           ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(appText(context, 'Profile Name', 'پروفائل کا نام'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  name.isEmpty ? appText(context, 'Name not set', 'نام درج نہیں کیا گیا') : name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.edit_outlined, size: 19),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            appText(context, 'Profile', 'پروفائل'),
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            name.isEmpty ? appText(context, 'Name not set', 'نام درج نہیں کیا گیا') : name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.chevron_right_rounded),
-                      ],
-                    ),
                   ),
-                ),
-                ValueListenableBuilder<int>(
-                  valueListenable: _preferences.revision,
-                  builder: (context, _, __) => FutureBuilder<bool>(
-                    future: _preferences.profileVerifiedBadge,
-                    builder: (context, badgeSnapshot) => SwitchListTile.adaptive(
-                      dense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                      secondary: Icon(Icons.verified_rounded, size: 19, color: colors.primary),
-                      title: Text(
-                        appText(context, 'Show verified badge', 'ویریفائیڈ بیج دکھائیں'),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      value: badgeSnapshot.data ?? true,
-                      onChanged: _preferences.setProfileVerifiedBadge,
-                    ),
-                  ),
-                ),
-              ],
+                );
+              },
             ),
-          );
-        },
-      ),
+          ),
+        ),
+        ValueListenableBuilder<int>(
+          valueListenable: _preferences.revision,
+          builder: (context, _, __) => FutureBuilder<bool>(
+            future: _preferences.profileVerifiedBadge,
+            builder: (context, badgeSnapshot) {
+              final colors = Theme.of(context).colorScheme;
+              return Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  child: Row(
+                    children: [
+                      Icon(Icons.verified_rounded, size: 19, color: colors.primary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          appText(context, 'Show verified badge', 'ویریفائیڈ بیج دکھائیں'),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      Transform.scale(
+                        scaleY: 0.8,
+                        alignment: Alignment.centerRight,
+                        child: Switch.adaptive(
+                          value: badgeSnapshot.data ?? true,
+                          onChanged: _preferences.setProfileVerifiedBadge,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     ),
   );
 }

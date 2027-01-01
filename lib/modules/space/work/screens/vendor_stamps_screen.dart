@@ -73,8 +73,12 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
   }
 
   Future<void> _load() async {
-    _vendors = await MySpaceService.instance.getEStampVendorCities();
-    _modeConfig = await AgreementModeService.instance.getMode('E-Stamp');
+    final values = await Future.wait<dynamic>([
+      MySpaceService.instance.getEStampVendorCities(),
+      AgreementModeService.instance.getMode('E-Stamp'),
+    ]);
+    _vendors = values[0] as List<Map<String, Object?>>;
+    _modeConfig = values[1] as Map<String, Object?>;
     final defaults = Map<String, Object?>.from(
       _modeConfig['defaultVendorStampByVendor'] as Map? ?? const {},
     );

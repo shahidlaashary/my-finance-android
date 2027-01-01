@@ -11,7 +11,6 @@ import 'package:my_finance/modules/staff/screens/staff_screen.dart';
 import 'package:my_finance/modules/installments/screens/installments_screen.dart';
 import 'package:my_finance/modules/committee/screens/committee_screen.dart';
 import 'package:my_finance/modules/partners/screens/my_partners_screen.dart';
-import 'package:my_finance/modules/parties/screens/manage_parties_screen.dart';
 import 'package:my_finance/modules/properties/screens/properties_screen.dart';
 
 /// Displays enabled top-level modules and routes each module ID to its root screen.
@@ -34,7 +33,6 @@ class AppModules extends StatelessWidget {
       case 'installments': return const InstallmentsScreen();
       case 'committee': return const CommitteeScreen();
       case 'my_partners': return const MyPartnersScreen();
-      case 'parties': return ManageParties(hideBalances: false, onLoanTap: (_) {});
       default: return const SizedBox.shrink();
     }
   }

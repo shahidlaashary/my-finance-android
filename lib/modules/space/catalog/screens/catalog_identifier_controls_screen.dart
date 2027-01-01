@@ -19,7 +19,7 @@ class _CatalogIdentifierControlsScreenState
   final _service = CatalogService();
   List<Map<String, Object?>> _upcProfiles = [];
   List<Map<String, Object?>> _isrcProfiles = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _savingUpc = false;
   bool _savingIsrc = false;
 

@@ -93,13 +93,28 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
   }
 
   DateTime? parseDate(String s) {
-    final d = DateTime.tryParse(s.trim());
+    final raw = s.trim();
+    final d = DateTime.tryParse(raw);
     if (d != null) return d;
-    final m = RegExp(r'^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})').firstMatch(s.trim());
+    // Excel stores dates as the number of days since 1899-12-30.
+    final serial = double.tryParse(raw);
+    if (serial != null && serial >= 1 && serial < 100000) {
+      return DateTime(1899, 12, 30).add(Duration(days: serial.floor()));
+    }
+    final m = RegExp(r'^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})').firstMatch(raw);
     if (m == null) return null;
     var y = int.parse(m.group(3)!);
     if (y < 100) y += y < 50 ? 2000 : 1900;
-    try { return DateTime(y, int.parse(m.group(2)!), int.parse(m.group(1)!)); } catch (_) { return null; }
+    final first = int.parse(m.group(1)!);
+    final second = int.parse(m.group(2)!);
+    // Ambiguous dates follow the common day/month/year export convention.
+    final day = first > 12 ? first : first;
+    final month = first > 12 ? second : second;
+    try {
+      final parsed = DateTime(y, month, day);
+      if (parsed.year != y || parsed.month != month || parsed.day != day) return null;
+      return parsed;
+    } catch (_) { return null; }
   }
 
   double? parseAmount(String s) => double.tryParse(s.replaceAll(',', '').replaceAll(RegExp(r'[^0-9.\-]'), '').trim());
@@ -159,21 +174,27 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
         try {
           final rawType = value(headers, row, ['type', 'transaction type', 'income/expense', 'income expense', 'transactiontype']).toLowerCase();
           var type = '';
-          if (['income', 'credit', 'deposit', 'earning'].contains(rawType)) type = 'Income';
-          if (['expense', 'debit', 'withdrawal', 'spending'].contains(rawType)) type = 'Expense';
-          if (['transfer', 'fund transfer'].contains(rawType)) type = 'Transfer';
+          if (['income', 'credit', 'deposit', 'earning', 'received', 'money in', 'cash in'].contains(rawType)) type = 'Income';
+          if (['expense', 'debit', 'withdrawal', 'spending', 'paid', 'money out', 'cash out'].contains(rawType)) type = 'Expense';
+          if (['transfer', 'fund transfer', 'internal transfer'].contains(rawType)) type = 'Transfer';
+          final incomeText = value(headers, row, ['income', 'credit amount', 'money in']);
+          final expenseText = value(headers, row, ['expense', 'debit amount', 'money out']);
           if (type.isEmpty) {
-            final income = value(headers, row, ['income']).isNotEmpty;
-            final expense = value(headers, row, ['expense']).isNotEmpty;
+            final income = incomeText.isNotEmpty && (parseAmount(incomeText) ?? 0) != 0;
+            final expense = expenseText.isNotEmpty && (parseAmount(expenseText) ?? 0) != 0;
             if (income && !expense) type = 'Income';
             if (expense && !income) type = 'Expense';
           }
-          final date = parseDate(value(headers, row, ['date', 'transaction date', 'entry date']));
-          final amount = parseAmount(value(headers, row, ['amount', 'value']));
+          final date = parseDate(value(headers, row, ['date', 'transaction date', 'entry date', 'time', 'datetime']));
+          final amountText = value(headers, row, ['amount', 'value', 'transaction amount', 'sum']);
+          final rawAmount = amountText.isNotEmpty ? amountText : (type == 'Income' ? incomeText : expenseText);
+          final parsedAmount = parseAmount(rawAmount);
+          if (type.isEmpty && parsedAmount != null && parsedAmount < 0) type = 'Expense';
+          final amount = parsedAmount?.abs();
           if (type.isEmpty || date == null || amount == null || amount <= 0) { skipped++; continue; }
-          final currencyRaw = value(headers, row, ['currency', 'currency code']);
+          final currencyRaw = value(headers, row, ['currency', 'currency code', 'currency name', 'ccy']);
           final currency = currencyRaw.isEmpty ? 'PKR' : currencyRaw.toUpperCase();
-          final walletName = value(headers, row, ['wallet', 'account', 'account name', 'wallet name']);
+          final walletName = value(headers, row, ['wallet', 'account', 'account name', 'wallet name', 'account title', 'payment account']);
           final walletId = await getWallet(db, walletName, currency);
           int? destinationId;
           if (type == 'Transfer') {
@@ -181,8 +202,8 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
             if (destName.isEmpty) { skipped++; continue; }
             destinationId = await getWallet(db, destName, currency);
           }
-          final category = value(headers, row, ['category', 'subcategory']);
-          final note = value(headers, row, ['memo', 'notes', 'note', 'description', 'remark']);
+          final category = value(headers, row, ['category', 'subcategory', 'category name', 'expense category', 'income category']);
+          final note = value(headers, row, ['memo', 'notes', 'note', 'description', 'remark', 'comment', 'details']);
           final dateText = date.toIso8601String().split('T').first;
           final duplicate = await db.query('transactions',
             columns: ['id'],

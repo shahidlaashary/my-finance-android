@@ -839,12 +839,12 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                                   if (value == 'delete') _deleteParty(party);
                                                 },
                                                 itemBuilder: (_) => [
-                                                  const PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
                                                   const PopupMenuItem(value: 'statement', child: ListTile(dense: true, leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Statement'))),
                                                   if (_showArchived)
-                                                    PopupMenuItem(value: 'restore', child: ListTile(dense: true, leading: Icon(Icons.unarchive_outlined, color: Theme.of(context).colorScheme.primary), title: Text('Restore to Active')))
+                                                    PopupMenuItem(value: 'restore', child: ListTile(dense: true, leading: Icon(Icons.unarchive_outlined, color: Theme.of(context).colorScheme.primary), title: Text('Restore')))
                                                   else
                                                     const PopupMenuItem(value: 'archive', child: ListTile(dense: true, leading: Icon(Icons.archive_outlined), title: Text('Archive'))),
+                                                  const PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
                                                   PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error), title: Text('Delete'))),
                                                 ],
                                               ),

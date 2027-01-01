@@ -72,13 +72,13 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
         CategoryService.getCategoryMaps('Income'),
         CategoryService.getCategoryMaps('Expense'),
         _rights.holders(),
-        DatabaseManager.instance.database.then((db) => db.query(
+        DatabaseManager.instance.database.query(
           'app_settings',
           columns: ['setting_value'],
           where: 'setting_key = ?',
           whereArgs: [_settingKey],
           limit: 1,
-        )),
+        ),
       ]);
       final income = values[0] as List<Map<String, dynamic>>;
       final expense = values[1] as List<Map<String, dynamic>>;

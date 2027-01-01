@@ -18,7 +18,7 @@ class InstallmentsScreen extends StatefulWidget {
 class _InstallmentsScreenState extends State<InstallmentsScreen> {
   List<Map<String, dynamic>> _contracts = [];
   List<Map<String, dynamic>> _wallets = [];
-  bool _loading = true;
+  bool _loading = false;
   String _filter = 'all';
   final _money = NumberFormat('#,##0.00');
   String _date(DateTime d) => DateFormat('yyyy-MM-dd').format(d);

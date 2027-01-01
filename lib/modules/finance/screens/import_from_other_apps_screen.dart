@@ -206,6 +206,19 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
       final headers = rows.first.map(norm).toList();
       final db = DatabaseManager.instance.database;
 
+      Future<int> findOptionalWalletId(String name, String currency, {double minimumBalance = 0}) async {
+        if (name.trim().isEmpty) return 0;
+        final found = await db.query('wallets', columns: ['id', 'currency', 'balance'],
+          where: 'LOWER(name)=LOWER(?)', whereArgs: [name.trim()], limit: 1);
+        if (found.isEmpty) return 0;
+        if ((found.first['currency']?.toString() ?? 'PKR').toUpperCase() != currency.toUpperCase()) {
+          throw Exception('Wallet currency mismatch: $name');
+        }
+        final balance = (found.first['balance'] as num?)?.toDouble() ?? 0;
+        if (minimumBalance > 0 && balance < minimumBalance) return 0;
+        return (found.first['id'] as num).toInt();
+      }
+
       Future<int> getPartyId(String name, String currency, List<String> row) async {
         final cleanName = name.trim();
         if (cleanName.isEmpty) throw Exception('Party name is missing');
@@ -332,7 +345,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
                 : currency;
             final partyId = await getPartyId(partyName, partyCurrency, row);
             final walletName = value(headers, row, ['wallet', 'account', 'wallet name']);
-            final walletId = walletName.isEmpty ? 0 : await getWallet(db, walletName, currency);
+            final walletId = await findOptionalWalletId(walletName, partyCurrency, minimumBalance: loanType == 'given' ? amount : 0);
             final newId = await LoansService.addLoan(LoansModel(
               partyId: partyId,
               loanType: loanType,
@@ -406,7 +419,7 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
             if (loans.isEmpty) throw Exception('Related loan not found.');
             final action = loanRaw.contains('interest') || value(headers, row, ['action type', 'action_type']).toLowerCase() == 'interest' ? 'interest' : 'increase';
             final walletName = value(headers, row, ['wallet', 'account', 'wallet name']);
-            final walletId = action == 'interest' || walletName.isEmpty ? 0 : await getWallet(db, walletName, currency);
+            final walletId = action == 'interest' ? 0 : await findOptionalWalletId(walletName, currency, minimumBalance: amount);
             await LoansService.addLoanAdjustment(
               loanId: (loans.first['id'] as num).toInt(),
               actionType: action,

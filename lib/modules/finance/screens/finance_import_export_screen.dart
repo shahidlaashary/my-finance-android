@@ -510,6 +510,53 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
                   isManualRate: val(row, ['sale_is_manual_rate']) == '1',
                 );
               }
+              // Asset purchase/sale ke linked loan repayments bhi asset ke saath restore karein.
+              final linkedRepaymentsRaw = val(row, ['linked_loan_repayments_json']);
+              if (linkedRepaymentsRaw.isNotEmpty) {
+                final savedRepayments = (jsonDecode(linkedRepaymentsRaw) as List)
+                    .whereType<Map>()
+                    .map((entry) => Map<String, dynamic>.from(entry));
+                final savedAssetRows = await db.query('assets', columns: ['linked_loan_id', 'sale_linked_loan_id'], where: 'id = ?', whereArgs: [assetId], limit: 1);
+                if (savedAssetRows.isNotEmpty) {
+                  final savedAsset = savedAssetRows.first;
+                  for (final repayment in savedRepayments) {
+                    final originalLinkedLoanId = (repayment['original_loan_id'] as num?)?.toInt();
+                    final currentLinkedLoanId = originalLinkedLoanId == null
+                        ? null
+                        : ((int.tryParse(val(row, ['linked_loan_id'])) == originalLinkedLoanId)
+                            ? (savedAsset['linked_loan_id'] as num?)?.toInt()
+                            : (savedAsset['sale_linked_loan_id'] as num?)?.toInt());
+                    if (currentLinkedLoanId == null) throw Exception('Asset-linked repayment loan could not be mapped.');
+                    final repaymentWalletName = repayment['wallet']?.toString() ?? '';
+                    final repaymentWalletRows = await db.query('wallets', columns: ['id', 'currency'], where: 'LOWER(name)=LOWER(?)', whereArgs: [repaymentWalletName], limit: 1);
+                    if (repaymentWalletRows.isEmpty) throw Exception('Asset-linked repayment wallet missing.');
+                    final repaymentWalletId = (repaymentWalletRows.first['id'] as num).toInt();
+                    final repaymentWalletCurrency = repaymentWalletRows.first['currency'].toString().toUpperCase();
+                    final savedWalletCurrency = (repayment['wallet_currency']?.toString() ?? repaymentWalletCurrency).toUpperCase();
+                    if (savedWalletCurrency != repaymentWalletCurrency) throw Exception('Asset-linked repayment wallet currency mismatch.');
+                    final repaymentAmount = (repayment['amount'] as num).toDouble();
+                    final walletAmount = (repayment['wallet_amount'] as num?)?.toDouble() ?? repaymentAmount;
+                    final exchangeRate = (repayment['exchange_rate'] as num?)?.toDouble() ?? 1.0;
+                    await LoansService.addRepayment(RepaymentModel(
+                      loanId: currentLinkedLoanId,
+                      amount: repaymentAmount,
+                      walletId: repaymentWalletId,
+                      repaymentDate: (repayment['repayment_date'] ?? '').toString(),
+                      notes: (repayment['notes'] ?? '').toString(),
+                      createdAt: (repayment['created_at'] ?? DateTime.now().toIso8601String()).toString(),
+                      walletCurrency: repaymentWalletCurrency,
+                      walletAmount: walletAmount,
+                      exchangeRate: exchangeRate,
+                      isManualRate: true,
+                      rateSource: (repayment['rate_source'] ?? 'Imported').toString(),
+                      baseCurrencyAtTime: (repayment['base_currency_at_time'] ?? 'PKR').toString(),
+                      baseExchangeRate: (repayment['base_exchange_rate'] as num?)?.toDouble(),
+                      baseConvertedAmount: (repayment['base_converted_amount'] as num?)?.toDouble(),
+                      baseRateSource: (repayment['base_rate_source'] ?? 'Imported').toString(),
+                    ));
+                  }
+                }
+              }
               count++;
             } else {skipped++;}
           } catch(_){skipped++;}

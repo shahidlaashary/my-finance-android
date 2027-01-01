@@ -34,7 +34,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
   List<Map<String, dynamic>> _wallets = [], _parties = [];
   int? _walletId, _partyId;
   String _assetType = 'Property', _payment = 'Wallet';
-  bool _includeBalance = false, _loading = true, _saving = false;
+  bool _includeBalance = false, _loading = false, _saving = false;
   DateTime _purchaseDate = DateTime.now();
   final List<XFile> _images = [];
 

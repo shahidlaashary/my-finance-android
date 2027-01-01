@@ -1728,8 +1728,12 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
     if (!mounted) return;
     if (showLoading) setState(() { _loading = true; _loadError = null; });
     try {
-      final all = List<Map<String, dynamic>>.from(await WalletService.getWallets(includeArchived: true));
-      final values = await WalletService.getWalletDisplaySettings();
+      final results = await Future.wait<dynamic>([
+        WalletService.getWallets(includeArchived: true),
+        WalletService.getWalletDisplaySettings(),
+      ]);
+      final all = List<Map<String, dynamic>>.from(results[0] as List);
+      final values = results[1] as Map<String, String>;
       List<int> hidden = [], order = [];
       try { hidden = (jsonDecode(values['hidden_wallet_ids'] ?? '[]') as List).map((e)=>(e as num).toInt()).toList(); } catch (_) {}
       try { order = (jsonDecode(values['wallet_display_order'] ?? '[]') as List).map((e)=>(e as num).toInt()).toList(); } catch (_) {}

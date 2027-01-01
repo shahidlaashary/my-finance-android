@@ -222,75 +222,6 @@ class _WalletsPageState extends State<WalletsPage> {
     }
   }
 
-  Future<void> adjustWalletBalance(Map<String, dynamic> wallet) async {
-    final controller = TextEditingController(
-      text: ((wallet['balance'] as num?)?.toDouble() ?? 0).toStringAsFixed(2),
-    );
-    final newBalance = await showDialog<double>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(appText(context, 'Adjust Balance', 'بیلنس ایڈجسٹ کریں')),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-          decoration: InputDecoration(
-            labelText: appText(context, 'New balance', 'نیا بیلنس'),
-            prefixText: '${wallet['currency']} ',
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
-          ),
-          FilledButton(
-            onPressed: () {
-              final value = double.tryParse(controller.text.trim());
-              if (value == null || !value.isFinite) return;
-              Navigator.pop(dialogContext, value);
-            },
-            child: Text(appText(context, 'Save', 'محفوظ کریں')),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (newBalance == null) return;
-    try {
-      await WalletService.updateWallet(
-        id: (wallet['id'] as num).toInt(),
-        name: wallet['name'] as String,
-        type: wallet['type'] as String,
-        customType: wallet['custom_type'] as String?,
-        currency: wallet['currency'] as String,
-        requestedCurrentBalance: newBalance,
-        notes: wallet['notes']?.toString() ?? '',
-        accountHolder: wallet['account_holder'] as String?,
-        accountNoIban: wallet['account_no_iban'] as String?,
-        swiftBicCode: wallet['swift_bic_code'] as String?,
-        localBankCode: wallet['local_bank_code'] as String?,
-        iconCode: (wallet['icon_code'] as num).toInt(),
-        excludeTotal: (wallet['exclude_total'] as num? ?? 0).toInt() == 1,
-      );
-      await loadWallets(showLoading: false);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(appText(
-          context,
-          'Balance adjusted. Adjustment transaction added.',
-          'بیلنس ایڈجسٹ ہو گیا۔ ایڈجسٹمنٹ کا لین دین شامل ہو گیا۔',
-        ))),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
-      );
-    }
-  }
-
   Future<void> deleteWallet(Map<String, dynamic> wallet) async {
     final requireConfirmation = await GeneralPreferences.instance.deleteConfirmation;
     final confirmed = requireConfirmation ? await showDialog<bool>(
@@ -645,40 +576,11 @@ class _WalletsPageState extends State<WalletsPage> {
                                           ],
                                         ),
                                       ),
-                                      PopupMenuButton<String>(
-                                        tooltip: appText(context, 'Wallet actions', 'والٹ کے ایکشنز'),
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                                        onSelected: (action) {
-                                          if (action == 'adjust') {
-                                            adjustWalletBalance(wallet);
-                                          } else if (action == 'edit') {
-                                            openWalletForm(wallet);
-                                          }
-                                        },
-                                        itemBuilder: (menuContext) => [
-                                          PopupMenuItem(
-                                            value: 'adjust',
-                                            child: Row(
-                                              children: [
-                                                const Icon(Icons.account_balance_wallet_outlined, size: 19),
-                                                const SizedBox(width: 10),
-                                                Text(appText(menuContext, 'Adjust Balance', 'بیلنس ایڈجسٹ کریں')),
-                                              ],
-                                            ),
-                                          ),
-                                          PopupMenuItem(
-                                            value: 'edit',
-                                            child: Row(
-                                              children: [
-                                                const Icon(Icons.edit_outlined, size: 19),
-                                                const SizedBox(width: 10),
-                                                Text(appText(menuContext, 'Edit', 'ترمیم کریں')),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                        icon: const Icon(Icons.more_vert_rounded, size: 20),
+                                      const SizedBox(width: 5),
+                                      Icon(
+                                        Icons.verified_rounded,
+                                        size: 19,
+                                        color: Theme.of(context).colorScheme.primary,
                                       ),
                                       if (excluded) Padding(
                                         padding: const EdgeInsets.only(bottom: 8),

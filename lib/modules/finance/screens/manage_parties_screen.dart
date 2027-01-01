@@ -148,14 +148,6 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
         ]),
         const SizedBox(height: BottomSheet.fieldVerticalGap),
         Row(children: [
-          Expanded(child: _overviewCount('Active Parties', activeParties.length, Icons.groups_outlined)),
-          const SizedBox(width: 8),
-          Expanded(child: _overviewCount('With Balance', _partiesWithBalance, Icons.account_balance_wallet_outlined)),
-          const SizedBox(width: 8),
-          Expanded(child: _overviewCount('No Balance', activeParties.length - _partiesWithBalance, Icons.account_balance_outlined)),
-        ]),
-        const SizedBox(height: BottomSheet.fieldVerticalGap),
-        Row(children: [
           _overviewAmount('RECEIVABLE', _receivableByCurrency, Theme.of(context).colorScheme.tertiary, Theme.of(context).colorScheme.tertiaryContainer),
           const SizedBox(width: 8),
           _overviewAmount('PAYABLE', _payableByCurrency, Theme.of(context).colorScheme.secondary, Theme.of(context).colorScheme.secondaryContainer),
@@ -164,19 +156,6 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
     );
   }
 
-  Widget _overviewCount(String label, int value, IconData icon) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-    decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .13), borderRadius: BorderRadius.circular(12)),
-    child: Row(children: [
-      Icon(icon, color: Theme.of(context).colorScheme.onPrimary, size: 15),
-      const SizedBox(width: 5),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('$value', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 14, fontWeight: FontWeight.w900)),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .85), fontSize: 9, fontWeight: FontWeight.w600)),
-      ])),
-    ]),
-  );
 
   String _money(num value) =>
       widget.hideBalances ? '••••••' : value.toStringAsFixed(2);

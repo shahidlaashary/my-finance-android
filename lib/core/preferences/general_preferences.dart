@@ -73,7 +73,7 @@ class GeneralPreferences {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircleAvatar(
-                      radius: 15,
+                      radius: 13,
                       backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                       backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
                       child: hasPhoto ? null : Icon(

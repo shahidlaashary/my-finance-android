@@ -24,7 +24,7 @@ class VehiclesScreen extends StatefulWidget {
 
 class _VehiclesScreenState extends State<VehiclesScreen> {
   int _selectedTabIndex = 0;
-  bool _loading = true;
+  bool _loading = false;
   bool _hideBalances = false;
   bool _saving = false;
   String _reportRange = 'All Time';

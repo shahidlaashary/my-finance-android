@@ -23,7 +23,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   final _industryPartners = IndustryPartnersService();
   final _compositions = CompositionService();
   final _royalties = RoyaltyService();
-  bool _loading = true;
+  bool _loading = false;
   bool _refreshing = false;
   bool _refreshPending = false;
   String? _error;
@@ -82,7 +82,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
     super.dispose();
   }
 
-  Future<void> _load({bool showLoading = true}) async {
+  Future<void> _load({bool showLoading = false}) async {
     if (_refreshing) {
       _refreshPending = true;
       return;

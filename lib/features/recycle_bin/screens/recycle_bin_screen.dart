@@ -18,7 +18,7 @@ class RecycleBinScreen extends StatefulWidget {
 
 class _RecycleBinScreenState extends State<RecycleBinScreen> {
   List<Map<String, dynamic>> _items = [];
-  bool _loading = true;
+  bool _loading = false;
   Timer? _countdownTimer;
   String tr(String s) => appText(context, s, s);
   @override

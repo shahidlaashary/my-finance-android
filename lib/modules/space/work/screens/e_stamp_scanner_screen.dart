@@ -86,12 +86,6 @@ class _EStampScannerScreenState extends State<EStampScannerScreen> {
             child: Column(
               children: [
                 Text(
-                  'Align the E-Stamp barcode or QR code inside the frame.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
                   'Barcode opens Vendor Information. QR code opens the Agreement and PDF.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(

@@ -1,6 +1,7 @@
 {
   "plugins": [
     "@qvac/sdk/audiogen-ggml/plugin",
-    "@qvac/sdk/llamacpp-completion/plugin"
+    "@qvac/sdk/llamacpp-completion/plugin",
+    "@qvac/sdk/sdcpp-generation/plugin"
   ]
 }

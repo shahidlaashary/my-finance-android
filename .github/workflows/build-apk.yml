@@ -128,29 +128,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
-      - name: Build minimal QVAC audio-generation and lyrics runtime
+      - name: Build QVAC audio, lyrics and image-generation runtime
         run: |
           set -euo pipefail
-          runtime_pom="android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom"
+          runtime_pom="android/qvac-maven/io/tether/qvac-sdk-android/0.27.0/qvac-sdk-android-0.27.0.pom"
           if [ ! -s "$runtime_pom" ]; then
             qvac_source="$RUNNER_TEMP/qvac-sdk-source"
-            git clone --depth 1 --branch sdk-v0.25.2 https://github.com/tetherto/qvac.git "$qvac_source"
-            expected_commit="30698063cdc04c52772eca2c6ac2275bc7a4f9c0"
+            git clone --depth 1 --branch sdk-v0.27.0 https://github.com/tetherto/qvac.git "$qvac_source"
+            expected_commit="7684d641c3eda6b596b1737c3d0558d647b620d1"
             actual_commit="$(git -C "$qvac_source" rev-parse HEAD)"
             test "$actual_commit" = "$expected_commit"
             cp .github/qvac/finance-runtime.json "$qvac_source/packages/sdk-kotlin/qvac.config.json"
-          python3 - "$qvac_source/packages/sdk-kotlin/scripts/prepare-runtime.mjs" <<'PY'
-          from pathlib import Path
-          import sys
-
-          script = Path(sys.argv[1])
-          source = script.read_text()
-          old = "  quiet: true\n})"
-          new = "  quiet: true,\n  installMissingPrebuilds: true\n})"
-          if old not in source:
-              raise SystemExit("Could not enable QVAC's pinned host-prebuild installer")
-          script.write_text(source.replace(old, new, 1))
-          PY
             (
               cd "$qvac_source"
               corepack enable
@@ -159,29 +147,20 @@ jobs:
               pnpm --filter @qvac/inference run build
               pnpm --filter @qvac/sdk exec tsc --project tsconfig.json
               pnpm --filter @qvac/sdk exec tsc-alias -p tsconfig.alias.json
-              prebuild_stage="$(mktemp -d)"
-              trap 'rm -rf "$prebuild_stage"' EXIT
-              printf '%s\n' '{"private":true}' > "$prebuild_stage/package.json"
-              npm install --prefix "$prebuild_stage" --ignore-scripts --no-save --no-package-lock --legacy-peer-deps \
-                @qvac/audiogen-ggml-android-arm64@0.12.1 \
-                @qvac/fabric-android-arm64@0.34.0
-              mkdir -p packages/sdk/node_modules/@qvac
-              cp -a "$prebuild_stage/node_modules/@qvac/audiogen-ggml-android-arm64" packages/sdk/node_modules/@qvac/
-              cp -a "$prebuild_stage/node_modules/@qvac/fabric-android-arm64" packages/sdk/node_modules/@qvac/
             )
             (
               cd "$qvac_source/packages/sdk-kotlin"
               bash ./gradlew publishSdkToBuildRepository -PqvacProfile=aio -x :android-barekit:buildWorkspaceSdk --no-daemon
             )
             source_repository="$qvac_source/packages/sdk-kotlin/build/maven-repository"
-            test -s "$source_repository/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom"
+            test -s "$source_repository/io/tether/qvac-sdk-android/0.27.0/qvac-sdk-android-0.27.0.pom"
             mkdir -p android/qvac-maven
             cp -a "$source_repository"/. android/qvac-maven/
           else
-            echo "Using cached minimal QVAC runtime built from the pinned source and profile."
+            echo "Using cached QVAC 0.27.0 runtime built from the pinned source and profile."
           fi
           test -s "$runtime_pom"
-          runtime_aar="android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.aar"
+          runtime_aar="android/qvac-maven/io/tether/qvac-sdk-android/0.27.0/qvac-sdk-android-0.27.0.aar"
           test -s "$runtime_aar"
           python3 - "$runtime_aar" <<'PY'
           import json
@@ -191,13 +170,14 @@ jobs:
           expected = {
               "@qvac/sdk/audiogen-ggml/plugin",
               "@qvac/sdk/llamacpp-completion/plugin",
+              "@qvac/sdk/sdcpp-generation/plugin",
           }
           with zipfile.ZipFile(sys.argv[1]) as archive:
               profile = json.loads(archive.read("assets/qvac/profile.json"))
           actual = set(profile.get("plugins", []))
           if actual != expected:
               raise SystemExit(f"Unexpected QVAC plugins: {sorted(actual)}")
-          print("Verified minimal QVAC profile: on-device audio generation + LLM lyrics only.")
+          print("Verified QVAC profile: on-device music, lyrics and image generation.")
           PY
       - name: Install dependencies
         run: flutter pub get

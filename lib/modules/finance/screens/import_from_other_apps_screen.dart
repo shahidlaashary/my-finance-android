@@ -115,8 +115,12 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     final first = int.parse(m.group(1)!);
     final second = int.parse(m.group(2)!);
     // Ambiguous dates follow the common day/month/year export convention.
-    final day = first;
-    final month = second;
+    var day = first;
+    var month = second;
+    if (second > 12 && first <= 12) {
+      day = second;
+      month = first;
+    }
     try {
       final parsed = DateTime(y, month, day);
       if (parsed.year != y || parsed.month != month || parsed.day != day) return null;

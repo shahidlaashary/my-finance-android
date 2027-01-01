@@ -326,7 +326,16 @@ class CurrencyService {
     }
 
     final pending = _onlineStatusCheck;
-    if (pending != null) return pending;
+    if (pending != null) {
+      return pending.timeout(
+        const Duration(seconds: 2),
+        onTimeout: () {
+          _cachedOnlineStatus = false;
+          _onlineStatusCheckedAt = DateTime.now();
+          return false;
+        },
+      );
+    }
 
     final check = _probeOnlineStatus();
     _onlineStatusCheck = check;

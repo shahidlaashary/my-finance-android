@@ -29,7 +29,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
   };
 
   List<Map<String, Object?>> _rows = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _searching = false;
   String _searchQuery = '';
 

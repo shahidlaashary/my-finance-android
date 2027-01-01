@@ -25,7 +25,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   int _selectedIndex = 0;
   int _selectedFontTab = 0;
   String? _categoryFilter;
-  bool _loading = true;
+  bool _loading = false;
   List<_ManagedFont> _fonts = [];
   String? _defaultFontId;
   Map<String, List<String>> _builtInCategories = {};

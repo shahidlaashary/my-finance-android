@@ -870,42 +870,49 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                               color: Theme.of(context).colorScheme.surfaceContainerLow,
                                               borderRadius: BorderRadius.circular(12),
                                             ),
-                                            child: balances.isEmpty
-                                                ? Row(children: [
-                                                    Icon(Icons.receipt_long_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                                    SizedBox(width: 7),
-                                                    Text('No loan history yet', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
-                                                  ])
-                                                : Wrap(
-                                                    spacing: 7, runSpacing: 7,
-                                                    children: balances.map((item) {
-                                                      final isReceivable = item['loan_type'] == 'given';
-                                                      final amount = (item['outstanding'] as num?) ?? 0;
-                                                      final color = isReceivable ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.secondary;
-                                                      final bg = isReceivable ? Theme.of(context).colorScheme.tertiaryContainer : Theme.of(context).colorScheme.secondaryContainer;
-                                                      final label = isReceivable ? 'Receivable' : 'Payable';
-                                                      return Container(
-                                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                                                        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-                                                        child: Text(item['currency'].toString() + ' ' + label + '  ' + _money(amount.toDouble()),
-                                                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: color)),
-                                                      );
-                                                    }).toList(),
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: balances.isEmpty
+                                                      ? Row(children: [
+                                                          Icon(Icons.receipt_long_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                                          const SizedBox(width: 7),
+                                                          Flexible(child: Text('No loan history yet', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600))),
+                                                        ])
+                                                      : Wrap(
+                                                          spacing: 7, runSpacing: 7,
+                                                          children: balances.map((item) {
+                                                            final isReceivable = item['loan_type'] == 'given';
+                                                            final amount = (item['outstanding'] as num?) ?? 0;
+                                                            final color = isReceivable ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.secondary;
+                                                            final bg = isReceivable ? Theme.of(context).colorScheme.tertiaryContainer : Theme.of(context).colorScheme.secondaryContainer;
+                                                            final label = isReceivable ? 'Receivable' : 'Payable';
+                                                            return Container(
+                                                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                                                              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+                                                              child: Text(item['currency'].toString() + ' ' + label + '  ' + _money(amount.toDouble()),
+                                                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: color)),
+                                                            );
+                                                          }).toList(),
+                                                        ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                TextButton(
+                                                  onPressed: () => _openLedger(party),
+                                                  style: TextButton.styleFrom(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                                    minimumSize: Size.zero,
+                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                                   ),
+                                                  child: const Text('History', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                           if (opening > 0) ...[
                                             const SizedBox(height: 9),
                                             _partyMeta('Opening balance', currency + ' ' + _money(opening)),
                                           ],
-                                          const SizedBox(height: 10),
-                                          Row(
-                                            children: [
-                                              Icon(Icons.menu_book_outlined, size: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                              const SizedBox(width: 5),
-                                              Text('Tap to view ledger',
-                                                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
-                                            ],
-                                          ),
                                         ],
                                       ),
                                     ),

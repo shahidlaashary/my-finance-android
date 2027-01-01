@@ -168,7 +168,7 @@ class _OwnershipScreenEntry extends StatefulWidget {
 class _OwnershipScreenEntryState extends State<_OwnershipScreenEntry> {
   final _service = RightsManagementService();
   List<Map<String, Object?>> _holders = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _saving = false;
   @override
   void initState() {

@@ -287,7 +287,8 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
                 'name': name,
                 'type': val(row, ['type']).isEmpty ? 'Cash' : val(row, ['type']),
                 'currency': val(row, ['currency']).isEmpty ? 'PKR' : val(row, ['currency']).toUpperCase(),
-                'balance': double.tryParse(val(row, ['balance'])) ?? 0,
+                // Full restore opening balance se start hota hai; imported entries current balance rebuild karti hain.
+                'balance': double.tryParse(val(row, ['opening_balance'])) ?? double.tryParse(val(row, ['balance'])) ?? 0,
                 'opening_balance': double.tryParse(val(row, ['opening_balance'])) ?? double.tryParse(val(row, ['balance'])) ?? 0,
                 'notes': val(row, ['notes']),
                 'icon_code': int.tryParse(val(row, ['icon_code'])) ?? Icons.account_balance_wallet_outlined.codePoint,

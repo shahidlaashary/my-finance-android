@@ -206,7 +206,7 @@ class _FeaturesGuidePage extends StatelessWidget {
       Icons.event_repeat_outlined,
     ),
     _GuideSection(
-      '12. Exchange Rates & Currency Converter',
+      '12. Exchange Rates',
       'Use Exchange Rates to view and refresh available currency rates and convert an amount between currencies. The converter calculates the result using the displayed rate. You can also add or edit a manual currency pair when you need a rate of your own, and remove manual pairs that are no longer required. Rate availability and freshness depend on the rate source and your connection.',
       Icons.currency_exchange_rounded,
     ),

@@ -608,6 +608,23 @@ class CatalogService {
     WorkspaceDataNotifier.notifyChanged();
   }
 
+  Future<void> updateReleaseArtwork({
+    required String id,
+    required String artworkPath,
+  }) async {
+    if (id.trim().isEmpty || artworkPath.trim().isEmpty) {
+      throw ArgumentError('Release ID and artwork path are required.');
+    }
+    final changed = await (await _db).update(
+      'releases',
+      {'artwork_path': artworkPath, 'updated_at': _now()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (changed == 0) throw StateError('Selected Release was not found.');
+    WorkspaceDataNotifier.notifyChanged();
+  }
+
   /// Creates a track row owned by a specific Release.
   Future<void> createReleaseTrack({
     required String title,

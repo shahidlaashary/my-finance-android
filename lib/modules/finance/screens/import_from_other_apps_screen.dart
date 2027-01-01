@@ -161,8 +161,16 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
         ? xlsx(f.bytes!)
         : csv(utf8.decode(f.bytes!, allowMalformed: true).replaceFirst('\uFEFF', ''));
     if (rows.length < 2) throw Exception('No data rows found.');
-    final h = rows.first.map(norm).toSet();
-    if (!h.contains('date') || !h.contains('amount')) throw Exception('Date and Amount columns were not detected.');
+    var headerIndex = -1;
+    for (var i = 0; i < rows.length && i < 12; i++) {
+      final candidate = rows[i].map(norm).toSet();
+      final hasDate = ['date', 'transactiondate', 'entrydate', 'datetime', 'time'].any(candidate.contains);
+      final hasValue = ['amount', 'value', 'transactionamount', 'income', 'expense', 'credit', 'debit', 'moneyin', 'moneyout'].any(candidate.contains);
+      if (hasDate && hasValue) { headerIndex = i; break; }
+    }
+    if (headerIndex < 0) throw Exception('Could not identify a header row containing Date and an amount, Income or Expense column.');
+    final normalizedRows = rows.sublist(headerIndex);
+    final h = normalizedRows.first.map(norm).toSet();
     final fileLabel = f.name.toLowerCase();
     if (fileLabel.contains('money manager') || fileLabel.contains('moneymanager') || h.contains('wallet') || h.contains('account')) {
       detected = 'Money Manager / compatible finance export';
@@ -173,10 +181,10 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
     } else {
       detected = 'Generic finance CSV / Excel';
     }
-    rowCount = rows.length - 1;
-    shownHeaders = rows.first;
-    selectedRows = rows;
-    return rows;
+    rowCount = normalizedRows.length - 1;
+    shownHeaders = normalizedRows.first;
+    selectedRows = normalizedRows;
+    return normalizedRows;
   }
 
   Future<void> chooseFile() async {
@@ -473,8 +481,13 @@ class _ImportFromOtherAppsScreenState extends State<ImportFromOtherAppsScreen> {
             continue;
           }
 
+          if (recordType.contains('report')) { skipped++; continue; }
           if (type.isEmpty || date == null || amount == null || amount <= 0) { skipped++; continue; }
           final walletName = value(headers, row, ['wallet', 'account', 'account name', 'wallet name', 'account title', 'payment account']);
+          if (currencyRaw.isEmpty && walletName.isNotEmpty) {
+            final existingWallet = await db.query('wallets', columns: ['currency'], where: 'LOWER(name)=LOWER(?)', whereArgs: [walletName], limit: 1);
+            if (existingWallet.isNotEmpty) currency = (existingWallet.first['currency']?.toString() ?? 'PKR').toUpperCase();
+          }
           final walletId = await getWallet(db, walletName, currency);
           int? destinationId;
           if (type == 'Transfer') {

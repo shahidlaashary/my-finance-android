@@ -16,7 +16,7 @@ class CommitteeScreen extends StatefulWidget {
 
 class _CommitteeScreenState extends State<CommitteeScreen> {
   List<Map<String, dynamic>> committees = [];
-  bool loading = true;
+  bool loading = false;
   final money = NumberFormat('#,##0.##');
   @override
   void initState() { super.initState(); AppRefreshController.revision.addListener(_onAppDataChanged); _load(); }
@@ -246,7 +246,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
   List<Map<String,dynamic>> members=[];
   List<Map<String,dynamic>> entries=[];
   List<Map<String,dynamic>> wallets=[];
-  bool loading=true;
+  bool loading = false;
   final money=NumberFormat('#,##0.##');
   late Map<String,dynamic> committeeData;
   int get id=>(committeeData['id'] as num).toInt();

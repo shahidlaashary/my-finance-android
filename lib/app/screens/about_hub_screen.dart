@@ -321,8 +321,8 @@ class _FeaturesGuidePage extends StatelessWidget {
       Icons.people_alt_outlined,
     ),
     _GuideSection(
-      '35. Exchange Rates',
-      'Exchange Rates is also available from App Modules independently of the optional module switches. Use it to refresh available rates, review supported currency pairs and use the currency conversion tools. Rate data may depend on an internet connection and the external rate provider. For financial records, verify that the rate and date used are appropriate before relying on a converted figure.',
+      '35. Workspace Import & Export',
+      'Open Operations Center in Workspace and choose Import & Export. Expand Export Options, select one or more categories, then export the selected Catalog data as a JSON file and choose where to save it. To import, choose the JSON file from your device and review the completion message and number of new records added. Existing records are kept by the current import workflow. Available groups include Catalog creators, releases, tracks, compositions, territories, stores/platforms and distribution setup; Industry Partners companies, labels, publishers and distributors; and Rights Management holders, ownerships, licenses, claims and royalties. Select only the categories you need and keep an original backup before importing or sharing data.',
       Icons.currency_exchange_rounded,
     ),
     _GuideSection(
@@ -334,6 +334,41 @@ class _FeaturesGuidePage extends StatelessWidget {
       '37. Search Across Workspace',
       'Workspace Search helps locate supported Workspace records without manually opening every tab. Search for a document, agreement or Catalog/industry-partner record, then open the matching result in its relevant section. The available result types depend on the record category and search support implemented for that area.',
       Icons.manage_search_rounded,
+    ),
+    _GuideSection(
+      '39. Parties & Contacts',
+      'Open Manage Parties from the Finance area to keep people and organizations used in your financial records. Use the add action to create a party, enter its contact and profile details, and save it. Use search to find a saved party, open its profile to review the linked loan summary and outstanding balances, and use the tabs to switch between active and archived parties. Archive a party when you want to keep its record without showing it in the active list. Link the correct party when creating a Loan Given or Loan Taken entry so repayments and the party ledger remain connected. Party balances are shown by currency; do not add different currencies together as if they were one amount.',
+      Icons.contact_page_outlined,
+    ),
+    _GuideSection(
+      '40. Workspace Operations Center',
+      'From any Workspace tab, use the Operations Center action in the app bar to open the central tools page. Choose Industry Partners to manage companies, labels, publishers and distributors; Catalog to manage music metadata; Royalties for royalty records and payments; Rights for ownership and licensing records; Import & Export to move supported Workspace records through JSON files; or Work for agreement setup tools. Inside Work, Agreement Modes lets you preview or edit the document layout for General and E-Stamp formats, Agreement Templates lets you create and maintain reusable agreement text, and Manage Vendors maintains E-Stamp vendor and city details. Return to the relevant Workspace tab to continue editing its records.',
+      Icons.dashboard_customize_outlined,
+    ),
+    _GuideSection(
+      '41. Industry Partners',
+      'Open Operations Center, then Industry Partners. Choose Companies to add and maintain your own companies; Distributors to record external distribution partners; Labels to manage labels and link them with your companies; or Publishers to maintain publishing companies. Open a category, use its add action to enter the partner details, save the record, and reopen it when you need to edit or remove it. Use these shared partner records when linking relevant Catalog releases, royalty records or distribution workflows so the same organization is not entered repeatedly.',
+      Icons.business_center_outlined,
+    ),
+    _GuideSection(
+      '42. Catalog Identifiers & Distribution Setup',
+      'Catalog includes identifier and distribution setup tools in addition to the Artists, Releases, Tracks, Compositions, Royalties and Stores / Platforms records. In identifier controls, create UPC or ISRC profiles, enter the prefix and next serial, enable the profile you want to use, and save the relevant profile list. Up to ten profiles of each identifier type can be maintained, with one active profile at a time. In Distribution Management, review connected store or distributor providers, add or edit an integration, choose its provider and authentication method, enter the required account or endpoint details, and enable or disable the connection. Review release routing, delivery overview and delivery attempts to check the status of supported distribution workflows. Only configure credentials for providers you are authorized to use.',
+      Icons.qr_code_2_outlined,
+    ),
+    _GuideSection(
+      '43. Rights Records & Reports',
+      'Open Rights and work through its five record areas. Add Rights Holders to identify the person or organization connected to a right. Add Ownerships to document the right, linked holder and ownership share. Use Licenses to record permission and licensing terms, Claims to document a claim against the relevant right or asset, and Territories to define the geographic scope used by rights records. Open a saved record to review or update it. Use Rights Reports to review the saved rights information in report form. Keep ownership shares, dates, territory and supporting agreement details consistent with your signed documents; the app register is a record-keeping tool, not a legal determination.',
+      Icons.gavel_outlined,
+    ),
+    _GuideSection(
+      '44. Agreement Templates, Modes & Vendors',
+      'In Workspace Operations Center, open Work. Agreement Templates is where you create or edit reusable templates; open a template to edit its document content, format the text and save it for later use when preparing an agreement. Agreement Modes shows General and E-Stamp layouts: tap a format to preview it and use its options menu to edit its layout and document settings. Manage Vendors is used to add or edit E-Stamp vendors with province and city details, activate or deactivate a vendor, and maintain the city information used in stamp serial generation. Keep vendor codes and location details accurate before generating an E-Stamp agreement.',
+      Icons.description_outlined,
+    ),
+    _GuideSection(
+      '45. Settings & Personalization',
+      'Open Settings to manage your profile name and photo, and choose whether the verified badge is displayed. App Settings contains general preferences such as date format, week-start day, number format, default transaction date, remembering the last-used wallet, delete confirmation, hiding balances and haptic feedback. Appearance controls the theme mode and accent color. Base Currency selects the currency used for consolidated totals; review the available exchange rates after changing it. Languages changes the app language. Font Manager lets you manage fonts for app languages, the agreement template editor and signatures, including importing supported TTF or OTF font files. Bank & QR Setup maintains payment account details and QR codes. Notifications & Reminders manages scheduled reminders, while App Lock & Security configures PIN and supported biometric access.',
+      Icons.tune_rounded,
     ),
     _GuideSection(
       '38. Recycle Bin',
@@ -354,7 +389,7 @@ class _FeaturesGuidePage extends StatelessWidget {
       ),
       children: [
         const _BodyText(
-          'Explore the app guide below. Tap any section to open its explanation and learn how that feature works. Available options may depend on the modules enabled in App Modules.',
+          'Explore the app guide below. Tap any section to expand its explanation and learn how to use the feature. Available options may depend on the modules enabled in App Modules.',
         ),
         const SizedBox(height: 8),
         ..._sections.map((section) => Card(

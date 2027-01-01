@@ -640,11 +640,14 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
           return Card(
             margin: const EdgeInsets.only(bottom: 9),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: _changeName,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  onTap: _changeName,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 13, 14, 8),
+                    child: Row(
                   children: [
                     InkWell(
                       onTap: () => _showPhotoOptions(hasPhoto),
@@ -711,9 +714,27 @@ class _ProfileSettingsTileState extends State<_ProfileSettingsTile> {
                     ),
                     const SizedBox(width: 8),
                     const Icon(Icons.chevron_right_rounded),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                ValueListenableBuilder<int>(
+                  valueListenable: _preferences.revision,
+                  builder: (context, _, __) => FutureBuilder<bool>(
+                    future: _preferences.profileVerifiedBadge,
+                    builder: (context, badgeSnapshot) => SwitchListTile.adaptive(
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                      secondary: Icon(Icons.verified_rounded, size: 19, color: colors.primary),
+                      title: Text(
+                        appText(context, 'Show verified badge', 'ویریفائیڈ بیج دکھائیں'),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      value: badgeSnapshot.data ?? true,
+                      onChanged: _preferences.setProfileVerifiedBadge,
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         },

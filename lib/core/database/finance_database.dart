@@ -667,6 +667,11 @@ CREATE INDEX IF NOT EXISTS idx_loan_adjustments_loan ON loan_adjustments(loan_id
     ''');
 
     await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_loan_adjustments_loan_date
+      ON loan_adjustments(loan_id, action_date DESC, id DESC)
+    ''');
+
+    await db.execute('''
 CREATE INDEX IF NOT EXISTS idx_loans_status
       ON loans(status)
     ''');
@@ -674,6 +679,11 @@ CREATE INDEX IF NOT EXISTS idx_loans_status
     await db.execute('''
 CREATE INDEX IF NOT EXISTS idx_repayments_loan
       ON loan_repayments(loan_id)
+    ''');
+
+    await db.execute('''
+CREATE INDEX IF NOT EXISTS idx_repayments_loan_date
+      ON loan_repayments(loan_id, repayment_date DESC, id DESC)
     ''');
 
     await db.execute('''

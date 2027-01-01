@@ -77,7 +77,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   String? _error;
   Map<String, Object?> _deviceStatus = const {};
   Map<String, Object?> _modelStorage = const {};
-  bool _loadingModelStorage = false, _modelDownloadPaused = false;
+  bool _loadingModelStorage = false, _showModelStorageLoading = false, _modelDownloadPaused = false;
   bool? _requiredModelsReady;
   Map<String, Object?> _requiredModelsStatus = const {};
   bool _checkingRequiredModels = false;
@@ -167,9 +167,12 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     }
   }
 
-  Future<void> _refreshModelStorage() async {
+  Future<void> _refreshModelStorage({bool showLoading = false}) async {
     if (_loadingModelStorage) return;
-    setState(() => _loadingModelStorage = true);
+    setState(() {
+      _loadingModelStorage = true;
+      _showModelStorageLoading = showLoading;
+    });
     try {
       final status = await _service.modelStorageStatus();
       if (mounted) setState(() => _modelStorage = status);
@@ -177,7 +180,12 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     } catch (error) {
       if (mounted) _message('Model storage information unavailable: $error');
     } finally {
-      if (mounted) setState(() => _loadingModelStorage = false);
+      if (mounted) {
+        setState(() {
+          _loadingModelStorage = false;
+          _showModelStorageLoading = false;
+        });
+      }
     }
   }
 
@@ -231,8 +239,10 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: appText(context, 'Refresh model storage', 'ماڈل اسٹوریج تازہ کریں'),
-            onPressed: _loadingModelStorage ? null : _refreshModelStorage,
-            icon: _loadingModelStorage
+            onPressed: _loadingModelStorage
+                ? null
+                : () => _refreshModelStorage(showLoading: true),
+            icon: _showModelStorageLoading
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.refresh_rounded, size: 19),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/app/screens/modules_settings.dart';
+import 'package:my_finance/app/screens/app_settings_screen.dart';
 import 'package:my_finance/core/preferences/app_modules_settings_service.dart';
 import 'package:my_finance/modules/space/screens/my_space_screen.dart';
 import 'package:my_finance/modules/vehicles/screens/vehicles_screen.dart';
@@ -25,6 +26,7 @@ class AppModules extends StatelessWidget {
   Widget _screenFor(String id) {
     switch (id) {
       case 'exchange_rates': return const ExchangeRatesScreen();
+      case 'settings': return const AppSettingsScreen();
       case 'workspace': return const MySpaceScreen();
       case 'properties': return const PropertiesScreen();
       case 'staff': return const StaffScreen();
@@ -61,11 +63,15 @@ class AppModules extends StatelessWidget {
               _alwaysAvailable.first,
               ...AppModulesSettingsService.modules.where((m) => values[m.id] == true),
             ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+            final cards = [
+              ...enabled,
+              AppModuleDefinition(id: 'settings', title: 'Settings', subtitle: 'Manage app settings and preferences', icon: Icons.settings_outlined),
+            ];
             return ListView.builder(
               padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
-              itemCount: enabled.length,
+              itemCount: cards.length,
               itemBuilder: (context, index) {
-                final module = enabled[index];
+                final module = cards[index];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 9),
                   child: Card(

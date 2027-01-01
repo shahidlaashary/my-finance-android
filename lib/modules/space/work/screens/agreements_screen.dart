@@ -2846,7 +2846,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           setState(() {
                             _language = language;
                             _reason.clear();
-                            _category.clear();
                             _selectedTemplateId = null;
                             if (!_isEStampFormat) _title.clear();
                           });

@@ -105,6 +105,9 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
     if (!mounted) return;
     final generation = ++_loadGeneration;
     if (showLoading) setState(() { _loading = true; _loadError = null; });
+    if (refreshStorage || _storageBytesFuture == null) {
+      unawaited(_refreshStorageBytes(forceRefresh: refreshStorage));
+    }
 
     try {
       final type = switch (_filter) {
@@ -139,9 +142,6 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
         _files = results;
         _loading = false;
       });
-      if (refreshStorage || _storageBytesFuture == null) {
-        unawaited(_refreshStorageBytes(forceRefresh: refreshStorage));
-      }
     } catch (error) {
       if (!mounted || generation != _loadGeneration) return;
       setState(() {

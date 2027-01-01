@@ -103,17 +103,53 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     if (mounted && showLoading) setState(() => loading = true);
 
     try {
-      final hide = await GeneralPreferences.instance.hideBalances;
-      final number = await GeneralPreferences.instance.numberFormat;
-      final date = await GeneralPreferences.instance.dateFormat;
-      final week = await GeneralPreferences.instance.weekStart;
-      final result = await TransactionsService.getTransactions(walletId: widget.walletId);
+      final initialResults = await Future.wait<dynamic>([
+        GeneralPreferences.instance.hideBalances,
+        GeneralPreferences.instance.numberFormat,
+        GeneralPreferences.instance.dateFormat,
+        GeneralPreferences.instance.weekStart,
+        TransactionsService.getTransactions(walletId: widget.walletId),
+        AssetsService().getAssets(),
+        LoansService.getLoans(),
+        PartyService.getParties(),
+        RecurringTransactionService().getRecurringTransactions(activeOnly: true),
+        WalletService.getWalletCurrencyMap(),
+        if (widget.walletId != null) WalletService.getWallet(widget.walletId!),
+      ]);
+      final hide = initialResults[0] as bool;
+      final number = initialResults[1] as String;
+      final date = initialResults[2] as String;
+      final week = initialResults[3] as String;
+      final result = initialResults[4] as List<Map<String, dynamic>>;
+      final assetModels = initialResults[5] as List<AssetsModel>;
+      final loanModels = initialResults[6] as List<LoansModel>;
+      final loanParties = initialResults[7] as List<Map<String, dynamic>>;
+      final recurringItems = initialResults[8] as List<RecurringTransactionModel>;
+      final currencyByWallet = initialResults[9] as Map<int, String>;
+      final wallet = widget.walletId == null
+          ? null
+          : initialResults[10] as Map<String, dynamic>?;
+
+      final repaymentLoanIds = loanModels
+          .map((loan) => loan.id)
+          .whereType<int>()
+          .toSet();
+      final adjustmentLoanIds = loanModels
+          .where((loan) => !loan.isAssetLinked)
+          .map((loan) => loan.id)
+          .whereType<int>()
+          .toSet();
+      final detailResults = await Future.wait<dynamic>([
+        LoansService.getRepaymentsForLoans(repaymentLoanIds),
+        LoansService.getLoanAdjustmentsForLoans(adjustmentLoanIds),
+      ]);
+      final repaymentsByLoan =
+          detailResults[0] as Map<int, List<RepaymentModel>>;
+      final adjustmentsByLoan =
+          detailResults[1] as Map<int, List<Map<String, dynamic>>>;
 
       // Existing Others filter mein asset aur loan activity bhi include karein.
       // Ye source records read-only hain; wallet transactions editable rehti hain.
-      final assetModels = await AssetsService().getAssets();
-      final loanModels = await LoansService.getLoans();
-      final loanParties = await PartyService.getParties();
       final partyNames = <int, String>{
         for (final party in loanParties)
           if (party['id'] is num) (party['id'] as num).toInt(): party['name']?.toString() ?? 'Unknown Party',
@@ -196,7 +232,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           });
         }
         if (loan.id != null) {
-          final repayments = await LoansService.getRepayments(loan.id!);
+          final repayments = repaymentsByLoan[loan.id!] ?? const <RepaymentModel>[];
           for (final repayment in repayments) {
             otherRows.add({
               'id': 'loan_repayment_${repayment.id}',
@@ -230,7 +266,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             });
           }
           if (!loan.isAssetLinked && loan.id != null) {
-            final adjustments = await LoansService.getLoanAdjustments(loan.id!);
+            final adjustments = adjustmentsByLoan[loan.id!] ?? const <Map<String, dynamic>>[];
             for (final adjustment in adjustments) {
               final actionType = adjustment['action_type']?.toString().toLowerCase() ?? '';
               otherRows.add({
@@ -264,11 +300,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             (row['type'] == 'asset' &&
                 row['payment_type']?.toString().trim().toLowerCase() == 'loan'));
       }
-      final wallet = widget.walletId == null ? null : await WalletService.getWallet(widget.walletId!);
-
       // Upcoming recurring schedules sirf display ke liye hain; ye balances affect nahi karte.
-      final recurringItems = await RecurringTransactionService().getRecurringTransactions(activeOnly: true);
-      final currencyByWallet = await WalletService.getWalletCurrencyMap();
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final scheduledRows = <Map<String, dynamic>>[];

@@ -94,6 +94,20 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
         if (_dateOk(row)) output.add(row);
       }
     }
+    if (type == 'Reports') {
+      final grouped = <String, Map<String, dynamic>>{};
+      for (final row in output.where((r) => r['_record_type'] == 'transactions')) {
+        final kind = row['type']?.toString() ?? 'Other';
+        final category = row['category']?.toString() ?? '';
+        final key = '$kind|$category';
+        final item = grouped.putIfAbsent(key, () => {
+          return {'record_type':'Report Summary','type':kind,'category':category,'transaction_count':0,'total_amount':0.0};
+        });
+        item['transaction_count'] = (item['transaction_count'] as int) + 1;
+        item['total_amount'] = (item['total_amount'] as double) + ((row['amount'] as num?)?.toDouble() ?? 0);
+      }
+      return grouped.values.toList();
+    }
     return output;
   }
   String _cell(Object? v) => '"${(v ?? '').toString().replaceAll('"','""')}"';

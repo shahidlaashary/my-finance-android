@@ -826,7 +826,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
                       color: Theme.of(context).colorScheme.primary, size: 25),
                   SizedBox(width: 12),
                   Expanded(
-                    child: Text(appText(context, 'Estimated Net Worth', 'تخمینی خالص مالیت'),
+                    child: Text(appText(context, 'Net Worth', 'خالص مالیت'),
                         style: TextStyle(fontWeight: FontWeight.w700,
                             color: Theme.of(context).colorScheme.onSurface, fontSize: Theme.of(context).textTheme.bodyMedium?.fontSize)),
                   ),

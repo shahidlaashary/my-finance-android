@@ -82,7 +82,7 @@ class GeneralPreferences {
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                    const SizedBox(width: 9),
+                    const SizedBox(width: 6),
                     Flexible(
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

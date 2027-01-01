@@ -21,7 +21,7 @@ class VendorStampsScreen extends StatefulWidget {
 class _VendorStampsScreenState extends State<VendorStampsScreen> {
   Future<List<Map<String, Object?>>>? _vendorStamps;
   List<Map<String, Object?>> _vendors = [];
-  bool _loadingVendors = true;
+  bool _loadingVendors = false;
   int? _selectedVendorId;
   int? _selectedDefaultStampId;
   Map<String, Object?> _modeConfig = {};

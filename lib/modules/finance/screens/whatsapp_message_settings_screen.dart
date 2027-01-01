@@ -34,9 +34,14 @@ class _WhatsAppMessageSettingsScreenState
   }
 
   Future<void> _loadSettings() async {
-    final account = await BankQrSetupService.getAccountDetails();
-    final qrType = await BankQrSetupService.getPaymentQrType();
-    final qrImage = await BankQrSetupService.getPaymentQrImage();
+    final values = await Future.wait<dynamic>([
+      BankQrSetupService.getAccountDetails(),
+      BankQrSetupService.getPaymentQrType(),
+      BankQrSetupService.getPaymentQrImage(),
+    ]);
+    final account = values[0] as BankAccountDetails;
+    final qrType = values[1] as String;
+    final qrImage = values[2] as Uint8List?;
     if (!mounted) return;
     _accountType = account.type;
     _bankNameController.text = account.bankName;

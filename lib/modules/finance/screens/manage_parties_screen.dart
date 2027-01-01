@@ -190,7 +190,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
     final cnic = TextEditingController(text: party?['cnic']?.toString() ?? '');
     final country = TextEditingController(text: party?['country']?.toString() ?? '');
     final city = TextEditingController(text: party?['city']?.toString() ?? '');
-    final postalCode = TextEditingController(text: party?['postal_code']?.toString() ?? '');
+    final address = TextEditingController(text: party?['address']?.toString() ?? '');
     final openingBalance = TextEditingController(text: (party?['opening_balance'] ?? 0).toString());
     final notes = TextEditingController(text: party?['notes']?.toString() ?? '');
     final baseCurrency = await PartyService.getBaseCurrency();
@@ -316,7 +316,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                         const SizedBox(height: BottomSheet.fieldVerticalGap),
                         pair(field(country, 'Country', Icons.public_outlined), field(city, 'City', Icons.location_city_outlined)),
                         const SizedBox(height: BottomSheet.fieldVerticalGap),
-                        field(postalCode, 'Postal Code', Icons.markunread_mailbox_outlined),
+                        field(address, 'Address', Icons.location_on_outlined, lines: 2),
                         pair(
                           BottomSheet.validatedDropdownFormField<String>(
                             context: context,
@@ -400,7 +400,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
         int partyId;
         if (party == null) {
           partyId = await PartyService.addParty(name: name.text, phone: phone.text, currency: currency,
-            email: email.text, partyType: partyType, country: country.text, city: city.text, postalCode: postalCode.text,            openingBalance: opening, cnic: cnic.text,
+            email: email.text, partyType: partyType, country: country.text, city: city.text, address: address.text,            openingBalance: opening, cnic: cnic.text,
             businessName: '', taxNumber: '',
             notes: notes.text, profileImagePath: storedPhoto);
         } else {

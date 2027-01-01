@@ -1601,6 +1601,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                   ),
                 ],
               ),
+              const Divider(height: 12),
 
               Row(
                 children: [
@@ -1627,7 +1628,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                   ),
                 ],
               ),
-
               const Divider(height: 12),
 
               Row(
@@ -1655,6 +1655,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                   ),
                 ],
               ),
+              const Divider(height: 12),
 
               Row(
                 children: [
@@ -1862,7 +1863,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                 }
               },
               itemBuilder: (context) => [
-                if (_showEditAction) ...[
+                if (_showEditAction)
                   PopupMenuItem(
                     value: 'edit',
                     child: Row(
@@ -1873,10 +1874,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ],
                     ),
                   ),
-                  if (_showDeleteAction || _showHideAction || _showArchiveAction)
-                    const PopupMenuDivider(),
-                ],
-                if (_showDeleteAction) ...[
+                if (_showDeleteAction)
                   PopupMenuItem(
                     value: 'delete',
                     child: Row(
@@ -1887,10 +1885,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ],
                     ),
                   ),
-                  if (_showHideAction || _showArchiveAction)
-                    const PopupMenuDivider(),
-                ],
-                if (_showHideAction) ...[
+                if (_showHideAction)
                   PopupMenuItem(
                     value: 'hide',
                     child: Row(
@@ -1901,8 +1896,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
                       ],
                     ),
                   ),
-                  if (_showArchiveAction) const PopupMenuDivider(),
-                ],
                 if (_showArchiveAction)
                   PopupMenuItem(
                     value: 'archive',

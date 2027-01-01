@@ -475,7 +475,7 @@ CREATE TABLE IF NOT EXISTS loan_repayments (
     ''');
 
     await db.execute('''
-CREATE TABLE IF NOT EXISTS loan_parties (
+CREATE TABLE IF NOT EXISTS parties (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         phone TEXT,

@@ -170,7 +170,7 @@ class _ClaimsScreenEntry extends StatefulWidget {
 class _ClaimsScreenEntryState extends State<_ClaimsScreenEntry> {
   final _service = RightsManagementService();
   List<Map<String, Object?>> _holders = [];
-  bool _loading = true;
+  bool _loading = false;
   bool _saving = false;
   @override
   void initState() {

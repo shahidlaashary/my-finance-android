@@ -17,7 +17,7 @@ class _WhatsAppMessageTemplateSettingsScreenState
   final _controller = TextEditingController();
   String _language = WhatsAppMessageSettingsService.defaultLanguage;
   String _templateType = WhatsAppMessageSettingsService.reminder;
-  bool _loading = true;
+  bool _loading = false;
   bool _saving = false;
 
   String get _templateTitle => switch (_templateType) {

@@ -552,120 +552,118 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
   }
 
   Future<void> _openLedger(Map<String, dynamic> party) async {
-    final id = (party['id'] as num).toInt();    final loans = await PartyService.getLoansForParty(id);
+    final id = (party['id'] as num).toInt();
+    final loans = await PartyService.getLoansForParty(id);
     if (!mounted) return;
-    await BottomSheet.show<void>(
-      context: context,
-      title: '${party['name']} • Ledger',
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (loans.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),
-                child: Text(appText(context, 'No loan history for this party.', 'اس پارٹی کے قرض کی کوئی تاریخ موجود نہیں۔')),
-              )
-            else
-              Flexible(
-                child: ListView.separated(
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
-                        itemCount: loans.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 2),
-                        itemBuilder: (_, index) {
-                          final loan = loans[index];
-                          final isGiven = loan.loanType == 'given';
-                          final color = isGiven ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.secondary;
-                          final icon = isGiven ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
-                          return Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(16),
-                              onTap: () {
-                                Navigator.pop(sheetContext);
-                                Navigator.pop(context);
-                                widget.onLoanTap(loan);
-                              },
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.surfaceContainer,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.035),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
+    await Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(
+        builder: (pageContext) => Scaffold(
+          backgroundColor: Theme.of(pageContext).colorScheme.surfaceContainerLow,
+          appBar: AppBar(
+            title: Text('${party['name']} • Ledger'),
+          ),
+          body: SafeArea(
+            top: false,
+            child: loans.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppPagePadding.defaultHorizontal),
+                      child: Text(appText(pageContext, 'No loan history for this party.', 'اس پارٹی کے قرض کی کوئی تاریخ موجود نہیں۔')),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 8, AppPagePadding.defaultHorizontal, 16),
+                    itemCount: loans.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 2),
+                    itemBuilder: (_, index) {
+                      final loan = loans[index];
+                      final isGiven = loan.loanType == 'given';
+                      final color = isGiven ? Theme.of(pageContext).colorScheme.tertiary : Theme.of(pageContext).colorScheme.secondary;
+                      final icon = isGiven ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () {
+                            Navigator.of(pageContext).pop();
+                            widget.onLoanTap(loan);
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                            decoration: BoxDecoration(
+                              color: Theme.of(pageContext).colorScheme.surfaceContainer,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Theme.of(pageContext).colorScheme.outlineVariant),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.035),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 3),
                                 ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        color: color.withValues(alpha: 0.11),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Icon(icon, color: color, size: 21),
-                                    ),
-                                    const SizedBox(width: 9),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            isGiven ? 'Loan Given' : 'Loan Taken',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w700,
-                                              color: Theme.of(context).colorScheme.onSurface,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            'Outstanding: ${loan.currency.toUpperCase()} ${_money(loan.remainingAmount)}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(fontSize: 11.5, color: Theme.of(context).hintColor),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            loan.lendingDate,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '${isGiven ? '+' : '-'} ${loan.currency.toUpperCase()} ${_money(loan.amount)}',
-                                      maxLines: 1,
-                                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              ],
                             ),
-                          );
-                        },
-                      ),
-              ),
-          ],
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: color.withValues(alpha: 0.11),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(icon, color: color, size: 21),
+                                ),
+                                const SizedBox(width: 9),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        isGiven ? 'Loan Given' : 'Loan Taken',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: Theme.of(pageContext).colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Outstanding: ${loan.currency.toUpperCase()} ${_money(loan.remainingAmount)}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 11.5, color: Theme.of(pageContext).hintColor),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        loan.lendingDate,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 10.5, color: Theme.of(pageContext).hintColor),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${isGiven ? '+' : '-'} ${loan.currency.toUpperCase()} ${_money(loan.amount)}',
+                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
         ),
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {

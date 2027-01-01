@@ -229,9 +229,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       // Keep the last rendered records visible while a background refresh
       // is in progress. Replacing the empty state with a spinner on every
       // Workspace refresh notification made its icon and text appear to blink.
-      if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-        return const Center(child: CircularProgressIndicator());
-      }
       if (snapshot.hasError) return Center(child: Text('${_agreementUiText('Unable to load Agreements', 'معاہدے لوڈ نہیں ہو سکے')}: ${snapshot.error}'));
       final rows = snapshot.data ?? [];
       if (rows.isEmpty) {

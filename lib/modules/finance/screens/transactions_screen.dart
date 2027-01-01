@@ -18,6 +18,10 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/models/finance_category.dart';
+import 'package:my_finance/modules/finance/models/assets_model.dart';
+import 'package:my_finance/modules/finance/models/loans_model.dart';
+import 'package:my_finance/modules/finance/models/repayment_model.dart';
+import 'package:my_finance/modules/finance/models/recurring_transaction_model.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';

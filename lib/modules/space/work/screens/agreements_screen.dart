@@ -2482,7 +2482,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   ].where((value) => value.isNotEmpty).join(' • ')
                 : _stampApplicant.text.trim())
             : (_title.text.trim().isEmpty ? _reason.text : _title.text),
-        'category': _reason.text,
+        'reason': _reason.text,
         // Keep the shared Stage 1 Applicant / First Party value in the canonical
         // party_one column from the first save; Stage 2 may then edit it.
         'party_one': _stageTwo ? _partyOne.text : _stampApplicant.text,

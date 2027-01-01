@@ -50,7 +50,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
   final List<PlatformFile> selectedNotePdfs = [];
 
   bool saving = false;
-  bool loading = true;
+  bool loading = false;
 
   String selectedCategory = '';
   String _dateFormat = 'dd/MM/yyyy';

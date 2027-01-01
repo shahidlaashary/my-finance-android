@@ -86,7 +86,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
     super.dispose();
   }
 
-  Future<void> loadDashboard({bool showLoading = true}) async {
+  Future<void> loadDashboard({bool showLoading = false}) async {
     if (mounted && showLoading) setState(() => loading = true);
     try {
       final hide = await GeneralPreferences.instance.hideBalances;

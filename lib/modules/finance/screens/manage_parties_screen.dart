@@ -680,6 +680,11 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
         ]);
       }
 
+      final overallCurrencies = {
+        ...overallReceivable.keys,
+        ...overallPayable.keys,
+      }.toList()..sort();
+
       pdf.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(34),
@@ -729,10 +734,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                     style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold,
                       color: PdfColor.fromInt(0xFF263638))),
                   pw.SizedBox(height: 10),
-                  ...{
-                    ...overallReceivable.keys,
-                    ...overallPayable.keys,
-                  }.toList()..sort().map((currency) {
+                  ...overallCurrencies.map((currency) {
                     final receivable = overallReceivable[currency] ?? 0;
                     final payable = overallPayable[currency] ?? 0;
                     return pw.Padding(

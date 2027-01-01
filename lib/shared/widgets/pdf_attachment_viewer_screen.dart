@@ -111,7 +111,7 @@ class _PdfAttachmentViewerScreenState extends State<PdfAttachmentViewerScreen> {
               ),
             )
           : _loading || _controller == null
-              ? const Center(child: CircularProgressIndicator())
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.picture_as_pdf_outlined, size: 42, color: colors.primary), const SizedBox(height: 8), Text(appText(context, 'Opening PDF…', 'پی ڈی ایف کھولی جا رہی ہے…'))]))
               : PdfViewPinch(
                   controller: _controller!,
                   onPageChanged: (page) {

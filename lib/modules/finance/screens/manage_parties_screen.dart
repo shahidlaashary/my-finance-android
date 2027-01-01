@@ -825,7 +825,7 @@ class _ManagePartiesState extends State<ManageParties> with SingleTickerProvider
                                                       const SizedBox(width: 6),
                                                       Container(width: 3, height: 3, decoration: BoxDecoration(color: Theme.of(context).colorScheme.outlineVariant, shape: BoxShape.circle)),
                                                       const SizedBox(width: 6),
-                                                      Text(currency, style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
+                                                      Text('Currency: $currency', style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
                                                     ]),
                                                   ],
                                                 ),

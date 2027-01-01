@@ -1011,9 +1011,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               ),
         actions: buildSharedAppBarActions(context),
       ) : null,
-      body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
+      body: Column(
               children: [
                 _buildWalletSummaryCard(),
                 const SizedBox(height: 8),

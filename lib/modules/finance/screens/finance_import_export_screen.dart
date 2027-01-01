@@ -443,7 +443,43 @@ class _FinanceImportExportScreenState extends State<FinanceImportExportScreen> {
                 includeInConsolidatedBalance: val(row, ['include_in_consolidated_balance']) == '1',
                 createdAt:DateTime.tryParse(val(row, ['created_at'])) ?? DateTime.now(),
               );
-              await AssetsService().addAssetWithAttachments(asset,const []);
+              final assetsService = AssetsService();
+              final assetId = await assetsService.addAssetWithAttachments(asset,const []);
+              if (val(row, ['is_sold']) == '1' || val(row, ['is_sold']).toLowerCase() == 'true') {
+                final salePrice = double.tryParse(val(row, ['sale_price']));
+                final saleDate = DateTime.tryParse(val(row, ['sale_date']));
+                if (salePrice == null || saleDate == null) {
+                  throw Exception('Sold asset is missing its sale amount or date.');
+                }
+                final saleIsLoan = val(row, ['sale_payment_type']).toLowerCase() == 'loan';
+                int saleWalletId = 0;
+                int? salePartyId;
+                var saleWalletCurrency = val(row, ['sale_wallet_currency']).toUpperCase();
+                if (saleIsLoan) {
+                  final buyerName = val(row, ['sale party', 'sale_party']);
+                  final buyer = await db.query('parties', columns: ['id', 'currency'], where: 'LOWER(name)=LOWER(?)', whereArgs: [buyerName], limit: 1);
+                  if (buyer.isEmpty) throw Exception('Asset sale buyer party missing.');
+                  salePartyId = (buyer.first['id'] as num).toInt();
+                } else {
+                  final saleWalletName = val(row, ['sale wallet', 'sale_wallet']);
+                  final saleWalletRows = await db.query('wallets', columns: ['id', 'currency'], where: 'LOWER(name)=LOWER(?)', whereArgs: [saleWalletName], limit: 1);
+                  if (saleWalletRows.isEmpty) throw Exception('Asset sale wallet missing.');
+                  saleWalletId = (saleWalletRows.first['id'] as num).toInt();
+                  saleWalletCurrency = saleWalletRows.first['currency'].toString().toUpperCase();
+                }
+                await assetsService.sellAsset(
+                  assetId: assetId,
+                  salePrice: salePrice,
+                  saleDate: saleDate,
+                  saleWalletId: saleWalletId,
+                  paymentType: saleIsLoan ? 'Loan' : 'Wallet',
+                  partyId: salePartyId,
+                  walletAmount: double.tryParse(val(row, ['sale_wallet_amount'])),
+                  walletCurrency: saleWalletCurrency.isEmpty ? null : saleWalletCurrency,
+                  exchangeRate: double.tryParse(val(row, ['sale_exchange_rate'])) ?? 1.0,
+                  isManualRate: val(row, ['sale_is_manual_rate']) == '1',
+                );
+              }
               count++;
             } else {skipped++;}
           } catch(_){skipped++;}

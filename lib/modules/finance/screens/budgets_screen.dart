@@ -566,9 +566,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         mini: true,
         child: const Icon(Icons.add_rounded),
       ),
-            body: _loading
-          ? Center(child: CircularProgressIndicator())
-          : Column(
+            body: Column(
               children: [
                 if (_budgets.isNotEmpty)
                   Padding(

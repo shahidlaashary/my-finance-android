@@ -47,8 +47,12 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
     final previousCategory = _category;
     final previousCurrency = _currency;
     try {
-      final wallets = await WalletService.getWallets(includeArchived: true);
-      final categories = await CategoryService.getCategories('expense');
+      final results = await Future.wait<Object>([
+        WalletService.getWallets(includeArchived: true),
+        CategoryService.getCategories('expense'),
+      ]);
+      final wallets = results[0] as List<Map<String, dynamic>>;
+      final categories = results[1] as List;
       if (!mounted) return;
       final currencies = wallets.map((w) => (w['currency'] ?? 'PKR').toString()).toSet().toList();
       setState(() {

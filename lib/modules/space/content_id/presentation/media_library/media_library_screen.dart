@@ -44,6 +44,8 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
   bool _importing = false;
   String? _loadError;
   int? _storageBytes;
+  Future<int>? _storageBytesFuture;
+  int _storageScanGeneration = 0;
 
   MediaImportService get _importService => MediaImportService(
         storageManager: _storage,
@@ -80,7 +82,26 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
     _searchDebounce = Timer(const Duration(milliseconds: 300), _load);
   }
 
-  Future<void> _load({bool showLoading = false}) async {
+  Future<void> _refreshStorageBytes({bool forceRefresh = false}) async {
+    if (forceRefresh) _storageBytesFuture = null;
+    final future = _storageBytesFuture ??= _storage.calculateTotalBytes();
+    final generation = ++_storageScanGeneration;
+    try {
+      final bytes = await future;
+      if (mounted && generation == _storageScanGeneration) {
+        setState(() => _storageBytes = bytes);
+      }
+    } catch (_) {
+      if (identical(_storageBytesFuture, future)) {
+        _storageBytesFuture = null;
+      }
+    }
+  }
+
+  Future<void> _load({
+    bool showLoading = false,
+    bool refreshStorage = false,
+  }) async {
     if (!mounted) return;
     final generation = ++_loadGeneration;
     if (showLoading) setState(() { _loading = true; _loadError = null; });
@@ -99,7 +120,6 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       // Load every matching media item in stable pages. The former
       // 200-item cap hid older files from Media Library and Content ID entry.
       const pageSize = 500;
-      final storageBytesFuture = _storage.calculateTotalBytes();
       final results = <MediaFile>[];
       var offset = 0;
       while (true) {
@@ -114,13 +134,14 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
         if (page.length < pageSize) break;
         offset += page.length;
       }
-      final bytes = await storageBytesFuture;
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _files = results;
-        _storageBytes = bytes;
         _loading = false;
       });
+      if (refreshStorage || _storageBytesFuture == null) {
+        unawaited(_refreshStorageBytes(forceRefresh: refreshStorage));
+      }
     } catch (error) {
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
@@ -161,7 +182,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
 
       if (!mounted) return;
       _showMessage('${imported.originalName} imported successfully.');
-      await _load();
+      await _load(refreshStorage: true);
     } catch (error) {
       if (mounted) _showMessage('Import failed: $error');
     } finally {
@@ -244,7 +265,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       _showMessage(file.isSharedSource
           ? 'Content ID registration and fingerprints deleted. Original Studio audio retained.'
           : 'Media file and its fingerprints deleted.');
-      await _load();
+      await _load(refreshStorage: true);
     } catch (error) {
       if (mounted) _showMessage('Could not delete media: $error');
     }

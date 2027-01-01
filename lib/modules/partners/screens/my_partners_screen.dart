@@ -260,11 +260,17 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
 
   Future<void> _load() async {
     try {
-      final partners = await _service.getPartners();
+      final values = await Future.wait<dynamic>([
+        _service.getPartners(),
+        _service.getTransactions(widget.partnerId),
+        WalletService.getWallets(),
+        _service.getWalletLinks(widget.partnerId),
+      ]);
+      final partners = values[0] as List<Map<String, dynamic>>;
       final p = partners.firstWhere((v) => v['id'] == widget.partnerId);
-      final tx = await _service.getTransactions(widget.partnerId);
-      final wallets = await WalletService.getWallets();
-      final linked = await _service.getWalletLinks(widget.partnerId);
+      final tx = values[1] as List<Map<String, dynamic>>;
+      final wallets = values[2] as List<Map<String, dynamic>>;
+      final linked = values[3] as List<Map<String, dynamic>>;
       if (!mounted) return;
       setState(() { _partner = p; _transactions = tx; _wallets = wallets; _linked = linked; _loading = false; });
     } catch (e) {

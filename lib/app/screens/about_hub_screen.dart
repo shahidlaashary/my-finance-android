@@ -59,7 +59,7 @@ class AboutHubScreen extends StatelessWidget {
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 10, fontWeight: FontWeight.w600)),
           ],
-        ),,
+        ),
       ),
       ...sections.map((s) => Card(
         margin: const EdgeInsets.only(bottom: 9),

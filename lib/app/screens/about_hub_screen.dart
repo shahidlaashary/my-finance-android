@@ -521,6 +521,9 @@ class _StoragePageState extends State<_StoragePage> {
   bool _hasLoaded = false;
   String? _error;
   Map<String, _StorageUsage> _usage = const {};
+  String _databaseRoot = 'Loading location…';
+  String _documentsRoot = 'Loading location…';
+  String _supportRoot = 'Loading location…';
 
   @override
   void initState() {
@@ -592,6 +595,14 @@ class _StoragePageState extends State<_StoragePage> {
       final automaticBackups = Directory(
         p.join(supportDirectory.path, 'automatic_backups'),
       );
+
+      if (mounted) {
+        setState(() {
+          _databaseRoot = databaseDirectory.path;
+          _documentsRoot = documentsDirectory.path;
+          _supportRoot = supportDirectory.path;
+        });
+      }
 
       final results = await Future.wait<_StorageUsage>([
         _measureDatabase(financeDatabase),
@@ -692,10 +703,6 @@ class _StoragePageState extends State<_StoragePage> {
 
   @override
   Widget build(BuildContext context) {
-    final databasePath = getDatabasesPath();
-    final documentsPath = getApplicationDocumentsDirectory();
-    final supportPath = getApplicationSupportDirectory();
-
     return Scaffold(
       appBar: AppBar(
         title: Text(appText(context, 'Storage Information', 'Storage Information')),
@@ -707,108 +714,94 @@ class _StoragePageState extends State<_StoragePage> {
           ),
         ],
       ),
-      body: FutureBuilder<List<String>>(
-        future: Future.wait([
-          databasePath,
-          documentsPath.then((value) => value.path),
-          supportPath.then((value) => value.path),
-        ]),
-        builder: (context, snapshot) {
-          final paths = snapshot.data ?? const <String>[];
-          final databaseRoot = paths.isNotEmpty ? paths[0] : 'Loading location…';
-          final documentsRoot = paths.length > 1 ? paths[1] : 'Loading location…';
-          final supportRoot = paths.length > 2 ? paths[2] : 'Loading location…';
-
-          return ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppPagePadding.defaultHorizontal, 16,
-              AppPagePadding.defaultHorizontal, 20,
-            ),
-            children: [
-              const _BodyText(
-                'View the space used by My Finance databases, Workspace files, attachments, Content ID media and automatic local backups. Values are measured from the app’s current storage folders.',
-              ),
-              const SizedBox(height: 5),
-              Card(
-                margin: const EdgeInsets.only(bottom: 14),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _SectionTitle('Storage Summary'),
-                      _InfoLine('Total measured data', _hasLoaded ? _size(_totalBytes) : 'Calculating…'),
-                      _InfoLine('Total files', _hasLoaded ? '$_totalFiles' : '—'),
-                      if (_refreshing)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 7),
-                          child: Text(
-                            'Updating storage information…',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                          ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppPagePadding.defaultHorizontal, 16,
+          AppPagePadding.defaultHorizontal, 20,
+        ),
+        children: [
+          const _BodyText(
+            'View the space used by My Finance databases, Workspace files, attachments, Content ID media and automatic local backups. Values are measured from the app’s current storage folders.',
+          ),
+          const SizedBox(height: 5),
+          Card(
+            margin: const EdgeInsets.only(bottom: 14),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _SectionTitle('Storage Summary'),
+                  _InfoLine('Total measured data', _hasLoaded ? _size(_totalBytes) : 'Calculating…'),
+                  _InfoLine('Total files', _hasLoaded ? '$_totalFiles' : '—'),
+                  if (_refreshing)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Text(
+                        'Updating storage information…',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
-                    ],
-                  ),
-                ),
+                      ),
+                    ),
+                ],
               ),
-              if (_error != null) ...[
-                _SectionTitle('Storage read issue'),
-                _BodyText('Some storage information could not be read: $_error'),
-              ],
-              _SectionTitle('Finance Database'),
-              _storageCard(
-                context,
-                title: 'Finance',
-                description: 'Main financial records, wallets, transactions, budgets, loans and related data.',
-                keyName: 'finance',
-                path: p.join(databaseRoot, 'finance.db'),
-              ),
-              _storageCard(
-                context,
-                title: 'AI Music Database',
-                description: 'AI Music settings, saved projects and related music data.',
-                keyName: 'ai_music',
-                path: p.join(databaseRoot, 'ai_music.db'),
-              ),
-              _SectionTitle('Workspace & Files'),
-              _storageCard(
-                context,
-                title: 'Workspace Data',
-                description: 'Workspace database and files stored in the Workspace directory.',
-                keyName: 'workspace',
-                path: p.join(documentsRoot, 'workspace'),
-              ),
-              _storageCard(
-                context,
-                title: 'Finance Attachments',
-                description: 'Photos and documents attached to supported Finance records.',
-                keyName: 'attachments',
-                path: p.join(documentsRoot, 'my_finance_attachments'),
-              ),
-              _storageCard(
-                context,
-                title: 'Content ID Managed Media',
-                description: 'Managed audio, video, images, thumbnails, fingerprints and evidence files.',
-                keyName: 'content_id',
-                path: p.join(supportRoot, 'studio'),
-              ),
-              _SectionTitle('Backups'),
-              _storageCard(
-                context,
-                title: 'Automatic Local Backups',
-                description: 'On-device automatic backup ZIP files. The app retains the seven newest automatic backups.',
-                keyName: 'backups',
-                path: p.join(supportRoot, 'automatic_backups'),
-              ),
-              const SizedBox(height: 5),
-              const _BodyText(
-                'The total includes the storage folders listed above. It does not include the installed app size, operating-system data, temporary files, cache or backups exported to another location. Manual backups saved outside the app are not included.',
-              ),
-            ],
-          );
-        },
+            ),
+          ),
+          if (_error != null) ...[
+            const _SectionTitle('Storage read issue'),
+            _BodyText('Some storage information could not be read: $_error'),
+          ],
+          const _SectionTitle('Finance Database'),
+          _storageCard(
+            context,
+            title: 'Finance',
+            description: 'Main financial records, wallets, transactions, budgets, loans and related data.',
+            keyName: 'finance',
+            path: p.join(_databaseRoot, 'finance.db'),
+          ),
+          _storageCard(
+            context,
+            title: 'AI Music Database',
+            description: 'AI Music settings, saved projects and related music data.',
+            keyName: 'ai_music',
+            path: p.join(_databaseRoot, 'ai_music.db'),
+          ),
+          const _SectionTitle('Workspace & Files'),
+          _storageCard(
+            context,
+            title: 'Workspace Data',
+            description: 'Workspace database and files stored in the Workspace directory.',
+            keyName: 'workspace',
+            path: p.join(_documentsRoot, 'workspace'),
+          ),
+          _storageCard(
+            context,
+            title: 'Finance Attachments',
+            description: 'Photos and documents attached to supported Finance records.',
+            keyName: 'attachments',
+            path: p.join(_documentsRoot, 'my_finance_attachments'),
+          ),
+          _storageCard(
+            context,
+            title: 'Content ID Managed Media',
+            description: 'Managed audio, video, images, thumbnails, fingerprints and evidence files.',
+            keyName: 'content_id',
+            path: p.join(_supportRoot, 'studio'),
+          ),
+          const _SectionTitle('Backups'),
+          _storageCard(
+            context,
+            title: 'Automatic Local Backups',
+            description: 'On-device automatic backup ZIP files. The app retains the seven newest automatic backups.',
+            keyName: 'backups',
+            path: p.join(_supportRoot, 'automatic_backups'),
+          ),
+          const SizedBox(height: 5),
+          const _BodyText(
+            'The total includes the storage folders listed above. It does not include the installed app size, operating-system data, temporary files, cache or backups exported to another location. Manual backups saved outside the app are not included.',
+          ),
+        ],
       ),
     );
   }

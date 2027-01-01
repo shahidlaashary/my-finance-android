@@ -134,7 +134,7 @@ class _AppDetailsPage extends StatelessWidget{
   const _AppDetailsPage();
   @override Widget build(BuildContext context)=>const _InfoPage(title:'App Details',icon:Icons.account_balance_wallet_rounded,children:[
     _SectionTitle('My Finance'),_BodyText('My Finance is a personal finance management app designed to help organize wallets, income, expenses, budgets, savings goals, loans, assets, recurring transactions, documents and other financial records.'),
-    _SectionTitle('Application Information'),_InfoLine('App name','My Finance'),_InfoLine('Version','1.0.1'),_InfoLine('Developer','Shahid Laashary'),_InfoLine('Platform','Flutter • Android'),_InfoLine('Data storage','Local SQLite database'),
+    _SectionTitle('Application Information'),_InfoLine('App name','My Finance'),_InfoLine('Version','1.0.0'),_InfoLine('Developer','Shahid Laashary'),_InfoLine('Platform','Flutter • Android'),_InfoLine('Data storage','Local SQLite database'),
     _SectionTitle('Our Approach'),_BodyText('The app is designed to keep your finance records organized on your device. You remain responsible for reviewing your entries and keeping backup copies of important information.'),
   ]);
 }
@@ -146,7 +146,7 @@ class _WhatsNewPage extends StatelessWidget{
     title:"What's New",
     icon:Icons.new_releases_outlined,
     children:[
-      _SectionTitle('Current app version • 1.0.1'),
+      _SectionTitle('Current app version • 1.0.0'),
       _BodyText('This update brings together the latest Finance and Workspace improvements, with clearer account controls, expanded work tools and a more detailed in-app guide.'),
 
       _SectionTitle('Finance improvements'),

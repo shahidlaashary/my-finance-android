@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/modules/finance/navigation/finance_navigation.dart';
@@ -12,6 +9,7 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
+import 'package:my_finance/modules/finance/services/exchange_rate_engine.dart';
 import 'package:my_finance/features/dashboard/services/dashboard_data_service.dart';
 import 'package:my_finance/modules/finance/models/budgets_model.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
@@ -380,68 +378,12 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
         .toList()
       ..sort((a, b) => a.key.compareTo(b.key));
 
-    // Exchange Rates screen khulne par missing rates refresh hoti hain.
-    // Dashboard summary us screen par jaye baghair bhi khul sakti hai, is liye
-    // saved table read karne se pehle zaroori rates fetch karein.
-    final requiredCurrencies = <String>{
-      ...entries.map((entry) => entry.key.trim().toUpperCase()),
-      baseCurrency.trim().toUpperCase(),
-    }..remove(baseCurrency.trim().toUpperCase());
+    // Use the same central provider and saved-rate store as Exchange Rates.
+    await ExchangeRateEngine.refreshMissingExchangeRatesOnline(
+      currencies: requiredCurrencies.toList(),
+    );
 
-    final savedRates = await CurrencyService.getExchangeRates();
-    final availableCurrencies = savedRates
-        .map((row) => row['currency']?.toString().trim().toUpperCase() ?? '')
-        .where((code) => code.isNotEmpty)
-        .toSet();
-    final missingBeforeRefresh =
-        requiredCurrencies.difference(availableCurrencies);
-
-    if (missingBeforeRefresh.isNotEmpty) {
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 15);
-      try {
-        final request = await client
-            .getUrl(Uri.parse('https://open.er-api.com/v6/latest/PKR'))
-            .timeout(const Duration(seconds: 20));
-        request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-        final response =
-            await request.close().timeout(const Duration(seconds: 20));
-        if (response.statusCode == HttpStatus.ok) {
-          final body = await response
-              .transform(utf8.decoder)
-              .join()
-              .timeout(const Duration(seconds: 20));
-          final payload = jsonDecode(body) as Map<String, dynamic>;
-          final providerRates = payload['rates'] as Map<String, dynamic>?;
-          if (payload['result'] == 'success' && providerRates != null) {
-            final baseProviderRate = baseCurrency == 'PKR'
-                ? 1.0
-                : providerRates[baseCurrency];
-            if (baseProviderRate is num && baseProviderRate > 0) {
-              for (final currency in missingBeforeRefresh) {
-                final rawRate = providerRates[currency];
-                if (rawRate is! num || rawRate <= 0) continue;
-                // Provider PKR reference deta hai; app ki Base Currency mein save karein.
-                final basePerUnit =
-                    baseProviderRate.toDouble() / rawRate.toDouble();
-                if (!basePerUnit.isFinite || basePerUnit <= 0) continue;
-                await CurrencyService.saveExchangeRate(
-                  currency,
-                  basePerUnit,
-                  source: 'automatic',
-                );
-              }
-            }
-          }
-        }
-      } catch (_) {
-        // Summary ko offline bhi usable rakhein; missing rates neeche show hoti hain.
-      } finally {
-        client.close(force: true);
-      }
-    }
-
-    final savedRateRows = await CurrencyService.getExchangeRates();
+    final savedRateRows = await ExchangeRateEngine.getExchangeRates();
     final ratesByCurrency = <String, double>{};
     for (final row in savedRateRows) {
       final code = row['currency']?.toString().trim().toUpperCase() ?? '';

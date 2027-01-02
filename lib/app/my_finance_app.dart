@@ -25,77 +25,72 @@ class MyFinanceApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Locale>(
       valueListenable: LanguageSettingsService.instance.locale,
-      builder: (context, locale, _) => ValueListenableBuilder<AppThemePreset>(
-        valueListenable: AppearanceSettingsService.instance.themePreset,
-        builder: (context, preset, _) => ValueListenableBuilder<Color>(
-          valueListenable: AppearanceSettingsService.instance.accentColor,
-          builder: (context, accentColor, _) {
-          return FutureBuilder<String?>(
-            future: FontLibraryService.loadAppLanguageFont(locale.languageCode),
-            builder: (context, fontSnapshot) {
-              final managedLanguageFont = fontSnapshot.data;
-              return MaterialApp(
-            title: 'My Finance',
-            locale: locale,
-            supportedLocales: const [
-              Locale('en'),
-              Locale('ur'),
-              Locale('ar'),
-              Locale('hi'),
-              Locale('skr'),
-            ],
-            localizationsDelegates: [
-              ...GlobalMaterialLocalizations.delegates,
-              // Saraiki is app-supported but is not included in Flutter's
-              // built-in Material, Widgets, or Cupertino locale tables.
-              // Preserve skr for app translations and use Urdu framework RTL
-              // strings for standard controls, dialogs, and pickers.
-              _SaraikiFrameworkFallbackDelegate<MaterialLocalizations>(
-                loader: (locale) =>
-                    GlobalMaterialLocalizations.delegate.load(locale),
-              ),
-              _SaraikiFrameworkFallbackDelegate<WidgetsLocalizations>(
-                loader: (locale) =>
-                    GlobalWidgetsLocalizations.delegate.load(locale),
-              ),
-              _SaraikiFrameworkFallbackDelegate<CupertinoLocalizations>(
-                loader: (locale) =>
-                    GlobalCupertinoLocalizations.delegate.load(locale),
-              ),
-              quill.FlutterQuillLocalizations.delegate,
-            ],
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.forPreset(
-              AppThemePreset.deepTeal,
-              accentColor: accentColor,
-              fontFamily: managedLanguageFont,
-            ),
-            darkTheme: AppTheme.forPreset(
-              AppThemePreset.darkMode,
-              accentColor: accentColor,
-              fontFamily: managedLanguageFont,
-            ),
-            themeMode: preset == AppThemePreset.darkMode
-                ? ThemeMode.dark
-                : ThemeMode.light,
-            routes: routes,
-            builder: (context, child) => Directionality(
-              textDirection: const {'ur', 'ar', 'skr'}
-                      .contains(locale.languageCode)
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
-              child: AppLockGate(
-                child: BottomSheetKeyboardScope(
-                  child: child ?? const SizedBox.shrink(),
+      builder: (context, locale, _) => FutureBuilder<String?>(
+        future: FontLibraryService.loadAppLanguageFont(locale.languageCode),
+        builder: (context, fontSnapshot) {
+          final managedLanguageFont = fontSnapshot.data;
+          return ValueListenableBuilder<AppThemePreset>(
+            valueListenable: AppearanceSettingsService.instance.themePreset,
+            builder: (context, preset, _) =>
+                ValueListenableBuilder<Color>(
+              valueListenable: AppearanceSettingsService.instance.accentColor,
+              builder: (context, accentColor, _) => MaterialApp(
+                title: 'My Finance',
+                locale: locale,
+                supportedLocales: const [
+                  Locale('en'),
+                  Locale('ur'),
+                  Locale('ar'),
+                  Locale('hi'),
+                  Locale('skr'),
+                ],
+                localizationsDelegates: [
+                  ...GlobalMaterialLocalizations.delegates,
+                  _SaraikiFrameworkFallbackDelegate<MaterialLocalizations>(
+                    loader: (locale) =>
+                        GlobalMaterialLocalizations.delegate.load(locale),
+                  ),
+                  _SaraikiFrameworkFallbackDelegate<WidgetsLocalizations>(
+                    loader: (locale) =>
+                        GlobalWidgetsLocalizations.delegate.load(locale),
+                  ),
+                  _SaraikiFrameworkFallbackDelegate<CupertinoLocalizations>(
+                    loader: (locale) =>
+                        GlobalCupertinoLocalizations.delegate.load(locale),
+                  ),
+                  quill.FlutterQuillLocalizations.delegate,
+                ],
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.forPreset(
+                  AppThemePreset.deepTeal,
+                  accentColor: accentColor,
+                  fontFamily: managedLanguageFont,
                 ),
+                darkTheme: AppTheme.forPreset(
+                  AppThemePreset.darkMode,
+                  accentColor: accentColor,
+                  fontFamily: managedLanguageFont,
+                ),
+                themeMode: preset == AppThemePreset.darkMode
+                    ? ThemeMode.dark
+                    : ThemeMode.light,
+                routes: routes,
+                builder: (context, child) => Directionality(
+                  textDirection: const {'ur', 'ar', 'skr'}
+                          .contains(locale.languageCode)
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: AppLockGate(
+                    child: BottomSheetKeyboardScope(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+                home: home,
               ),
             ),
-            home: home,
           );
-            },
-          );
-          },
-        ),
+        },
       ),
     );
   }

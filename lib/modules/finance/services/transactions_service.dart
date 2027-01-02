@@ -103,16 +103,49 @@ class TransactionsService {
       where: 'setting_key = ?', whereArgs: ['main_currency'], limit: 1);
     final baseCurrency = (settings.isEmpty ? 'PKR' : settings.first['setting_value']?.toString() ?? 'PKR').toUpperCase();
     final automaticBaseRate = await _snapshotPairRate(txn, fromCurrency, baseCurrency, automatic: true);
-    final baseRate = automaticBaseRate ??
+    final savedManualBaseRate =
         await _snapshotPairRate(txn, fromCurrency, baseCurrency, automatic: false);
+    double? baseRate = automaticBaseRate ?? savedManualBaseRate;
+    var baseRateSource = fromCurrency == baseCurrency
+        ? 'Same Currency'
+        : (automaticBaseRate != null ? 'Automatic' : (savedManualBaseRate != null ? 'Manual' : 'Unavailable'));
+
+    // Foreign Income ka user-entered rate bhi snapshot ke liye use ho sakta hai:
+    // agar foreign currency Base Currency ho, ya us se Base Currency ka saved
+    // rate milta ho, to foreign-to-wallet rate se wallet-to-base rate derive karein.
+    if (baseRate == null && snapshot['type']?.toString().toLowerCase() == 'income') {
+      final foreignCurrency =
+          snapshot['foreign_currency']?.toString().trim().toUpperCase() ?? '';
+      final foreignRate =
+          (snapshot['foreign_exchange_rate'] as num?)?.toDouble();
+      if (foreignCurrency.isNotEmpty &&
+          foreignCurrency != fromCurrency &&
+          foreignRate != null &&
+          foreignRate.isFinite &&
+          foreignRate > 0) {
+        final foreignToBaseAutomatic = await _snapshotPairRate(
+          txn, foreignCurrency, baseCurrency, automatic: true,
+        );
+        final foreignToBaseManual = foreignToBaseAutomatic == null
+            ? await _snapshotPairRate(txn, foreignCurrency, baseCurrency, automatic: false)
+            : null;
+        final foreignToBase = foreignToBaseAutomatic ?? foreignToBaseManual;
+        if (foreignToBase != null) {
+          final derived = foreignToBase / foreignRate;
+          if (derived.isFinite && derived > 0) {
+            baseRate = derived;
+            baseRateSource = 'Manual';
+          }
+        }
+      }
+    }
+
     snapshot['base_currency_at_time'] = baseCurrency;
     snapshot['base_exchange_rate'] = baseRate;
     snapshot['base_converted_amount'] = baseRate == null
         ? null
         : ((snapshot['amount'] as num).toDouble() * baseRate);
-    snapshot['base_rate_source'] = fromCurrency == baseCurrency
-        ? 'Same Currency'
-        : (baseRate == null ? 'Unavailable' : (automaticBaseRate != null ? 'Automatic' : 'Manual'));
+    snapshot['base_rate_source'] = baseRateSource;
     if (toCurrency.isEmpty) {
       snapshot['rate_source'] = snapshot['base_rate_source'];
     }

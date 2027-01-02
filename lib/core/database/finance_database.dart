@@ -4,6 +4,7 @@ import 'package:my_finance/core/database/database_manager.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
+import 'package:my_finance/modules/finance/services/exchange_rate_engine.dart';
 
 /// My Finance app ka central SQLite schema aur compatibility facade.
 ///
@@ -755,7 +756,7 @@ CREATE INDEX IF NOT EXISTS idx_stock_movements_item ON stock_movements(item_id, 
   // Currency operations CurrencyService own karta hai. Ye forwarding methods
   // purane callers ke liye compatibility facade ke taur par mojood hain.
   Future<double?> getExchangeRate(String currency) =>
-      CurrencyService.getExchangeRate(currency);
+      ExchangeRateEngine.getExchangeRate(currency);
 
   Future<String> getBaseCurrency() => CurrencyService.getBaseCurrency();
 
@@ -768,19 +769,19 @@ CREATE INDEX IF NOT EXISTS idx_stock_movements_item ON stock_movements(item_id, 
   Future<bool> refreshMissingExchangeRatesOnline({
     required List<String> currencies,
   }) =>
-      CurrencyService.refreshMissingExchangeRatesOnline(
+      ExchangeRateEngine.refreshMissingExchangeRatesOnline(
         currencies: currencies,
       );
 
   Future<List<Map<String, dynamic>>> getExchangeRates() =>
-      CurrencyService.getExchangeRates();
+      ExchangeRateEngine.getExchangeRates();
 
   Future<void> saveExchangeRate(
     String currency,
     double rate, {
     String source = 'manual',
   }) =>
-      CurrencyService.saveExchangeRate(currency, rate, source: source);
+      ExchangeRateEngine.saveExchangeRate(currency, rate, source: source);
 
   // ----------------------------------------------------------
   // Wallet update karna

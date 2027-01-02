@@ -595,22 +595,31 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               font.name,
               _categoriesForBuiltIn(font).join(' • ') + ' • Included with app',
             )),
-            IconButton(
-              constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
-              padding: EdgeInsets.zero,
-              tooltip: appText(context, "Preview & Details", "پیش منظر اور تفصیلات"),
-              onPressed: () => _showBuiltInFontDetails(font),
-              icon: const Icon(Icons.visibility_outlined),
-            ),
-            PopupMenuButton<String>(
-              padding: EdgeInsets.zero,
-              iconSize: 22,
+            Transform.translate(
+              offset: const Offset(8, 0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
+                    padding: EdgeInsets.zero,
+                    tooltip: appText(context, "Preview & Details", "پیش منظر اور تفصیلات"),
+                    onPressed: () => _showBuiltInFontDetails(font),
+                    icon: const Icon(Icons.visibility_outlined),
+                  ),
+                  PopupMenuButton<String>(
+                    constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
+                    padding: EdgeInsets.zero,
+                    iconSize: 22,
               onSelected: (value) {
                 if (value == 'categories') _editBuiltInCategories(font);
               },
-              itemBuilder: (context) => [
-                PopupMenuItem(value: 'categories', child: Text(appText(context, "Assign Categories", "زمرے مقرر کریں"))),
-              ],
+                    itemBuilder: (context) => [
+                      PopupMenuItem(value: 'categories', child: Text(appText(context, "Assign Categories", "زمرے مقرر کریں"))),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -682,16 +691,22 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 padding: EdgeInsets.only(right: 4),
                 child: Icon(Icons.star_rounded, color: Colors.amber, size: 20),
               ),
-            IconButton(
-              constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
-              padding: EdgeInsets.zero,
-              tooltip: appText(context, "Preview & Details", "پیش منظر اور تفصیلات"),
-              onPressed: () => _showFontDetails(font),
-              icon: const Icon(Icons.visibility_outlined),
-            ),
-            PopupMenuButton<String>(
-              padding: EdgeInsets.zero,
-              iconSize: 22,
+            Transform.translate(
+              offset: const Offset(8, 0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
+                    padding: EdgeInsets.zero,
+                    tooltip: appText(context, "Preview & Details", "پیش منظر اور تفصیلات"),
+                    onPressed: () => _showFontDetails(font),
+                    icon: const Icon(Icons.visibility_outlined),
+                  ),
+                  PopupMenuButton<String>(
+                    constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
+                    padding: EdgeInsets.zero,
+                    iconSize: 22,
               onSelected: (value) {
                 if (value == 'details') _showFontDetails(font);
                 if (value == 'categories') _editCategories(font);
@@ -700,14 +715,17 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 if (value == 'default') _setDefaultFont(font);
                 if (value == 'delete') _deleteFont(font);
               },
-              itemBuilder: (context) => [
-                PopupMenuItem(value: 'rename', child: Text(appText(context, "Rename Font", "فونٹ کا نام تبدیل کریں"))),
-                PopupMenuItem(value: 'replace', child: Text(appText(context, "Replace Font File", "فونٹ فائل تبدیل کریں"))),
-                PopupMenuItem(value: 'default', child: Text(appText(context, "Set as Default", "ڈیفالٹ مقرر کریں"))),
-                PopupMenuItem(value: 'details', child: Text(appText(context, "View", "دیکھیں"))),
-                PopupMenuItem(value: 'categories', child: Text(appText(context, "Assign Categories", "زمرے مقرر کریں"))),
-                PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete Font", "فونٹ حذف کریں"))),
-              ],
+                    itemBuilder: (context) => [
+                      PopupMenuItem(value: 'rename', child: Text(appText(context, "Rename Font", "فونٹ کا نام تبدیل کریں"))),
+                      PopupMenuItem(value: 'replace', child: Text(appText(context, "Replace Font File", "فونٹ فائل تبدیل کریں"))),
+                      PopupMenuItem(value: 'default', child: Text(appText(context, "Set as Default", "ڈیفالٹ مقرر کریں"))),
+                      PopupMenuItem(value: 'details', child: Text(appText(context, "View", "دیکھیں"))),
+                      PopupMenuItem(value: 'categories', child: Text(appText(context, "Assign Categories", "زمرے مقرر کریں"))),
+                      PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete Font", "فونٹ حذف کریں"))),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),

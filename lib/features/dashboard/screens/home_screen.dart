@@ -378,11 +378,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin<
         .toList()
       ..sort((a, b) => a.key.compareTo(b.key));
 
-    // Use the same central provider and saved-rate store as Exchange Rates.
-    await ExchangeRateEngine.refreshMissingExchangeRatesOnline(
-      currencies: requiredCurrencies.toList(),
-    );
-
+    // Dashboard sirf Exchange Rates mein already saved rates consume karta hai.
     final savedRateRows = await ExchangeRateEngine.getExchangeRates();
     final ratesByCurrency = <String, double>{};
     for (final row in savedRateRows) {

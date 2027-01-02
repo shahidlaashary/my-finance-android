@@ -61,7 +61,8 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
   bool loading = false;
   bool transferFeeEnabled = false;
   bool foreignIncomeEnabled = false;
-  bool loadingForeignRate = false;
+  bool _foreignRateManuallyEdited = false;
+  int _foreignRateRequest = 0;
   String? selectedForeignCurrency;
   String foreignRateSource = 'Automatic';
 
@@ -592,6 +593,8 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
                       onChanged: (value) async {
                         setState(() {
                           foreignIncomeEnabled = value;
+                          _foreignRateRequest++;
+                          _foreignRateManuallyEdited = false;
                           // The same Amount field is used in both modes.
                           // Clear any normal/manual amount when switching modes.
                           amountController.clear();
@@ -651,9 +654,11 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
   Future<void> _refreshForeignConversion() async {
     if (!foreignIncomeEnabled || selectedWallet == null ||
         selectedForeignCurrency == null) return;
+    final requestId = ++_foreignRateRequest;
     final from = selectedForeignCurrency!.toUpperCase();
     final to = _walletCurrency;
     if (from == to) {
+      if (!mounted) return;
       setState(() {
         exchangeRateController.text = '1';
         foreignRateSource = 'Same Currency';
@@ -661,34 +666,56 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
       _recalculateWalletAmount();
       return;
     }
+
+    // Purana pair rate clear karein; refresh background mein hota hai aur
+    // form par koi loading indicator ya blocking wait nahi dikhaya jata.
     setState(() {
-      loadingForeignRate = true;
+      _foreignRateManuallyEdited = false;
       exchangeRateController.clear();
       amountController.clear();
     });
+
     try {
-      await CurrencyService.refreshMissingExchangeRatesOnline(currencies: [from, to]);
-      final online = await CurrencyService.isOnline();
-      var rate = await CurrencyService.getEffectivePairRate(from, to, online: online);
-      var source = online ? 'Automatic' : 'Manual';
+      final online = await CurrencyService.isOnline(forceRefresh: true);
+      if (online) {
+        // Existing saved automatic rates ko bhi fresh online rates se update karein.
+        await CurrencyService.refreshMissingExchangeRatesOnline(
+          currencies: [from, to],
+          forceRefresh: true,
+        );
+      }
+
+      // Offline ya online refresh fail hone par pehle saved automatic pair use karein.
+      final fromBaseRate = await CurrencyService.getExchangeRate(from);
+      final toBaseRate = await CurrencyService.getExchangeRate(to);
+      double? rate;
+      var source = 'Automatic';
+      if (fromBaseRate != null && toBaseRate != null && toBaseRate > 0) {
+        final savedRate = fromBaseRate / toBaseRate;
+        if (savedRate.isFinite && savedRate > 0) rate = savedRate;
+      }
+
+      // Automatic saved pair na mile to user ke saved manual pairs ka fallback.
       if (rate == null) {
         rate = await CurrencyService.getManualPairRate(from, to);
         source = 'Manual';
       }
-      if (!mounted) return;
+
+      if (!mounted || requestId != _foreignRateRequest) return;
       setState(() {
-        if (rate != null && rate.isFinite && rate > 0) {
+        // Agar user refresh ke dauran khud rate type kar chuka ho to usay overwrite na karein.
+        if (!_foreignRateManuallyEdited && rate != null &&
+            rate.isFinite && rate > 0) {
           exchangeRateController.text = rate.toString();
           foreignRateSource = source;
-        } else {
+        } else if (!_foreignRateManuallyEdited) {
           exchangeRateController.clear();
           foreignRateSource = 'Manual';
         }
-        loadingForeignRate = false;
       });
       _recalculateWalletAmount();
     } catch (_) {
-      if (mounted) setState(() => loadingForeignRate = false);
+      // Rate unavailable ho to existing editable field user ke manual input ke liye khali rahe.
     }
   }
 
@@ -701,7 +728,10 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
       items: foreignCurrencyOptions.map((code) =>
         DropdownMenuItem(value: code, child: Text(code))).toList(),
       onChanged: (value) {
-        setState(() => selectedForeignCurrency = value);
+        setState(() {
+          selectedForeignCurrency = value;
+          _foreignRateManuallyEdited = false;
+        });
         _refreshForeignConversion();
       },
       validator: (value) => foreignIncomeEnabled && value == null
@@ -737,6 +767,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
         if (foreign != null && foreign > 0 && wallet != null && wallet > 0) {
           final rate = wallet / foreign;
           exchangeRateController.text = rate.toString();
+          _foreignRateManuallyEdited = true;
           foreignRateSource = 'Manual';
         }
       },
@@ -758,6 +789,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
         icon: Icons.swap_horiz_rounded,
       ),
       onChanged: (_) {
+        _foreignRateManuallyEdited = true;
         foreignRateSource = 'Manual';
         _recalculateWalletAmount();
       },

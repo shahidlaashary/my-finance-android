@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:flutter/material.dart';
@@ -255,7 +252,6 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
       _message = null;
     });
 
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
     try {
       // Always reload locally saved automatic/manual rates and connectivity first.
       await _loadData();
@@ -270,43 +266,13 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
       }
 
       final baseCurrency = _baseCurrency;
-      final request = await client
-          .getUrl(Uri.parse('https://open.er-api.com/v6/latest/PKR'))
-          .timeout(const Duration(seconds: 20));
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      final response = await request.close().timeout(const Duration(seconds: 20));
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException('Rate provider returned HTTP ${response.statusCode}.');
+      final refreshed = await CurrencyService.refreshMissingExchangeRatesOnline(
+        currencies: _currencies,
+        forceRefresh: true,
+      );
+      if (!refreshed) {
+        throw Exception('Kuch currencies ke fresh rates receive nahi huay.');
       }
-      final body = await response.transform(utf8.decoder).join()
-          .timeout(const Duration(seconds: 20));
-      final payload = jsonDecode(body) as Map<String, dynamic>;
-      if (payload['result'] != 'success') {
-        throw const FormatException('Rate provider response invalid hai.');
-      }
-      final rates = payload['rates'] as Map<String, dynamic>?;
-      if (rates == null) throw const FormatException('Currency rates missing hain.');
-
-      final baseProviderRate = baseCurrency == 'PKR' ? 1.0 : rates[baseCurrency];
-      if (baseProviderRate is! num || baseProviderRate <= 0) {
-        throw const FormatException('Selected Base Currency ka rate missing hai.');
-      }
-      var saved = 0;
-      for (final currency in _currencies) {
-        final rawRate = rates[currency];
-        if (rawRate is! num || rawRate <= 0) continue;
-        // Provider PKR reference deta hai; app ke selected Base Currency mein convert karein.
-        final basePerUnit = baseProviderRate.toDouble() / rawRate.toDouble();
-        if (!basePerUnit.isFinite || basePerUnit <= 0) continue;
-        await CurrencyService.saveExchangeRate(
-          currency,
-          basePerUnit,
-          source: 'automatic',
-        );
-        saved++;
-      }
-      if (saved == 0) throw const FormatException('Koi supported rate receive nahi hua.');
-
       await _loadData();
       if (!mounted) return;
       setState(() {
@@ -322,7 +288,6 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
         _messageIsError = true;
       });
     } finally {
-      client.close(force: true);
       if (mounted) setState(() => _updating = false);
     }
   }

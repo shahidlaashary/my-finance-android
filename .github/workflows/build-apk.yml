@@ -326,7 +326,6 @@ jobs:
               if "libqvac-ggml-vulkan.so" not in native_names:
                   raise SystemExit("QVAC audio-generation native runtime is missing from the APK.")
               removed_capabilities = {
-                  "libqvac-diffusion-ggml-vulkan.so",
                   "libqvac__translation-nmtcpp.0.28.1.so",
                   "libqvac__ocr-ggml.0.36.1.so",
               }

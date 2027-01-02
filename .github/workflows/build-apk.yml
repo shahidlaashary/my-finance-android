@@ -338,6 +338,7 @@ jobs:
               expected_plugins = {
                   "@qvac/sdk/audiogen-ggml/plugin",
                   "@qvac/sdk/llamacpp-completion/plugin",
+                  "@qvac/sdk/sdcpp-generation/plugin",
               }
               if set(qvac_profile.get("plugins", [])) != expected_plugins:
                   raise SystemExit("APK contains an unexpected QVAC runtime profile.")

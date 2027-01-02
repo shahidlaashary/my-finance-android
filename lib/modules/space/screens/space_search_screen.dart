@@ -10,6 +10,7 @@ import 'package:my_finance/modules/space/documents/services/documents_service.da
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/work/screens/e_stamp_scanner_screen.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 class SpaceSearchScreen extends StatefulWidget {
   const SpaceSearchScreen({
@@ -41,10 +42,11 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
   String? _error;
   int _request = 0;
   static const _types = <String, String>{
-    'All': 'All',
+    'All': 'All Docs',
     'document': 'Docs',
-    'agreements': 'Agreements',
+    'agreements': 'Agreement',
     'catalog': 'Catalog',
+    'rights': 'Rights',
   };
   static const _categories = [
     'All', 'Personal', 'Vehicle', 'Education', 'Property',
@@ -114,6 +116,26 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
             ?.searchCatalogRecords(q) ?? <Map<String, Object?>>[];
         for (final record in catalogRecords) {
           results.add(_SpaceSearchResult.catalog(record));
+        }
+      }
+      if (_type == 'All' || _type == 'rights') {
+        final rights = RightsManagementService();
+        final groups = <(String, List<Map<String, Object?>>)>[
+          ('Rights Holder', await rights.holders()),
+          ('Ownership', await rights.ownerships()),
+          ('License', await rights.licenses()),
+          ('Claim', await rights.claims()),
+        ];
+        for (final group in groups) {
+          for (final record in group.$2) {
+            final searchable = record.values.where((value) => value != null).join(' ');
+            if (_containsAllTerms(searchable, q)) {
+              results.add(_SpaceSearchResult.record(
+                Map<String, Object?>.from(record)..['rights_kind'] = group.$1,
+                'rights',
+              ));
+            }
+          }
         }
       }
       results.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
@@ -356,19 +378,23 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
     }
     if (result.page != null) {
       final record = result.record!;
-      final detail = [
-        record['reason'], record['status'],
-        record['party_one'],
-        record['party_two'],
-      ].whereType<Object>().where((v) => v.toString().trim().isNotEmpty).join(' • ');
+      final isRights = result.page == 'rights';
+      final recordTitle = isRights
+          ? (record['title'] ?? record['name'] ?? record['asset_id'] ?? record['claimant_name'] ?? record['licensor'] ?? record['id'] ?? '').toString()
+          : (record['title']?.toString() ?? '');
+      final detail = isRights
+          ? [record['rights_kind'], record['status'], record['holder_name'], record['claimant_name'], record['licensee']]
+              .whereType<Object>().where((v) => v.toString().trim().isNotEmpty).join(' • ')
+          : [record['reason'], record['status'], record['party_one'], record['party_two']]
+              .whereType<Object>().where((v) => v.toString().trim().isNotEmpty).join(' • ');
       return ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.handshake_outlined)),
-        title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('${appText(context, 'Agreement', 'معاہدہ')}${detail.isEmpty ? '' : ' • $detail'}',
+        leading: CircleAvatar(child: Icon(isRights ? Icons.verified_user_outlined : Icons.handshake_outlined)),
+        title: Text(recordTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text('${isRights ? record['rights_kind'] ?? 'Rights' : appText(context, 'Agreement', 'معاہدہ')}${detail.isEmpty ? '' : ' • $detail'}',
             maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
           BottomSheet.show<void>(
-      title: record['title']?.toString() ?? '',
+      title: recordTitle,
             context: context,
             useRootNavigator: true,
             isScrollControlled: true,
@@ -384,10 +410,14 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                     for (final field in <String, String>{
-                      'Reason': 'reason', 'Status': 'status',
-                      'First Party': 'party_one', 'Second Party': 'party_two',
-                      'Start Date': 'start_date', 'End Date': 'end_date',
-                      'Description': 'description', 'Notes': 'notes',
+                      if (isRights)
+                        for (final entry in record.entries) entry.key: entry.key,
+                      if (!isRights) ...{
+                        'Reason': 'reason', 'Status': 'status',
+                        'First Party': 'party_one', 'Second Party': 'party_two',
+                        'Start Date': 'start_date', 'End Date': 'end_date',
+                        'Description': 'description', 'Notes': 'notes',
+                      },
                     }.entries)
                       if ((record[field.value]?.toString() ?? '').trim().isNotEmpty)
                         Padding(
@@ -464,6 +494,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: ChoiceChip(
                 label: Text(entry.value), selected: _type == entry.key,
+                showCheckmark: false,
                 onSelected: (_) => _changeType(entry.key), visualDensity: VisualDensity.compact,
               ),
             )).toList(),

@@ -3,6 +3,7 @@ import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
+import 'package:my_finance/modules/finance/services/exchange_rate_engine.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
 
@@ -86,7 +87,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
   }
 
   Future<bool> _hasInternet({bool forceRefresh = false}) =>
-      CurrencyService.isOnline(forceRefresh: forceRefresh);
+      ExchangeRateEngine.isOnline(forceRefresh: forceRefresh);
 
   Future<void> _addManualPair([Map<String, dynamic>? existing]) async {
     String from = existing?['from_currency']?.toString() ?? 'USD';
@@ -146,13 +147,13 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
     );
     rateController.dispose();
     if (result == null) return;
-    await CurrencyService.saveManualCurrencyPair(
+    await ExchangeRateEngine.saveManualCurrencyPair(
         result['from'] as String, result['to'] as String, result['rate'] as double);
     await _loadData();
   }
 
   Future<void> _removeManualPair(int id) async {
-    await CurrencyService.deleteManualCurrencyPair(id);
+    await ExchangeRateEngine.deleteManualCurrencyPair(id);
     await _loadData();
   }
 
@@ -181,9 +182,9 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
   Future<void> _loadData({bool autoUpdateIfStale = false, bool showLoading = false}) async {
     try {
       final results = await Future.wait<dynamic>([
-        CurrencyService.getExchangeRates(),
+        ExchangeRateEngine.getExchangeRates(),
         CurrencyService.getBaseCurrency(),
-        CurrencyService.getManualCurrencyPairs(),
+        ExchangeRateEngine.getManualCurrencyPairs(),
       ]);
       final rates = results[0] as List<Map<String, dynamic>>;
       final baseCurrency = results[1] as String;
@@ -265,7 +266,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
         return;
       }
 
-      final refreshed = await CurrencyService.refreshMissingExchangeRatesOnline(
+      final refreshed = await ExchangeRateEngine.refreshMissingExchangeRatesOnline(
         currencies: _currencies,
         forceRefresh: true,
       );

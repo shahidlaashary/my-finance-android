@@ -454,7 +454,7 @@ internal class AiMusicNativeEngine(
         check(workerAvailableRam >= MINIMUM_IMAGE_GENERATION_RAM_BYTES) {
             "The AI worker needs more free memory before loading the image model. Close other apps and retry."
         }
-        val model = Models.SDXS_512_TINYSDDISTILLED_0_4B_Q8_0
+        val model = Models.SD_V2_1_1B_Q4_0
         val modelInfo = client.models.info(model.name).modelInfo
         check(modelInfo.expectedSize.toDouble() in 1.0..MAX_IMAGE_MODEL_BYTES.toDouble()) {
             "The image model is larger than the approved on-device download limit."
@@ -473,6 +473,7 @@ internal class AiMusicNativeEngine(
             modelConfig = kotlinx.serialization.json.buildJsonObject {
                 put("device", "cpu")
                 put("threads", minOf(4, Runtime.getRuntime().availableProcessors()).coerceAtLeast(1))
+                put("prediction", "v")
             },
         ).collect { event ->
             when (event) {
@@ -508,8 +509,8 @@ internal class AiMusicNativeEngine(
                     initImage = referenceBase64,
                     width = 512,
                     height = 512,
-                    steps = 1,
-                    cfgScale = 1.0,
+                    steps = 20,
+                    cfgScale = 7.0,
                     samplingMethod = DiffusionStreamRequestSamplingMethod.EULER,
                     seed = (System.currentTimeMillis() % Int.MAX_VALUE).toLong(),
                 ),

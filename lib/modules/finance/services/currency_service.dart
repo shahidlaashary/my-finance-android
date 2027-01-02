@@ -3,8 +3,8 @@ import 'package:my_finance/core/database/database_manager.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/finance/services/exchange_rate_engine.dart';
 
-/// Shared finance.db connection par base currency aur exchange rates ke data operations manage karta hai.
-/// Database connection ki ownership DatabaseManager ke paas hi rehti hai.
+/// Base Currency settings aur wallet totals manage karta hai.
+/// Exchange-rate data aur provider operations ExchangeRateEngine own karta hai.
 class CurrencyService {
   CurrencyService._();
 
@@ -37,7 +37,7 @@ class CurrencyService {
     // Destination Base Currency ke liye central Exchange Rates provider se fresh
     // rate lene ki koshish karein; offline hon to saved rate ko preserve karein.
     try {
-      await refreshMissingExchangeRatesOnline(
+      await ExchangeRateEngine.refreshMissingExchangeRatesOnline(
         currencies: [normalized],
         forceRefresh: true,
       );

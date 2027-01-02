@@ -261,7 +261,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
           const SizedBox(width: 7),
           SizedBox(
             width: 98,
-            height: BottomSheet.fieldHeight,
+            height: 48,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
               decoration: BoxDecoration(
@@ -288,7 +288,11 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
                   ),
                   const SizedBox(height: 1),
                   Text(
-                    appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں'),
+                    appText(
+                      context,
+                      _type == 'given' ? 'From Wallet' : 'To Wallet',
+                      _type == 'given' ? 'والٹ سے' : 'والٹ میں',
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700),

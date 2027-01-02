@@ -266,6 +266,8 @@ class ExchangeRateEngine {
   /// Income aur doosre forms ke liye central rate lookup.
   /// Online honay par pehle Exchange Rates provider se fresh rates save karta hai;
   /// phir automatic pair, aur aakhir mein saved manual pair return karta hai.
+  /// Income form saved automatic rates ko pehle use karta hai, phir saved manual pair.
+  /// Yahan koi network request nahi hoti; refresh ka control Exchange Rates page ke paas hai.
   static Future<double?> getEntryPairRate(
     String fromCurrency,
     String toCurrency,
@@ -274,14 +276,6 @@ class ExchangeRateEngine {
     final to = toCurrency.trim().toUpperCase();
     if (from.isEmpty || to.isEmpty) return null;
     if (from == to) return 1.0;
-
-    final online = await isOnline(forceRefresh: true);
-    if (online) {
-      await refreshMissingExchangeRatesOnline(
-        currencies: [from, to],
-        forceRefresh: true,
-      );
-    }
 
     final fromRate = await getExchangeRate(from);
     final toRate = await getExchangeRate(to);

@@ -597,24 +597,34 @@ internal class AiMusicNativeEngine(
      * but symlink it to shared Documents storage so app reinstalls retain models.
      */
     private fun configurePersistentModelCache() {
-        // Android 10 cannot expose a stable shared filesystem path under scoped storage.
-        // Keep generation available there using QVAC's private cache; Android 11+ persists it.
+        // Prefer shared Documents storage when Android grants all-files access.
+        // Some OEM Settings screens can show the toggle as enabled while the API
+        // still reports false; never block model downloads on this special access.
+        val qvacHome = File(appContext.filesDir, ".qvac")
+        val cachePath = File(qvacHome, "models")
+        check(qvacHome.exists() || qvacHome.mkdirs()) { "Could not prepare QVAC model cache." }
+
+        val hasSharedStorageAccess = Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
+            Environment.isExternalStorageManager()
+        if (!hasSharedStorageAccess) {
+            val linkTarget = runCatching { Os.readlink(cachePath.absolutePath) }.getOrNull()
+            if (linkTarget != null) {
+                check(cachePath.delete()) { "Could not reset the QVAC model cache link." }
+            }
+            check(cachePath.exists() || cachePath.mkdirs()) {
+                "Could not create the private QVAC model cache."
+            }
+            return
+        }
+
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val sharedModels = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
             "MyFinance/AIModels",
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            check(Environment.isExternalStorageManager()) {
-                "Allow My Finance file access in Android Settings, then return and tap Download / prepare AI model again."
-            }
-        }
         check(sharedModels.exists() || sharedModels.mkdirs()) {
             "Could not create Documents/MyFinance/AIModels. Check available shared storage."
         }
-        val qvacHome = File(appContext.filesDir, ".qvac")
-        val cachePath = File(qvacHome, "models")
-        check(qvacHome.exists() || qvacHome.mkdirs()) { "Could not prepare QVAC model cache." }
 
         val linkTarget = runCatching { Os.readlink(cachePath.absolutePath) }.getOrNull()
         if (linkTarget == sharedModels.absolutePath) return

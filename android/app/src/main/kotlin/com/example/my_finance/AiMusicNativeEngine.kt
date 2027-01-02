@@ -511,7 +511,7 @@ internal class AiMusicNativeEngine(
                     steps = 1,
                     cfgScale = 1.0,
                     samplingMethod = DiffusionStreamRequestSamplingMethod.EULER,
-                    seed = (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
+                    seed = (System.currentTimeMillis() % Int.MAX_VALUE).toLong(),
                 ),
             )
             run.events.collect { event ->

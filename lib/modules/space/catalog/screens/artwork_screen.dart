@@ -309,15 +309,31 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
       );
       return;
     }
+    final humanSubjectPattern = RegExp(
+      r'\\b(girl|girls|woman|women|lady|female|boy|boys|man|men|male|person|people|human|portrait|face|larki|larkiyan|aurat|khatoon|mard|insan|chehra)\\b',
+      caseSensitive: false,
+    );
+    final requestsHumanSubject = humanSubjectPattern.hasMatch(userPrompt);
+    final photographicGuidance = _artStyle == 'Photographic'
+        ? [
+            'Photorealistic live-action photograph, not a drawing or digital illustration.',
+            if (requestsHumanSubject)
+              'Depict the requested human subject as a real photographed person with natural facial anatomy, realistic eyes, lifelike skin texture, believable hair strands, natural body proportions and authentic camera lighting.',
+            'Natural photographic detail, realistic materials, physically plausible lighting, accurate perspective and coherent composition.',
+            'Avoid cartoon, anime, comic, painting, 3D render, plastic skin, exaggerated facial features and artificial-looking eyes.',
+          ]
+        : <String>[];
     final prompt = [
-      userPrompt,
-      'Music cover artwork, square composition.',
-      'Art style: $_artStyle.',
+      'Primary subject and action: $userPrompt.',
+      'The user description is the highest priority; depict the requested subject clearly and literally.',
+      'Square music artwork composition.',
+      'Art direction: $_artStyle.',
+      ...photographicGuidance,
       'Mood: $_mood.',
       'Color palette: $_colors.',
       'Background: $_background.',
       if (_effects != 'None') 'Visual effect: $_effects.',
-      'Create a polished, high-quality album cover image. Do not add text, letters, logos or watermarks.',
+      'Create a clean, polished composition. Do not add text, letters, logos, borders or watermarks.',
     ].join(' ');
     setState(() {
       _generatingArtwork = true;

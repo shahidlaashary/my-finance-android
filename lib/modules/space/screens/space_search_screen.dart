@@ -529,5 +529,12 @@ class _SpaceSearchResult {
       _SpaceSearchResult._(record: record, page: page);
   factory _SpaceSearchResult.catalog(Map<String, Object?> record) =>
       _SpaceSearchResult._(catalog: record);
-  String get title => document?.title ?? catalog?['title']?.toString() ?? record?['title']?.toString() ?? '';
+  String get title => document?.title ??
+      catalog?['title']?.toString() ??
+      record?['title']?.toString() ??
+      record?['name']?.toString() ??
+      record?['asset_id']?.toString() ??
+      record?['claimant_name']?.toString() ??
+      record?['licensor']?.toString() ??
+      '';
 }

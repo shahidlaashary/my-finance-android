@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -82,7 +79,10 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
 
   Future<void> _refreshRatesInBackground() async {
     try {
-      await _refreshRatesOnline().timeout(const Duration(seconds: 15));
+      await CurrencyService.refreshMissingExchangeRatesOnline(
+        currencies: _available.where((code) => code != _referenceCurrency).toList(),
+        forceRefresh: true,
+      ).timeout(const Duration(seconds: 15));
       final rows = await CurrencyService.getExchangeRates();
       if (!mounted) return;
       setState(() => _rates = _parseRates(rows));
@@ -128,51 +128,6 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
     return rates;
   }
 
-  Future<void> _refreshRatesOnline() async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
-    try {
-      final request = await client
-          .getUrl(Uri.parse('https://open.er-api.com/v6/latest/PKR'))
-          .timeout(const Duration(seconds: 20));
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      final response = await request.close().timeout(const Duration(seconds: 20));
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException('Rate provider returned HTTP ${response.statusCode}.');
-      }
-      final body = await response.transform(utf8.decoder).join()
-          .timeout(const Duration(seconds: 20));
-      final payload = jsonDecode(body) as Map<String, dynamic>;
-      if (payload['result'] != 'success') {
-        throw const FormatException('Rate provider response invalid hai.');
-      }
-      final latestRates = payload['rates'] as Map<String, dynamic>?;
-      if (latestRates == null) {
-        throw const FormatException('Currency rates missing hain.');
-      }
-
-      final currentBase = await CurrencyService.getBaseCurrency();
-      final baseProviderRate =
-          currentBase == 'PKR' ? 1.0 : latestRates[currentBase];
-      if (baseProviderRate is! num || baseProviderRate <= 0) {
-        throw const FormatException('Selected Base Currency ka rate missing hai.');
-      }
-      for (final currency in _available.where((code) => code != currentBase)) {
-        final rawRate = latestRates[currency];
-        if (rawRate is! num || rawRate <= 0) continue;
-        // Provider PKR reference deta hai; app ki current Base Currency mein save karein.
-        final basePerUnit = baseProviderRate.toDouble() / rawRate.toDouble();
-        if (basePerUnit.isFinite && basePerUnit > 0) {
-          await CurrencyService.saveExchangeRate(
-            currency,
-            basePerUnit,
-            source: 'automatic',
-          );
-        }
-      }
-    } finally {
-      client.close(force: true);
-    }
-  }
 
   Future<void> _showCurrencyPicker() async {
     final theme = Theme.of(context);

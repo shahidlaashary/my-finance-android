@@ -265,7 +265,6 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
         return;
       }
 
-      final baseCurrency = _baseCurrency;
       final refreshed = await CurrencyService.refreshMissingExchangeRatesOnline(
         currencies: _currencies,
         forceRefresh: true,
@@ -277,7 +276,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
       if (!mounted) return;
       setState(() {
         _message = showSuccess
-            ? '$saved currency rates update ho gaye.'
+            ? 'Automatic currency rates update ho gaye.'
             : 'Exchange rates automatically refresh ho gaye.';
         _messageIsError = false;
       });

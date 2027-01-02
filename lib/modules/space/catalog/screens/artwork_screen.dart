@@ -310,7 +310,7 @@ class _ArtworkScreenState extends State<ArtworkScreen> {
       return;
     }
     final humanSubjectPattern = RegExp(
-      r'\\b(girl|girls|woman|women|lady|female|boy|boys|man|men|male|person|people|human|portrait|face|larki|larkiyan|aurat|khatoon|mard|insan|chehra)\\b',
+      r'\b(girl|girls|woman|women|lady|female|boy|boys|man|men|male|person|people|human|portrait|face|larki|larkiyan|aurat|khatoon|mard|insan|chehra)\b',
       caseSensitive: false,
     );
     final requestsHumanSubject = humanSubjectPattern.hasMatch(userPrompt);

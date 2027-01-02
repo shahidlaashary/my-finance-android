@@ -68,7 +68,7 @@ class CurrencyService {
         currentBase: currentBase,
         newBase: normalized,
         rateInCurrentBase: rateInCurrentBase,
-        newBaseRate: newBaseRate,
+        newBaseRate: newBaseRate!,
       );
 
       await txn.insert(

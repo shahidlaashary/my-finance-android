@@ -51,6 +51,17 @@ class CurrencyService {
     final currentBase = await getBaseCurrency();
     if (normalized == currentBase) return;
 
+    // Destination Base Currency ke liye central Exchange Rates provider se fresh
+    // rate lene ki koshish karein; offline hon to saved rate ko preserve karein.
+    try {
+      await refreshMissingExchangeRatesOnline(
+        currencies: [normalized],
+        forceRefresh: true,
+      );
+    } catch (_) {
+      // Saved rate neeche validate hogi; network failure DB ko mutate nahi karega.
+    }
+
     // Saved rates are currently expressed in currentBase per one currency unit.
     final existingRates = await _db.query('exchange_rates');
     final rateInCurrentBase = <String, double>{currentBase: 1.0};
@@ -62,6 +73,11 @@ class CurrencyService {
     final newBaseRate = rateInCurrentBase[normalized];
     final canRebaseAutomatic =
         newBaseRate != null && newBaseRate.isFinite && newBaseRate > 0;
+    if (!canRebaseAutomatic) {
+      throw Exception(
+        'Selected Base Currency ka automatic rate available nahi. Online ya saved rate milne ke baad dobara try karein. Existing rates ko change nahi kiya gaya.',
+      );
+    }
 
     await _db.transaction((txn) async {
       if (canRebaseAutomatic) {
@@ -78,8 +94,6 @@ class CurrencyService {
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
         }
-      } else {
-        await txn.delete('exchange_rates');
       }
 
       // Rebase only manual pairs linked to the old Base Currency.
@@ -377,6 +391,35 @@ class CurrencyService {
     } finally {
       client.close(force: true);
     }
+  }
+
+  /// Income aur doosre forms ke liye central rate lookup.
+  /// Online honay par pehle Exchange Rates provider se fresh rates save karta hai;
+  /// phir automatic pair, aur aakhir mein saved manual pair return karta hai.
+  static Future<double?> getEntryPairRate(
+    String fromCurrency,
+    String toCurrency,
+  ) async {
+    final from = fromCurrency.trim().toUpperCase();
+    final to = toCurrency.trim().toUpperCase();
+    if (from.isEmpty || to.isEmpty) return null;
+    if (from == to) return 1.0;
+
+    final online = await isOnline(forceRefresh: true);
+    if (online) {
+      await refreshMissingExchangeRatesOnline(
+        currencies: [from, to],
+        forceRefresh: true,
+      );
+    }
+
+    final fromRate = await getExchangeRate(from);
+    final toRate = await getExchangeRate(to);
+    if (fromRate != null && toRate != null && toRate > 0) {
+      final rate = fromRate / toRate;
+      if (rate.isFinite && rate > 0) return rate;
+    }
+    return getManualPairRate(from, to);
   }
 
   /// Online Automatic rate; offline saved Manual currency-pair rate.

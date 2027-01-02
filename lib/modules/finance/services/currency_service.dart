@@ -263,6 +263,7 @@ class CurrencyService {
 
   static Future<bool> refreshMissingExchangeRatesOnline({
     required List<String> currencies,
+    bool forceRefresh = false,
   }) async {
     final baseCurrency = await getBaseCurrency();
     final required = currencies
@@ -271,7 +272,9 @@ class CurrencyService {
         .toSet();
     final missing = <String>[];
     for (final currency in required) {
-      if (await getExchangeRate(currency) == null) missing.add(currency);
+      if (forceRefresh || await getExchangeRate(currency) == null) {
+        missing.add(currency);
+      }
     }
     if (missing.isEmpty) return true;
 

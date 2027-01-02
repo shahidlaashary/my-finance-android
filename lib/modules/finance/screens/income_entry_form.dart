@@ -19,6 +19,7 @@ import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
+import 'package:my_finance/modules/finance/services/exchange_rate_engine.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
 import 'package:my_finance/modules/finance/screens/categories_management_screen.dart' show CategoriesPage;
 import 'package:my_finance/modules/finance/models/recurring_transaction_model.dart';
@@ -676,7 +677,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     });
 
     try {
-      final rate = await CurrencyService.getEntryPairRate(from, to);
+      final rate = await ExchangeRateEngine.getEntryPairRate(from, to);
       if (!mounted || requestId != _foreignRateRequest) return;
       setState(() {
         // Background lookup user ke manually typed rate ko kabhi overwrite nahi karega.

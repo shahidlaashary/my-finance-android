@@ -1,12 +1,10 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart' hide BottomSheet;
 import 'package:my_finance/core/widgets/bottom_sheet.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
+import 'package:my_finance/modules/finance/services/exchange_rate_engine.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -158,29 +156,12 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
 
   Future<void> _refreshSelectedRate() async {
     if (_currency == 'PKR') return;
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
-    try {
-      final request = await client.getUrl(
-        Uri.parse('https://open.er-api.com/v6/latest/PKR'),
-      ).timeout(const Duration(seconds: 20));
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      final response = await request.close().timeout(const Duration(seconds: 20));
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException('Exchange-rate service returned HTTP ${response.statusCode}.');
-      }
-      final body = await response.transform(utf8.decoder).join()
-          .timeout(const Duration(seconds: 20));
-      final payload = jsonDecode(body) as Map<String, dynamic>;
-      final rates = payload['rates'] as Map<String, dynamic>?;
-      final rate = rates?[_currency];
-      if (payload['result'] != 'success' || rate is! num || rate <= 0) {
-        throw const FormatException('Selected currency rate is unavailable.');
-      }
-      await CurrencyService.saveExchangeRate(
-        _currency, 1 / rate.toDouble(), source: 'automatic',
-      );
-    } finally {
-      client.close(force: true);
+    final refreshed = await ExchangeRateEngine.refreshMissingExchangeRatesOnline(
+      currencies: [_currency],
+      forceRefresh: true,
+    );
+    if (!refreshed) {
+      throw const FormatException('Selected currency rate is unavailable.');
     }
   }
 

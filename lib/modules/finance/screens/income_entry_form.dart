@@ -676,38 +676,14 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
     });
 
     try {
-      final online = await CurrencyService.isOnline(forceRefresh: true);
-      if (online) {
-        // Existing saved automatic rates ko bhi fresh online rates se update karein.
-        await CurrencyService.refreshMissingExchangeRatesOnline(
-          currencies: [from, to],
-          forceRefresh: true,
-        );
-      }
-
-      // Offline ya online refresh fail hone par pehle saved automatic pair use karein.
-      final fromBaseRate = await CurrencyService.getExchangeRate(from);
-      final toBaseRate = await CurrencyService.getExchangeRate(to);
-      double? rate;
-      var source = 'Automatic';
-      if (fromBaseRate != null && toBaseRate != null && toBaseRate > 0) {
-        final savedRate = fromBaseRate / toBaseRate;
-        if (savedRate.isFinite && savedRate > 0) rate = savedRate;
-      }
-
-      // Automatic saved pair na mile to user ke saved manual pairs ka fallback.
-      if (rate == null) {
-        rate = await CurrencyService.getManualPairRate(from, to);
-        source = 'Manual';
-      }
-
+      final rate = await CurrencyService.getEntryPairRate(from, to);
       if (!mounted || requestId != _foreignRateRequest) return;
       setState(() {
-        // Agar user refresh ke dauran khud rate type kar chuka ho to usay overwrite na karein.
+        // Background lookup user ke manually typed rate ko kabhi overwrite nahi karega.
         if (!_foreignRateManuallyEdited && rate != null &&
             rate.isFinite && rate > 0) {
           exchangeRateController.text = rate.toString();
-          foreignRateSource = source;
+          foreignRateSource = 'Automatic';
         } else if (!_foreignRateManuallyEdited) {
           exchangeRateController.clear();
           foreignRateSource = 'Manual';
@@ -715,7 +691,7 @@ class _IncomeEntryFormState extends State<IncomeEntryForm> {
       });
       _recalculateWalletAmount();
     } catch (_) {
-      // Rate unavailable ho to existing editable field user ke manual input ke liye khali rahe.
+      // Rate na mile to existing editable field blank hi rahegi.
     }
   }
 

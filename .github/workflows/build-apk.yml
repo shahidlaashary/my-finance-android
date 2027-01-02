@@ -47,7 +47,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: android/qvac-maven
-          key: qvac-android-0.25.2-finance-${{ hashFiles('.github/qvac/finance-runtime.json') }}-30698063cdc04c52772eca2c6ac2275bc7a4f9c0
+          key: qvac-android-0.27.0-finance-${{ hashFiles('.github/qvac/finance-runtime.json') }}-7684d641c3eda6b596b1737c3d0558d647b620d1
       - name: Save generated Android project to repository
         run: |
           if [ -z "$(git ls-files android)" ]; then
@@ -144,6 +144,18 @@ jobs:
               corepack enable
               corepack prepare pnpm@11.28.2 --activate
               pnpm install --filter @qvac/sdk... --frozen-lockfile --ignore-scripts
+              node --input-type=module <<'NODE'
+              import fs from 'node:fs'
+              const path = 'packages/sdk/package.json'
+              const pkg = JSON.parse(fs.readFileSync(path, 'utf8'))
+              Object.assign(pkg.dependencies, {
+                '@qvac/audiogen-ggml-android-arm64': '0.15.0',
+                '@qvac/diffusion-cpp-android-arm64': '0.38.3',
+                '@qvac/fabric-android-arm64': '0.38.0'
+              })
+              fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + '\\n')
+              NODE
+              pnpm install --filter @qvac/sdk... --no-frozen-lockfile --ignore-scripts
               pnpm --filter @qvac/inference run build
               pnpm --filter @qvac/sdk exec tsc --project tsconfig.json
               pnpm --filter @qvac/sdk exec tsc-alias -p tsconfig.alias.json

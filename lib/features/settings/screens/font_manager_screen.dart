@@ -24,7 +24,6 @@ class FontManagerScreen extends StatefulWidget {
 class _FontManagerScreenState extends State<FontManagerScreen> {
   int _selectedIndex = 0;
   int _selectedFontTab = 0;
-  String? _categoryFilter;
   bool _loading = false;
   List<_ManagedFont> _fonts = [];
   String? _defaultFontId;
@@ -494,18 +493,9 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           actions: [
             if (_selectedIndex == 0) ...[
               IconButton(
-                tooltip: appText(context, "Categories", "زمرے"),
-                onPressed: () => setState(() {
-                  _selectedIndex = 1;
-                  _categoryFilter = null;
-                }),
-                icon: const Icon(Icons.category_outlined),
-              ),
-              IconButton(
                 tooltip: appText(context, "Settings", "ترتیبات"),
                 onPressed: () => setState(() {
-                  _selectedIndex = 2;
-                  _categoryFilter = null;
+                  _selectedIndex = 1;
                 }),
                 icon: const Icon(Icons.settings_outlined),
               ),
@@ -531,7 +521,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           index: _selectedIndex,
           children: [
             _buildLibrary(),
-            _buildCategories(),
             _buildSettings(),
           ],
         ),
@@ -540,13 +529,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   }
 
   Widget _buildLibrary() {
-    final visibleFonts = _categoryFilter == null
-        ? _fonts
-        : _fonts
-            .where((font) => font.categories.contains(_categoryFilter))
-            .toList();
-
-    final builtInFonts = _builtInsForCurrentFilter;
+    final visibleFonts = _fonts;
+    final builtInFonts = FontLibraryService.builtInFonts;
     final showingBuiltIn = _selectedFontTab == 0;
     final hasFonts = showingBuiltIn ? builtInFonts.isNotEmpty : visibleFonts.isNotEmpty;
 
@@ -573,12 +557,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       ],
     );
   }
-
-  List<BuiltInFontOption> get _builtInsForCurrentFilter => FontLibraryService.builtInFonts
-      .where((font) =>
-          _categoryFilter == null ||
-          _categoriesForBuiltIn(font).contains(_categoryFilter))
-      .toList();
 
   Widget _buildBuiltInFontCard(BuiltInFontOption font) => Card(
     margin: EdgeInsets.zero,
@@ -755,50 +733,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           color: Theme.of(context).colorScheme.onSurfaceVariant)),
     ],
   );
-
-  Widget _buildCategories() {
-    return ListView(
-      padding: EdgeInsets.fromLTRB(AppPagePadding.defaultHorizontal, 16, AppPagePadding.defaultHorizontal, 16),
-      children: [
-        _FontManagerHeader(
-          icon: Icons.category_outlined,
-          title: appText(context, "Categories", "زمرے"),
-          subtitle: appText(context, "Choose a category to view its assigned fonts.", "مقرر کردہ فونٹس دیکھنے کے لیے زمرہ منتخب کریں۔"),
-        ),
-        const SizedBox(height: 14),
-        ..._FontManagerScreenState._categories.map((category) {
-          final fonts = _fonts.where((font) => font.categories.contains(category.name)).toList();
-          final builtInCount = FontLibraryService.builtInFonts.where((font) => _categoriesForBuiltIn(font).contains(category.name)).length;
-          return Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                setState(() {
-                  _categoryFilter = category.name;
-                  _selectedIndex = 0;
-                });
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                child: Row(
-                  children: [
-                    _fontIconTile(category.icon),
-                    const SizedBox(width: 12),
-                    Expanded(child: _fontCardText(
-                      category.name,
-                      '${fonts.length} imported • $builtInCount built-in',
-                    )),
-                    const Icon(Icons.chevron_right_rounded),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
-      ],
-    );
-  }
 
   Widget _fontInfoCard(
     IconData icon,

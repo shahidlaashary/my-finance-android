@@ -247,33 +247,57 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
         },
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
-      BottomSheet.validatedTextFormField(
-        context: context,
-        controller: _description,
-        maxLines: 1,
-        decoration: _dec(appText(context, 'Description', 'تفصیل'), icon: Icons.description_outlined),
-      ),
-      const SizedBox(height: BottomSheet.fieldVerticalGap),
-      Container(
-        height: BottomSheet.fieldHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(BottomSheet.fieldRadius),
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
-        ),
-        child: Row(
-          children: [
-            Expanded(child: Text(appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں'))),
-            Transform.scale(
-              scale: 0.8,
-              child: Switch(
-                value: _walletEnabled,
-                onChanged: (value) => setState(() => _walletEnabled = value),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: BottomSheet.validatedTextFormField(
+              context: context,
+              controller: _description,
+              maxLines: 1,
+              decoration: _dec(appText(context, 'Description', 'تفصیل'), icon: Icons.description_outlined),
+            ),
+          ),
+          const SizedBox(width: 7),
+          SizedBox(
+            width: 98,
+            height: BottomSheet.fieldHeight,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: 26,
+                    child: Transform.scale(
+                      scale: 0.8,
+                      child: Switch.adaptive(
+                        value: _walletEnabled,
+                        activeColor: Theme.of(context).colorScheme.primary,
+                        activeTrackColor: Theme.of(context).colorScheme.primary,
+                        activeThumbColor: Colors.white,
+                        onChanged: (value) => setState(() => _walletEnabled = value),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    appText(context, 'Affect Wallet Balance', 'والٹ بیلنس پر اثر ڈالیں'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       if (_walletEnabled)

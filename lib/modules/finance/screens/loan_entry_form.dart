@@ -194,6 +194,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
       ),
       const SizedBox(height: BottomSheet.fieldVerticalGap),
       SizedBox(
+        key: ValueKey('loan-party-${_partyId ?? 'none'}-${_parties.length}'),
         height: BottomSheet.fieldHeight,
         child: BottomSheet.validatedDropdownFormField<String>(context: context,
         value: _partyId?.toString(),

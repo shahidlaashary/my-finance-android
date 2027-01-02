@@ -753,8 +753,8 @@ CREATE INDEX IF NOT EXISTS idx_stock_movements_item ON stock_movements(item_id, 
     );
   }
 
-  // Currency operations CurrencyService own karta hai. Ye forwarding methods
-  // purane callers ke liye compatibility facade ke taur par mojood hain.
+  // Base Currency aur wallet totals CurrencyService own karta hai;
+  // automatic/manual exchange rates ExchangeRateEngine own karta hai.
   Future<double?> getExchangeRate(String currency) =>
       ExchangeRateEngine.getExchangeRate(currency);
 

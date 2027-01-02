@@ -4,6 +4,7 @@ import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_page_padding.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
+import 'package:my_finance/modules/finance/services/exchange_rate_engine.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
 
 /// App ki base currency aur exchange rates select karne ki screen.
@@ -49,7 +50,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
 
     // Cached rates optional hain: unki query screen render hone ke baad chale.
     try {
-      final rows = await CurrencyService.getExchangeRates()
+      final rows = await ExchangeRateEngine.getExchangeRates()
           .timeout(const Duration(seconds: 5));
       final rates = _parseRates(rows);
       final now = DateTime.now();
@@ -79,11 +80,11 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
 
   Future<void> _refreshRatesInBackground() async {
     try {
-      await CurrencyService.refreshMissingExchangeRatesOnline(
+      await ExchangeRateEngine.refreshMissingExchangeRatesOnline(
         currencies: _available.where((code) => code != _referenceCurrency).toList(),
         forceRefresh: true,
       ).timeout(const Duration(seconds: 15));
-      final rows = await CurrencyService.getExchangeRates();
+      final rows = await ExchangeRateEngine.getExchangeRates();
       if (!mounted) return;
       setState(() => _rates = _parseRates(rows));
     } catch (_) {
